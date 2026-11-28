@@ -1,80 +1,154 @@
 @@@@ SEARCH
-                            <select class="input" id="bi-menu-type" onchange="show($('bi-menu-webapp-wrap'),this.value==='web_app')">
-@@@@ SPLIT
-                            <select class="input" id="bi-menu-type" onchange="show($('bi-menu-webapp-wrap'),this.value==='web_app');show($('bi-webapp-host-card'),this.value==='web_app')">
-@@@@ END
-@@@@ SEARCH
-        const commands = await env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label FROM commands ORDER BY order_idx, command').all();
-@@@@ SPLIT
-        const commands = await env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label FROM commands ORDER BY order_idx, command').all();
-@@@@ END
-@@@@ SEARCH
-        const stmts = valid.map((c, i) => {
-            const access = effectiveCommandAccess(c);
-            return env.DB.prepare(`
-            INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, order_idx)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(command) DO UPDATE SET
-                parent = excluded.parent, response_type = excluded.response_type, content = excluded.content,
-                media_url = excluded.media_url, file_id = excluded.file_id, media_meta = excluded.media_meta,
-                media_items_json = excluded.media_items_json, protect_content = excluded.protect_content,
-                edit_message = excluded.edit_message, edit_triggers = excluded.edit_triggers,
-                inline_access_level = excluded.inline_access_level, inline_allowed_users = excluded.inline_allowed_users, inline_disallowed_users = excluded.inline_disallowed_users,
-                inline_auto_back = excluded.inline_auto_back, inline_back_label = excluded.inline_back_label,
-                buttons_json = excluded.buttons_json,
-                is_admin_only = excluded.is_admin_only, access_level = excluded.access_level,
-                allowed_users = excluded.allowed_users, disallowed_users = excluded.disallowed_users,
-                force_join_mode = excluded.force_join_mode, cmd_password = excluded.cmd_password, password_prompt = excluded.password_prompt, password_dismiss_label = excluded.password_dismiss_label,
-                expires_at = excluded.expires_at, enabled = excluded.enabled,
-                show_reply_keyboard = excluded.show_reply_keyboard, reply_keyboard_json = excluded.reply_keyboard_json,
-                auto_back = excluded.auto_back, back_label = excluded.back_label
-        `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', c.buttons_json || '', access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', i);
-        });
-@@@@ SPLIT
-        const stmts = valid.map((c, i) => {
-            const access = effectiveCommandAccess(c);
-            return env.DB.prepare(`
-            INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, order_idx)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(command) DO UPDATE SET
-                parent = excluded.parent, response_type = excluded.response_type, content = excluded.content,
-                media_url = excluded.media_url, file_id = excluded.file_id, media_meta = excluded.media_meta,
-                media_items_json = excluded.media_items_json, protect_content = excluded.protect_content,
-                inline_enabled = excluded.inline_enabled,
-                edit_message = excluded.edit_message, edit_triggers = excluded.edit_triggers,
-                inline_access_level = excluded.inline_access_level, inline_allowed_users = excluded.inline_allowed_users, inline_disallowed_users = excluded.inline_disallowed_users,
-                inline_auto_back = excluded.inline_auto_back, inline_back_label = excluded.inline_back_label,
-                buttons_json = excluded.buttons_json,
-                is_admin_only = excluded.is_admin_only, access_level = excluded.access_level,
-                allowed_users = excluded.allowed_users, disallowed_users = excluded.disallowed_users,
-                allowed_chat_types = excluded.allowed_chat_types, allowed_chat_ids = excluded.allowed_chat_ids,
-                force_join_mode = excluded.force_join_mode, cmd_password = excluded.cmd_password, password_prompt = excluded.password_prompt, password_dismiss_label = excluded.password_dismiss_label,
-                expires_at = excluded.expires_at, enabled = excluded.enabled,
-                show_reply_keyboard = excluded.show_reply_keyboard, reply_keyboard_json = excluded.reply_keyboard_json,
-                auto_back = excluded.auto_back, back_label = excluded.back_label
-        `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', c.buttons_json || '', access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', i);
-        });
-@@@@ END
-@@@@ SEARCH
-        if (wants('media_library') && Array.isArray(data.media_library)) {
-            await runBatchChunks(env.DB, data.media_library.filter(m => m && m.file_id).map(m =>
-                env.DB.prepare('INSERT INTO media_library (file_id, media_type, media_meta, label, caption, file_name, file_size, allowed_users, expires_at, storage_chat_id, storage_message_id, is_valid, last_validated_at, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-                    .bind(m.file_id, m.media_type || 'document', m.media_meta || '{}', m.label || '', m.caption || '', m.file_name || '', m.file_size || 0, normalizeAllowedUsersStr(m.allowed_users), m.expires_at || null, m.storage_chat_id || '', m.storage_message_id || null, m.is_valid !== undefined ? m.is_valid : 1, m.last_validated_at || null, m.uploaded_at || new Date().toISOString())
-            ));
+async function getForceJoinConfig(db) {
+    const L = sysStr();
+    const localizedDefaults = Object.assign({}, FORCE_JOIN_DEFAULTS, {
+        message: L.fj_msg || FORCE_JOIN_DEFAULTS.message,
+        check_label: L.fj_check || FORCE_JOIN_DEFAULTS.check_label,
+        not_joined_alert: L.fj_not_joined || FORCE_JOIN_DEFAULTS.not_joined_alert,
+        joined_text: L.fj_joined || FORCE_JOIN_DEFAULTS.joined_text,
+    });
+    try {
+        const raw = await getSetting(db, 'force_join_config');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                const out = Object.assign({}, localizedDefaults, parsed, { chats: Array.isArray(parsed.chats) ? parsed.chats : [] });
+                if (!parsed.message) out.message = localizedDefaults.message;
+                if (!parsed.check_label) out.check_label = localizedDefaults.check_label;
+                if (!parsed.not_joined_alert) out.not_joined_alert = localizedDefaults.not_joined_alert;
+                if (!parsed.joined_text) out.joined_text = localizedDefaults.joined_text;
+                return out;
+            }
         }
+    } catch (e) {}
+    return localizedDefaults;
+}
 @@@@ SPLIT
-        if (wants('media_library') && Array.isArray(data.media_library)) {
-            await runBatchChunks(env.DB, data.media_library.filter(m => m && m.file_id).map(m =>
-                env.DB.prepare('INSERT INTO media_library (file_id, media_type, media_meta, label, caption, file_name, file_size, allowed_users, disallowed_users, expires_at, storage_chat_id, storage_message_id, is_valid, last_validated_at, uploaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-                    .bind(m.file_id, m.media_type || 'document', m.media_meta || '{}', m.label || '', m.caption || '', m.file_name || '', m.file_size || 0, normalizeAllowedUsersStr(m.allowed_users), normalizeAllowedUsersStr(m.disallowed_users), m.expires_at || null, m.storage_chat_id || '', m.storage_message_id || null, m.is_valid !== undefined ? m.is_valid : 1, m.last_validated_at || null, m.uploaded_at || new Date().toISOString())
-            ));
+function toStrictBool(v, fallback) {
+    if (v === true || v === 1 || v === '1' || v === 'true') return true;
+    if (v === false || v === 0 || v === '0' || v === 'false') return false;
+    return !!fallback;
+}
+async function getForceJoinConfig(db, lang) {
+    const L = sysStr('force_join', lang);
+    const localizedDefaults = Object.assign({}, FORCE_JOIN_DEFAULTS, {
+        message: L.fj_msg || FORCE_JOIN_DEFAULTS.message,
+        check_label: L.fj_check || FORCE_JOIN_DEFAULTS.check_label,
+        not_joined_alert: L.fj_not_joined || FORCE_JOIN_DEFAULTS.not_joined_alert,
+        joined_text: L.fj_joined || FORCE_JOIN_DEFAULTS.joined_text,
+    });
+    try {
+        const raw = await getSetting(db, 'force_join_config');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                const out = Object.assign({}, localizedDefaults, parsed, { chats: Array.isArray(parsed.chats) ? parsed.chats : [] });
+                out.enabled = toStrictBool(parsed.enabled, false);
+                out.apply_to_commands = toStrictBool(parsed.apply_to_commands, true);
+                out.apply_to_ai = toStrictBool(parsed.apply_to_ai, true);
+                out.apply_to_featured = toStrictBool(parsed.apply_to_featured, true);
+                out.apply_to_callbacks = toStrictBool(parsed.apply_to_callbacks, true);
+                out.exempt_admins_mods = toStrictBool(parsed.exempt_admins_mods, true);
+                out.enforce_in_groups = toStrictBool(parsed.enforce_in_groups, false);
+                if (!parsed.message) out.message = localizedDefaults.message;
+                if (!parsed.check_label) out.check_label = localizedDefaults.check_label;
+                if (!parsed.not_joined_alert) out.not_joined_alert = localizedDefaults.not_joined_alert;
+                if (!parsed.joined_text) out.joined_text = localizedDefaults.joined_text;
+                return out;
+            }
         }
+    } catch (e) {}
+    return localizedDefaults;
+}
 @@@@ END
+
 @@@@ SEARCH
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#0a0a0a"><title>Nyxx | Chat</title>
-<link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" type="image/x-icon">
+async function enforceForceJoinGate(env, BOT_TOKEN, chatId, userId, userInfo, chatType, scope, forceRequired) {
+    const fj = await getForceJoinConfig(env.DB);
+    if (!fj.chats || !fj.chats.length) return true;
+    const isGroup = chatType === 'group' || chatType === 'supergroup';
+    if (isGroup && !fj.enforce_in_groups && !forceRequired) return true;
+    if (!forceRequired) {
+        if (!fj.enabled) return true;
+        if (scope === 'commands' && !fj.apply_to_commands) return true;
+        if (scope === 'ai' && !fj.apply_to_ai) return true;
+        if (scope === 'featured' && !fj.apply_to_featured) return true;
+        if (scope === 'callbacks' && !fj.apply_to_callbacks) return true;
+    }
+    if (fj.exempt_admins_mods && await isModeratorOrAbove(env, userId)) return true;
+
+    const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, fj.chats);
 @@@@ SPLIT
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="description" content="Nyxx AI Support, Bot AI Playground, and MCP Bot Manager chat interface."><title>Nyxx | Chat</title>
-<link rel="icon" href="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" type="image/webp">
-<link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" type="image/webp">
+async function enforceForceJoinGate(env, BOT_TOKEN, chatId, userId, userInfo, chatType, scope, forceRequired) {
+    const fj = await getForceJoinConfig(env.DB);
+    if (!fj.chats || !fj.chats.length) return true;
+    const isGroup = chatType === 'group' || chatType === 'supergroup';
+    if (isGroup) {
+        const gs = await getGroupSettings(env.DB, chatId);
+        if (gs.forced_join_groups === 'off') return true;
+        if (gs.forced_join_groups !== 'on' && !fj.enforce_in_groups) return true;
+        if (gs.forced_join_groups === 'inherit' && !fj.enabled && !forceRequired) return true;
+    } else if (!forceRequired) {
+        if (!fj.enabled) return true;
+    }
+    if (!forceRequired) {
+        if (scope === 'commands' && !fj.apply_to_commands) return true;
+        if (scope === 'ai' && !fj.apply_to_ai) return true;
+        if (scope === 'featured' && !fj.apply_to_featured) return true;
+        if (scope === 'callbacks' && !fj.apply_to_callbacks) return true;
+    }
+    if (fj.exempt_admins_mods && await isModeratorOrAbove(env, userId)) return true;
+    if (isGroup && await isGroupSpecialUser(env.DB, chatId, userId)) return true;
+
+    const targetChats = isGroup ? fj.chats.filter(c => String(c.id) !== String(chatId)) : fj.chats;
+    if (!targetChats.length) return true;
+    const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, targetChats);
+@@@@ END
+
+@@@@ SEARCH
+                // Forced join in groups
+                if (groupSettings && groupSettings.forced_join_groups !== 'off') {
+                    const fj = await getForceJoinConfig(env.DB);
+                    const fjActive = (groupSettings.forced_join_groups === 'on' && fj.chats.length > 0)
+                        || (groupSettings.forced_join_groups === 'inherit' && fj.enabled && fj.enforce_in_groups && fj.chats.length > 0);
+                    if (fjActive && !(isChannelAutoForward && groupSettings.exempt_linked_forwards !== false)) {
+                        const isSp = await isGroupSpecialUser(env.DB, chatId, userId);
+                        if (!isSp) {
+                            const effRole = await getEffectiveGroupRole(env, chatId, userId, groupSettings, BOT_TOKEN);
+                            if (effRole !== 'admin' && effRole !== 'moderator') {
+                                const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, fj.chats);
+@@@@ SPLIT
+                // Forced join in groups
+                if (groupSettings && groupSettings.forced_join_groups !== 'off') {
+                    const fj = await getForceJoinConfig(env.DB, chatLang);
+                    const targetChats = fj.chats.filter(c => String(c.id) !== String(chatId));
+                    const fjActive = (groupSettings.forced_join_groups === 'on' && targetChats.length > 0)
+                        || (groupSettings.forced_join_groups === 'inherit' && fj.enabled === true && fj.enforce_in_groups === true && targetChats.length > 0);
+                    if (fjActive && !(isChannelAutoForward && groupSettings.exempt_linked_forwards !== false)) {
+                        const isSp = await isGroupSpecialUser(env.DB, chatId, userId);
+                        if (!isSp) {
+                            const effRole = await getEffectiveGroupRole(env, chatId, userId, groupSettings, BOT_TOKEN);
+                            if (effRole !== 'admin' && effRole !== 'moderator') {
+                                const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, targetChats);
+@@@@ END
+
+@@@@ SEARCH
+                        <div class="field" style="margin-bottom:0;">
+                            <label class="field-label tiny">Forced Join in this group</label>
+                            <select class="input" id="gm-fj-mode">
+                                <option value="inherit">Inherit global Force Join</option>
+                                <option value="on">Force On</option>
+                                <option value="off">Force Off</option>
+                            </select>
+                        </div>
+@@@@ SPLIT
+                        <div class="field" style="margin-bottom:0;">
+                            <label class="field-label tiny">Forced Join in this group</label>
+                            <select class="input" id="gm-fj-mode">
+                                <option value="inherit">Inherit ("Enforce inside groups too")</option>
+                                <option value="on">Always enforce in this group</option>
+                                <option value="off">Never enforce in this group</option>
+                            </select>
+                            <span class="field-hint">Inherit enforces Force Join here only if "Enforce inside groups too" is ON in the Force Join tab.</span>
+                        </div>
 @@@@ END
