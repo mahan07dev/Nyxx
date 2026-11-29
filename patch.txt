@@ -1,154 +1,905 @@
 @@@@ SEARCH
-async function getForceJoinConfig(db) {
-    const L = sysStr();
-    const localizedDefaults = Object.assign({}, FORCE_JOIN_DEFAULTS, {
-        message: L.fj_msg || FORCE_JOIN_DEFAULTS.message,
-        check_label: L.fj_check || FORCE_JOIN_DEFAULTS.check_label,
-        not_joined_alert: L.fj_not_joined || FORCE_JOIN_DEFAULTS.not_joined_alert,
-        joined_text: L.fj_joined || FORCE_JOIN_DEFAULTS.joined_text,
-    });
-    try {
-        const raw = await getSetting(db, 'force_join_config');
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-                const out = Object.assign({}, localizedDefaults, parsed, { chats: Array.isArray(parsed.chats) ? parsed.chats : [] });
-                if (!parsed.message) out.message = localizedDefaults.message;
-                if (!parsed.check_label) out.check_label = localizedDefaults.check_label;
-                if (!parsed.not_joined_alert) out.not_joined_alert = localizedDefaults.not_joined_alert;
-                if (!parsed.joined_text) out.joined_text = localizedDefaults.joined_text;
-                return out;
-            }
+    push({ type: 'function', function: {
+        name: 'clear_user_memory',
+        description: 'Delete ALL AI conversation memory for ONE user. Use clear_ai_memory to delete for every user instead. You MUST ask the user for confirmation before calling this and only set confirm=true after they say yes.',
+        parameters: { type: 'object', properties: {
+            userId: { type: 'number' },
+            confirm: { type: 'boolean', description: 'Must be true. Only set after the user confirms.' }
+        }, required: ['userId','confirm'] }
+    }}, 'dangerous');
+
+    _toolDefCache.set(cacheKey, tools);
+    return tools;
+}
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'clear_user_memory',
+        description: 'Delete ALL AI conversation memory for ONE user. Use clear_ai_memory to delete for every user instead. You MUST ask the user for confirmation before calling this and only set confirm=true after they say yes.',
+        parameters: { type: 'object', properties: {
+            userId: { type: 'number' },
+            confirm: { type: 'boolean', description: 'Must be true. Only set after the user confirms.' }
+        }, required: ['userId','confirm'] }
+    }}, 'dangerous');
+
+    // ── Complete platform coverage (scoped by read/write/outbound/dangerous) ──
+    push({ type: 'function', function: {
+        name: 'get_all_settings',
+        description: 'Read all functional non-secret bot settings (system_language, nav_style, group_access_policy, group_defaults_json, global_group_defaults_json, global_dm_settings_json, dm_auto_answers_json, global_antiflood_*, broadcast_*, cron_*, auto_remove_*, dm_save_*, media_storage_*, etc.). Secrets & MCP permissions are excluded.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_system_settings',
+        description: 'Update non-secret system settings by key/value map (e.g. system_language, system_language_sections, nav_style, nav_structure, group_access_policy, media_storage_chat_id, media_storage_delete_after_upload, global_antiflood_enabled, global_antiflood_limit, global_antiflood_action, global_antiflood_mute_minutes, dm_save_private, dm_save_featured, broadcast_batch_size, broadcast_delay_ms). Secrets and MCP permissions cannot be changed.',
+        parameters: { type: 'object', properties: { settings: { type: 'object' } }, required: ['settings'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_global_defaults',
+        description: 'Read Global Group Defaults (inherited by groups) and Global DM Filters & Rules.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_global_defaults',
+        description: 'Update Global Group Defaults (group_defaults) and/or Global DM Filters & Rules (dm_settings).',
+        parameters: { type: 'object', properties: { group_defaults: { type: 'object' }, dm_settings: { type: 'object' } } }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_dm_auto_answers',
+        description: 'Read DM Auto-Answers & Filters configuration (enabled, custom_filters, custom_filters_rules).',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_dm_auto_answers',
+        description: 'Update DM Auto-Answers & Filters (enabled, custom_filters, custom_filters_rules).',
+        parameters: { type: 'object', properties: { enabled: { type: 'boolean' }, custom_filters: { type: 'string' }, custom_filters_rules: { type: 'array' } } }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_permissions',
+        description: 'Read global bot access gate, feature permissions, and per-feature ACLs.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_permissions',
+        description: 'Update global feature permissions (everyone/moderator/admin), per-feature ACLs (allowed/disallowed/chat_types/chat_ids), and/or global_bot_access gate.',
+        parameters: { type: 'object', properties: { permissions: { type: 'object' }, acl: { type: 'object' }, global_bot_access: { type: 'object' } } }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_force_join',
+        description: 'Read global Force Join configuration and required channels/groups.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_force_join',
+        description: 'Update global Force Join configuration (enabled, apply_to_*, exempt_admins_mods, enforce_in_groups, message, check_label, chats).',
+        parameters: { type: 'object', properties: { config: { type: 'object' } }, required: ['config'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'verify_force_join_chat',
+        description: 'Verify bot access and invite link for a channel/group before adding to Force Join.',
+        parameters: { type: 'object', properties: { chatId: { type: 'string' }, invite_link: { type: 'string' } }, required: ['chatId'] }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'get_contact_settings',
+        description: 'Read Contact (/contact) notifications, auto-reply, away mode, and rate limit settings.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_contact_settings',
+        description: 'Update Contact settings (notify_enabled, notify_include_user, notify_admins, autoreply_enabled, autoreply_text, away_enabled, away_text, away_start_hour, away_end_hour, rate_limit).',
+        parameters: { type: 'object', properties: { settings: { type: 'object' } }, required: ['settings'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_inbox_messages',
+        description: 'List Contact inbox messages and stats.',
+        parameters: { type: 'object', properties: { limit: { type: 'number' }, unread: { type: 'boolean' }, search: { type: 'string' } } }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'mark_inbox_read',
+        description: 'Mark a specific contact message (messageId) or all inbox messages as read.',
+        parameters: { type: 'object', properties: { messageId: { type: 'number' } } }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'delete_inbox_message',
+        description: 'Delete one inbox message or clear entire inbox (clearAll=true). Requires confirm=true.',
+        parameters: { type: 'object', properties: { messageId: { type: 'number' }, clearAll: { type: 'boolean' }, confirm: { type: 'boolean' } }, required: ['confirm'] }
+    }}, 'dangerous');
+
+    // Commands extras & Featured CRUD
+    push({ type: 'function', function: {
+        name: 'reorder_commands',
+        description: 'Reorder commands by providing ordered array of command names.',
+        parameters: { type: 'object', properties: { order: { type: 'array', items: { type: 'string' } } }, required: ['order'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'batch_update_commands',
+        description: 'Batch update multiple commands with a partial patch (enabled, edit_message, edit_triggers, protect_content, inline_enabled, access_level, force_join_mode).',
+        parameters: { type: 'object', properties: { commands: { type: 'array', items: { type: 'string' } }, patch: { type: 'object' } }, required: ['commands','patch'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'create_featured_command',
+        description: 'Create a featured command (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp).',
+        parameters: { type: 'object', properties: { command: { type: 'string' }, kind: { type: 'string' }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string' }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['command'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'update_featured_command',
+        description: 'Update an existing featured command by id.',
+        parameters: { type: 'object', properties: { id: { type: 'number' }, command: { type: 'string' }, kind: { type: 'string' }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string' }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['id'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'delete_featured_command',
+        description: 'Delete a featured command by id.',
+        parameters: { type: 'object', properties: { id: { type: 'number' } }, required: ['id'] }
+    }}, 'write');
+
+    // Users extras
+    push({ type: 'function', function: {
+        name: 'add_user',
+        description: 'Manually add a Telegram user by numeric ID and test reachability.',
+        parameters: { type: 'object', properties: { userId: { type: 'number' } }, required: ['userId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_user_dms',
+        description: 'Read direct message history with a user.',
+        parameters: { type: 'object', properties: { userId: { type: 'number' } }, required: ['userId'] }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'check_user_reachable',
+        description: 'Test via Telegram whether the bot can DM a user.',
+        parameters: { type: 'object', properties: { userId: { type: 'number' } }, required: ['userId'] }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'clear_user_dms',
+        description: 'Delete all stored DM messages for a user. Requires confirm=true.',
+        parameters: { type: 'object', properties: { userId: { type: 'number' }, confirm: { type: 'boolean' } }, required: ['userId','confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'delete_unreachable_users',
+        description: 'Bulk delete unreachable non-admin users. Requires confirm=true.',
+        parameters: { type: 'object', properties: { confirm: { type: 'boolean' } }, required: ['confirm'] }
+    }}, 'dangerous');
+
+    // Groups extras
+    push({ type: 'function', function: {
+        name: 'add_group',
+        description: 'Connect a group manually by numeric ID (-100...) or @username.',
+        parameters: { type: 'object', properties: { chatId: { type: 'string' } }, required: ['chatId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'sync_group',
+        description: 'Sync group title, member count, active status, and missing bot rights from Telegram.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' } }, required: ['groupId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'approve_group',
+        description: 'Approve a pending group when Group Access Policy is set to approval.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' } }, required: ['groupId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'leave_group',
+        description: 'Make the bot leave a Telegram group. Requires confirm=true.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, confirm: { type: 'boolean' } }, required: ['groupId','confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'remove_group',
+        description: 'Remove a group from the dashboard (bot stays in Telegram). Requires confirm=true.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, confirm: { type: 'boolean' } }, required: ['groupId','confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'save_group_as_default',
+        description: 'Save a group\'s settings as the starter template for new groups (group_defaults_json).',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' } }, required: ['groupId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'apply_group_to_all',
+        description: 'Overwrite ALL groups\' settings with one group\'s settings. Requires confirm=true.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, confirm: { type: 'boolean' } }, required: ['groupId','confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'copy_group_settings',
+        description: 'Copy settings from sourceGroupId to target groupId.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, sourceGroupId: { type: 'number' } }, required: ['groupId','sourceGroupId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'send_group_message',
+        description: 'Send a message/media/buttons to a group.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, message: { type: 'string' }, photo_url: { type: 'string' }, buttons: { type: 'object' }, protect_content: { type: 'boolean' } }, required: ['groupId'] }
+    }}, 'outbound');
+    push({ type: 'function', function: {
+        name: 'get_group_memory',
+        description: 'Read AI conversation memory stored for a group.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' } }, required: ['groupId'] }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'clear_group_memory',
+        description: 'Clear all AI memory for a group. Requires confirm=true.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, confirm: { type: 'boolean' } }, required: ['groupId','confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'manage_group_special_users',
+        description: 'List, add, or remove Special (filter-exempt) users in a group. action: list | add | remove.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, action: { type: 'string', enum: ['list','add','remove'] }, userId: { type: 'number' } }, required: ['groupId','action'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_group_reputation',
+        description: 'Read reputation leaderboard scores for a group.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, limit: { type: 'number' } }, required: ['groupId'] }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'set_group_reputation',
+        description: 'Set or adjust a user\'s reputation score in a group.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, userId: { type: 'number' }, score: { type: 'number' } }, required: ['groupId','userId','score'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_group_strikes',
+        description: 'Read warns, flood strikes, mute expiry, and ban status for a group.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, userId: { type: 'number' } }, required: ['groupId'] }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'reset_group_strikes',
+        description: 'Reset warns, flood strikes, or ban/mute records for a user in a group.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' }, userId: { type: 'number' } }, required: ['groupId','userId'] }
+    }}, 'write');
+
+    // Channels
+    push({ type: 'function', function: {
+        name: 'list_channels',
+        description: 'List connected Telegram channels.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'get_channel',
+        description: 'Get details and automation settings for a channel.',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' } }, required: ['channelId'] }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'add_channel',
+        description: 'Connect a Telegram channel by @username or -100... ID.',
+        parameters: { type: 'object', properties: { chatId: { type: 'string' } }, required: ['chatId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'sync_channel',
+        description: 'Sync channel title, subscriber count, and bot admin rights from Telegram.',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' } }, required: ['channelId'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'update_channel_settings',
+        description: 'Update channel automation settings (language, auto_capture_media, auto_pin_posts, auto_signature_enabled, auto_signature_text, auto_buttons_enabled, auto_buttons_json, silent_by_default, protect_by_default, auto_answers_enabled, custom_filters, custom_filters_rules).',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' }, settings: { type: 'object' } }, required: ['channelId','settings'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'send_channel_post',
+        description: 'Publish a post to a connected channel.',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' }, message: { type: 'string' }, photo_url: { type: 'string' }, buttons: { type: 'object' }, disable_notification: { type: 'boolean' }, protect_content: { type: 'boolean' }, pin_post: { type: 'boolean' } }, required: ['channelId'] }
+    }}, 'outbound');
+    push({ type: 'function', function: {
+        name: 'remove_channel',
+        description: 'Remove a channel from the dashboard. Requires confirm=true.',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' }, confirm: { type: 'boolean' } }, required: ['channelId','confirm'] }
+    }}, 'dangerous');
+
+    // Media, Proxies, Games, WebApp, Maintenance
+    push({ type: 'function', function: {
+        name: 'list_media',
+        description: 'List Media Library items (file_id, label, type, size, allowed/disallowed users, expiration, validity).',
+        parameters: { type: 'object', properties: { search: { type: 'string' }, media_type: { type: 'string' } } }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_media',
+        description: 'Update Media Library item label, caption, allowed_users, disallowed_users, or expires_at.',
+        parameters: { type: 'object', properties: { id: { type: 'number' }, label: { type: 'string' }, caption: { type: 'string' }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, expires_at: { type: 'string' } }, required: ['id'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'add_media_file_id',
+        description: 'Validate and add an existing Telegram file_id to Media Library.',
+        parameters: { type: 'object', properties: { file_id: { type: 'string' }, media_type: { type: 'string' }, label: { type: 'string' }, allowed_users: { type: 'string' } }, required: ['file_id'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'delete_media',
+        description: 'Delete Media Library item(s) by ids. Requires confirm=true.',
+        parameters: { type: 'object', properties: { ids: { type: 'array', items: { type: 'number' } }, confirm: { type: 'boolean' } }, required: ['ids','confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'list_proxies',
+        description: 'List stored MTProto / SOCKS5 proxies with status, ping, country, and ISP.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'save_proxy',
+        description: 'Add or update a proxy, or bulk import multiple proxy lines.',
+        parameters: { type: 'object', properties: { id: { type: 'number' }, label: { type: 'string' }, kind: { type: 'string' }, server: { type: 'string' }, port: { type: 'number' }, secret: { type: 'string' }, category: { type: 'string' }, lines: { type: 'string' }, replaceOld: { type: 'boolean' } } }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'test_proxy',
+        description: 'Test connectivity, latency, country, and ISP of a stored proxy by id.',
+        parameters: { type: 'object', properties: { id: { type: 'number' } }, required: ['id'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'delete_proxy',
+        description: 'Delete a proxy by id or delete all offline proxies (offlineOnly=true).',
+        parameters: { type: 'object', properties: { id: { type: 'number' }, offlineOnly: { type: 'boolean' } } }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_games_config',
+        description: 'Read Mini-Games configuration and optional leaderboard for a game/chat.',
+        parameters: { type: 'object', properties: { game: { type: 'string' }, chat_id: { type: 'number' } } }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_games_config',
+        description: 'Update Mini-Games settings (announce_mode, announce_cooldown_sec, ready_text, edit_message, edit_triggers, games).',
+        parameters: { type: 'object', properties: { config: { type: 'object' } }, required: ['config'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_cron_settings',
+        description: 'Read Retention / Automatic cleanup schedule settings.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'update_cron_settings',
+        description: 'Update Retention / Automatic cleanup settings (cron_enabled, cron_*_days, cron_*_hours).',
+        parameters: { type: 'object', properties: { settings: { type: 'object' } }, required: ['settings'] }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'run_cleanup',
+        description: 'Run retention cleanup now (deletes old data according to cron settings). Requires confirm=true.',
+        parameters: { type: 'object', properties: { confirm: { type: 'boolean' } }, required: ['confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'fix_webhook',
+        description: 'Re-register and repair the Telegram webhook if broken.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'get_schema_health',
+        description: 'Check D1 database schema health and drift.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'run_schema_heal',
+        description: 'Repair missing D1 tables/columns/indexes and clean stale rows.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'write');
+    push({ type: 'function', function: {
+        name: 'clear_logs',
+        description: 'Delete all activity log entries. Requires confirm=true.',
+        parameters: { type: 'object', properties: { confirm: { type: 'boolean' } }, required: ['confirm'] }
+    }}, 'dangerous');
+    push({ type: 'function', function: {
+        name: 'get_webapp_files',
+        description: 'Read hosted Mini App (/app/*) files.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+    push({ type: 'function', function: {
+        name: 'save_webapp_files',
+        description: 'Update and publish hosted Mini App (/app/*) files map ({ "index.html": "..." }).',
+        parameters: { type: 'object', properties: { files: { type: 'object' } }, required: ['files'] }
+    }}, 'write');
+
+    _toolDefCache.set(cacheKey, tools);
+    return tools;
+}
+@@@@ END
+
+@@@@ SEARCH
+        case 'clear_user_memory': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('You must set confirm=true after the user explicitly confirms.');
+            const uid = parseInt(args.userId);
+            if (!uid) throw new Error('userId is required.');
+            const r = await env.DB.prepare('DELETE FROM ai_messages WHERE chat_id = ?').bind(uid).run();
+            return { success: true, userId: uid, deleted: (r && r.meta && r.meta.changes) || 0 };
         }
-    } catch (e) {}
-    return localizedDefaults;
+
+        default:
+            throw new Error(`Unknown tool: ${name}`);
+    }
 }
 @@@@ SPLIT
-function toStrictBool(v, fallback) {
-    if (v === true || v === 1 || v === '1' || v === 'true') return true;
-    if (v === false || v === 0 || v === '0' || v === 'false') return false;
-    return !!fallback;
-}
-async function getForceJoinConfig(db, lang) {
-    const L = sysStr('force_join', lang);
-    const localizedDefaults = Object.assign({}, FORCE_JOIN_DEFAULTS, {
-        message: L.fj_msg || FORCE_JOIN_DEFAULTS.message,
-        check_label: L.fj_check || FORCE_JOIN_DEFAULTS.check_label,
-        not_joined_alert: L.fj_not_joined || FORCE_JOIN_DEFAULTS.not_joined_alert,
-        joined_text: L.fj_joined || FORCE_JOIN_DEFAULTS.joined_text,
-    });
-    try {
-        const raw = await getSetting(db, 'force_join_config');
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-                const out = Object.assign({}, localizedDefaults, parsed, { chats: Array.isArray(parsed.chats) ? parsed.chats : [] });
-                out.enabled = toStrictBool(parsed.enabled, false);
-                out.apply_to_commands = toStrictBool(parsed.apply_to_commands, true);
-                out.apply_to_ai = toStrictBool(parsed.apply_to_ai, true);
-                out.apply_to_featured = toStrictBool(parsed.apply_to_featured, true);
-                out.apply_to_callbacks = toStrictBool(parsed.apply_to_callbacks, true);
-                out.exempt_admins_mods = toStrictBool(parsed.exempt_admins_mods, true);
-                out.enforce_in_groups = toStrictBool(parsed.enforce_in_groups, false);
-                if (!parsed.message) out.message = localizedDefaults.message;
-                if (!parsed.check_label) out.check_label = localizedDefaults.check_label;
-                if (!parsed.not_joined_alert) out.not_joined_alert = localizedDefaults.not_joined_alert;
-                if (!parsed.joined_text) out.joined_text = localizedDefaults.joined_text;
-                return out;
-            }
+        case 'clear_user_memory': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('You must set confirm=true after the user explicitly confirms.');
+            const uid = parseInt(args.userId);
+            if (!uid) throw new Error('userId is required.');
+            const r = await env.DB.prepare('DELETE FROM ai_messages WHERE chat_id = ?').bind(uid).run();
+            return { success: true, userId: uid, deleted: (r && r.meta && r.meta.changes) || 0 };
         }
-    } catch (e) {}
-    return localizedDefaults;
+
+        case 'get_all_settings': {
+            requireRead();
+            const forbidden = new Set(['bot_token','webhook_secret','admin_password','password_version','cf_api_token','cf_account_id','cf_script_name','cf_oauth_access_token','cf_oauth_refresh_token','cf_oauth_expires_at','cf_oauth_scope','cf_oauth_account_id','cf_oauth_script_name','cf_oauth_client_id','cf_oauth_relay_verifier','ai_api_key','ai_alt_providers','mcp_ai_api_key','mcp_enabled','mcp_categories','vapid_private_jwk','vapid_public_key','game_hmac_secret','schema_version','schema_ready_version','session','last_update_version','webhook_updates_version']);
+            const rows = await env.DB.prepare('SELECT key, value FROM settings').all();
+            const out = {};
+            for (const r of (rows.results || [])) {
+                if (forbidden.has(r.key) || r.key.startsWith('epoch:') || r.key.startsWith('capt_') || r.key.startsWith('bcfeat_') || r.key.startsWith('cbcmd_') || r.key.startsWith('cbv_')) continue;
+                out[r.key] = r.value;
+            }
+            return { settings: out };
+        }
+
+        case 'update_system_settings': {
+            requireWrite();
+            const forbidden = new Set(['bot_token','webhook_secret','admin_password','password_version','cf_api_token','cf_account_id','cf_script_name','cf_oauth_access_token','cf_oauth_refresh_token','cf_oauth_expires_at','cf_oauth_scope','cf_oauth_account_id','cf_oauth_script_name','cf_oauth_client_id','cf_oauth_relay_verifier','ai_api_key','ai_alt_providers','mcp_ai_api_key','mcp_enabled','mcp_categories','vapid_private_jwk','vapid_public_key','game_hmac_secret','schema_version','schema_ready_version','session','last_update_version','webhook_updates_version']);
+            const incoming = args.settings || {};
+            if (typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('settings must be an object.');
+            const writes = [];
+            for (const [k, v] of Object.entries(incoming)) {
+                const key = String(k).trim();
+                if (!key || forbidden.has(key) || key.startsWith('epoch:') || key.startsWith('capt_') || key.startsWith('bcfeat_') || key.startsWith('cbcmd_') || key.startsWith('cbv_') || key.startsWith('ai_') || key.startsWith('mcp_')) {
+                    throw new Error(`Setting "${key}" cannot be modified via update_system_settings.`);
+                }
+                const strVal = (v !== null && typeof v === 'object') ? JSON.stringify(v) : String(v);
+                writes.push([key, strVal]);
+            }
+            if (!writes.length) throw new Error('No valid settings provided.');
+            await setSettingsBatch(env.DB, writes);
+            await bumpAllEpochs(env.DB);
+            return { success: true, updated: writes.map(w => w[0]) };
+        }
+
+        case 'get_global_defaults':
+            requireRead();
+            return await callApi({ path: '/api/settings/global_defaults', method: 'GET', handler: async (r, e) => await getGlobalDefaultsHandler(e) });
+
+        case 'update_global_defaults': {
+            requireWrite();
+            const [curG, curDm] = await Promise.all([getGlobalGroupDefaults(env.DB), getGlobalDmSettings(env.DB)]);
+            const payload = {
+                group_defaults: args.group_defaults ? Object.assign({}, curG, args.group_defaults) : curG,
+                dm_settings: args.dm_settings ? Object.assign({}, curDm, args.dm_settings) : curDm,
+            };
+            return await callApi({ path: '/api/settings/global_defaults', method: 'POST', payload, handler: async (r, e) => await saveGlobalDefaultsHandler(r, e) });
+        }
+
+        case 'get_dm_auto_answers':
+            requireRead();
+            return await callApi({ path: '/api/dm/auto_answers', method: 'GET', handler: async (r, e) => await getDmAutoAnswersHandler(e) });
+
+        case 'update_dm_auto_answers': {
+            requireWrite();
+            const cur = await getDmAutoAnswersConfig(env.DB);
+            const payload = Object.assign({}, cur, {
+                enabled: args.enabled !== undefined ? !!args.enabled : cur.enabled,
+                custom_filters: args.custom_filters !== undefined ? args.custom_filters : cur.custom_filters,
+                custom_filters_rules: args.custom_filters_rules !== undefined ? args.custom_filters_rules : cur.custom_filters_rules,
+            });
+            return await callApi({ path: '/api/dm/auto_answers', method: 'POST', payload, handler: async (r, e) => await saveDmAutoAnswersHandler(r, e) });
+        }
+
+        case 'get_permissions':
+            requireRead();
+            return await callApi({ path: '/api/permissions', method: 'GET', handler: async (r, e) => await getPermissionsHandler(e) });
+
+        case 'update_permissions': {
+            requireWrite();
+            return await callApi({ path: '/api/permissions', method: 'POST', payload: args, handler: async (r, e) => await savePermissionsHandler(r, e) });
+        }
+
+        case 'get_force_join':
+            requireRead();
+            return await callApi({ path: '/api/force_join', method: 'GET', handler: async (r, e) => await getForceJoinHandler(e) });
+
+        case 'update_force_join': {
+            requireWrite();
+            const cur = await getForceJoinConfig(env.DB);
+            const payload = { config: Object.assign({}, cur, args.config || {}) };
+            return await callApi({ path: '/api/force_join', method: 'POST', payload, handler: async (r, e) => await saveForceJoinHandler(r, e) });
+        }
+
+        case 'verify_force_join_chat':
+            requireRead();
+            return await callApi({ path: '/api/force_join/verify_chat', method: 'POST', payload: { chatId: args.chatId, invite_link: args.invite_link || '' }, handler: async (r, e) => await verifyForceJoinChat(r, e) });
+
+        case 'get_contact_settings':
+            requireRead();
+            return await callApi({ path: '/api/contact/settings', method: 'GET', handler: async (r, e) => await getContactSettings(e) });
+
+        case 'update_contact_settings':
+            requireWrite();
+            return await callApi({ path: '/api/contact/settings', method: 'POST', payload: args.settings || args, handler: async (r, e) => await saveContactSettings(r, e) });
+
+        case 'get_inbox_messages': {
+            requireRead();
+            const q = new URLSearchParams();
+            if (args.limit) q.set('limit', String(args.limit));
+            if (args.unread) q.set('unread', '1');
+            if (args.search) q.set('search', String(args.search));
+            const url = new URL('http://localhost/api/contact/messages?' + q.toString());
+            const [msgs, stats] = await Promise.all([
+                callApi({ path: url.pathname + url.search, method: 'GET', handler: async (r, e) => await getContactMessages(e, url) }),
+                callApi({ path: '/api/contact/stats', method: 'GET', handler: async (r, e) => await getContactStats(e) }),
+            ]);
+            return { stats, messages: msgs.messages || [] };
+        }
+
+        case 'mark_inbox_read':
+            requireWrite();
+            if (args.messageId) return await callApi({ path: '/api/contact/mark_message_read', method: 'POST', payload: { messageId: args.messageId }, handler: async (r, e) => await markContactMessageRead(r, e) });
+            return await callApi({ path: '/api/contact/mark_read', method: 'POST', handler: async (r, e) => await markContactRead(e) });
+
+        case 'delete_inbox_message':
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            if (args.clearAll) return await callApi({ path: '/api/contact/clear_all', method: 'POST', handler: async (r, e) => await clearAllContactMessagesHandler(e) });
+            return await callApi({ path: '/api/contact/delete', method: 'POST', payload: { messageId: args.messageId }, handler: async (r, e) => await deleteContactMessageHandler(r, e) });
+
+        case 'reorder_commands':
+            requireWrite();
+            return await callApi({ path: '/api/commands/reorder', method: 'POST', payload: { order: args.order }, handler: async (r, e) => await reorderCommands(r, e) });
+
+        case 'batch_update_commands':
+            requireWrite();
+            return await callApi({ path: '/api/commands/batch_update', method: 'POST', payload: { commands: args.commands, patch: args.patch }, handler: async (r, e) => await batchUpdateCommands(r, e) });
+
+        case 'create_featured_command':
+            requireWrite();
+            return await callApi({ path: '/api/featured', method: 'POST', payload: args, handler: async (r, e) => await createFeatured(r, e) });
+
+        case 'update_featured_command': {
+            requireWrite();
+            const fid = parseInt(args.id, 10);
+            if (!fid) throw new Error('id is required.');
+            const url = new URL(`http://localhost/api/featured/${fid}`);
+            return await callApi({ path: url.pathname, method: 'PUT', payload: args, handler: async (r, e) => await updateFeatured(r, e, url) });
+        }
+
+        case 'delete_featured_command': {
+            requireWrite();
+            const fid = parseInt(args.id, 10);
+            if (!fid) throw new Error('id is required.');
+            const url = new URL(`http://localhost/api/featured/${fid}`);
+            return await callApi({ path: url.pathname, method: 'DELETE', handler: async (r, e) => await deleteFeatured(e, url) });
+        }
+
+        case 'add_user':
+            requireWrite();
+            return await callApi({ path: '/api/users/add', method: 'POST', payload: { userId: args.userId }, handler: async (r, e) => await addUserManually(r, e) });
+
+        case 'get_user_dms': {
+            requireRead();
+            const uid = parseInt(args.userId, 10);
+            if (!uid) throw new Error('userId is required.');
+            const url = new URL(`http://localhost/api/users/${uid}/dm_messages`);
+            return await callApi({ path: url.pathname, method: 'GET', handler: async (r, e) => await getUserDmMessages(e, url) });
+        }
+
+        case 'check_user_reachable': {
+            requireRead();
+            const uid = parseInt(args.userId, 10);
+            if (!uid) throw new Error('userId is required.');
+            const url = new URL(`http://localhost/api/users/${uid}/check_started`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await checkUserStarted(r, e, url) });
+        }
+
+        case 'clear_user_dms': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            const uid = parseInt(args.userId, 10);
+            if (!uid) throw new Error('userId is required.');
+            return await callApi({ path: '/api/memory/clear', method: 'POST', payload: { userId: uid, scope: 'dm' }, handler: async (r, e) => await handleMemoryClear(r, e) });
+        }
+
+        case 'delete_unreachable_users':
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            return await callApi({ path: '/api/users/delete_unreachable', method: 'POST', payload: {}, handler: async (r, e) => await deleteUnreachableUsers(e, r) });
+
+        case 'add_group':
+            requireWrite();
+            return await callApi({ path: '/api/groups/add', method: 'POST', payload: { chatId: args.chatId }, handler: async (r, e) => await addGroupManually(r, e) });
+
+        case 'sync_group': {
+            requireWrite();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/sync`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await syncGroupStatus(e, url) });
+        }
+
+        case 'approve_group': {
+            requireWrite();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/approve`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await approveGroupHandler(e, url) });
+        }
+
+        case 'leave_group': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/leave`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await leaveGroupHandler(e, url) });
+        }
+
+        case 'remove_group': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}`);
+            return await callApi({ path: url.pathname, method: 'DELETE', handler: async (r, e) => await deleteGroup(e, url) });
+        }
+
+        case 'save_group_as_default': {
+            requireWrite();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/save_as_default`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await saveGroupAsDefaultHandler(e, url) });
+        }
+
+        case 'apply_group_to_all': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/apply_to_all`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await applyGroupToAllHandler(e, url) });
+        }
+
+        case 'copy_group_settings': {
+            requireWrite();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/copy_settings`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: { sourceGroupId: args.sourceGroupId }, handler: async (r, e) => await copyGroupSettingsHandler(r, e, url) });
+        }
+
+        case 'send_group_message': {
+            requireOutbound();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const bp = buildButtonPayloads(args);
+            const payload = { message: String(args.message || ''), photo_url: args.photo_url || '', protect_content: args.protect_content ? 1 : 0 };
+            const btns = bp.combined_json !== undefined ? bp.combined_json : bp.buttons_json;
+            if (btns) payload.buttons_json = btns;
+            const url = new URL(`http://localhost/api/groups/${gid}/send`);
+            return await callApi({ path: url.pathname, method: 'POST', payload, handler: async (r, e) => await sendGroupMessage(r, e, url) });
+        }
+
+        case 'get_group_memory': {
+            requireRead();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/memory`);
+            return await callApi({ path: url.pathname, method: 'GET', handler: async (r, e) => await getGroupMemory(e, url) });
+        }
+
+        case 'clear_group_memory': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const url = new URL(`http://localhost/api/groups/${gid}/memory/clear`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await clearGroupMemory(e, url) });
+        }
+
+        case 'manage_group_special_users': {
+            if (args.action === 'list') requireRead();
+            else requireWrite();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            if (args.action === 'list') {
+                const rows = await env.DB.prepare('SELECT ge.user_id, u.first_name, u.username FROM group_exempt ge LEFT JOIN users u ON u.id = ge.user_id WHERE ge.chat_id = ?').bind(gid).all();
+                return { groupId: gid, special_users: rows.results || [] };
+            }
+            const uid = parseInt(args.userId, 10);
+            if (!uid) throw new Error('userId is required.');
+            if (args.action === 'add') await env.DB.prepare('INSERT OR IGNORE INTO group_exempt (chat_id, user_id) VALUES (?, ?)').bind(gid, uid).run();
+            else if (args.action === 'remove') await env.DB.prepare('DELETE FROM group_exempt WHERE chat_id = ? AND user_id = ?').bind(gid, uid).run();
+            else throw new Error('action must be list, add, or remove.');
+            await bumpDomainEpoch(env.DB, 'groups');
+            return { success: true, groupId: gid, userId: uid, action: args.action };
+        }
+
+        case 'get_group_reputation': {
+            requireRead();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const lim = Math.min(Math.max(parseInt(args.limit, 10) || 20, 1), 100);
+            const rows = await env.DB.prepare('SELECT gr.user_id, gr.score, u.first_name, u.username FROM group_reputation gr LEFT JOIN users u ON u.id = gr.user_id WHERE gr.chat_id = ? ORDER BY gr.score DESC LIMIT ?').bind(gid, lim).all();
+            return { groupId: gid, scores: rows.results || [] };
+        }
+
+        case 'set_group_reputation': {
+            requireWrite();
+            const gid = parseInt(args.groupId, 10);
+            const uid = parseInt(args.userId, 10);
+            const score = parseInt(args.score, 10) || 0;
+            if (!gid || !uid) throw new Error('groupId and userId are required.');
+            await env.DB.prepare('INSERT INTO group_reputation (chat_id, user_id, score) VALUES (?, ?, ?) ON CONFLICT(chat_id, user_id) DO UPDATE SET score = excluded.score').bind(gid, uid, score).run();
+            return { success: true, groupId: gid, userId: uid, score };
+        }
+
+        case 'get_group_strikes': {
+            requireRead();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            if (args.userId) {
+                const row = await env.DB.prepare('SELECT * FROM group_strikes WHERE chat_id = ? AND user_id = ?').bind(gid, parseInt(args.userId, 10)).first();
+                return { strike: row || null };
+            }
+            const rows = await env.DB.prepare('SELECT * FROM group_strikes WHERE chat_id = ? ORDER BY updated_at DESC LIMIT 100').bind(gid).all();
+            return { strikes: rows.results || [] };
+        }
+
+        case 'reset_group_strikes': {
+            requireWrite();
+            const gid = parseInt(args.groupId, 10);
+            const uid = parseInt(args.userId, 10);
+            if (!gid || !uid) throw new Error('groupId and userId are required.');
+            await env.DB.prepare('DELETE FROM group_strikes WHERE chat_id = ? AND user_id = ?').bind(gid, uid).run();
+            return { success: true, groupId: gid, userId: uid };
+        }
+
+        case 'list_channels':
+            requireRead();
+            return await callApi({ path: '/api/channels', method: 'GET', handler: async (r, e) => await getChannels(e) });
+
+        case 'get_channel': {
+            requireRead();
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const url = new URL(`http://localhost/api/channels/${cid}`);
+            return await callApi({ path: url.pathname, method: 'GET', handler: async (r, e) => await getChannelDetail(e, url) });
+        }
+
+        case 'add_channel':
+            requireWrite();
+            return await callApi({ path: '/api/channels/add', method: 'POST', payload: { chatId: args.chatId }, handler: async (r, e) => await addChannelManually(r, e) });
+
+        case 'sync_channel': {
+            requireWrite();
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const url = new URL(`http://localhost/api/channels/${cid}/sync`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await syncChannelStatus(e, url) });
+        }
+
+        case 'update_channel_settings': {
+            requireWrite();
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const cur = await getChannelSettings(env.DB, cid);
+            const merged = Object.assign({}, cur, args.settings || {});
+            const url = new URL(`http://localhost/api/channels/${cid}/settings`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: merged, handler: async (r, e) => await saveChannelSettings(r, e, url) });
+        }
+
+        case 'send_channel_post': {
+            requireOutbound();
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const bp = buildButtonPayloads(args);
+            const payload = {
+                message: String(args.message || ''),
+                photo_url: args.photo_url || '',
+                disable_notification: !!args.disable_notification,
+                protect_content: !!args.protect_content,
+                pin_post: !!args.pin_post,
+            };
+            const btns = bp.combined_json !== undefined ? bp.combined_json : bp.buttons_json;
+            if (btns) payload.buttons_json = btns;
+            const url = new URL(`http://localhost/api/channels/${cid}/send`);
+            return await callApi({ path: url.pathname, method: 'POST', payload, handler: async (r, e) => await sendChannelPost(r, e, url) });
+        }
+
+        case 'remove_channel': {
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const url = new URL(`http://localhost/api/channels/${cid}`);
+            return await callApi({ path: url.pathname, method: 'DELETE', handler: async (r, e) => await deleteChannel(e, url) });
+        }
+
+        case 'list_media': {
+            requireRead();
+            const d = await callApi({ path: '/api/media/library', method: 'GET', handler: async (r, e) => await getMediaLibrary(e) });
+            let items = d.items || [];
+            if (args.media_type) items = items.filter(m => m.media_type === args.media_type);
+            if (args.search) {
+                const q = String(args.search).toLowerCase();
+                items = items.filter(m => String((m.label || '') + ' ' + (m.file_name || '') + ' ' + (m.caption || '')).toLowerCase().includes(q));
+            }
+            return { count: items.length, items: items.slice(0, 100) };
+        }
+
+        case 'update_media':
+            requireWrite();
+            return await callApi({ path: '/api/media/update', method: 'POST', payload: args, handler: async (r, e) => await updateMediaLibraryItem(r, e) });
+
+        case 'add_media_file_id':
+            requireWrite();
+            return await callApi({ path: '/api/media/add_file_id', method: 'POST', payload: args, handler: async (r, e) => await addMediaByFileId(r, e) });
+
+        case 'delete_media':
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            return await callApi({ path: '/api/media/bulk', method: 'POST', payload: { action: 'delete', ids: args.ids }, handler: async (r, e) => await bulkMediaLibraryAction(r, e) });
+
+        case 'list_proxies':
+            requireRead();
+            return await callApi({ path: '/api/proxies', method: 'GET', handler: async (r, e) => await listProxiesHandler(e) });
+
+        case 'save_proxy':
+            requireWrite();
+            if (args.lines) return await callApi({ path: '/api/proxies/bulk_import', method: 'POST', payload: { lines: args.lines, category: args.category || '', replaceOld: !!args.replaceOld }, handler: async (r, e) => await bulkImportProxiesHandler(r, e) });
+            return await callApi({ path: '/api/proxies', method: 'POST', payload: args, handler: async (r, e) => await saveProxyHandler(r, e) });
+
+        case 'test_proxy':
+            requireWrite();
+            return await callApi({ path: '/api/proxies/test', method: 'POST', payload: { id: args.id }, handler: async (r, e) => await testProxyHandler(r, e) });
+
+        case 'delete_proxy': {
+            requireWrite();
+            if (args.offlineOnly) return await callApi({ path: '/api/proxies/delete_offline', method: 'POST', payload: {}, handler: async (r, e) => await deleteOfflineProxiesHandler(e) });
+            const pid = parseInt(args.id, 10);
+            if (!pid) throw new Error('id or offlineOnly=true is required.');
+            const url = new URL(`http://localhost/api/proxies/${pid}`);
+            return await callApi({ path: url.pathname, method: 'DELETE', handler: async (r, e) => await deleteProxyHandler(e, url) });
+        }
+
+        case 'get_games_config': {
+            requireRead();
+            const cfgRes = await callApi({ path: '/api/games/config', method: 'GET', handler: async (r, e) => await getGamesConfigHandler(e) });
+            if (args.game) {
+                const q = new URLSearchParams({ game: args.game });
+                if (args.chat_id) q.set('chat_id', String(args.chat_id));
+                const url = new URL('http://localhost/api/games/leaderboard?' + q.toString());
+                const lb = await callApi({ path: url.pathname + url.search, method: 'GET', handler: async (r, e) => await handleGameLeaderboardGet(e, url) });
+                return { config: cfgRes.config, leaderboard: lb.scores || [] };
+            }
+            return cfgRes;
+        }
+
+        case 'update_games_config':
+            requireWrite();
+            return await callApi({ path: '/api/games/config', method: 'POST', payload: { config: args.config }, handler: async (r, e) => await saveGamesConfigHandler(r, e) });
+
+        case 'get_cron_settings':
+            requireRead();
+            return await callApi({ path: '/api/cron', method: 'GET', handler: async (r, e) => await getCronSettings(e) });
+
+        case 'update_cron_settings':
+            requireWrite();
+            return await callApi({ path: '/api/cron', method: 'POST', payload: args.settings || args, handler: async (r, e) => await saveCronSettings(r, e) });
+
+        case 'run_cleanup':
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            return await callApi({ path: '/api/cron/run', method: 'POST', payload: {}, handler: async (r, e) => await runCronNow(e) });
+
+        case 'fix_webhook':
+            requireWrite();
+            return await callApi({ path: '/api/settings/webhook-fix', method: 'POST', payload: {}, handler: async (r, e) => await handleWebhookFix(e, origin || 'https://worker.local') });
+
+        case 'get_schema_health':
+            requireRead();
+            return await callApi({ path: '/api/schema/health', method: 'GET', handler: async (r, e) => await handleSchemaHealth(e) });
+
+        case 'run_schema_heal':
+            requireWrite();
+            return await callApi({ path: '/api/schema/heal', method: 'POST', payload: {}, handler: async (r, e) => await handleSchemaHeal(e) });
+
+        case 'clear_logs':
+            requireDangerous();
+            if (!args.confirm) throw new Error('confirm=true is required.');
+            return await callApi({ path: '/api/logs', method: 'DELETE', handler: async (r, e) => await clearAuditLogs(e) });
+
+        case 'get_webapp_files': {
+            requireRead();
+            const raw = await getSetting(env.DB, 'webapp_files_json');
+            let files = Object.assign({}, PREMADE_WEBAPP_TEMPLATE);
+            if (raw) { try { const p = JSON.parse(raw); if (p && Object.keys(p).length) files = p; } catch (e) {} }
+            return { files };
+        }
+
+        case 'save_webapp_files':
+            requireWrite();
+            return await callApi({ path: '/api/bot_info/webapp_files', method: 'POST', payload: { files: args.files }, handler: async (r, e) => await saveWebAppFilesHandler(r, e) });
+
+        default:
+            throw new Error(`Unknown tool: ${name}`);
+    }
 }
-@@@@ END
-
-@@@@ SEARCH
-async function enforceForceJoinGate(env, BOT_TOKEN, chatId, userId, userInfo, chatType, scope, forceRequired) {
-    const fj = await getForceJoinConfig(env.DB);
-    if (!fj.chats || !fj.chats.length) return true;
-    const isGroup = chatType === 'group' || chatType === 'supergroup';
-    if (isGroup && !fj.enforce_in_groups && !forceRequired) return true;
-    if (!forceRequired) {
-        if (!fj.enabled) return true;
-        if (scope === 'commands' && !fj.apply_to_commands) return true;
-        if (scope === 'ai' && !fj.apply_to_ai) return true;
-        if (scope === 'featured' && !fj.apply_to_featured) return true;
-        if (scope === 'callbacks' && !fj.apply_to_callbacks) return true;
-    }
-    if (fj.exempt_admins_mods && await isModeratorOrAbove(env, userId)) return true;
-
-    const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, fj.chats);
-@@@@ SPLIT
-async function enforceForceJoinGate(env, BOT_TOKEN, chatId, userId, userInfo, chatType, scope, forceRequired) {
-    const fj = await getForceJoinConfig(env.DB);
-    if (!fj.chats || !fj.chats.length) return true;
-    const isGroup = chatType === 'group' || chatType === 'supergroup';
-    if (isGroup) {
-        const gs = await getGroupSettings(env.DB, chatId);
-        if (gs.forced_join_groups === 'off') return true;
-        if (gs.forced_join_groups !== 'on' && !fj.enforce_in_groups) return true;
-        if (gs.forced_join_groups === 'inherit' && !fj.enabled && !forceRequired) return true;
-    } else if (!forceRequired) {
-        if (!fj.enabled) return true;
-    }
-    if (!forceRequired) {
-        if (scope === 'commands' && !fj.apply_to_commands) return true;
-        if (scope === 'ai' && !fj.apply_to_ai) return true;
-        if (scope === 'featured' && !fj.apply_to_featured) return true;
-        if (scope === 'callbacks' && !fj.apply_to_callbacks) return true;
-    }
-    if (fj.exempt_admins_mods && await isModeratorOrAbove(env, userId)) return true;
-    if (isGroup && await isGroupSpecialUser(env.DB, chatId, userId)) return true;
-
-    const targetChats = isGroup ? fj.chats.filter(c => String(c.id) !== String(chatId)) : fj.chats;
-    if (!targetChats.length) return true;
-    const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, targetChats);
-@@@@ END
-
-@@@@ SEARCH
-                // Forced join in groups
-                if (groupSettings && groupSettings.forced_join_groups !== 'off') {
-                    const fj = await getForceJoinConfig(env.DB);
-                    const fjActive = (groupSettings.forced_join_groups === 'on' && fj.chats.length > 0)
-                        || (groupSettings.forced_join_groups === 'inherit' && fj.enabled && fj.enforce_in_groups && fj.chats.length > 0);
-                    if (fjActive && !(isChannelAutoForward && groupSettings.exempt_linked_forwards !== false)) {
-                        const isSp = await isGroupSpecialUser(env.DB, chatId, userId);
-                        if (!isSp) {
-                            const effRole = await getEffectiveGroupRole(env, chatId, userId, groupSettings, BOT_TOKEN);
-                            if (effRole !== 'admin' && effRole !== 'moderator') {
-                                const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, fj.chats);
-@@@@ SPLIT
-                // Forced join in groups
-                if (groupSettings && groupSettings.forced_join_groups !== 'off') {
-                    const fj = await getForceJoinConfig(env.DB, chatLang);
-                    const targetChats = fj.chats.filter(c => String(c.id) !== String(chatId));
-                    const fjActive = (groupSettings.forced_join_groups === 'on' && targetChats.length > 0)
-                        || (groupSettings.forced_join_groups === 'inherit' && fj.enabled === true && fj.enforce_in_groups === true && targetChats.length > 0);
-                    if (fjActive && !(isChannelAutoForward && groupSettings.exempt_linked_forwards !== false)) {
-                        const isSp = await isGroupSpecialUser(env.DB, chatId, userId);
-                        if (!isSp) {
-                            const effRole = await getEffectiveGroupRole(env, chatId, userId, groupSettings, BOT_TOKEN);
-                            if (effRole !== 'admin' && effRole !== 'moderator') {
-                                const missing = await checkForceJoinMembership(env, BOT_TOKEN, userId, targetChats);
-@@@@ END
-
-@@@@ SEARCH
-                        <div class="field" style="margin-bottom:0;">
-                            <label class="field-label tiny">Forced Join in this group</label>
-                            <select class="input" id="gm-fj-mode">
-                                <option value="inherit">Inherit global Force Join</option>
-                                <option value="on">Force On</option>
-                                <option value="off">Force Off</option>
-                            </select>
-                        </div>
-@@@@ SPLIT
-                        <div class="field" style="margin-bottom:0;">
-                            <label class="field-label tiny">Forced Join in this group</label>
-                            <select class="input" id="gm-fj-mode">
-                                <option value="inherit">Inherit ("Enforce inside groups too")</option>
-                                <option value="on">Always enforce in this group</option>
-                                <option value="off">Never enforce in this group</option>
-                            </select>
-                            <span class="field-hint">Inherit enforces Force Join here only if "Enforce inside groups too" is ON in the Force Join tab.</span>
-                        </div>
 @@@@ END

@@ -1,8 +1,8 @@
 {
-  "version": "5.5.0",
-  "released": "2026-11-28",
-  "notes": "🔔 New things added",
+  "version": "5.6.0",
+  "released": "2026-11-29",
+  "notes": "🔔 Enhanced group support",
   "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-  "worker_sha256": "7f007d8de51c5cd42e80be6a08f4d66b28d808148f2c4ce92c41845dbf6dc9d9",
+  "worker_sha256": "9f9846af6afbed932ff5e306a65f0636042878e671a145915405c5e0d37a5504",
   "worker_urls": []
 }
