@@ -427,7 +427,7 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .switch.on { background: var(--green); }
 .switch.on::after { transform: translateX(20px); }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s4); background: var(--surface); border-radius: var(--r-md); border: 1px solid var(--hairline); margin-bottom: var(--s3); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s4); background: var(--surface); border-radius: var(--r-md); border: 1px solid var(--hairline); margin-bottom: var(--s3); flex-wrap:wrap; }
 .switch-row:last-child { margin-bottom: 0; }
 .switch-row .sw-label { font-size: var(--fs-callout); font-weight: 500; }
 .switch-row .sw-sub { font-size: var(--fs-caption); color: var(--text-4); margin-top: 2px; }
@@ -1804,7 +1804,6 @@ details.help.danger > summary { color: var(--red); }
             window.renderBrowserRecoveryTools = async function (containerId) {
                 var box = byId(containerId);
                 if (!box) return;
-                if (typeof window.skeletonRows === 'function') box.innerHTML = window.skeletonRows(3);
                 var swText = 'Checking…', cacheText = 'Checking…', lsCount = 0;
                 try { lsCount = localStorage.length; } catch (e) { lsCount = 0; }
                 if ('serviceWorker' in navigator) {
@@ -1819,8 +1818,6 @@ details.help.danger > summary { color: var(--red); }
                         cacheText = keys.length ? (keys.length + ' cache(s): ' + keys.join(', ')) : 'Empty (0 caches)';
                     } catch (e) { cacheText = 'Unavailable'; }
                 } else cacheText = 'Not supported';
-
-                box.innerHTML = skeletonRows(3);
                     '<div class="recovery-tool-row"><div><div style="font-weight:600;font-size:14px;">Service Worker</div><div class="tiny muted">' + rEsc(swText) + '</div></div>' +
                         '<div class="row" style="gap:6px;"><button type="button" class="btn btn-gray btn-sm" onclick="recUpdateSw(\\'' + containerId + '\\')">Update SW</button><button type="button" class="btn btn-danger btn-sm" onclick="recUnregisterSw(\\'' + containerId + '\\')">Unregister SW</button></div></div>' +
                     '<div class="recovery-tool-row"><div><div style="font-weight:600;font-size:14px;">Browser Cache Storage</div><div class="tiny muted">' + rEsc(cacheText) + '</div></div>' +
