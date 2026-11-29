@@ -1818,6 +1818,7 @@ details.help.danger > summary { color: var(--red); }
                         cacheText = keys.length ? (keys.length + ' cache(s): ' + keys.join(', ')) : 'Empty (0 caches)';
                     } catch (e) { cacheText = 'Unavailable'; }
                 } else cacheText = 'Not supported';
+                box.innerHTML =
                     '<div class="recovery-tool-row"><div><div style="font-weight:600;font-size:14px;">Service Worker</div><div class="tiny muted">' + rEsc(swText) + '</div></div>' +
                         '<div class="row" style="gap:6px;"><button type="button" class="btn btn-gray btn-sm" onclick="recUpdateSw(\\'' + containerId + '\\')">Update SW</button><button type="button" class="btn btn-danger btn-sm" onclick="recUnregisterSw(\\'' + containerId + '\\')">Unregister SW</button></div></div>' +
                     '<div class="recovery-tool-row"><div><div style="font-weight:600;font-size:14px;">Browser Cache Storage</div><div class="tiny muted">' + rEsc(cacheText) + '</div></div>' +
