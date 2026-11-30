@@ -1,102 +1,214 @@
 @@@@ SEARCH
-- Check the [README](README.md) first
-
-Not every idea will fit the project's scope, but I'll explain my reasoning when declining.
-
----
-
-## Development
-
-Three core files, no build step:
-
-| File | Purpose |
-|---|---|
-| `worker.js` | Bot engine, dashboard, REST API, AI, MCP server, `/chat` UI |
-| `installer.html` | Install / update / delete wizard |
-| `proxy.js` | CORS proxy + optional OAuth relay |
-
-### Testing locally
-
-1. Create a Cloudflare Worker and a D1 database, bind the database as `DB`
-2. Deploy `worker.js`, open the worker URL, and complete the setup wizard
-3. For the installer, open `installer.html` in a browser; for the proxy, deploy `proxy.js` to a Worker
-
-When testing changes, verify the core flows:
-
-- Setup wizard, login, and dashboard navigation (desktop & mobile, light & dark)
-- Commands, keyboards, Force Join, Media Library, and Broadcast/DM sending
-- Group moderation, Flood Protection, Channels, and Mini-Games
-- AI Assistant, `/chat`, and the `/mcp` JSON-RPC endpoint
-- Settings, Permissions/Accounts, Retention, Backup/Restore, and Schema auto-heal
-- Installer deploy, Cron Trigger setup, and in-dashboard updates
-
----
-
-## Code style
-
-- Plain JavaScript (ES2020+), no build step, no runtime dependencies in `worker.js`
-- Never bypass CSRF checks, webhook secret validation, or password hashing
-- Keep schema migrations non-destructive (`Settings → Schema health → Run auto-heal` must stay in sync)
-- Never leak stack traces or secrets to clients
-
----
-
-## Commit messages
-
-```
-<area>: <short summary>
-```
-
-Examples: `ai: fix streaming throttle`, `installer: add cron setup step`, `docs: simplify contributing guide`.
-
+.tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--hairline); margin-bottom: var(--s4); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
+.tabbar::-webkit-scrollbar { display: none; }
+.tabbar button { border: none; background: none; color: var(--text-3); font-size: var(--fs-subhead); font-weight: 600; padding: 10px 16px; cursor: pointer; position: relative; white-space: nowrap; flex-shrink: 0; }
+.tabbar button.active { color: var(--text); }
+.tabbar button.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
 @@@@ SPLIT
-- Check the [README](README.md) first
+.tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--hairline); margin-bottom: var(--s4); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+.tabbar::-webkit-scrollbar { display: none; }
+@media (hover: hover) and (pointer: fine) {
+    .tabbar { scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
+    .tabbar::-webkit-scrollbar { display: block; height: 4px; }
+    .tabbar::-webkit-scrollbar-track { background: transparent; }
+    .tabbar::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 4px; }
+    .tabbar:hover::-webkit-scrollbar-thumb { background: var(--fill-3); }
+}
+.tabbar.dragging { scroll-behavior: auto; cursor: grabbing; user-select: none; }
+.tabbar button { border: none; background: none; color: var(--text-3); font-size: var(--fs-subhead); font-weight: 600; padding: 10px 16px; cursor: pointer; position: relative; white-space: nowrap; flex-shrink: 0; }
+.tabbar button.active { color: var(--text); }
+.tabbar button.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
+.tabbar-arrow {
+    position: sticky; top: 0; bottom: 0; z-index: 3; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; min-height: 38px; cursor: pointer;
+    color: var(--text-2); background: var(--bg); font-size: 11px;
+    transition: color 0.15s, background 0.15s; user-select: none;
+}
+.tabbar-arrow:hover { color: var(--accent); background: var(--surface-2); }
+.tabbar-arrow-l { left: 0; border-right: 1px solid var(--hairline); box-shadow: 6px 0 12px -4px rgba(0,0,0,0.14); }
+.tabbar-arrow-r { right: 0; margin-left: auto; border-left: 1px solid var(--hairline); box-shadow: -6px 0 12px -4px rgba(0,0,0,0.14); }
+.card .tabbar-arrow { background: var(--surface); }
+.sheet .tabbar-arrow { background: var(--bg-elev); }
+@media (hover: none) and (pointer: coarse) { .tabbar-arrow { display: none !important; } }
+@@@@ END
 
-Not every idea will fit the project's scope, but I'll explain my reasoning when declining.
+@@@@ SEARCH
+    if (page === 'permissions') loadPermissions();
+    if (page === 'update') loadUpdateTab();
+    if (page === 'mcp') ensureModule('mcp').then(function () { window.loadMcp(true); });
+}
+@@@@ SPLIT
+    if (page === 'permissions') loadPermissions();
+    if (page === 'update') loadUpdateTab();
+    if (page === 'mcp') ensureModule('mcp').then(function () { window.loadMcp(true); });
+    if (typeof refreshAllTabbars === 'function') requestAnimationFrame(refreshAllTabbars);
+}
+@@@@ END
 
----
+@@@@ SEARCH
+function switchSubTab(pageId, tabBarId, panePrefix, tab) {
+    var page = $(pageId), bar = $(tabBarId);
+    if (!page || !bar) return;
+    bar.querySelectorAll('button').forEach(function (b) {
+        var val = b.dataset.gmtab || b.dataset.chmtab || b.dataset.mcptab || b.dataset.permtab || b.dataset.bitab || b.dataset.tab;
+        b.classList.toggle('active', val === tab);
+    });
+    page.querySelectorAll(':scope > .sub-tabpane').forEach(function (p) {
+        p.classList.toggle('active', p.id === (panePrefix + tab));
+    });
+}
+@@@@ SPLIT
+function switchSubTab(pageId, tabBarId, panePrefix, tab) {
+    var page = $(pageId), bar = $(tabBarId);
+    if (!page || !bar) return;
+    bar.querySelectorAll('button').forEach(function (b) {
+        var val = b.dataset.gmtab || b.dataset.chmtab || b.dataset.mcptab || b.dataset.permtab || b.dataset.bitab || b.dataset.tab;
+        b.classList.toggle('active', val === tab);
+    });
+    page.querySelectorAll(':scope > .sub-tabpane').forEach(function (p) {
+        p.classList.toggle('active', p.id === (panePrefix + tab));
+    });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows(bar); });
+}
 
-## Development
+var __tabbarsList = [];
+function updateTabbarArrows(bar) {
+    if (!bar) return;
+    var leftEl = bar.querySelector('.tabbar-arrow-l');
+    var rightEl = bar.querySelector('.tabbar-arrow-r');
+    if (!leftEl || !rightEl) return;
+    var overflow = (bar.scrollWidth - bar.clientWidth) > 4;
+    if (!overflow) {
+        leftEl.classList.add('hidden');
+        rightEl.classList.add('hidden');
+        return;
+    }
+    leftEl.classList.toggle('hidden', bar.scrollLeft <= 4);
+    rightEl.classList.toggle('hidden', (bar.scrollLeft + bar.clientWidth) >= (bar.scrollWidth - 4));
+}
+function refreshAllTabbars() {
+    __tabbarsList.forEach(updateTabbarArrows);
+}
+(function initTabbarScrollControls() {
+    document.querySelectorAll('.tabbar').forEach(function (bar) {
+        if (bar.dataset.tbEnhanced) return;
+        bar.dataset.tbEnhanced = '1';
+        var leftEl = document.createElement('span');
+        leftEl.className = 'tabbar-arrow tabbar-arrow-l hidden';
+        leftEl.setAttribute('role', 'button');
+        leftEl.setAttribute('tabindex', '0');
+        leftEl.setAttribute('aria-label', 'Scroll tabs left');
+        leftEl.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
+        var rightEl = document.createElement('span');
+        rightEl.className = 'tabbar-arrow tabbar-arrow-r hidden';
+        rightEl.setAttribute('role', 'button');
+        rightEl.setAttribute('tabindex', '0');
+        rightEl.setAttribute('aria-label', 'Scroll tabs right');
+        rightEl.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+        bar.insertBefore(leftEl, bar.firstChild);
+        bar.appendChild(rightEl);
+        __tabbarsList.push(bar);
 
-Three core files, no build step:
+        leftEl.addEventListener('click', function (e) { e.stopPropagation(); bar.scrollBy({ left: -180, behavior: 'smooth' }); });
+        rightEl.addEventListener('click', function (e) { e.stopPropagation(); bar.scrollBy({ left: 180, behavior: 'smooth' }); });
+        bar.addEventListener('scroll', function () { updateTabbarArrows(bar); }, { passive: true });
 
-| File | Purpose |
-|---|---|
-| `worker.js` | Bot engine, dashboard, REST API, AI, MCP server, `/chat` UI |
-| `installer.html` | Install / update / delete wizard |
-| `proxy.js` | CORS proxy + optional OAuth relay |
+        bar.addEventListener('wheel', function (e) {
+            if ((bar.scrollWidth - bar.clientWidth) <= 4) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
+                e.preventDefault();
+                bar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
 
-### Testing locally
+        var dragDown = false, startX = 0, startScroll = 0, dragged = false;
+        bar.addEventListener('mousedown', function (e) {
+            if (e.button !== 0 || e.target.closest('.tabbar-arrow')) return;
+            if ((bar.scrollWidth - bar.clientWidth) <= 4) return;
+            dragDown = true; dragged = false;
+            startX = e.clientX; startScroll = bar.scrollLeft;
+        });
+        window.addEventListener('mousemove', function (e) {
+            if (!dragDown) return;
+            var dx = e.clientX - startX;
+            if (Math.abs(dx) > 5) {
+                dragged = true;
+                bar.classList.add('dragging');
+                bar.scrollLeft = startScroll - dx;
+            }
+        });
+        window.addEventListener('mouseup', function () {
+            if (!dragDown) return;
+            dragDown = false;
+            bar.classList.remove('dragging');
+            if (dragged) setTimeout(function () { dragged = false; }, 0);
+        });
+        bar.addEventListener('click', function (e) {
+            if (dragged) { e.preventDefault(); e.stopPropagation(); return; }
+            var btn = e.target.closest('button');
+            if (btn && bar.contains(btn)) {
+                setTimeout(function () {
+                    try { btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (err) {}
+                    updateTabbarArrows(bar);
+                }, 20);
+            }
+        }, true);
+    });
+    window.addEventListener('resize', function () { requestAnimationFrame(refreshAllTabbars); });
+    if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(function () { refreshAllTabbars(); });
+        __tabbarsList.forEach(function (b) { ro.observe(b); });
+    }
+    requestAnimationFrame(refreshAllTabbars);
+})();
+@@@@ END
 
-1. Create a Cloudflare Worker and a D1 database, bind the database as `DB`
-2. Deploy `worker.js`, open the worker URL, and complete the setup wizard
-3. For the installer, open `installer.html` in a browser; for the proxy, deploy `proxy.js` to a Worker
+@@@@ SEARCH
+    if (pills) {
+        pills.innerHTML = keys.map(function (k) {
+            var active = k === currentWebAppPath ? ' active' : '';
+            var kEsc = esc(k).replace(/&#39;/g, "\\'");
+            return '<button type="button" class="wa-file-pill' + active + '" onclick="selectWebAppFile(\\'' + kEsc + '\\')"><i class="' + webAppFileIcon(k) + '"></i> ' + esc(k) + '</button>';
+        }).join('');
+    }
+@@@@ SPLIT
+    if (pills) {
+        pills.innerHTML = keys.map(function (k) {
+            var active = k === currentWebAppPath ? ' active' : '';
+            return '<button type="button" class="wa-file-pill' + active + '" data-path="' + esc(k) + '" onclick="selectWebAppFile(this.dataset.path)"><i class="' + webAppFileIcon(k) + '"></i> ' + esc(k) + '</button>';
+        }).join('');
+    }
+@@@@ END
 
-When testing changes, verify the core flows:
-
-- Setup wizard, login, and dashboard navigation (desktop & mobile, light & dark)
-- Commands, keyboards, Force Join, Media Library, and Broadcast/DM sending
-- Group moderation, Flood Protection, Channels, and Mini-Games
-- AI Assistant, `/chat`, and the `/mcp` JSON-RPC endpoint
-- Settings, Permissions/Accounts, Retention, Backup/Restore, and Schema auto-heal
-- Installer deploy, Cron Trigger setup, and in-dashboard updates
-
----
-
-## Code style
-
-- Plain JavaScript (ES2020+), no build step, no runtime dependencies in `worker.js`
-- Never bypass CSRF checks, webhook secret validation, or password hashing
-- Keep schema migrations non-destructive (`Settings → Schema health → Run auto-heal` must stay in sync)
-- Never leak stack traces or secrets to clients
-
----
-
-## Commit messages
-
-```
-<area>: <short summary>
-```
-
-Examples: `ai: fix streaming throttle`, `installer: add cron setup step`, `docs: simplify contributing guide`.
+@@@@ SEARCH
+function refreshWebAppPreview() {
+    var fr = $('wa-preview-frame');
+    if (!fr) return;
+    var targetHtml = currentWebAppPath.endsWith('.html') ? webappFiles[currentWebAppPath] : (webappFiles['index.html'] || '');
+    var inlined = String(targetHtml || '')
+        .replace(/<link[^>]+href=["']\/app\/([^"']+)["'][^>]*>/gi, function (m, p) {
+            return webappFiles[p] !== undefined ? ('<style>' + webappFiles[p] + '</style>') : m;
+        })
+        .replace(/<script[^>]+src=["']\/app\/([^"']+)["'][^>]*><\/script>/gi, function (m, p) {
+            return webappFiles[p] !== undefined ? ('<script>' + webappFiles[p] + '<\\/script>') : m;
+        });
+    fr.srcdoc = inlined;
+}
+@@@@ SPLIT
+function refreshWebAppPreview() {
+    var fr = $('wa-preview-frame');
+    if (!fr) return;
+    var targetHtml = currentWebAppPath.endsWith('.html') ? webappFiles[currentWebAppPath] : (webappFiles['index.html'] || '');
+    var linkRe = new RegExp('<link[^>]+href=[\\x22\\x27]/app/([^\\x22\\x27]+)[\\x22\\x27][^>]*>', 'gi');
+    var scriptRe = new RegExp('<script[^>]+src=[\\x22\\x27]/app/([^\\x22\\x27]+)[\\x22\\x27][^>]*><' + '/script>', 'gi');
+    var inlined = String(targetHtml || '')
+        .replace(linkRe, function (m, p) {
+            return webappFiles[p] !== undefined ? ('<style>' + webappFiles[p] + '</style>') : m;
+        })
+        .replace(scriptRe, function (m, p) {
+            return webappFiles[p] !== undefined ? ('<script>' + webappFiles[p] + '<' + '/script>') : m;
+        });
+    fr.srcdoc = inlined;
+}
 @@@@ END

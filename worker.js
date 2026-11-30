@@ -1,15 +1,15 @@
 // @ts-nocheck
 
-// NYXX — v5.7.0
+// NYXX — v5.8.0
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '5.7.0';
+const VERSION = '5.8.0';
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx support KB. Version 5.7.0
+const NYXX_SUPPORT_KB = `Nyxx support KB. Version 5.8.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, say so and point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -55,7 +55,7 @@ COMMANDS
 FORCE JOIN, PROXIES & MINI-GAMES
 - Force Join (People → Force Join): bot must be member/admin; global or per-command; Join + Check buttons.
 - Proxies (Content → Proxies): MTProto/SOCKS5 store, bulk paste & auto-test, delete offline, publish commands.
-- Mini-Games (Content → Mini-Games): 4 web games (Neon Snake, 2048, Brick Breaker, Sky Dash) via /games, /play, GAME:<id> callback, or /games?game=... . Per-chat leaderboards, personal-best chat announcements (Short message / Silent / Off, cooldown-limited), per-game enable/permission/ACL. Scores kept forever by default; optional auto-delete in Retention.
+- Mini-Games (Content → Mini-Games): 7 web games (Neon Snake, Corsairs, Brick Breaker, Sky Dash, Neon Blocks, Minesweeper, Cyber Runner) via /games, /play, GAME:<id> callback, or /games?game=... . Per-chat leaderboards, personal-best chat announcements (Short message / Silent notice / Auto-delete 15s / Off, cooldown-limited), per-game Edit modal (inline query, permission, chat gates). Scores kept forever by default; optional auto-delete in Retention.
 
 MENU & FEATURED
 - Menu: lowercase, no slash; "start" is locked (multiple clicks to delete); Publish to Telegram.
@@ -79,7 +79,7 @@ AI & MCP
 
 SETTINGS, ACCOUNTS, RETENTION, BACKUP & UPDATE
 - Settings: System language (en/fa, bot/system msgs only), Nav style/structure, Bot token, Webhook test/health/diagnostics, Global Flood Protection, Account login (username + password; changing username alone needs no password; owner-only rename; ADMIN_USER/ADMIN_PASS override on manual wrangler), Accounts manager (owner creates sub-admins restricted to specific tabs), Schema health/auto-heal, Browser & Recovery (SW reset, clear caches/storage, connectivity test; also on login/connecting screens), Factory reset.
-- Bot Profile: Name, Description, Short description, Menu Button (Default/Commands/Web App), Default Admin Rights (Groups & Channels), avatar & capabilities.
+- Bot Profile & Web App Host: Name, Description, Short description, Menu Button (Default/Commands/Web App), Default Admin Rights (Groups & Channels), avatar & capabilities; System → Web App Host manages multi-page Mini App files at /app/*.
 - Retention (System → Retention): off until enabled; needs Cron Trigger or Run now. Every option is optional (0 = keep forever / skip): sessions, bot sessions, login attempts, rate limits, logs (synced with Activity Log), AI memory, DM history (synced with Memory), broadcast history, mini-game scores, inactive users.
 - Update: OAuth or API token, preserves D1/bindings/config, rotates webhook secret, 15s edge propagation reload lock.
 
@@ -427,7 +427,7 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .switch.on { background: var(--green); }
 .switch.on::after { transform: translateX(20px); }
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s4); background: var(--surface); border-radius: var(--r-md); border: 1px solid var(--hairline); margin-bottom: var(--s3); flex-wrap:wrap; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s4); background: var(--surface); border-radius: var(--r-md); border: 1px solid var(--hairline); margin-bottom: var(--s3); }
 .switch-row:last-child { margin-bottom: 0; }
 .switch-row .sw-label { font-size: var(--fs-callout); font-weight: 500; }
 .switch-row .sw-sub { font-size: var(--fs-caption); color: var(--text-4); margin-top: 2px; }
@@ -541,11 +541,32 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .chat-compose { display: flex; gap: var(--s2); align-items: flex-end; margin-top: var(--s3); }
 .chat-compose .textarea { min-height: 44px; max-height: 160px; resize: none; border-radius: var(--r-md); }
 
-.tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--hairline); margin-bottom: var(--s4); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
+.tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--hairline); margin-bottom: var(--s4); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
 .tabbar::-webkit-scrollbar { display: none; }
+@media (hover: hover) and (pointer: fine) {
+    .tabbar { scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
+    .tabbar::-webkit-scrollbar { display: block; height: 4px; }
+    .tabbar::-webkit-scrollbar-track { background: transparent; }
+    .tabbar::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 4px; }
+    .tabbar:hover::-webkit-scrollbar-thumb { background: var(--fill-3); }
+}
+.tabbar.dragging { scroll-behavior: auto; cursor: grabbing; user-select: none; }
 .tabbar button { border: none; background: none; color: var(--text-3); font-size: var(--fs-subhead); font-weight: 600; padding: 10px 16px; cursor: pointer; position: relative; white-space: nowrap; flex-shrink: 0; }
 .tabbar button.active { color: var(--text); }
-.tabbar button.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
+.tabbar button.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0px; height: 2px; background: var(--accent); border-radius: 2px; }
+.tabbar-arrow {
+    position: sticky; top: 0; bottom: 0; z-index: 3; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; min-height: 38px; cursor: pointer;
+    color: var(--text-2); background: var(--bg); font-size: 11px;
+    transition: color 0.15s, background 0.15s; user-select: none;
+}
+.tabbar-arrow:hover { color: var(--accent); background: var(--surface-2); }
+.tabbar-arrow-l { left: 0; border-right: 1px solid var(--hairline); box-shadow: 6px 0 12px -4px rgba(0,0,0,0.14); }
+.tabbar-arrow-r { right: 0; margin-left: auto; border-left: 1px solid var(--hairline); box-shadow: -6px 0 12px -4px rgba(0,0,0,0.14); }
+.card .tabbar-arrow { background: var(--surface); }
+.sheet .tabbar-arrow { background: var(--bg-elev); }
+@media (hover: none) and (pointer: coarse) { .tabbar-arrow { display: none !important; } }
 .tabpane { display: none; }
 .tabpane.active { display: block; }
 
@@ -1476,7 +1497,7 @@ details.help.danger > summary { color: var(--red); }
 .cmd-ac-note { padding: 6px 10px; font-size: 11px; color: var(--text-4); border-top: 1px solid var(--hairline); }
 
 /* ===== v5.0.0: Sub-tabbars, Compact Command Rows, Audience Builder, Update Lock & Recovery ===== */
-.sub-tabbar { position: sticky; top: 62px; z-index: 25; background: var(--bg); padding-top: 0; margin-top: 0; margin-bottom: var(--s4); border-bottom: 1px solid var(--hairline); }
+.sub-tabbar { position: sticky; top: 60px; z-index: 25; background: var(--bg); padding-top: 0; margin-top: 0; margin-bottom: var(--s4); border-bottom: 1px solid var(--hairline); }
 .page-head:has(+ .sub-tabbar) { margin-bottom: var(--s2); }
 .card:has(+ .sub-tabbar) { margin-bottom: var(--s3); }
 .card > .tabbar:first-child { margin-top: calc(-1 * var(--s3)); }
@@ -1550,6 +1571,35 @@ details.help.danger > summary { color: var(--red); }
     .app.nav-struct-topbar .sidebar .nav-foot { gap: 6px; align-items: center; }
     .app.nav-struct-topbar .topbar-mobile-only { display: none !important; }
 }
+.global-net-loader {
+    position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 950;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--glass); backdrop-filter: saturate(180%) blur(16px); -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border: 1px solid var(--hairline); box-shadow: var(--shadow-md);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.75); pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.global-net-loader.active { opacity: 1; transform: scale(1); }
+.global-net-loader .gnl-ring {
+    width: 27px; height: 27px; border-radius: 50%;
+    border: 2.5px solid var(--fill-2); border-top-color: var(--accent);
+    animation: spin 0.65s linear infinite;
+}
+.wa-file-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.wa-file-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+    border-radius: var(--r-pill); border: 1px solid var(--hairline);
+    background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: var(--mono); transition: all 0.14s ease;
+}
+.wa-file-pill:hover { border-color: var(--accent); color: var(--text); }
+.wa-file-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.wa-preview-frame {
+    width: 100%; height: 420px; border: 1px solid var(--hairline); border-radius: var(--r-md);
+    background: #fff; display: block; margin: 0 auto; transition: max-width 0.2s ease;
+}
+.wa-preview-frame.mobile { max-width: 375px; border-radius: 22px; border: 4px solid var(--surface-3); }
 </style>
 </head>
 <body>
@@ -1617,6 +1667,7 @@ details.help.danger > summary { color: var(--red); }
             <div class="nav-items">
                 <button class="nav-item" data-page="settings" data-label="settings config token webhook password media storage" onclick="go('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
                 <button class="nav-item" data-page="botinfo" data-label="bot profile info name description" onclick="go('botinfo')"><i class="fa-solid fa-circle-info"></i><span>Bot Profile</span></button>
+                <button class="nav-item" data-page="webapp" data-label="webapp mini app host html css js portal /app" onclick="go('webapp')"><i class="fa-solid fa-window-restore"></i><span>Web App Host</span></button>
                 <button class="nav-item" data-page="permissions" data-label="permissions access admin moderator roles" onclick="go('permissions')"><i class="fa-solid fa-shield-halved"></i><span>Permissions</span></button>
                 <button class="nav-item" data-page="update" data-label="update deploy version upgrade" onclick="go('update')"><i class="fa-solid fa-cloud-arrow-up"></i><span>Update</span></button>
                 <button class="nav-item" data-page="backup" data-label="backup restore export import" onclick="go('backup')"><i class="fa-solid fa-box-archive"></i><span>Backup</span></button>
@@ -2042,10 +2093,10 @@ details.help.danger > summary { color: var(--red); }
                         <div style="flex:1"></div>
                         <button class="btn btn-gray btn-sm" onclick="loadMenu(true)" aria-label="Refresh menu"><i class="fa-solid fa-rotate"></i></button>
                     </div>
-                    <div class="hint-banner">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <div>These appear in the blue menu button (the "☰" that shows next to the message box in a chat). Use <b>lowercase</b>, no slash. <code>start</code> is fixed and always shown.</div>
-                    </div>
+                    <details class="help">
+                        <summary><i class="fa-solid fa-circle-info"></i> How menu commands &amp; default /start work</summary>
+                        <div>These appear in the blue menu button (the "☰" next to the message box). Use <b>lowercase</b>, no slash. <code>start</code> is protected by a multi-click guard — deleting <code>start</code> and publishing also disables the default Nyxx welcome text (unless you create a custom <code>/start</code> command in Commands).</div>
+                    </details>
                     <div id="menu-rows" class="grid" style="margin-bottom:16px;"></div>
                     <div class="row">
                         <button class="btn btn-gray btn-sm" onclick="addMenuRow()"><i class="fa-solid fa-plus"></i> Add entry</button>
@@ -2109,6 +2160,26 @@ details.help.danger > summary { color: var(--red); }
                     <div><span class="badge green" style="margin-right:4px;"><i class="fa-solid fa-circle" style="font-size:8px;"></i></span> <b>Green</b> users started the bot — you can DM them. <span class="badge orange" style="margin-left:8px;margin-right:4px;"><i class="fa-solid fa-circle" style="font-size:8px;"></i></span> <b>Yellow</b> users are <b>not reachable</b> — they never started the bot, or they blocked it. Safe to delete in bulk; admins and moderators are preserved.</div>
                 </details>
                 <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-shield-halved"></i> Private DM Access Policy</div></div>
+                    <details class="help">
+                        <summary><i class="fa-solid fa-circle-info"></i> Control who can message or start this bot in private DMs</summary>
+                        <div>
+                            • <b>Open:</b> anyone can start and use the bot in private DMs.<br>
+                            • <b>Require Approval:</b> new non-admin users who DM the bot wait for your approval — admins receive a DM with <b>Approve</b> / <b>Block</b> buttons, or you can approve them under <b>Pending approval</b> below.<br>
+                            • <b>Admins Only:</b> only Nyxx bot admins and moderators can interact with the bot in private DMs.<br><br>
+                            <b>Note:</b> Make sure a Nyxx admin is set in the list below before enabling restricted modes.
+                        </div>
+                    </details>
+                    <div class="field" style="margin-bottom:0;">
+                        <label class="field-label">Who can start &amp; message this bot privately?</label>
+                        <div class="segmented segmented_mobile" id="dm-access-policy">
+                            <button type="button" data-v="open" onclick="saveDmAccessPolicy('open')">Open (Anyone)</button>
+                            <button type="button" data-v="approval" onclick="saveDmAccessPolicy('approval')">Require Approval</button>
+                            <button type="button" data-v="owner_only" onclick="saveDmAccessPolicy('owner_only')">Admins Only</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
                     <div class="card-head"><div class="card-title"><i class="fa-solid fa-user-plus"></i> Add a user</div></div>
                     <div class="input-with-btn">
                         <input class="input mono" id="usr-connect-input" placeholder="Numeric Telegram user ID (e.g. 123456789)">
@@ -2119,6 +2190,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="toolbar"><div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="user-search" placeholder="Search by name or username" oninput="debouncedUsers()"></div></div>
                 <div class="chips" id="user-filters">
                     <button class="chip active" data-filter="all" onclick="setUserFilter('all')">All</button>
+                    <button class="chip" data-filter="pending" onclick="setUserFilter('pending')">Pending approval</button>
                     <button class="chip" data-filter="private" onclick="setUserFilter('private')">Started bot</button>
                     <button class="chip" data-filter="group" onclick="setUserFilter('group')">Not reachable</button>
                     <button class="chip" data-filter="admin" onclick="setUserFilter('admin')">Admins</button>
@@ -2192,14 +2264,15 @@ details.help.danger > summary { color: var(--red); }
                 </div>
                 <div class="card">
                     <div class="card-head"><div class="card-title"><i class="fa-solid fa-shield-halved"></i> Group Access Policy</div></div>
-                    <div class="hint-banner">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <div>Control who is allowed to add your bot to Telegram groups:<br>
-                        • <b>Open:</b> anyone can add the bot and it starts working right away.<br>
-                        • <b>Require Approval:</b> when someone adds the bot, it stays quiet and sends you a DM with <b>Approve</b> / <b>Leave</b> buttons (or approve it in the <b>Pending approval</b> tab below).<br>
-                        • <b>Admins Only:</b> if anyone other than a Nyxx bot admin adds the bot, it posts a short notice and leaves the group immediately.<br><br>
-                        <b>Note:</b> A Nyxx admin must be set in the <b>Users</b> tab (promote your Telegram user to Admin) so approval requests and admin checks work properly.</div>
-                    </div>
+                    <details class="help">
+                        <summary><i class="fa-solid fa-circle-info"></i> Control who is allowed to add your bot to Telegram groups</summary>
+                        <div>
+                            • <b>Open:</b> anyone can add the bot and it starts working right away.<br>
+                            • <b>Require Approval:</b> when someone adds the bot, it stays quiet and sends you a DM with <b>Approve</b> / <b>Leave</b> buttons (or approve it in the <b>Pending approval</b> tab below).<br>
+                            • <b>Admins Only:</b> if anyone other than a Nyxx bot admin adds the bot, it posts a short notice and leaves the group immediately.<br><br>
+                            <b>Note:</b> A Nyxx admin must be set in the <b>Users</b> tab (promote your Telegram user to Admin) so approval requests and admin checks work properly.
+                        </div>
+                    </details>
                     <div class="field" style="margin-bottom:0;">
                         <label class="field-label">Who can add this bot to groups?</label>
                         <div class="segmented segmented_mobile" id="grp-access-policy">
@@ -2693,10 +2766,10 @@ details.help.danger > summary { color: var(--red); }
                 <div class="sub-tabpane" id="gm-pane-locks">
                 <div class="card">
                     <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-photo-film"></i> Media &amp; Content Locks</div></div>
-                    <div class="hint-banner">
-                        <i class="fa-solid fa-circle-info"></i>
+                    <details class="help">
+                        <summary><i class="fa-solid fa-circle-info"></i> How Media &amp; Content Locks work</summary>
                         <div>Turn ON any lock below to block that type of message for regular members. Admins, Mods (if selected), and <b>Special users</b> (<code>/special</code>) are always exempt. Remember: the bot needs <b>Delete messages</b> permission in Telegram for locks to work!</div>
-                    </div>
+                    </details>
                     <div class="grid grid-2" style="margin-bottom:12px;">
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label tiny">Who is exempt from locks?</label>
@@ -2757,11 +2830,10 @@ details.help.danger > summary { color: var(--red); }
                 <div class="sub-tabpane" id="gm-pane-mod-extra" data-gm-merge="moderation">
                 <div class="card">
                     <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-terminal"></i> Moderation Commands &amp; Aliases</div></div>
-                    <div class="hint-banner">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <div>Moderators and Admins can run moderation actions in chat using <b>/slash commands</b>, or directly with plain <b>English</b> or <b>Persian</b> words (without a slash).<br>
-                        Word aliases only trigger for moderators when replying to a user or including an ID / <code>@username</code> (or a valid lock name for lock/unlock), so normal chat is never interrupted.</div>
-                    </div>
+                    <details class="help">
+                        <summary><i class="fa-solid fa-circle-info"></i> How word aliases &amp; /slash commands work</summary>
+                        <div>Moderators and Admins can run moderation actions in chat using <b>/slash commands</b>, or directly with plain <b>English</b> or <b>Persian</b> words (without a slash). Word aliases only trigger for moderators when replying to a user or including an ID / <code>@username</code> (or a valid lock name for lock/unlock), so normal chat is never interrupted.</div>
+                    </details>
                     <div class="switch-row" style="flex-wrap: wrap;">
                         <div><div class="sw-label">English word aliases (no slash)</div><div class="sw-sub">Lets moderators type <code>ban</code>, <code>unban</code>, <code>mute 10</code>, <code>unmute</code>, <code>warn</code>, <code>unwarn</code>, <code>kick</code>, <code>lock links</code>, <code>unlock links</code>, <code>locks</code>, <code>special</code>, <code>purge 20</code>.</div></div>
                         <div class="row" style="gap:8px;flex-shrink:0;">
@@ -2872,12 +2944,12 @@ details.help.danger > summary { color: var(--red); }
                     </div>
 
                     <div class="section-title">New-Member Probation &amp; Join Gates</div>
-                    <div class="hint-banner" style="margin-bottom:10px;">
-                        <i class="fa-solid fa-user-clock"></i>
+                    <details class="help" style="margin-bottom:10px;">
+                        <summary><i class="fa-solid fa-user-clock"></i> How Probation, Forced Join &amp; Forced Add work</summary>
                         <div><b>Probation</b> limits brand-new members right after they join so spam accounts cannot drop links immediately.<br>
                         <b>Forced Join</b> requires members to join your channels (from the <b>Force Join</b> tab) before chatting here.<br>
                         <b>Forced Add</b> requires each member to invite N friends to the group before they can post. Moderators &amp; Special users always bypass these.</div>
-                    </div>
+                    </details>
                     <div class="grid grid-3" style="margin-bottom:12px;">
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label tiny">Probation (minutes, 0 = off)</label>
@@ -3001,6 +3073,26 @@ details.help.danger > summary { color: var(--red); }
                     <div class="page-actions"><button class="btn btn-gray btn-sm" onclick="loadChannels(true)"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
                 </div>
                 <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-shield-halved"></i> Channel Access Policy</div></div>
+                    <details class="help">
+                        <summary><i class="fa-solid fa-circle-info"></i> Control who is allowed to add your bot to Telegram channels</summary>
+                        <div>
+                            • <b>Open:</b> anyone can add the bot and channel features activate immediately.<br>
+                            • <b>Require Approval:</b> when added to a channel, the bot ignores channel posts &amp; automation until you tap <b>Approve</b> in your admin DM or under <b>Pending approval</b> below.<br>
+                            • <b>Admins Only:</b> if anyone other than a Nyxx bot admin adds the bot to a channel, it leaves immediately.<br><br>
+                            <b>Note:</b> Make sure a Nyxx admin is set in the <b>Users</b> tab so approval requests reach you.
+                        </div>
+                    </details>
+                    <div class="field" style="margin-bottom:0;">
+                        <label class="field-label">Who can add this bot to channels?</label>
+                        <div class="segmented segmented_mobile" id="ch-access-policy">
+                            <button type="button" data-v="open" onclick="saveChannelAccessPolicy('open')">Open (Anyone)</button>
+                            <button type="button" data-v="approval" onclick="saveChannelAccessPolicy('approval')">Require Approval</button>
+                            <button type="button" data-v="owner_only" onclick="saveChannelAccessPolicy('owner_only')">Admins Only</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
                     <div class="card-head"><div class="card-title"><i class="fa-solid fa-link"></i> Connect a channel</div></div>
                     <div class="input-with-btn">
                         <input class="input mono" id="ch-connect-input" placeholder="@mychannel or -1001234567890">
@@ -3010,6 +3102,7 @@ details.help.danger > summary { color: var(--red); }
                 </div>
                 <div class="chips" id="channel-filters">
                     <button class="chip active" data-chf="active" onclick="setChannelFilter('active')">Active</button>
+                    <button class="chip" data-chf="pending" onclick="setChannelFilter('pending')">Pending approval</button>
                     <button class="chip" data-chf="inactive" onclick="setChannelFilter('inactive')">Removed</button>
                     <button class="chip" data-chf="all" onclick="setChannelFilter('all')">All</button>
                 </div>
@@ -3030,6 +3123,8 @@ details.help.danger > summary { color: var(--red); }
                     <div class="row" style="gap:8px;flex-wrap:wrap;">
                         <button class="btn btn-gray btn-sm" onclick="syncChannel()"><i class="fa-solid fa-rotate"></i> Sync with Telegram</button>
                         <button class="btn btn-gray btn-sm" id="chm-set-storage-btn" onclick="setChannelAsMediaStorage()"><i class="fa-solid fa-database"></i> Use as Media Storage</button>
+                        <button class="btn btn-success btn-sm hidden" id="chm-approve-btn" onclick="approveChannel(manageChannel.id)"><i class="fa-solid fa-check"></i> Approve</button>
+                        <button class="btn btn-danger btn-sm hidden" id="chm-leave-btn" onclick="leaveChannel(manageChannel.id)"><i class="fa-solid fa-right-from-bracket"></i> Leave</button>
                         <div style="flex:1"></div>
                         <span class="badge" id="chm-status-badge">—</span>
                     </div>
@@ -3655,10 +3750,11 @@ details.help.danger > summary { color: var(--red); }
                             <label class="field-label">When a player beats their personal best</label>
                             <div class="segmented segmented_mobile" id="games-announce-mode">
                                 <button type="button" data-v="message" onclick="setSeg('games-announce-mode','message')">Short message</button>
-                                <button type="button" data-v="silent" onclick="setSeg('games-announce-mode','silent')">Silent / service</button>
+                                <button type="button" data-v="silent" onclick="setSeg('games-announce-mode','silent')">Silent notice</button>
+                                <button type="button" data-v="ephemeral" onclick="setSeg('games-announce-mode','ephemeral')">Auto-delete (15s)</button>
                                 <button type="button" data-v="off" onclick="setSeg('games-announce-mode','off')">Off</button>
                             </div>
-                            <span class="field-hint"><b>Silent / service</b> posts a compact silent notice without notification sound (ideal for 150+ user groups).</span>
+                            <span class="field-hint"><b>Silent notice</b> posts a compact quoted card with no sound. <b>Auto-delete (15s)</b> cleans up the notice automatically (Telegram Bot API only creates grey centered service lines for <code>@BotFather</code>-registered <code>/newgame</code> bots).</span>
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label">Per-chat announcement cooldown (seconds)</label>
@@ -4754,12 +4850,12 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-bars"></i> Default Chat Menu Button</div></div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-circle-info"></i>
-                        <div>Controls the button next to the message box in private chats with your bot. Choose <b>Open Mini App</b> to launch a Telegram Web App (such as your own hosted <code>/app</code> portal or a Mini-Game).</div>
+                        <div>Controls the button next to the message box in private chats with your bot. Choose <b>Open Mini App</b> to launch a Telegram Web App (manage your hosted <code>/app</code> site under <a href="#" onclick="go('webapp');return false;"><b>System → Web App Host</b></a>).</div>
                     </div>
                     <div class="grid grid-3">
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label tiny">Button behavior</label>
-                            <select class="input" id="bi-menu-type" onchange="show($('bi-menu-webapp-wrap'),this.value==='web_app');show($('bi-webapp-host-card'),this.value==='web_app')">
+                            <select class="input" id="bi-menu-type" onchange="show($('bi-menu-webapp-wrap'),this.value==='web_app')">
                                 <option value="commands">Commands menu (default)</option>
                                 <option value="default">Standard / Default</option>
                                 <option value="web_app">Open Mini App (Web App)</option>
@@ -4773,8 +4869,7 @@ details.help.danger > summary { color: var(--red); }
                             <div class="row" style="gap:8px;flex-wrap:wrap;">
                                 <select class="input" id="bi-webapp-preset" style="flex:1;min-width:190px;" onchange="applyWebAppPreset(this.value)">
                                     <option value="">✨ Quick-pick Web App source…</option>
-                                    <option value="template">🌟 Use Premade Nyxx Portal Template (/app)</option>
-                                    <option value="custom">📁 Use Custom Multi-Page Web App (/app)</option>
+                                    <option value="custom">📁 Use Hosted Web App (/app)</option>
                                     <option value="game:snake">🐍 Mini-Game: Neon Snake</option>
                                     <option value="game:corsairs">🏴‍☠️ Mini-Game: Corsairs</option>
                                     <option value="game:breaker">🧱 Mini-Game: Brick Breaker</option>
@@ -4783,37 +4878,12 @@ details.help.danger > summary { color: var(--red); }
                                     <option value="game:mines">💣 Mini-Game: Minesweeper</option>
                                     <option value="game:runner">⚡ Mini-Game: Cyber Runner</option>
                                 </select>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="go('webapp')"><i class="fa-solid fa-window-restore"></i> Open Web App Host</button>
                                 <a class="btn btn-gray btn-sm" href="/app" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Preview /app</a>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <div class="card hidden" id="bi-webapp-host-card">
-                    <div class="card-head">
-                        <div class="card-title c-green"><i class="fa-solid fa-folder-tree"></i> Built-in Multi-Page Web App Host (<code>/app/*</code>)</div>
-                        <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="loadPremadeWebAppTemplate()"><i class="fa-solid fa-wand-magic-sparkles"></i> Load Premade Template</button>
-                    </div>
-                    <div class="hint-banner">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <div>Host a multi-page Telegram Mini App directly from your Worker at <code>/app</code>! Use folder paths like <code>index.html</code>, <code>shop/index.html</code>, <code>styles.css</code>, or <code>app.js</code>.</div>
-                    </div>
-                    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                        <select class="input" id="wa-file-select" style="flex:1;min-width:180px;" onchange="selectWebAppFile(this.value)"></select>
-                        <input class="input mono" id="wa-new-path" placeholder="e.g. pages/about.html" style="flex:1;min-width:160px;">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="addWebAppFile()"><i class="fa-solid fa-plus"></i> Add file</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteWebAppFile()"><i class="fa-regular fa-trash-can"></i></button>
-                    </div>
-                    <div class="field" style="margin-bottom:10px;">
-                        <textarea class="textarea mono" id="wa-file-content" rows="10" placeholder="<!DOCTYPE html>…" oninput="updateCurrentWebAppFile(this.value)"></textarea>
-                    </div>
-                    <div class="row" style="gap:8px;">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="saveWebAppFiles()"><i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish /app</button>
-                        <span class="small muted" id="wa-status"></span>
-                    </div>
-                </div>
-
                 </div>
 
                 <div class="sub-tabpane" id="bi-pane-rights">
@@ -4853,6 +4923,101 @@ details.help.danger > summary { color: var(--red); }
                 <div id="bi-result" class="small" style="margin-bottom:10px;"></div>
                 <div class="sticky-actions">
                     <button class="btn btn-primary" onclick="publishBotInfo()"><i class="fa-solid fa-cloud-arrow-up"></i> Publish all changes</button>
+                </div>
+            </section>
+
+            <section class="page" id="page-webapp">
+                <div class="page-head">
+                    <div class="lead"><h1>Web App Host</h1><p>Build, preview, and publish a multi-page Telegram Mini App directly from your Worker at <code>/app</code>.</p></div>
+                    <div class="page-actions">
+                        <a class="btn btn-gray btn-sm" href="/app" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open /app</a>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyWebAppUrl()"><i class="fa-regular fa-copy"></i> Copy URL</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="wa-save-top" onclick="saveWebAppAll()"><i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish</button>
+                    </div>
+                </div>
+
+                <details class="help">
+                    <summary><i class="fa-solid fa-lightbulb"></i> Guide: Routing, Telegram Mini App SDK, and attaching to buttons</summary>
+                    <div>
+                        • <b>Multi-page &amp; folder routing:</b> <code>index.html</code> serves at <code>/app</code>; <code>about.html</code> serves at <code>/app/about.html</code>; folder paths like <code>pages/shop.html</code> or <code>assets/styles.css</code> work at <code>/app/pages/shop.html</code> and <code>/app/assets/styles.css</code>.<br>
+                        • <b>Telegram Mini App SDK:</b> Include <code>&lt;script src="https://telegram.org/js/telegram-web-app.js"&gt;&lt;/script&gt;</code> in your HTML <code>&lt;head&gt;</code> to access theme colors (<code>var(--tg-theme-bg-color)</code>), user info (<code>Telegram.WebApp.initDataUnsafe.user</code>), and <code>Telegram.WebApp.MainButton</code>.<br>
+                        • <b>Connect to your bot:</b> Use your <code>/app</code> URL as any inline button's URL, or set it as your bot's Menu Button in <a href="#" onclick="go('botinfo');return false;"><b>Bot Profile → Menu Button &amp; Mini App</b></a>.
+                    </div>
+                </details>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title c-purple"><i class="fa-solid fa-sliders"></i> Hosting &amp; Routing Settings</div>
+                        <div style="flex:1"></div>
+                        <span class="badge blue" id="wa-bundle-size">0 KB</span>
+                    </div>
+                    <div class="switch-row">
+                        <div><div class="sw-label">Enable /app Web App hosting</div><div class="sw-sub">Serves your hosted files at <code>/app/*</code>. Turn off to show a temporary maintenance page.</div></div>
+                        <button type="button" class="switch on" id="wa-enabled" onclick="toggleSwitch('wa-enabled')"></button>
+                    </div>
+                    <div class="switch-row" style="margin-bottom:12px;">
+                        <div><div class="sw-label">SPA fallback routing</div><div class="sw-sub">Serve <code>index.html</code> for unknown sub-paths without a file extension (for React/Vue/client routers).</div></div>
+                        <button type="button" class="switch" id="wa-spa" onclick="toggleSwitch('wa-spa')"></button>
+                    </div>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;">
+                        <select class="input" id="wa-template-pick" style="flex:1;min-width:210px;">
+                            <option value="">✨ Load a starter template (replaces current files)…</option>
+                            <option value="portal">🌟 Nyxx Portal (links &amp; Mini-Games)</option>
+                            <option value="tma">📱 Telegram Mini App Starter (SDK + Theme + MainButton)</option>
+                            <option value="store">🛍️ Digital Storefront / Link Hub</option>
+                        </select>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="applySelectedWebAppTemplate()"><i class="fa-solid fa-wand-magic-sparkles"></i> Apply template</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('wa-upload-input').click()"><i class="fa-solid fa-upload"></i> Upload file(s)</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportWebAppJson()"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('wa-import-json').click()"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+                        <input type="file" id="wa-upload-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.txt" class="hidden" onchange="uploadWebAppLocalFiles(this.files)">
+                        <input type="file" id="wa-import-json" accept=".json" class="hidden" onchange="importWebAppJson(event)">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title c-green"><i class="fa-solid fa-folder-tree"></i> Files &amp; Code Editor</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="toggleWebAppPreview()"><i class="fa-regular fa-eye"></i> <span id="wa-preview-btn-txt">Show Live Preview</span></button>
+                    </div>
+                    <div class="wa-file-pills" id="wa-file-pills"></div>
+                    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                        <input class="input mono" id="wa-new-path" placeholder="New path e.g. pages/about.html or styles.css" style="flex:1;min-width:190px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="addWebAppFile()"><i class="fa-solid fa-plus"></i> Add file</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="renameWebAppFile()"><i class="fa-regular fa-pen-to-square"></i> Rename</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="duplicateWebAppFile()"><i class="fa-regular fa-clone"></i> Duplicate</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteWebAppFile()"><i class="fa-regular fa-trash-can"></i> Delete</button>
+                    </div>
+                    <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                        <span class="tiny muted" style="font-weight:700;">Snippets:</span>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="insertWebAppSnippet('sdk')">+ Telegram SDK</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="insertWebAppSnippet('theme')">+ TG Theme CSS</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="insertWebAppSnippet('mainbtn')">+ MainButton JS</button>
+                        <div style="flex:1"></div>
+                        <span class="tiny mono muted" id="wa-file-meta">0 bytes</span>
+                    </div>
+                    <div class="field" style="margin-bottom:8px;">
+                        <textarea class="textarea mono" id="wa-file-content" rows="15" spellcheck="false" placeholder="<!DOCTYPE html>…" oninput="updateCurrentWebAppFile(this.value)"></textarea>
+                    </div>
+                    <div id="wa-status" class="small muted"></div>
+                </div>
+
+                <div class="card hidden" id="wa-preview-card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-mobile-screen"></i> Live Preview</div>
+                        <div style="flex:1"></div>
+                        <div class="segmented" id="wa-preview-size">
+                            <button type="button" class="active" data-v="mobile" onclick="setWebAppPreviewMode('mobile')">Mobile (375px)</button>
+                            <button type="button" data-v="desktop" onclick="setWebAppPreviewMode('desktop')">Desktop</button>
+                        </div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="refreshWebAppPreview()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                    <iframe id="wa-preview-frame" class="wa-preview-frame mobile" title="Web App Preview"></iframe>
+                </div>
+
+                <div class="sticky-actions">
+                    <button type="button" class="btn btn-primary" onclick="saveWebAppAll()"><i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish /app</button>
                 </div>
             </section>
 
@@ -6161,6 +6326,57 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
+<div class="modal hidden" id="game-edit-modal" role="dialog" aria-modal="true" aria-labelledby="ge-title">
+    <div class="modal-bg" onclick="closeGameEditModal()"></div>
+    <div class="sheet">
+        <div class="sheet-head">
+            <button type="button" class="btn btn-plain" onclick="closeGameEditModal()">Cancel</button>
+            <div class="sheet-title" id="ge-title">Edit Mini-Game</div>
+            <button type="button" class="btn btn-plain" id="ge-save-btn" onclick="saveGameEditModal()">Save</button>
+        </div>
+        <div class="sheet-body">
+            <div class="switch-row">
+                <div><div class="sw-label">Enable game</div><div class="sw-sub">Allow players to launch and play this game.</div></div>
+                <button type="button" class="switch on" id="ge-enabled" onclick="toggleSwitch('ge-enabled')"></button>
+            </div>
+            <div class="switch-row">
+                <div><div class="sw-label">Inline query (@bot)</div><div class="sw-sub">Show in @bot inline search (enable <code>/setinline</code> in <code>@BotFather</code>).</div></div>
+                <button type="button" class="switch" id="ge-inline" onclick="toggleSwitch('ge-inline')"></button>
+            </div>
+            <div class="field">
+                <label class="field-label">Who can play?</label>
+                <div class="segmented segmented_mobile" id="ge-access">
+                    <button type="button" data-v="everyone" onclick="setSeg('ge-access','everyone')">Everyone</button>
+                    <button type="button" data-v="specific" onclick="setSeg('ge-access','specific')">Specific users</button>
+                    <button type="button" data-v="moderator" onclick="setSeg('ge-access','moderator')">Mod+</button>
+                    <button type="button" data-v="admin" onclick="setSeg('ge-access','admin')">Admin only</button>
+                </div>
+            </div>
+            <div class="grid grid-2">
+                <div class="field">
+                    <label class="field-label tiny">Allowed user IDs</label>
+                    <textarea class="textarea mono" id="ge-allowed" rows="2" placeholder="123456, 789012"></textarea>
+                </div>
+                <div class="field">
+                    <label class="field-label tiny">Disallowed user IDs</label>
+                    <textarea class="textarea mono" id="ge-disallowed" rows="2" placeholder="555666"></textarea>
+                </div>
+            </div>
+            <div class="field">
+                <label class="field-label tiny">Allowed chat types <span class="muted">(optional)</span></label>
+                <div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:8px;" id="ge-chat-types">
+                    <label class="check"><input type="checkbox" value="private"> <span>Private DM</span></label>
+                    <label class="check"><input type="checkbox" value="group"> <span>Group</span></label>
+                    <label class="check"><input type="checkbox" value="supergroup"> <span>Supergroup</span></label>
+                    <label class="check"><input type="checkbox" value="channel"> <span>Channel</span></label>
+                </div>
+                <label class="field-label tiny">Exact allowed chat IDs / @usernames <span class="muted">(optional)</span></label>
+                <textarea class="textarea mono" id="ge-chat-ids" rows="2" placeholder="-1001234567890, @mygroup"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal hidden" id="cmd-batch-modal" role="dialog" aria-modal="true">
     <div class="modal-bg" onclick="closeBatchEditModal()"></div>
     <div class="sheet">
@@ -6204,6 +6420,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
 </div>
 
 <div class="toasts" id="toasts"></div>
+<div id="global-net-loader" class="global-net-loader" aria-hidden="true"><span class="gnl-ring"></span></div>
 
 <script>
 /* ============================================================
@@ -6211,13 +6428,39 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
    ============================================================ */
 var KEEP_SENTINEL = '__NYXX_KEEP__';
 var __setupDone = null;   // null = unknown, true = setup done, false = needs setup
+var __activeNetCount = 0;
+function _bumpNetLoader(delta) {
+    __activeNetCount = Math.max(0, __activeNetCount + delta);
+    var el = document.getElementById('global-net-loader');
+    if (el) el.classList.toggle('active', __activeNetCount > 0);
+}
+(function hookGlobalFetchLoader() {
+    if (typeof window.fetch !== 'function' || window.__nyxxFetchHooked) return;
+    window.__nyxxFetchHooked = true;
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function () {
+        _bumpNetLoader(1);
+        try {
+            var p = origFetch.apply(window, arguments);
+            if (p && typeof p.finally === 'function') {
+                return p.finally(function () { _bumpNetLoader(-1); });
+            }
+            _bumpNetLoader(-1);
+            return p;
+        } catch (err) {
+            _bumpNetLoader(-1);
+            throw err;
+        }
+    };
+})();
 var __loadedModules = {};
 function ensureModule(name) {
     if (__loadedModules[name]) return __loadedModules[name];
+    _bumpNetLoader(1);
     __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}').catch(function (err) {
         console.error('[nyxx] failed to load module ' + name, err);
         delete __loadedModules[name];
-    });
+    }).finally(function () { _bumpNetLoader(-1); });
     return __loadedModules[name];
 }
 function $(id) { return document.getElementById(id); }
@@ -6630,7 +6873,7 @@ var PAGE_TITLES = {
     'user-manage': 'User', groups: 'Groups', 'group-manage': 'Group',
     channels: 'Channels', 'channel-manage': 'Channel',
     forcejoin: 'Force Join', proxies: 'Proxies',
-    broadcast: 'Broadcast', contact: 'Contact', inbox: 'Inbox', notifications: 'Notifications', memory: 'Memory', media: 'Media Library', ai: 'AI', settings: 'Settings', botinfo: 'Bot Info',
+    broadcast: 'Broadcast', contact: 'Contact', inbox: 'Inbox', notifications: 'Notifications', memory: 'Memory', media: 'Media Library', ai: 'AI', settings: 'Settings', botinfo: 'Bot Info', webapp: 'Web App Host',
     cron: 'Retention', backup: 'Backup', logs: 'Activity Log', update: 'Update', mcp: 'MCP',
     permissions: 'Admin & Permissions', games: 'Mini-Games'
 };
@@ -6706,12 +6949,14 @@ function go(page) {
         ensureModule('settings').then(function () { window.loadSettings(); });
     }
     if (page === 'botinfo') ensureModule('settings').then(function () { window.loadBotInfo(); });
+    if (page === 'webapp') ensureModule('settings').then(function () { window.loadWebAppPage(); });
     if (page === 'cron') ensureModule('settings').then(function () { window.loadCron(); });
     if (page === 'logs') ensureModule('settings').then(function () { window.loadLogs(); window.loadLogClean(); });
     if (page === 'backup') ensureModule('settings');
     if (page === 'permissions') loadPermissions();
     if (page === 'update') loadUpdateTab();
     if (page === 'mcp') ensureModule('mcp').then(function () { window.loadMcp(true); });
+    if (typeof refreshAllTabbars === 'function') requestAnimationFrame(refreshAllTabbars);
 }
 function toggleSidebar(force) {
     var app = document.querySelector('.app'); if (!app) return;
@@ -7101,12 +7346,6 @@ renderFeatured = function () {
             ? '<span class="badge featured-delete-badge"><i class="fa-solid fa-eraser"></i> auto-del</span>' : '';
         var blocks = '';
         if (f.content) blocks += '<div class="fr-block hint" title="' + esc(f.content) + '"><div class="fr-block-clamp"><b>Hint:</b> ' + esc(f.content) + '</div></div>';
-        if (f.button_style) {
-            const swatch = f.button_style === 'primary' ? '#0a84ff' : (f.button_style === 'success' ? '#30d158' : '#ff453a');
-            blocks += '<div class="fr-block hint"><div class="fr-block-clamp"><b>Button color:</b> <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + swatch + ';margin-right:4px;vertical-align:middle;"></span>' + esc(f.button_style) + '</div></div>';
-        }
-        if (f.success_text) blocks += '<div class="fr-block success" title="' + esc(f.success_text) + '"><div class="fr-block-clamp"><b style="color:var(--green)">Success:</b> ' + esc(f.success_text) + '</div></div>';
-        if (f.failure_text) blocks += '<div class="fr-block failure" title="' + esc(f.failure_text) + '"><div class="fr-block-clamp"><b style="color:var(--red)">Failure:</b> ' + esc(f.failure_text) + '</div></div>';
         return '<div class="featured-reply ' + (f.enabled ? '' : 'disabled') + '">' +
             '<div class="fr-head">' +
                 '<div class="fr-icon ' + meta.icls + '"><i class="' + meta.icon + '"></i></div>' +
@@ -8923,19 +9162,37 @@ async function loadUsers(force) {
         users = d.users || [];
         usersTotal = d.total || 0;
         usersTotalPages = d.total_pages || 1;
+        if (d.dm_access_policy) setSeg('dm-access-policy', d.dm_access_policy);
         if (usersPage > usersTotalPages) { usersPage = usersTotalPages; return loadUsers(true); }
         renderUsers();
         renderUsersPager();
     } catch (e) { box.innerHTML = errorState(e.message, 'loadUsers(true)'); }
     finally { _usersLoading = false; }
 }
+async function saveDmAccessPolicy(policy) {
+    setSeg('dm-access-policy', policy);
+    try {
+        await api('POST', '/api/settings/dm_access_policy', { policy: policy });
+        toast('Private DM access policy saved.');
+    } catch (e) { toast(e.message, 'error'); }
+}
+async function approveUser(id) {
+    try {
+        await api('POST', '/api/users/' + id + '/approve', {});
+        toast('User approved!');
+        if (manageUser && sameId(manageUser.id, id)) { manageUser.approved = 1; openUser(manageUser); }
+        loadUsers(true);
+    } catch (e) { toast(e.message, 'error'); }
+}
 function renderUsers() {
     var box = $('users-list');
     if (!users.length) { box.innerHTML = emptyState('fa-regular fa-user', 'No users match this filter.'); return; }
     var html = '<div class="list">';
     users.forEach(function (u) {
+        var isPending = u.approved === 0;
         var status = u.block_type === 'full' ? '<span class="badge red">Blocked</span>' :
             (u.block_type === 'ai_only' ? '<span class="badge orange">AI off</span>' : '');
+        var pendingBadge = isPending ? '<span class="badge orange">Pending</span>' : '';
         var role = u.role === 'admin' ? '<span class="badge purple"><i class="fa-solid fa-crown"></i> <span class="hide-mobile">Admin</span></span>'
                  : u.role === 'moderator' ? '<span class="badge role-badge-moderator"><i class="fa-solid fa-shield"></i> <span class="hide-mobile">Moderator</span></span>' : '';
         var nameEsc = esc(u.first_name || '').replace(/'/g, '');
@@ -8944,8 +9201,9 @@ function renderUsers() {
             '<div class="lr-main">' +
                 '<div class="lr-title">' + esc(u.first_name || 'Unknown') + (u.username ? ' <span class="muted">@' + esc(u.username) + '</span>' : '') + '</div>' +
                 '<div class="lr-sub">ID ' + esc(u.id) + ' · ' + fmtTime(u.last_active) + '</div>' +
-            '</div>' + role + status +
+            '</div>' + pendingBadge + role + status +
             '<div class="lr-actions">' +
+                (isPending ? '<button class="btn btn-success btn-sm" onclick="approveUser(' + u.id + ')">Approve</button>' : '') +
                 '<div class="lr-actions-desktop" style="display:flex;gap:4px;">' +
                     '<button class="icon-btn" onclick="checkUser(' + u.id + ')" aria-label="Check reachability"><i class="fa-solid fa-stethoscope"></i></button>' +
                     '<button class="icon-btn" onclick="openUser(' + u.id + ')" aria-label="Open user"><i class="fa-solid fa-chevron-right"></i></button>' +
@@ -9175,7 +9433,8 @@ async function openUser(idOrUser) {
     $('um-actions').innerHTML =
         manageUser.first_name === 'Unknown'
         ? '<div class="muted small">This user record no longer exists — actions unavailable.</div>'
-        : '<button class="btn btn-gray btn-sm" onclick="checkUser(' + manageUser.id + ')"><i class="fa-solid fa-stethoscope"></i> Check reachable</button>' +
+        : (manageUser.approved === 0 ? '<button class="btn btn-success btn-sm" onclick="approveUser(' + manageUser.id + ')"><i class="fa-solid fa-check"></i> Approve DM</button>' : '') +
+        '<button class="btn btn-gray btn-sm" onclick="checkUser(' + manageUser.id + ')"><i class="fa-solid fa-stethoscope"></i> Check reachable</button>' +
         '<button class="btn btn-gray btn-sm" onclick="promoteUser()" ' + (role === 'admin' ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i> ' + promoteLabel + '</button>' +
         '<button class="btn btn-gray btn-sm" onclick="demoteUser()" ' + (role === 'user' ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i> ' + demoteLabel + '</button>' +
         '<button class="btn btn-gray btn-sm" onclick="toggleBlock(\\'ai_only\\')"><i class="fa-solid fa-robot"></i> ' + (manageUser.block_type === 'ai_only' ? 'Unblock AI' : 'Block AI') + '</button>' +
@@ -13101,6 +13360,7 @@ document.addEventListener('keydown', function (e) {
         else if (top === 'media-edit-modal') closeMediaEditModal();
         else if (top === 'media-fileid-modal') closeAddFileIdModal();
         else if (top === 'cmd-batch-modal') closeBatchEditModal();
+        else if (top === 'game-edit-modal') closeGameEditModal();
         else if (top === 'account-modal' && window.closeAccountModal) window.closeAccountModal();
     }
     if (e.key === 'Escape') { closeAllDropdowns(); if (typeof closeTopbarDropdowns === 'function') closeTopbarDropdowns(null); }
@@ -13178,27 +13438,69 @@ async function loadChannels(force) {
         var box = $('channels-list');
         if (!box) return;
         box.innerHTML = skeletonRows(3);
-        try { var d = await api('GET', '/api/channels'); channels = d.channels || []; renderChannels(); }
+        try {
+            var d = await api('GET', '/api/channels');
+            channels = d.channels || [];
+            if (d.channel_access_policy) setSeg('ch-access-policy', d.channel_access_policy);
+            renderChannels();
+        }
         catch (e) { box.innerHTML = errorState(e.message, 'loadChannels(true)'); }
     } finally { _channelsLoading = false; }
+}
+async function saveChannelAccessPolicy(policy) {
+    setSeg('ch-access-policy', policy);
+    try {
+        await api('POST', '/api/settings/channel_access_policy', { policy: policy });
+        toast('Channel access policy saved.');
+    } catch (e) { toast(e.message, 'error'); }
+}
+async function approveChannel(id) {
+    try {
+        await api('POST', '/api/channels/' + id + '/approve', {});
+        toast('Channel approved!');
+        if (manageChannel && Number(manageChannel.id) === Number(id)) {
+            manageChannel.approved = 1; manageChannel.is_active = 1;
+            show($('chm-approve-btn'), false); show($('chm-leave-btn'), false);
+        }
+        loadChannels(true);
+    } catch (e) { toast(e.message, 'error'); }
+}
+async function leaveChannel(id) {
+    if (!await confirmDialog('Leave this channel and reject access?', 'Leave channel')) return;
+    try {
+        await api('POST', '/api/channels/' + id + '/leave', {});
+        toast('Bot left the channel.');
+        if (manageChannel && Number(manageChannel.id) === Number(id)) {
+            manageChannel.is_active = 0;
+            show($('chm-approve-btn'), false); show($('chm-leave-btn'), false);
+        }
+        loadChannels(true);
+    } catch (e) { toast(e.message, 'error'); }
 }
 function renderChannels() {
     var box = $('channels-list');
     if (!box) return;
     var list = channels.filter(function (c) {
-        if (channelFilter === 'active') return c.is_active == 1;
+        if (channelFilter === 'pending') return c.approved === 0;
+        if (channelFilter === 'active') return c.is_active == 1 && c.approved !== 0;
         if (channelFilter === 'inactive') return c.is_active != 1;
         return true;
     });
     if (!list.length) { box.innerHTML = emptyState('fa-solid fa-tower-broadcast', 'No channels yet.', 'Add the bot as admin in a channel and connect it above.'); return; }
     box.innerHTML = '<div class="list">' + list.map(function (c) {
+        var isPending = c.approved === 0;
         var s = {};
         try { s = JSON.parse(c.settings_json || '{}'); } catch (e) {}
         var badges = '';
+        if (isPending) badges += '<span class="badge orange">Pending approval</span>';
         if (s.auto_signature_enabled) badges += '<span class="badge blue hide-mobile">Auto-sign</span>';
         if (s.auto_buttons_enabled) badges += '<span class="badge purple hide-mobile">Auto-buttons</span>';
         if (s.auto_capture_media) badges += '<span class="badge green hide-mobile">Auto-capture</span>';
         if (c.is_active != 1) badges += '<span class="badge red hide-mobile">Removed</span>';
+        var pendingBtns = isPending
+            ? '<button class="btn btn-success btn-sm" onclick="approveChannel(' + c.id + ')">Approve</button>' +
+              '<button class="btn btn-danger btn-sm" onclick="leaveChannel(' + c.id + ')">Leave</button>'
+            : '';
         return '<div class="list-row">' +
             '<div class="cmd-icon-box"><i class="fa-solid fa-tower-broadcast" style="color:var(--accent);"></i></div>' +
             '<div class="lr-main" onclick="openChannel(' + c.id + ')" style="cursor:pointer;">' +
@@ -13206,7 +13508,7 @@ function renderChannels() {
                 '<div class="lr-sub">' + (c.username ? '@' + esc(c.username) + ' · ' : '') + 'ID ' + esc(c.id) + (c.member_count ? ' · ' + c.member_count + ' subscribers' : '') + '</div>' +
             '</div>' +
             badges +
-            '<div class="lr-actions"><button class="icon-btn" onclick="openChannel(' + c.id + ')" aria-label="Open channel"><i class="fa-solid fa-chevron-right"></i></button></div>' +
+            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="openChannel(' + c.id + ')" aria-label="Open channel"><i class="fa-solid fa-chevron-right"></i></button></div>' +
         '</div>';
     }).join('') + '</div>';
 }
@@ -13248,10 +13550,13 @@ async function openChannel(id) {
         $('chm-sub').textContent = 'Channel · ID ' + id + (manageChannel.username ? ' · @' + manageChannel.username : '');
         box.innerHTML = kvCard('Subscribers', manageChannel.member_count || 0) + kvCard('Added', fmtTime(manageChannel.added_at)) + kvCard('Last active', fmtTime(manageChannel.last_active));
         applyChannelSettings(channelSettings);
+        var isPending = manageChannel.approved === 0;
+        show($('chm-approve-btn'), isPending);
+        show($('chm-leave-btn'), isPending);
         var badge = $('chm-status-badge');
         if (badge) {
-            badge.className = 'badge ' + (manageChannel.is_active == 1 ? 'green' : 'red');
-            badge.innerHTML = '<i class="fa-solid fa-circle" style="font-size:8px;"></i> ' + (manageChannel.is_active == 1 ? 'Active' : 'Removed');
+            badge.className = 'badge ' + (isPending ? 'orange' : (manageChannel.is_active == 1 ? 'green' : 'red'));
+            badge.innerHTML = '<i class="fa-solid fa-circle" style="font-size:8px;"></i> ' + (isPending ? 'Pending approval' : (manageChannel.is_active == 1 ? 'Active' : 'Removed'));
         }
         var sbBtn = $('chm-set-storage-btn');
         if (sbBtn) sbBtn.innerHTML = d.is_media_storage
@@ -14141,7 +14446,99 @@ function switchSubTab(pageId, tabBarId, panePrefix, tab) {
     page.querySelectorAll(':scope > .sub-tabpane').forEach(function (p) {
         p.classList.toggle('active', p.id === (panePrefix + tab));
     });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows(bar); });
 }
+
+var __tabbarsList = [];
+function updateTabbarArrows(bar) {
+    if (!bar) return;
+    var leftEl = bar.querySelector('.tabbar-arrow-l');
+    var rightEl = bar.querySelector('.tabbar-arrow-r');
+    if (!leftEl || !rightEl) return;
+    var overflow = (bar.scrollWidth - bar.clientWidth) > 4;
+    if (!overflow) {
+        leftEl.classList.add('hidden');
+        rightEl.classList.add('hidden');
+        return;
+    }
+    leftEl.classList.toggle('hidden', bar.scrollLeft <= 4);
+    rightEl.classList.toggle('hidden', (bar.scrollLeft + bar.clientWidth) >= (bar.scrollWidth - 4));
+}
+function refreshAllTabbars() {
+    __tabbarsList.forEach(updateTabbarArrows);
+}
+(function initTabbarScrollControls() {
+    document.querySelectorAll('.tabbar').forEach(function (bar) {
+        if (bar.dataset.tbEnhanced) return;
+        bar.dataset.tbEnhanced = '1';
+        var leftEl = document.createElement('span');
+        leftEl.className = 'tabbar-arrow tabbar-arrow-l hidden';
+        leftEl.setAttribute('role', 'button');
+        leftEl.setAttribute('tabindex', '0');
+        leftEl.setAttribute('aria-label', 'Scroll tabs left');
+        leftEl.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
+        var rightEl = document.createElement('span');
+        rightEl.className = 'tabbar-arrow tabbar-arrow-r hidden';
+        rightEl.setAttribute('role', 'button');
+        rightEl.setAttribute('tabindex', '0');
+        rightEl.setAttribute('aria-label', 'Scroll tabs right');
+        rightEl.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+        bar.insertBefore(leftEl, bar.firstChild);
+        bar.appendChild(rightEl);
+        __tabbarsList.push(bar);
+
+        leftEl.addEventListener('click', function (e) { e.stopPropagation(); bar.scrollBy({ left: -180, behavior: 'smooth' }); });
+        rightEl.addEventListener('click', function (e) { e.stopPropagation(); bar.scrollBy({ left: 180, behavior: 'smooth' }); });
+        bar.addEventListener('scroll', function () { updateTabbarArrows(bar); }, { passive: true });
+
+        bar.addEventListener('wheel', function (e) {
+            if ((bar.scrollWidth - bar.clientWidth) <= 4) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
+                e.preventDefault();
+                bar.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+
+        var dragDown = false, startX = 0, startScroll = 0, dragged = false;
+        bar.addEventListener('mousedown', function (e) {
+            if (e.button !== 0 || e.target.closest('.tabbar-arrow')) return;
+            if ((bar.scrollWidth - bar.clientWidth) <= 4) return;
+            dragDown = true; dragged = false;
+            startX = e.clientX; startScroll = bar.scrollLeft;
+        });
+        window.addEventListener('mousemove', function (e) {
+            if (!dragDown) return;
+            var dx = e.clientX - startX;
+            if (Math.abs(dx) > 5) {
+                dragged = true;
+                bar.classList.add('dragging');
+                bar.scrollLeft = startScroll - dx;
+            }
+        });
+        window.addEventListener('mouseup', function () {
+            if (!dragDown) return;
+            dragDown = false;
+            bar.classList.remove('dragging');
+            if (dragged) setTimeout(function () { dragged = false; }, 0);
+        });
+        bar.addEventListener('click', function (e) {
+            if (dragged) { e.preventDefault(); e.stopPropagation(); return; }
+            var btn = e.target.closest('button');
+            if (btn && bar.contains(btn)) {
+                setTimeout(function () {
+                    try { btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (err) {}
+                    updateTabbarArrows(bar);
+                }, 20);
+            }
+        }, true);
+    });
+    window.addEventListener('resize', function () { requestAnimationFrame(refreshAllTabbars); });
+    if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(function () { refreshAllTabbars(); });
+        __tabbarsList.forEach(function (b) { ro.observe(b); });
+    }
+    requestAnimationFrame(refreshAllTabbars);
+})();
 var __subTabMoved = false;
 function initSubTabMoves() {
     if (__subTabMoved) return;
@@ -14392,57 +14789,70 @@ async function loadGamesPage() {
         loadGameLeaderboard();
     } catch (e) { if (box) box.innerHTML = errorState(e.message, 'loadGamesPage()'); }
 }
+var editingGameId = null;
 function renderGamesCards() {
     var box = $('games-cards-list');
     if (!box) return;
     box.innerHTML = GAME_DEFS.map(function (g) {
         var c = (gamesCfg.games && gamesCfg.games[g.id]) || { enabled: true, access: 'everyone', allowed: '', disallowed: '' };
         var url = window.location.origin + '/games?game=' + g.id;
+        var badges = [];
+        if (c.inline_enabled) badges.push('<span class="badge blue">@bot inline</span>');
+        var acc = c.access || 'everyone';
+        if (acc !== 'everyone') badges.push('<span class="badge purple">' + esc(acc === 'moderator' ? 'Mod+' : acc) + '</span>');
+        if (c.allowed || c.disallowed || c.chat_types || c.chat_ids) badges.push('<span class="badge orange">Custom gates</span>');
         return '<div class="card compact" style="margin:0;">' +
-            '<div class="card-head" style="margin-bottom:10px;">' +
+            '<div class="card-head" style="margin-bottom:8px;">' +
                 '<div class="card-title"><i class="' + g.icon + '"></i> ' + esc(g.name) + '</div>' +
                 '<div style="flex:1"></div>' +
                 '<button type="button" class="switch ' + (c.enabled !== false ? 'on' : '') + '" onclick="toggleGameEnabled(\\'' + g.id + '\\', this)"></button>' +
             '</div>' +
-            '<p class="tiny muted" style="margin-bottom:10px;">' + esc(g.desc) + '</p>' +
-            '<div class="switch-row" style="padding:8px 10px;margin-bottom:10px;">' +
-                '<div><div class="sw-label" style="font-size:13px;">Inline query (@bot)</div><div class="sw-sub">Show in @bot inline search (enable /setinline in @BotFather)</div></div>' +
-                '<button type="button" class="switch ' + (c.inline_enabled ? 'on' : '') + '" onclick="toggleGameInline(\\'' + g.id + '\\', this)"></button>' +
-            '</div>' +
-            '<div class="field" style="margin-bottom:10px;">' +
-                '<label class="field-label tiny">Permission</label>' +
-                '<div class="segmented perm-seg segmented_mobile" style="width:100%;display:table;">' +
-                    ['everyone','specific','moderator','admin'].map(function (lvl) {
-                        var lbl = lvl === 'everyone' ? 'Everyone' : lvl === 'specific' ? 'Specific' : lvl === 'moderator' ? 'Mod+' : 'Admin';
-                        return '<button type="button" style="flex:1;" class="' + ((c.access || 'everyone') === lvl ? 'active' : '') + '" onclick="setGamePerm(\\'' + g.id + '\\',\\'' + lvl + '\\',this)">' + lbl + '</button>';
-                    }).join('') +
-                '</div>' +
-            '</div>' +
-            '<details class="perm-acl-details"' + ((c.allowed || c.disallowed || c.chat_types || c.chat_ids) ? ' open' : '') + ' style="margin-bottom:10px;">' +
-                '<summary><i class="fa-solid fa-user-lock"></i> User &amp; Chat gates</summary>' +
-                '<div class="grid grid-2">' +
-                    '<div><label class="field-label tiny">Allowed IDs</label><textarea class="textarea mono" rows="2" placeholder="123456" oninput="setGameAcl(\\'' + g.id + '\\',\\'allowed\\',this.value)">' + esc(c.allowed || '') + '</textarea></div>' +
-                    '<div><label class="field-label tiny">Disallowed IDs</label><textarea class="textarea mono" rows="2" placeholder="555666" oninput="setGameAcl(\\'' + g.id + '\\',\\'disallowed\\',this.value)">' + esc(c.disallowed || '') + '</textarea></div>' +
-                '</div>' +
-                '<div style="margin-top:8px;">' +
-                    '<label class="field-label tiny">Allowed chat types <span class="muted">(optional)</span></label>' +
-                    '<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:6px;">' +
-                        [['private','DM'],['group','Group'],['supergroup','Supergroup'],['channel','Channel']].map(function (ct) {
-                            var ctSet = new Set(String(c.chat_types || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
-                            return '<label class="check"><input type="checkbox" ' + (ctSet.has(ct[0]) ? 'checked' : '') + ' onchange="toggleGameChatType(\\'' + g.id + '\\',\\'' + ct[0] + '\\',this.checked)"> <span>' + ct[1] + '</span></label>';
-                        }).join('') +
-                    '</div>' +
-                    '<label class="field-label tiny">Exact chat IDs / @usernames <span class="muted">(optional)</span></label>' +
-                    '<textarea class="textarea mono" rows="2" placeholder="-1001234567890, @mygroup" oninput="setGameAcl(\\'' + g.id + '\\',\\'chat_ids\\',this.value)">' + esc(c.chat_ids || '') + '</textarea>' +
-                '</div>' +
-            '</details>' +
+            '<p class="tiny muted" style="margin-bottom:' + (badges.length ? '8px' : '12px') + ';">' + esc(g.desc) + '</p>' +
+            (badges.length ? '<div class="row" style="gap:5px;margin-bottom:12px;">' + badges.join('') + '</div>' : '') +
             '<div class="row" style="gap:6px;flex-wrap:wrap;">' +
                 '<a class="btn btn-primary btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="fa-solid fa-play"></i> Play</a>' +
+                '<button type="button" class="btn btn-gray btn-sm" onclick="openGameEditModal(\\'' + g.id + '\\')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
                 '<button type="button" class="btn btn-gray btn-sm" onclick="navigator.clipboard.writeText(\\'' + esc(url) + '\\').then(function(){toast(\\'Game URL copied!\\');})"><i class="fa-regular fa-copy"></i> Copy URL</button>' +
                 '<button type="button" class="btn btn-gray btn-sm" onclick="createGameCommand(\\'' + g.id + '\\')"><i class="fa-solid fa-terminal"></i> Create Cmd</button>' +
             '</div>' +
         '</div>';
     }).join('');
+}
+function openGameEditModal(gid) {
+    editingGameId = gid;
+    var g = GAME_DEFS.find(function (x) { return x.id === gid; }) || { name: gid };
+    var c = (gamesCfg.games && gamesCfg.games[gid]) || { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
+    $('ge-title').textContent = 'Edit ' + g.name;
+    toggleSwitch('ge-enabled', c.enabled !== false);
+    toggleSwitch('ge-inline', !!c.inline_enabled);
+    setSeg('ge-access', c.access || 'everyone');
+    $('ge-allowed').value = c.allowed || '';
+    $('ge-disallowed').value = c.disallowed || '';
+    setChatTypeCheckboxes('ge-chat-types', c.chat_types || '');
+    $('ge-chat-ids').value = c.chat_ids || '';
+    $('game-edit-modal').classList.remove('hidden');
+    trackModal('game-edit-modal');
+}
+function closeGameEditModal() {
+    $('game-edit-modal').classList.add('hidden');
+    untrackModal('game-edit-modal');
+    editingGameId = null;
+}
+async function saveGameEditModal() {
+    if (!editingGameId) return;
+    if (!gamesCfg.games) gamesCfg.games = {};
+    gamesCfg.games[editingGameId] = {
+        enabled: sw('ge-enabled'),
+        inline_enabled: sw('ge-inline'),
+        access: getSeg('ge-access') || 'everyone',
+        allowed: $('ge-allowed').value.trim(),
+        disallowed: $('ge-disallowed').value.trim(),
+        chat_types: getChatTypeCheckboxes('ge-chat-types'),
+        chat_ids: $('ge-chat-ids').value.trim()
+    };
+    closeGameEditModal();
+    renderGamesCards();
+    await saveGamesConfig();
 }
 function toggleGameEnabled(gid, btn) {
     if (!gamesCfg.games) gamesCfg.games = {};
@@ -14450,31 +14860,6 @@ function toggleGameEnabled(gid, btn) {
     var next = !(gamesCfg.games[gid].enabled !== false);
     gamesCfg.games[gid].enabled = next;
     btn.classList.toggle('on', next);
-}
-function toggleGameInline(gid, btn) {
-    if (!gamesCfg.games) gamesCfg.games = {};
-    if (!gamesCfg.games[gid]) gamesCfg.games[gid] = { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' };
-    var next = !gamesCfg.games[gid].inline_enabled;
-    gamesCfg.games[gid].inline_enabled = next;
-    btn.classList.toggle('on', next);
-}
-function setGamePerm(gid, lvl, btn) {
-    if (!gamesCfg.games) gamesCfg.games = {};
-    if (!gamesCfg.games[gid]) gamesCfg.games[gid] = { enabled: true, access: 'everyone', allowed: '', disallowed: '' };
-    gamesCfg.games[gid].access = lvl;
-    btn.parentNode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
-}
-function setGameAcl(gid, field, val) {
-    if (!gamesCfg.games) gamesCfg.games = {};
-    if (!gamesCfg.games[gid]) gamesCfg.games[gid] = { enabled: true, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
-    gamesCfg.games[gid][field] = val;
-}
-function toggleGameChatType(gid, ct, checked) {
-    if (!gamesCfg.games) gamesCfg.games = {};
-    if (!gamesCfg.games[gid]) gamesCfg.games[gid] = { enabled: true, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
-    var set = new Set(String(gamesCfg.games[gid].chat_types || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean));
-    if (checked) set.add(ct); else set.delete(ct);
-    gamesCfg.games[gid].chat_types = (set.size === 0 || set.size >= 4) ? '' : Array.from(set).join(',');
 }
 async function saveGamesConfig() {
     await withSelfBusy(async function () {
@@ -14894,36 +15279,113 @@ async function loadBotInfo(force) {
             var mt = d.menu_button.type || 'commands';
             $('bi-menu-type').value = mt;
             show($('bi-menu-webapp-wrap'), mt === 'web_app');
-            show($('bi-webapp-host-card'), mt === 'web_app');
             if ($('bi-menu-text')) $('bi-menu-text').value = d.menu_button.text || '';
             if ($('bi-menu-url')) $('bi-menu-url').value = (d.menu_button.web_app && d.menu_button.web_app.url) || '';
         }
-        if (d.webapp_files) { webappFiles = d.webapp_files; renderWebAppFiles(); }
         applyRightsCheckboxes('bi-rights-group', d.default_admin_rights_groups);
         applyRightsCheckboxes('bi-rights-channel', d.default_admin_rights_channels);
         $('bi-result').innerHTML = '<span style="color:var(--green)">Loaded from Telegram.</span>';
     } catch (e) { $('bi-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
 }
+function applyWebAppPreset(val) {
+    if (!val) return;
+    if (val === 'custom') {
+        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Open App';
+        $('bi-menu-url').value = window.location.origin + '/app';
+    } else if (val.indexOf('game:') === 0) {
+        var gid = val.slice(5);
+        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Play Game';
+        $('bi-menu-url').value = window.location.origin + '/games?game=' + gid;
+    }
+    $('bi-webapp-preset').value = '';
+}
+
 var webappFiles = { 'index.html': '' };
 var currentWebAppPath = 'index.html';
-function renderWebAppFiles() {
-    var sel = $('wa-file-select');
-    if (!sel) return;
-    var keys = Object.keys(webappFiles);
-    if (!keys.length) webappFiles['index.html'] = '<h1>Hello Nyxx WebApp</h1>';
-    keys = Object.keys(webappFiles);
-    if (!webappFiles[currentWebAppPath]) currentWebAppPath = keys[0];
-    sel.innerHTML = keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === currentWebAppPath ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
-    if ($('wa-file-content')) $('wa-file-content').value = webappFiles[currentWebAppPath] || '';
+var waPreviewVisible = false;
+var waPreviewMode = 'mobile';
+
+function webAppFileIcon(p) {
+    if (p.endsWith('.css')) return 'fa-brands fa-css3-alt';
+    if (p.endsWith('.js')) return 'fa-brands fa-js';
+    if (p.endsWith('.json')) return 'fa-solid fa-brackets-curly';
+    if (p.endsWith('.svg')) return 'fa-regular fa-image';
+    return 'fa-regular fa-file-code';
 }
-function selectWebAppFile(p) { currentWebAppPath = p; if ($('wa-file-content')) $('wa-file-content').value = webappFiles[p] || ''; }
-function updateCurrentWebAppFile(val) { webappFiles[currentWebAppPath] = val; }
+async function loadWebAppPage() {
+    try {
+        var d = await api('GET', '/api/webapp');
+        if (d && d.files) webappFiles = d.files;
+        if ($('wa-enabled')) toggleSwitch('wa-enabled', d.enabled !== false);
+        if ($('wa-spa')) toggleSwitch('wa-spa', !!d.spa_fallback);
+        renderWebAppFiles();
+        if (waPreviewVisible) refreshWebAppPreview();
+    } catch (e) { toast(e.message, 'error'); }
+}
+function updateWebAppCounters() {
+    var cur = String(webappFiles[currentWebAppPath] || '');
+    var curBytes = new Blob([cur]).size;
+    var totalBytes = 0;
+    Object.keys(webappFiles).forEach(function (k) { totalBytes += new Blob([String(webappFiles[k] || '')]).size; });
+    if ($('wa-file-meta')) $('wa-file-meta').textContent = currentWebAppPath + ' · ' + (curBytes >= 1024 ? (curBytes / 1024).toFixed(1) + ' KB' : curBytes + ' B');
+    if ($('wa-bundle-size')) $('wa-bundle-size').textContent = Object.keys(webappFiles).length + ' file(s) · ' + (totalBytes >= 1024 ? (totalBytes / 1024).toFixed(1) + ' KB' : totalBytes + ' B');
+}
+function renderWebAppFiles() {
+    var pills = $('wa-file-pills');
+    var keys = Object.keys(webappFiles);
+    if (!keys.length) webappFiles['index.html'] = '<!DOCTYPE html>\\n<html><body><h1>Hello Nyxx WebApp</h1></body></html>';
+    keys = Object.keys(webappFiles);
+    if (webappFiles[currentWebAppPath] === undefined) currentWebAppPath = keys[0];
+    if (pills) {
+        pills.innerHTML = keys.map(function (k) {
+            var active = k === currentWebAppPath ? ' active' : '';
+            return '<button type="button" class="wa-file-pill' + active + '" data-path="' + esc(k) + '" onclick="selectWebAppFile(this.dataset.path)"><i class="' + webAppFileIcon(k) + '"></i> ' + esc(k) + '</button>';
+        }).join('');
+    }
+    if ($('wa-file-content')) $('wa-file-content').value = webappFiles[currentWebAppPath] || '';
+    updateWebAppCounters();
+}
+function selectWebAppFile(p) {
+    currentWebAppPath = p;
+    renderWebAppFiles();
+    if (waPreviewVisible && p.endsWith('.html')) refreshWebAppPreview();
+}
+function updateCurrentWebAppFile(val) {
+    webappFiles[currentWebAppPath] = val;
+    updateWebAppCounters();
+}
 function addWebAppFile() {
-    var p = ($('wa-new-path') && $('wa-new-path').value.trim().replace(/^\\/+/, '')) || '';
+    var p = ($('wa-new-path') && $('wa-new-path').value.trim().replace(/^\\/+/, '').replace(/\\.\\./g, '')) || '';
     if (!p) { toast('Enter a file path like pages/about.html', 'error'); return; }
-    if (!webappFiles[p]) webappFiles[p] = p.endsWith('.html') ? '<!DOCTYPE html>\\n<html><body><h1>' + p + '</h1></body></html>' : '';
+    if (webappFiles[p] !== undefined) { selectWebAppFile(p); return; }
+    webappFiles[p] = p.endsWith('.html') || p.endsWith('.htm')
+        ? '<!DOCTYPE html>\\n<html lang="en">\\n<head>\\n  <meta charset="UTF-8">\\n  <meta name="viewport" content="width=device-width,initial-scale=1">\\n  <script src="https://telegram.org/js/telegram-web-app.js"></script>\\n  <title>' + p + '</title>\\n</head>\\n<body>\\n  <h1>' + p + '</h1>\\n</body>\\n</html>'
+        : (p.endsWith('.css') ? 'body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; }\\n'
+        : (p.endsWith('.json') ? '{\\n  "name": "Nyxx Mini App"\\n}\\n' : ''));
     currentWebAppPath = p;
     $('wa-new-path').value = '';
+    renderWebAppFiles();
+}
+function renameWebAppFile() {
+    var next = prompt('Rename "' + currentWebAppPath + '" to:', currentWebAppPath);
+    if (next === null) return;
+    next = next.trim().replace(/^\\/+/, '').replace(/\\.\\./g, '');
+    if (!next || next === currentWebAppPath) return;
+    if (webappFiles[next] !== undefined) { toast('A file with that path already exists.', 'error'); return; }
+    webappFiles[next] = webappFiles[currentWebAppPath];
+    delete webappFiles[currentWebAppPath];
+    currentWebAppPath = next;
+    renderWebAppFiles();
+}
+function duplicateWebAppFile() {
+    var base = currentWebAppPath.replace(/(\\.[^.]+)$/, '_copy$1');
+    if (base === currentWebAppPath) base = currentWebAppPath + '_copy';
+    var next = prompt('Duplicate as:', base);
+    if (!next) return;
+    next = next.trim().replace(/^\\/+/, '').replace(/\\.\\./g, '');
+    if (!next) return;
+    webappFiles[next] = webappFiles[currentWebAppPath] || '';
+    currentWebAppPath = next;
     renderWebAppFiles();
 }
 function deleteWebAppFile() {
@@ -14933,41 +15395,115 @@ function deleteWebAppFile() {
     currentWebAppPath = Object.keys(webappFiles)[0];
     renderWebAppFiles();
 }
-async function saveWebAppFiles() {
-    await withSelfBusy(async function () {
-        try {
-            await api('POST', '/api/bot_info/webapp_files', { files: webappFiles });
-            if ($('wa-status')) $('wa-status').textContent = 'Published at ' + window.location.origin + '/app';
-            toast('WebApp files saved to /app!');
-        } catch (e) { toast(e.message, 'error'); }
-    });
+function insertWebAppSnippet(kind) {
+    var ta = $('wa-file-content');
+    if (!ta) return;
+    var snips = {
+        sdk: '<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>\\n',
+        theme: 'body {\\n  background: var(--tg-theme-bg-color, #0f172a);\\n  color: var(--tg-theme-text-color, #f8fafc);\\n}\\n',
+        mainbtn: 'const tg = window.Telegram && window.Telegram.WebApp;\\nif (tg) {\\n  tg.ready();\\n  tg.expand();\\n  tg.MainButton.setText("Continue").show().onClick(() => tg.close());\\n}\\n'
+    };
+    var ins = snips[kind] || '';
+    var start = ta.selectionStart || 0, end = ta.selectionEnd || 0;
+    ta.value = ta.value.slice(0, start) + ins + ta.value.slice(end);
+    updateCurrentWebAppFile(ta.value);
+    ta.focus();
 }
-function loadPremadeWebAppTemplate() {
-    api('GET', '/api/bot_info/webapp_template').then(function (d) {
+async function applySelectedWebAppTemplate() {
+    var sel = $('wa-template-pick');
+    var name = sel ? sel.value : '';
+    if (!name) { toast('Pick a template first.', 'info'); return; }
+    if (!await confirmDialog('Replace all current Web App files with this template?', 'Apply template')) return;
+    try {
+        var d = await api('GET', '/api/webapp/template?name=' + encodeURIComponent(name));
         if (d && d.files) {
             webappFiles = d.files;
             currentWebAppPath = 'index.html';
             renderWebAppFiles();
-            toast('Premade Nyxx Portal template loaded! Click Save & Publish /app.');
+            if (waPreviewVisible) refreshWebAppPreview();
+            sel.value = '';
+            toast('Template loaded — click Save & Publish to deploy.');
         }
-    }).catch(function (e) { toast(e.message, 'error'); });
+    } catch (e) { toast(e.message, 'error'); }
 }
-function applyWebAppPreset(val) {
-    if (!val) return;
-    show($('bi-webapp-host-card'), true);
-    if (val === 'template') {
-        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Open Portal';
-        $('bi-menu-url').value = window.location.origin + '/app';
-        loadPremadeWebAppTemplate();
-    } else if (val === 'custom') {
-        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Open App';
-        $('bi-menu-url').value = window.location.origin + '/app';
-    } else if (val.indexOf('game:') === 0) {
-        var gid = val.slice(5);
-        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Play Game';
-        $('bi-menu-url').value = window.location.origin + '/games?game=' + gid;
+async function uploadWebAppLocalFiles(fileList) {
+    var files = Array.from(fileList || []);
+    if (!files.length) return;
+    for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (f.size > 512 * 1024) { toast(f.name + ' exceeds 512 KB text limit.', 'error'); continue; }
+        var text = await f.text();
+        webappFiles[f.name] = text;
+        currentWebAppPath = f.name;
     }
-    $('bi-webapp-preset').value = '';
+    if ($('wa-upload-input')) $('wa-upload-input').value = '';
+    renderWebAppFiles();
+    toast('Loaded ' + files.length + ' file(s). Click Save & Publish.');
+}
+function exportWebAppJson() {
+    downloadJson('nyxx-webapp-' + stamp() + '.json', { app: 'nyxx-webapp', files: webappFiles });
+}
+function importWebAppJson(ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+        try {
+            var parsed = JSON.parse(r.result);
+            var files = parsed && parsed.files && typeof parsed.files === 'object' ? parsed.files : parsed;
+            if (!files || !Object.keys(files).length) throw new Error('No files found in JSON.');
+            webappFiles = files;
+            currentWebAppPath = Object.keys(files)[0];
+            renderWebAppFiles();
+            toast('Imported Web App files — click Save & Publish.');
+        } catch (e) { toast(e.message, 'error'); }
+        ev.target.value = '';
+    };
+    r.readAsText(f);
+}
+function copyWebAppUrl() {
+    var url = window.location.origin + '/app';
+    navigator.clipboard.writeText(url).then(function () { toast('Copied: ' + url); });
+}
+function toggleWebAppPreview() {
+    waPreviewVisible = !waPreviewVisible;
+    show($('wa-preview-card'), waPreviewVisible);
+    if ($('wa-preview-btn-txt')) $('wa-preview-btn-txt').textContent = waPreviewVisible ? 'Hide Preview' : 'Show Live Preview';
+    if (waPreviewVisible) refreshWebAppPreview();
+}
+function setWebAppPreviewMode(mode) {
+    waPreviewMode = mode;
+    setSeg('wa-preview-size', mode);
+    var fr = $('wa-preview-frame');
+    if (fr) fr.classList.toggle('mobile', mode === 'mobile');
+}
+function refreshWebAppPreview() {
+    var fr = $('wa-preview-frame');
+    if (!fr) return;
+    var targetHtml = currentWebAppPath.endsWith('.html') ? webappFiles[currentWebAppPath] : (webappFiles['index.html'] || '');
+    var linkRe = new RegExp('<link[^>]+href=[\\x22\\x27]/app/([^\\x22\\x27]+)[\\x22\\x27][^>]*>', 'gi');
+    var scriptRe = new RegExp('<script[^>]+src=[\\x22\\x27]/app/([^\\x22\\x27]+)[\\x22\\x27][^>]*><' + '/script>', 'gi');
+    var inlined = String(targetHtml || '')
+        .replace(linkRe, function (m, p) {
+            return webappFiles[p] !== undefined ? ('<style>' + webappFiles[p] + '</style>') : m;
+        })
+        .replace(scriptRe, function (m, p) {
+            return webappFiles[p] !== undefined ? ('<script>' + webappFiles[p] + '<' + '/script>') : m;
+        });
+    fr.srcdoc = inlined;
+}
+async function saveWebAppAll() {
+    await withSelfBusy(async function () {
+        try {
+            await api('POST', '/api/webapp', {
+                files: webappFiles,
+                enabled: $('wa-enabled') ? sw('wa-enabled') : true,
+                spa_fallback: $('wa-spa') ? sw('wa-spa') : false
+            });
+            if ($('wa-status')) $('wa-status').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Published at <code>' + esc(window.location.origin + '/app') + '</code></span>';
+            toast('Web App saved & published to /app!');
+            if (waPreviewVisible) refreshWebAppPreview();
+        } catch (e) { toast(e.message, 'error'); }
+    });
 }
 
 async function publishBotInfo() {
@@ -15279,12 +15815,23 @@ window.publishBotInfo        = publishBotInfo;
 window.renderSystemLanguageSections = renderSystemLanguageSections;
 window.saveSystemLanguageSections   = saveSystemLanguageSections;
 window.applyWebAppPreset     = applyWebAppPreset;
-window.loadPremadeWebAppTemplate = loadPremadeWebAppTemplate;
+window.loadWebAppPage        = loadWebAppPage;
 window.selectWebAppFile      = selectWebAppFile;
 window.updateCurrentWebAppFile = updateCurrentWebAppFile;
 window.addWebAppFile         = addWebAppFile;
+window.renameWebAppFile      = renameWebAppFile;
+window.duplicateWebAppFile   = duplicateWebAppFile;
 window.deleteWebAppFile      = deleteWebAppFile;
-window.saveWebAppFiles       = saveWebAppFiles;
+window.insertWebAppSnippet   = insertWebAppSnippet;
+window.applySelectedWebAppTemplate = applySelectedWebAppTemplate;
+window.uploadWebAppLocalFiles = uploadWebAppLocalFiles;
+window.exportWebAppJson      = exportWebAppJson;
+window.importWebAppJson      = importWebAppJson;
+window.copyWebAppUrl         = copyWebAppUrl;
+window.toggleWebAppPreview   = toggleWebAppPreview;
+window.setWebAppPreviewMode  = setWebAppPreviewMode;
+window.refreshWebAppPreview  = refreshWebAppPreview;
+window.saveWebAppAll         = saveWebAppAll;
 window.loadCron              = loadCron;
 window.toggleCronEnabled     = toggleCronEnabled;
 window.saveCron              = saveCron;
@@ -15303,6 +15850,7 @@ const ACCOUNT_AREAS = [
     ['channels', 'Channels'], ['forcejoin', 'Force Join'], ['media', 'Media Library'],
     ['proxies', 'Proxies'], ['games', 'Mini-Games'], ['memory', 'Memory'],
     ['ai', 'AI Assistant'], ['mcp', 'MCP Tools'], ['botinfo', 'Bot Profile'],
+    ['webapp', 'Web App Host'],
     ['permissions', 'Permissions'], ['settings', 'Settings'], ['backup', 'Backup'],
     ['logs', 'Activity Log'], ['cron', 'Retention'], ['update', 'Update']
 ];
@@ -16369,6 +16917,8 @@ export default {
 
             if (request.method === 'GET' && url.pathname === '/api/users') return await getUsers(env, url);
             if (request.method === 'POST' && url.pathname === '/api/users/add') return await addUserManually(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/settings/dm_access_policy') return await saveDmAccessPolicyHandler(request, env);
+            if (request.method === 'POST' && /^\/api\/users\/[0-9]+\/approve$/.test(url.pathname)) return await approveUserHandler(env, url);
             if (request.method === 'GET' && url.pathname === '/api/users/unreachable_ids') return await getUnreachableUserIds(env);
             if (request.method === 'GET' && /^\/api\/users\/[0-9]+$/.test(url.pathname)) return await getUserById(env, url);
             if (request.method === 'PUT' && url.pathname === '/api/users/role') return await updateUserRole(request, env);
@@ -16411,6 +16961,9 @@ export default {
 
             if (request.method === 'GET' && url.pathname === '/api/channels') return await getChannels(env);
             if (request.method === 'POST' && url.pathname === '/api/channels/add') return await addChannelManually(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/settings/channel_access_policy') return await saveChannelAccessPolicyHandler(request, env);
+            if (request.method === 'POST' && /^\/api\/channels\/-?[0-9]+\/approve$/.test(url.pathname)) return await approveChannelHandler(env, url);
+            if (request.method === 'POST' && /^\/api\/channels\/-?[0-9]+\/leave$/.test(url.pathname)) return await leaveChannelHandler(env, url);
             if (request.method === 'GET' && /^\/api\/channels\/-?[0-9]+$/.test(url.pathname)) return await getChannelDetail(env, url);
             if (request.method === 'POST' && /^\/api\/channels\/-?[0-9]+\/sync$/.test(url.pathname)) return await syncChannelStatus(env, url);
             if (request.method === 'POST' && /^\/api\/channels\/-?[0-9]+\/settings$/.test(url.pathname)) return await saveChannelSettings(request, env, url);
@@ -16473,6 +17026,9 @@ export default {
             if (request.method === 'POST' && url.pathname === '/api/bot_info') return await setBotInfo(request, env);
             if (request.method === 'GET' && url.pathname === '/api/bot_info/webapp_template') return apiJson({ success: true, files: PREMADE_WEBAPP_TEMPLATE });
             if (request.method === 'POST' && url.pathname === '/api/bot_info/webapp_files') return await saveWebAppFilesHandler(request, env);
+            if (request.method === 'GET' && url.pathname === '/api/webapp') return await getWebAppHostHandler(env);
+            if (request.method === 'POST' && url.pathname === '/api/webapp') return await saveWebAppFilesHandler(request, env);
+            if (request.method === 'GET' && url.pathname === '/api/webapp/template') return getWebAppTemplateHandler(url);
 
             if (request.method === 'GET' && url.pathname === '/api/stats') return await getStats(env);
             if (request.method === 'GET' && url.pathname === '/api/overview') return await getOverview(env, request);
@@ -17052,7 +17608,7 @@ async function demoteAdminHandler(request, env) {
 // DATABASE
 // ============================================================================
 const dbInitCache = new WeakMap();
-const SCHEMA_VERSION = 32;
+const SCHEMA_VERSION = 33;
 
 const MIGRATIONS = {
     2: [
@@ -17296,6 +17852,14 @@ const MIGRATIONS = {
         `INSERT INTO settings (key, value) VALUES ('global_group_defaults_json', '{}') ON CONFLICT(key) DO NOTHING`,
         `INSERT INTO settings (key, value) VALUES ('global_dm_settings_json', '{}') ON CONFLICT(key) DO NOTHING`,
     ],
+    33: [
+        `ALTER TABLE users ADD COLUMN approved INTEGER DEFAULT 1`,
+        `ALTER TABLE channels ADD COLUMN approved INTEGER DEFAULT 1`,
+        `INSERT INTO settings (key, value) VALUES ('channel_access_policy', 'open') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('dm_access_policy', 'open') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('webapp_enabled', '1') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('webapp_spa_fallback', '0') ON CONFLICT(key) DO NOTHING`,
+    ],
 };
 
 // ============================================================================
@@ -17323,6 +17887,7 @@ const DESIRED_SCHEMA = {
         role: { type: 'TEXT', default: "'user'" },
         is_premium: { type: 'BOOLEAN', default: '0' },
         private_started: { type: 'BOOLEAN', default: '0' },
+        approved: { type: 'INTEGER', default: '1' },
         last_group_id: { type: 'INTEGER' },
         last_active: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' }
     }},
@@ -17374,8 +17939,7 @@ const DESIRED_SCHEMA = {
         inline_back_label: { type: 'TEXT', default: "''" },
         auto_back: { type: 'INTEGER', default: '1' },
         back_label: { type: 'TEXT', default: "''" },
-        remove_reply_keyboard: { type: 'INTEGER', default: '0' },
-        read_at: { type: 'DATETIME' }
+        remove_reply_keyboard: { type: 'INTEGER', default: '0' }
     }},
     sessions: { columns: {
         token: { type: 'TEXT', primary: true },
@@ -17644,6 +18208,7 @@ const DESIRED_SCHEMA = {
         added_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' },
         last_active: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' },
         is_active: { type: 'BOOLEAN', default: '1' },
+        approved: { type: 'INTEGER', default: '1' },
         settings_json: { type: 'TEXT' },
         member_count: { type: 'INTEGER', default: '0' },
         version: { type: 'INTEGER', default: '1' }
@@ -17812,6 +18377,10 @@ const REQUIRED_SETTINGS = {
     password_version: '',
     system_language: 'en',
     group_access_policy: 'approval',
+    channel_access_policy: 'open',
+    dm_access_policy: 'open',
+    webapp_enabled: '1',
+    webapp_spa_fallback: '0',
     group_defaults_json: '',
     global_dm_settings_json: '{}',
     dm_auto_answers_json: '{}',
@@ -18101,7 +18670,10 @@ async function initializeDatabase(db) {
             `ALTER TABLE groups ADD COLUMN linked_chat_id INTEGER`,
             `ALTER TABLE groups ADD COLUMN version INTEGER DEFAULT 1`,
             `ALTER TABLE groups ADD COLUMN approved INTEGER DEFAULT 1`,
+            `ALTER TABLE users ADD COLUMN approved INTEGER DEFAULT 1`,
             `ALTER TABLE channels ADD COLUMN version INTEGER DEFAULT 1`,
+            `ALTER TABLE channels ADD COLUMN approved INTEGER DEFAULT 1`,
+            `ALTER TABLE featured_replies ADD COLUMN button_style TEXT DEFAULT ''`,
             `ALTER TABLE commands ADD COLUMN version INTEGER DEFAULT 1`,
             `ALTER TABLE featured_replies ADD COLUMN version INTEGER DEFAULT 1`,
             `ALTER TABLE sessions ADD COLUMN account_id INTEGER`,
@@ -18257,24 +18829,20 @@ async function initializeDatabase(db) {
             )`).run();
         } catch (e) { /* ignore */ }
 
-        // Ensure system-language and default settings exist in D1.
+        // Ensure every required default setting exists in D1 so Schema Health is clean on fresh installs.
         try {
-            await db.batch([
-                db.prepare("INSERT INTO settings (key, value) VALUES ('system_language', 'en') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('group_access_policy', 'approval') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('global_dm_settings_json', '{}') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('ai_memory', '0') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('ai_group_memory', '0') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('ai_global_rate_limit', '30') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('mcp_memory_limit', '0') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('auto_remove_enabled', '0') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('dm_save_private', 'featured_only') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('dm_save_featured', '0') ON CONFLICT(key) DO NOTHING"),
-            ]);
+            const reqStmts = Object.entries(REQUIRED_SETTINGS).map(([k, v]) =>
+                db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING").bind(k, v)
+            );
+            await runBatchChunks(db, reqStmts, 50);
             if (isFreshInstall) {
                 await db.batch([
                     db.prepare("INSERT INTO settings (key, value) VALUES ('cron_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('group_access_policy', 'approval') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('channel_access_policy', 'open') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('dm_access_policy', 'open') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('webapp_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('webapp_spa_fallback', '0') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('ai_global_rate_limit', '30') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_limit', '30') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
@@ -18731,6 +19299,7 @@ const PATH_AREA_PREFIXES = [
     ['/api/ai', 'ai'],
     ['/api/mcp', 'mcp'], ['/api/chat', 'mcp'],
     ['/api/bot_info', 'botinfo'],
+    ['/api/webapp', 'webapp'],
     ['/api/permissions', 'permissions'], ['/api/admins', 'permissions'],
     ['/api/backup', 'backup'],
     ['/api/logs', 'logs'],
@@ -20594,7 +21163,8 @@ async function getUsers(env, url) {
         const where = []; const params = [];
         const filter = url.searchParams.get('filter') || 'all';
         const search = (url.searchParams.get('search') || '').trim().slice(0, 200);
-        if (filter === 'private') where.push('u.private_started = 1');
+        if (filter === 'pending') where.push('COALESCE(u.approved, 1) = 0');
+        else if (filter === 'private') where.push('u.private_started = 1');
         else if (filter === 'group') where.push('COALESCE(u.private_started, 0) = 0');
         else if (filter === 'admin') where.push("u.role = 'admin'");
         else if (filter === 'blocked') where.push('b.block_type IS NOT NULL');
@@ -20606,8 +21176,11 @@ async function getUsers(env, url) {
         const offset = (page - 1) * perPage;
 
         // Window function returns rows and total count in one round-trip.
-        const query = 'SELECT u.id, u.username, u.first_name, u.role, u.is_premium, u.private_started, u.last_active, b.block_type, COUNT(*) OVER () as __total FROM users u LEFT JOIN blocked_users b ON u.id = b.user_id' + whereSql + ' ORDER BY u.last_active DESC LIMIT ? OFFSET ?';
-        const result = await env.DB.prepare(query).bind(...params, perPage, offset).all();
+        const query = 'SELECT u.id, u.username, u.first_name, u.role, u.is_premium, u.private_started, COALESCE(u.approved, 1) AS approved, u.last_active, b.block_type, COUNT(*) OVER () as __total FROM users u LEFT JOIN blocked_users b ON u.id = b.user_id' + whereSql + ' ORDER BY u.last_active DESC LIMIT ? OFFSET ?';
+        const [result, dmPolicy] = await Promise.all([
+            env.DB.prepare(query).bind(...params, perPage, offset).all(),
+            getSetting(env.DB, 'dm_access_policy')
+        ]);
         const rows = result.results || [];
         let total;
         if (rows.length > 0) {
@@ -20620,7 +21193,7 @@ async function getUsers(env, url) {
             total = countRow ? countRow.n : 0;
         }
         const totalPages = Math.max(1, Math.ceil(total / perPage));
-        return apiJson({ users: rows, total, page, per_page: perPage, total_pages: totalPages });
+        return apiJson({ users: rows, dm_access_policy: dmPolicy || 'open', total, page, per_page: perPage, total_pages: totalPages });
     } catch (err) { return internalError(err); }
 }
 async function getUserById(env, url) {
@@ -20630,7 +21203,7 @@ async function getUserById(env, url) {
         if (!id) return apiJson({ error: 'Invalid user ID.' }, 400);
         await initializeDatabase(env.DB);
         const row = await env.DB.prepare(
-            'SELECT u.id, u.username, u.first_name, u.role, u.is_premium, u.private_started, u.last_active, b.block_type FROM users u LEFT JOIN blocked_users b ON u.id = b.user_id WHERE u.id = ?'
+            'SELECT u.id, u.username, u.first_name, u.role, u.is_premium, u.private_started, COALESCE(u.approved, 1) AS approved, u.last_active, b.block_type FROM users u LEFT JOIN blocked_users b ON u.id = b.user_id WHERE u.id = ?'
         ).bind(id).first();
         if (!row) return apiJson({ error: 'User not found.' }, 404);
         return apiJson({ success: true, user: row });
@@ -21790,18 +22363,96 @@ function normalizeChannelSettings(raw) {
         custom_filters_rules: normalizeAutoAnswerRules(src.custom_filters_rules),
     };
 }
-async function upsertChannel(db, chat, isActive, memberCount) {
+const channelApprovedCache = new Map();
+async function isChannelApproved(db, chatId) {
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = channelApprovedCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return cached.approved;
+    let approved = true;
     try {
+        const row = await db.prepare('SELECT approved FROM channels WHERE id = ?').bind(chatId).first();
+        if (row && row.approved === 0) approved = false;
+    } catch (e) {}
+    if (channelApprovedCache.size > 1000) {
+        for (const [k, v] of channelApprovedCache) if (v.epoch !== currentEpoch) channelApprovedCache.delete(k);
+    }
+    channelApprovedCache.set(chatId, { approved, epoch: currentEpoch });
+    return approved;
+}
+async function saveChannelAccessPolicyHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const b = await request.json();
+        const policy = ['open', 'approval', 'owner_only'].includes(b.policy) ? b.policy : 'open';
+        await initializeDatabase(env.DB);
+        await setSetting(env.DB, 'channel_access_policy', policy);
+        await logAction(env.DB, null, `Channel access policy set to ${policy}`);
+        return apiJson({ success: true, policy });
+    } catch (err) { return internalError(err); }
+}
+async function saveDmAccessPolicyHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const b = await request.json();
+        const policy = ['open', 'approval', 'owner_only'].includes(b.policy) ? b.policy : 'open';
+        await initializeDatabase(env.DB);
+        await setSetting(env.DB, 'dm_access_policy', policy);
+        await logAction(env.DB, null, `DM access policy set to ${policy}`);
+        return apiJson({ success: true, policy });
+    } catch (err) { return internalError(err); }
+}
+async function approveUserHandler(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/')[3], 10);
+        await initializeDatabase(env.DB);
+        await env.DB.prepare('UPDATE users SET approved = 1 WHERE id = ?').bind(id).run();
+        await bumpDomainEpoch(env.DB, 'roles');
+        await logAction(env.DB, id, 'User DM access approved');
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+async function approveChannelHandler(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/')[3], 10);
+        await initializeDatabase(env.DB);
+        await env.DB.prepare('UPDATE channels SET approved = 1, is_active = 1 WHERE id = ?').bind(id).run();
+        await bumpDomainEpoch(env.DB, 'groups');
+        await logAction(env.DB, null, `Channel ${id} approved`);
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+async function leaveChannelHandler(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/')[3], 10);
+        await initializeDatabase(env.DB);
+        const token = await getSetting(env.DB, 'bot_token');
+        if (token) await tgCall(token, 'leaveChat', { chat_id: id }, { retry: false });
+        await env.DB.prepare('UPDATE channels SET is_active = 0, approved = 0 WHERE id = ?').bind(id).run();
+        await bumpDomainEpoch(env.DB, 'groups');
+        await logAction(env.DB, null, `Left channel ${id}`);
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+async function upsertChannel(db, chat, isActive, memberCount, approvedVal) {
+    try {
+        const appInit = approvedVal !== undefined ? (approvedVal ? 1 : 0) : 1;
         await db.prepare(`
-            INSERT INTO channels (id, title, username, is_active, last_active, member_count)
-            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
+            INSERT INTO channels (id, title, username, is_active, approved, last_active, member_count)
+            VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?)
             ON CONFLICT(id) DO UPDATE SET
                 title = excluded.title,
                 username = excluded.username,
                 is_active = excluded.is_active,
                 member_count = CASE WHEN excluded.member_count > 0 THEN excluded.member_count ELSE channels.member_count END,
                 last_active = CURRENT_TIMESTAMP
-        `).bind(chat.id, chat.title || '', chat.username || '', isActive ? 1 : 0, memberCount || 0).run();
+        `).bind(chat.id, chat.title || '', chat.username || '', isActive ? 1 : 0, appInit, memberCount || 0).run();
+        if (approvedVal !== undefined) {
+            await db.prepare('UPDATE channels SET approved = ? WHERE id = ?').bind(approvedVal ? 1 : 0, chat.id).run();
+            await bumpDomainEpoch(db, 'groups');
+        }
     } catch (e) {}
 }
 async function getChannelSettings(db, chatId) {
@@ -21815,8 +22466,11 @@ async function getChannels(env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
-        const rows = await env.DB.prepare('SELECT id, title, username, added_at, last_active, is_active, settings_json, member_count FROM channels ORDER BY last_active DESC LIMIT 300').all();
-        return apiJson({ channels: rows.results || [] });
+        const [rows, policy] = await Promise.all([
+            env.DB.prepare('SELECT id, title, username, added_at, last_active, is_active, COALESCE(approved, 1) AS approved, settings_json, member_count FROM channels ORDER BY last_active DESC LIMIT 300').all(),
+            getSetting(env.DB, 'channel_access_policy')
+        ]);
+        return apiJson({ channels: rows.results || [], channel_access_policy: policy || 'open' });
     } catch (err) { return internalError(err); }
 }
 async function addChannelManually(request, env) {
@@ -23547,9 +24201,126 @@ const PREMADE_WEBAPP_TEMPLATE = {
 </body></html>`,
     'styles.css': `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#16233b,#070a10);color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.card{max-width:420px;width:100%;background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px;text-align:center}.logo{width:64px;height:64px;border-radius:16px;margin-bottom:12px}h1{font-size:22px;margin:0 0 8px}p{color:#94a3b8;font-size:14px;line-height:1.5;margin:0 0 20px}.btns{display:flex;flex-direction:column;gap:10px}.btn{display:block;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.09);color:#fff;text-decoration:none;font-weight:700}.btn.primary{background:#0a84ff}`
 };
+const WEBAPP_TMA_STARTER = {
+    'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script src="https://telegram.org/js/telegram-web-app.js"><\/script>
+  <link rel="stylesheet" href="/app/styles.css">
+  <title>Mini App</title>
+</head>
+<body>
+  <main class="wrap">
+    <div class="card">
+      <h1 id="greeting">Hello!</h1>
+      <p id="sub" class="muted">Running inside Telegram Mini App</p>
+      <button class="btn" id="ping-btn" type="button">Tap to Trigger Haptic</button>
+    </div>
+  </main>
+  <script src="/app/app.js"><\/script>
+</body>
+</html>`,
+    'styles.css': `*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--tg-theme-bg-color,#0f172a);color:var(--tg-theme-text-color,#f8fafc)}
+.wrap{max-width:480px;margin:0 auto}
+.card{background:var(--tg-theme-secondary-bg-color,#1e293b);border-radius:16px;padding:20px}
+.muted{color:var(--tg-theme-hint-color,#94a3b8);font-size:14px}
+.btn{width:100%;padding:12px 16px;border:none;border-radius:12px;font-weight:700;cursor:pointer;background:var(--tg-theme-button-color,#0a84ff);color:var(--tg-theme-button-text-color,#fff);margin-top:12px}`,
+    'app.js': `const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (user) document.getElementById('greeting').textContent = 'Hi, ' + (user.first_name || 'Friend') + '!';
+  tg.MainButton.setText('Close Mini App').show().onClick(() => tg.close());
+}
+document.getElementById('ping-btn').addEventListener('click', () => {
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+  document.getElementById('sub').textContent = 'Haptic triggered!';
+});`
+};
+const WEBAPP_STORE_TEMPLATE = {
+    'index.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="https://telegram.org/js/telegram-web-app.js"><\/script>
+  <link rel="stylesheet" href="/app/styles.css">
+  <title>Storefront</title>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <img src="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" alt="Logo" class="avatar">
+      <h1>Digital Hub</h1>
+      <p>Instant access to resources, tools, and support.</p>
+    </header>
+    <section class="grid">
+      <a class="tile" href="/games"><span>🎮</span><strong>Mini-Games</strong><small>Play &amp; compete</small></a>
+      <a class="tile" href="/app/catalog.html"><span>📦</span><strong>Catalog</strong><small>Browse items</small></a>
+    </section>
+  </div>
+</body>
+</html>`,
+    'catalog.html': `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="/app/styles.css">
+  <title>Catalog</title>
+</head>
+<body>
+  <div class="container">
+    <a href="/app" class="back">← Back</a>
+    <h1>Catalog</h1>
+    <div class="tile" style="margin-top:12px;"><strong>Starter Pack</strong><small>Edit catalog.html in Web App Host to customize.</small></div>
+  </div>
+</body>
+</html>`,
+    'styles.css': `*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--tg-theme-bg-color,#0b0f19);color:var(--tg-theme-text-color,#f8fafc);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.container{max-width:480px;margin:0 auto}
+.hero{text-align:center;margin-bottom:24px}
+.avatar{width:64px;height:64px;border-radius:16px;margin-bottom:10px}
+.hero h1{margin:0 0 6px;font-size:22px}
+.hero p{margin:0;color:var(--tg-theme-hint-color,#94a3b8);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;background:var(--tg-theme-secondary-bg-color,#161f33);color:inherit;text-decoration:none;border:1px solid rgba(255,255,255,.08)}
+.tile span{font-size:22px}
+.tile small{color:var(--tg-theme-hint-color,#94a3b8);font-size:12px}
+.back{color:var(--tg-theme-link-color,#38bdf8);text-decoration:none;font-weight:600;display:inline-block;margin-bottom:14px}`
+};
+function getWebAppTemplateHandler(url) {
+    const name = (url && url.searchParams.get('name')) || 'portal';
+    const files = name === 'tma' ? WEBAPP_TMA_STARTER : (name === 'store' ? WEBAPP_STORE_TEMPLATE : PREMADE_WEBAPP_TEMPLATE);
+    return apiJson({ success: true, files });
+}
+async function getWebAppHostHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    await initializeDatabase(env.DB);
+    let files = Object.assign({}, PREMADE_WEBAPP_TEMPLATE);
+    try {
+        const raw = await getSetting(env.DB, 'webapp_files_json');
+        if (raw) { const p = JSON.parse(raw); if (p && Object.keys(p).length) files = p; }
+    } catch (e) {}
+    const enabled = (await getSetting(env.DB, 'webapp_enabled')) !== '0';
+    const spaFallback = (await getSetting(env.DB, 'webapp_spa_fallback')) === '1';
+    return apiJson({ success: true, files, enabled, spa_fallback: spaFallback });
+}
 async function serveWebAppHost(env, pathname, origin) {
     if (!env.DB) return new Response('DB not available', { status: 500 });
     await initializeDatabase(env.DB);
+    const enabled = (await getSetting(env.DB, 'webapp_enabled')) !== '0';
+    if (!enabled) {
+        return new Response('<!DOCTYPE html><html><body style="font-family:sans-serif;text-align:center;padding:60px;background:#0b0f19;color:#f8fafc;"><h2>Temporarily Unavailable</h2><p>This Web App is currently disabled by the administrator.</p></body></html>', {
+            status: 503,
+            headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+        });
+    }
     let files = PREMADE_WEBAPP_TEMPLATE;
     try {
         const raw = await getSetting(env.DB, 'webapp_files_json');
@@ -23561,12 +24332,26 @@ async function serveWebAppHost(env, pathname, origin) {
     let rel = pathname.replace(/^\/app\/?/, '').replace(/^\/+/, '');
     if (!rel || rel.endsWith('/')) rel += 'index.html';
     if (files[rel] === undefined && files[rel + '/index.html'] !== undefined) rel = rel + '/index.html';
-    if (files[rel] === undefined) return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
+    if (files[rel] === undefined) {
+        const spa = (await getSetting(env.DB, 'webapp_spa_fallback')) === '1';
+        if (spa && !rel.split('/').pop().includes('.') && files['index.html'] !== undefined) rel = 'index.html';
+        else return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
+    }
     const ct = rel.endsWith('.css') ? 'text/css; charset=utf-8'
         : rel.endsWith('.js') ? 'application/javascript; charset=utf-8'
         : rel.endsWith('.json') ? 'application/json; charset=utf-8'
+        : rel.endsWith('.svg') ? 'image/svg+xml; charset=utf-8'
+        : rel.endsWith('.txt') ? 'text/plain; charset=utf-8'
         : 'text/html; charset=utf-8';
-    return new Response(String(files[rel]), { headers: Object.assign({}, SECURITY_HEADERS, { 'Content-Type': ct, 'Cache-Control': 'no-store' }) });
+    const waHeaders = {
+        'Content-Type': ct,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    };
+    return new Response(String(files[rel]), { headers: waHeaders });
 }
 async function saveWebAppFilesHandler(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
@@ -23579,7 +24364,10 @@ async function saveWebAppFilesHandler(request, env) {
             if (p) clean[p] = String(v || '');
         }
         await initializeDatabase(env.DB);
-        await setSetting(env.DB, 'webapp_files_json', JSON.stringify(clean));
+        const writes = [['webapp_files_json', JSON.stringify(clean)]];
+        if (body.enabled !== undefined) writes.push(['webapp_enabled', body.enabled ? '1' : '0']);
+        if (body.spa_fallback !== undefined) writes.push(['webapp_spa_fallback', body.spa_fallback ? '1' : '0']);
+        await setSettingsBatch(env.DB, writes);
         await logAction(env.DB, null, 'WebApp files updated (' + Object.keys(clean).length + ' files)');
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
@@ -23852,8 +24640,7 @@ async function restoreBackup(request, env) {
             }));
         }
         if (wants('users') && Array.isArray(data.users)) {
-            await runBatchChunks(env.DB, data.users.filter(u => u && u.id).map(u => env.DB.prepare(`INSERT INTO users (id, username, first_name, role, is_premium, private_started, last_group_id, last_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-                .bind(u.id, u.username || '', u.first_name || '', u.role || 'user', u.is_premium ? 1 : 0, u.private_started ? 1 : 0, u.last_group_id || null, u.last_active || new Date().toISOString())));
+            await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'users', data.users.filter(u => u && u.id)));
         }
         if (wants('blocked_users') && Array.isArray(data.blocked_users)) {
             await runBatchChunks(env.DB, data.blocked_users.filter(b => b && b.user_id).map(b => env.DB.prepare('INSERT INTO blocked_users (user_id, block_type, blocked_at) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET block_type = excluded.block_type')
@@ -29151,13 +29938,19 @@ const SYSTEM_STRINGS = {
         capt_solve: (a, b) => `\n\nSolve: <b>${a} + ${b} = ?</b>`,
         rules_pm_prompt: '📜 Tap below to view the group rules in private:',
         rules_pm_btn: '📜 View Rules',
-        // Group access, moderation & community
+        // Group, Channel & DM access, moderation & community
         group_owner_only_notice: '⛔ Only bot admins can add this bot to groups. Leaving now.',
         group_approval_dm: (title, id, adder) => `🆕 <b>New Group Approval Request</b>\n• Group: <b>${title}</b> (<code>${id}</code>)\n• Added by: ${adder}`,
+        channel_approval_dm: (title, id, adder) => `📢 <b>New Channel Approval Request</b>\n• Channel: <b>${title}</b> (<code>${id}</code>)\n• Added by: ${adder}`,
+        dm_approval_request: (name, id) => `👤 <b>New Private DM Approval Request</b>\n• User: <b>${name}</b> (<code>${id}</code>)`,
+        dm_pending_notice: '⏳ Your access request has been sent to the bot admins for approval. Please wait.',
+        dm_approved_notice: '✅ Your access has been approved! You can now use the bot.',
+        user_approved_ok: (name) => `✅ Approved user: <b>${name}</b>`,
+        user_blocked_ok: (name) => `🚫 Blocked user: <b>${name}</b>`,
         group_approve_btn: '✅ Approve',
         group_leave_btn: '🚪 Leave',
         group_approved_ok: (title) => `✅ Approved: <b>${title}</b>`,
-        group_left_ok: (title) => `🚪 Left group: <b>${title}</b>`,
+        group_left_ok: (title) => `🚪 Left chat: <b>${title}</b>`,
         mod_admin_refused: '⚠️ Telegram refused to restrict or ban a group administrator.',
         mod_unwarned_msg: (name, w, lim) => `✅ Removed 1 warn from <b>${name}</b> (<b>${w}/${lim}</b>).`,
         mod_lock_toggled: (name, on) => on ? `🔒 Locked <b>${name}</b>.` : `🔓 Unlocked <b>${name}</b>.`,
@@ -29211,7 +30004,7 @@ const SYSTEM_STRINGS = {
         games_lb_title: (g) => `🏆 <b>${g} — Top 10 Leaderboard</b>`,
         games_lb_empty: (g) => `🏆 <b>${g}</b>: No scores in this chat yet!`,
         games_new_best: (u, s, g) => `🏆 <b>New Personal Best!</b> <b>${u}</b> scored <b>${s}</b> in <b>${g}</b>!`,
-        games_new_best_silent: (u, s, g) => `<i>🏆 ${u} · ${g} · <b>${s}</b></i>`,
+        games_new_best_silent: (u, s, g) => `<blockquote>🏆 <b>${u}</b> · ${g} · <code>${s}</code></blockquote>`,
         games_my_none: (g) => `🎯 ${g}\n\nYou haven't played this game in this chat yet!\nTap Launch to set your first score.`,
         games_my_stats: (g, s, r, p) => `🎯 Your ${g} Stats\n\n🏆 Best Score: ${s}\n📊 Chat Rank: #${r}\n🎮 Plays: ${p}`,
         // MCP & Featured
@@ -29324,13 +30117,19 @@ Guidelines:
         capt_solve: (a, b) => `\n\nحاصل را حل کنید: <b>${a} + ${b} = ?</b>`,
         rules_pm_prompt: '📜 برای مشاهده قوانین گروه در پیام خصوصی روی دکمه زیر بزنید:',
         rules_pm_btn: '📜 مشاهده قوانین',
-        // Group access, moderation & community
+        // Group, Channel & DM access, moderation & community
         group_owner_only_notice: '⛔ فقط ادمین‌های ربات می‌توانند این ربات را به گروه‌ها اضافه کنند. ربات گروه را ترک می‌کند.',
         group_approval_dm: (title, id, adder) => `🆕 <b>درخواست تأیید گروه جدید</b>\n• گروه: <b>${title}</b> (<code>${id}</code>)\n• اضافه‌شده توسط: ${adder}`,
+        channel_approval_dm: (title, id, adder) => `📢 <b>درخواست تأیید کانال جدید</b>\n• کانال: <b>${title}</b> (<code>${id}</code>)\n• اضافه‌شده توسط: ${adder}`,
+        dm_approval_request: (name, id) => `👤 <b>درخواست تأیید پیام خصوصی جدید</b>\n• کاربر: <b>${name}</b> (<code>${id}</code>)`,
+        dm_pending_notice: '⏳ درخواست دسترسی شما برای مدیران ربات ارسال شد. لطفاً منتظر تأیید بمانید.',
+        dm_approved_notice: '✅ دسترسی شما تأیید شد! اکنون می‌توانید از ربات استفاده کنید.',
+        user_approved_ok: (name) => `✅ کاربر تأیید شد: <b>${name}</b>`,
+        user_blocked_ok: (name) => `🚫 کاربر مسدود شد: <b>${name}</b>`,
         group_approve_btn: '✅ تأیید',
         group_leave_btn: '🚪 خروج',
         group_approved_ok: (title) => `✅ تأیید شد: <b>${title}</b>`,
-        group_left_ok: (title) => `🚪 ربات از گروه خارج شد: <b>${title}</b>`,
+        group_left_ok: (title) => `🚪 ربات از چت خارج شد: <b>${title}</b>`,
         mod_admin_refused: '⚠️ تلگرام اجازه محدود کردن یا مسدود کردن ادمین گروه را نداد.',
         mod_unwarned_msg: (name, w, lim) => `✅ یک اخطار از <b>${name}</b> کسر شد (<b>${w}/${lim}</b>).`,
         mod_lock_toggled: (name, on) => on ? `🔒 قفل <b>${name}</b> فعال شد.` : `🔓 قفل <b>${name}</b> باز شد.`,
@@ -29384,7 +30183,7 @@ Guidelines:
         games_lb_title: (g) => `🏆 <b>جدول ۱۰ نفر برتر — ${g}</b>`,
         games_lb_empty: (g) => `🏆 <b>${g}</b>: هنوز امتیازی در این چت ثبت نشده است!`,
         games_new_best: (u, s, g) => `🏆 <b>رکورد شخصی جدید!</b> <b>${u}</b> امتیاز <b>${s}</b> را در بازی <b>${g}</b> ثبت کرد!`,
-        games_new_best_silent: (u, s, g) => `<i>🏆 ${u} · ${g} · <b>${s}</b></i>`,
+        games_new_best_silent: (u, s, g) => `<blockquote>🏆 <b>${u}</b> · ${g} · <code>${s}</code></blockquote>`,
         games_my_none: (g) => `🎯 ${g}\n\nشما هنوز این بازی را در این چت انجام نداده‌اید!\nبرای ثبت اولین امتیاز روی دکمه شروع بزنید.`,
         games_my_stats: (g, s, r, p) => `🎯 آمار شما در ${g}\n\n🏆 بهترین امتیاز: ${s}\n📊 رتبه در چت: #${r}\n🎮 تعداد بازی: ${p}`,
         // MCP & Featured
@@ -30060,6 +30859,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
         if (!from || !from.id) return;
         const privateStarted = opts && opts.privateStarted ? 1 : 0;
         const groupId = opts && opts.groupId ? opts.groupId : null;
+        const approvedInit = (opts && opts.approvedInit !== undefined) ? (opts.approvedInit ? 1 : 0) : 1;
         if (groupId && !privateStarted) {
             const key = `${from.id}:${groupId}`;
             const prev = userUpsertThrottle.get(key);
@@ -30068,13 +30868,13 @@ async function processTelegramUpdate(update, env, ctx, origin) {
             userUpsertThrottle.set(key, Date.now());
         }
         await env.DB.prepare(`
-            INSERT INTO users (id, username, first_name, private_started, last_group_id) VALUES (?, ?, ?, ?, ?)
+            INSERT INTO users (id, username, first_name, private_started, approved, last_group_id) VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 username = excluded.username, first_name = excluded.first_name,
                 last_active = CURRENT_TIMESTAMP,
                 private_started = MAX(COALESCE(users.private_started, 0), excluded.private_started),
                 last_group_id = COALESCE(excluded.last_group_id, users.last_group_id)
-        `).bind(from.id, from.username || '', cleanUserDisplayName(from.first_name, 64), privateStarted, groupId).run();
+        `).bind(from.id, from.username || '', cleanUserDisplayName(from.first_name, 64), privateStarted, approvedInit, groupId).run();
     };
     const extractMediaFromTgMsg = extractMediaFromTgMessage;
     const saveCapturedMedia = async (m, extracted) => {
@@ -30095,6 +30895,14 @@ async function processTelegramUpdate(update, env, ctx, origin) {
         }
         if (update.channel_post && update.channel_post.chat) {
             const cp = update.channel_post;
+            await initializeDatabase(env.DB);
+            const chExist = await env.DB.prepare('SELECT approved FROM channels WHERE id = ?').bind(cp.chat.id).first();
+            if (!chExist) {
+                const chPol = (await getSetting(env.DB, 'channel_access_policy')) || 'open';
+                if (chPol === 'approval') { await upsertChannel(env.DB, cp.chat, true, 0, 0); return; }
+                if (chPol === 'owner_only') return;
+            }
+            if (!await isChannelApproved(env.DB, cp.chat.id)) return;
             await upsertChannel(env.DB, cp.chat, true, 0);
             const chSettings = await getChannelSettings(env.DB, cp.chat.id);
             if (chSettings.language === 'en' || chSettings.language === 'fa') activeChatLanguage = chSettings.language;
@@ -30185,6 +30993,34 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 const status = m.new_chat_member && m.new_chat_member.status;
                 const active = status === 'administrator' || status === 'creator' || status === 'member';
                 await initializeDatabase(env.DB);
+                if (active) {
+                    const chPolicy = (await getSetting(env.DB, 'channel_access_policy')) || 'open';
+                    const adderId = m.from && m.from.id;
+                    const existingCh = await env.DB.prepare('SELECT approved FROM channels WHERE id = ?').bind(chat.id).first();
+                    if (chPolicy === 'owner_only' && (!adderId || !(await isAdminUser(env, adderId)))) {
+                        await tgCall(BOT_TOKEN, 'leaveChat', { chat_id: chat.id }, { retry: false });
+                        if (existingCh) {
+                            await env.DB.prepare('UPDATE channels SET is_active = 0 WHERE id = ?').bind(chat.id).run();
+                            await bumpDomainEpoch(env.DB, 'groups');
+                        }
+                        return;
+                    }
+                    if (chPolicy === 'approval' && (!existingCh || existingCh.approved !== 1)) {
+                        await upsertChannel(env.DB, chat, true, 0, 0);
+                        const admins = await getContactNotifyAdmins(env);
+                        const adderLabel = m.from
+                            ? (escapeTelegramHTML(cleanUserDisplayName(m.from.first_name, 48) || 'User') + (m.from.username ? ' (@' + escapeTelegramHTML(m.from.username) + ')' : '') + ' <code>' + m.from.id + '</code>')
+                            : 'Unknown';
+                        const L = sysStr();
+                        const dmText = L.channel_approval_dm(escapeTelegramHTML(chat.title || ('Channel ' + chat.id)), chat.id, adderLabel);
+                        const kb = { inline_keyboard: [[
+                            { text: L.group_approve_btn, callback_data: 'CHAPP:APPROVE:' + chat.id, style: 'success' },
+                            { text: L.group_leave_btn, callback_data: 'CHAPP:LEAVE:' + chat.id, style: 'danger' }
+                        ]] };
+                        for (const aid of admins) await sendRichText(BOT_TOKEN, aid, dmText, { reply_markup: kb });
+                        return;
+                    }
+                }
                 await upsertChannel(env.DB, chat, active, 0);
             }
             return;
@@ -30571,10 +31407,18 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 const text = String(msg.text || '').trim();
                 const userId = msg.from.id;
                 if (msg.from.is_bot) return;
+                const dmPolicy = isPrivate ? ((await getSetting(env.DB, 'dm_access_policy')) || 'open') : 'open';
+                const existingUserRow = isPrivate ? await env.DB.prepare('SELECT approved FROM users WHERE id = ?').bind(userId).first() : null;
+                const isNewPrivateUser = isPrivate && !existingUserRow;
                 const trackMembers = groupSettings ? !!groupSettings.track_members : false;
                 const shouldTrack = isPrivate || trackMembers;
-                if (shouldTrack) await upsertUser(msg.from, { privateStarted: isPrivate, groupId: isGroup ? chatId : null });
-                else if (isGroup) {
+                if (shouldTrack) {
+                    await upsertUser(msg.from, {
+                        privateStarted: isPrivate,
+                        groupId: isGroup ? chatId : null,
+                        approvedInit: (isPrivate && dmPolicy === 'approval') ? 0 : 1
+                    });
+                } else if (isGroup) {
                     const roleCheck = await getUserRole(env, userId);
                     if (roleCheck) {
                         const tKey = `touch:${userId}:${chatId}`;
@@ -30588,6 +31432,30 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 }
                 const blockType = await isUserBlocked(env, userId);
                 if (blockType === 'full') return;
+                if (isPrivate && !(await isModeratorOrAbove(env, userId))) {
+                    if (dmPolicy === 'owner_only') {
+                        await sendRichText(BOT_TOKEN, chatId, botStrings().unauthorized);
+                        return;
+                    }
+                    if (dmPolicy === 'approval') {
+                        const curUser = existingUserRow || await env.DB.prepare('SELECT approved FROM users WHERE id = ?').bind(userId).first();
+                        if (curUser && curUser.approved === 0) {
+                            if (isNewPrivateUser) {
+                                await sendRichText(BOT_TOKEN, chatId, sysStr().dm_pending_notice);
+                                const admins = await getContactNotifyAdmins(env);
+                                const uLabel = escapeTelegramHTML(cleanUserDisplayName(msg.from.first_name, 48) || 'User') + (msg.from.username ? ' (@' + escapeTelegramHTML(msg.from.username) + ')' : '');
+                                const kb = { inline_keyboard: [[
+                                    { text: sysStr().group_approve_btn, callback_data: 'USRAPP:APPROVE:' + userId, style: 'success' },
+                                    { text: '🚫 Block', callback_data: 'USRAPP:BLOCK:' + userId, style: 'danger' }
+                                ]] };
+                                for (const aid of admins) {
+                                    if (Number(aid) !== Number(userId)) await sendRichText(BOT_TOKEN, aid, sysStr().dm_approval_request(uLabel, userId), { reply_markup: kb });
+                                }
+                            }
+                            return;
+                        }
+                    }
+                }
                 if (!await enforceGlobalBotAccess(env, BOT_TOKEN, msg.from, msg.chat, msg.chat.type)) return;
                 if (!isGroup && !await enforceFloodPolicy(env, BOT_TOKEN, chatId, userId, msg, false, null, chatLang)) return;
                 if (isPrivate && !(await isAdminUser(env, userId))) {
@@ -30968,7 +31836,9 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                             }
                         }
                     }
-                    await sendDefaultStart(chatId, env, BOT_TOKEN);
+                    if (await hasStartInMenu(env.DB)) {
+                        await sendDefaultStart(chatId, env, BOT_TOKEN);
+                    }
                     return;
                 }
                 if (bareSlashCmd === '/games' || bareSlashCmd === '/play' || isGamesAlias) {
@@ -31018,12 +31888,15 @@ async function processTelegramUpdate(update, env, ctx, origin) {
             }
             return;
         }
-        if (update.callback_query && update.callback_query.message && update.callback_query.message.chat) {
+        if (update.callback_query && ((update.callback_query.message && update.callback_query.message.chat) || update.callback_query.inline_message_id)) {
             const cb = update.callback_query;
             const rawData = typeof cb.data === 'string' ? cb.data.trim() : '';
             const data = await decodeCallbackValue(env.DB, rawData);
-            const chatId = cb.message.chat.id;
-            if (cb.from) await upsertUser(cb.from, { privateStarted: cb.message.chat.type === 'private' });
+            const isInlineMsg = !cb.message;
+            const inlineMsgId = cb.inline_message_id || '';
+            const chatId = cb.message ? cb.message.chat.id : (cb.from ? cb.from.id : 0);
+            const chatType = cb.message ? cb.message.chat.type : 'private';
+            if (cb.from) await upsertUser(cb.from, { privateStarted: !!(cb.message && cb.message.chat.type === 'private') });
             const cbBlockType = cb.from ? await isUserBlocked(env, cb.from.id) : null;
             if (cbBlockType === 'full') { await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id }); return; }
             let cbChatLang = null;
@@ -31033,7 +31906,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 cbChatLang = (cgs && (cgs.language === 'en' || cgs.language === 'fa')) ? cgs.language : null;
                 await expireGroupCaptchas(env, BOT_TOKEN, chatId, cgs, cb.from && cb.from.id, cbChatLang);
             }
-            if (data && data.startsWith('GRPAPP:') && cb.from) {
+            if (data && data.startsWith('GRPAPP:') && cb.from && cb.message) {
                 const parts = data.split(':');
                 const action = parts[1];
                 const targetChatId = parseInt(parts[2], 10);
@@ -31060,7 +31933,60 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 }
                 return;
             }
-            if (cb.from && !await enforceGlobalBotAccess(env, BOT_TOKEN, cb.from, cb.message.chat, cb.message.chat.type)) {
+            if (data && data.startsWith('CHAPP:') && cb.from && cb.message) {
+                const parts = data.split(':');
+                const action = parts[1];
+                const targetChatId = parseInt(parts[2], 10);
+                const L = sysStr();
+                if (!await isAdminUser(env, cb.from.id)) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: L.unauthorized, show_alert: true });
+                    return;
+                }
+                const chRow = targetChatId ? await env.DB.prepare('SELECT title FROM channels WHERE id = ?').bind(targetChatId).first() : null;
+                const cTitle = escapeTelegramHTML((chRow && chRow.title) || ('Channel ' + targetChatId));
+                if (action === 'APPROVE' && targetChatId) {
+                    await env.DB.prepare('UPDATE channels SET approved = 1, is_active = 1 WHERE id = ?').bind(targetChatId).run();
+                    await bumpDomainEpoch(env.DB, 'groups');
+                    await logAction(env.DB, cb.from.id, `Channel ${targetChatId} approved via DM`);
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Approved!' });
+                    await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.group_approved_ok(cTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
+                } else if (action === 'LEAVE' && targetChatId) {
+                    await tgCall(BOT_TOKEN, 'leaveChat', { chat_id: targetChatId }, { retry: false });
+                    await env.DB.prepare('UPDATE channels SET is_active = 0, approved = 0 WHERE id = ?').bind(targetChatId).run();
+                    await bumpDomainEpoch(env.DB, 'groups');
+                    await logAction(env.DB, cb.from.id, `Left pending channel ${targetChatId} via DM`);
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Left channel.' });
+                    await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.group_left_ok(cTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
+                }
+                return;
+            }
+            if (data && data.startsWith('USRAPP:') && cb.from && cb.message) {
+                const parts = data.split(':');
+                const action = parts[1];
+                const targetUid = parseInt(parts[2], 10);
+                const L = sysStr();
+                if (!await isAdminUser(env, cb.from.id)) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: L.unauthorized, show_alert: true });
+                    return;
+                }
+                const uRow = targetUid ? await env.DB.prepare('SELECT first_name FROM users WHERE id = ?').bind(targetUid).first() : null;
+                const uTitle = escapeTelegramHTML((uRow && uRow.first_name) || ('User ' + targetUid));
+                if (action === 'APPROVE' && targetUid) {
+                    await env.DB.prepare('UPDATE users SET approved = 1 WHERE id = ?').bind(targetUid).run();
+                    await logAction(env.DB, targetUid, 'User DM approved via admin DM');
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Approved!' });
+                    await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.user_approved_ok(uTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
+                    await sendRichText(BOT_TOKEN, targetUid, L.dm_approved_notice);
+                } else if (action === 'BLOCK' && targetUid) {
+                    await env.DB.prepare("INSERT INTO blocked_users (user_id, block_type) VALUES (?, 'full') ON CONFLICT(user_id) DO UPDATE SET block_type = 'full', blocked_at = CURRENT_TIMESTAMP").bind(targetUid).run();
+                    await bumpDomainEpoch(env.DB, 'blocks');
+                    await logAction(env.DB, targetUid, 'User blocked via approval DM');
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Blocked!' });
+                    await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.user_blocked_ok(uTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
+                }
+                return;
+            }
+            if (!isInlineMsg && cb.from && !await enforceGlobalBotAccess(env, BOT_TOKEN, cb.from, cb.message.chat, chatType)) {
                 await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: botStrings(null, cbChatLang).unauthorized, show_alert: true });
                 return;
             }
@@ -31176,15 +32102,15 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: cb.message.message_id }, { retry: false });
                 return;
             }
-            if (cb.from && !await checkInlineAcl(env, chatId, cb.message.message_id, cb.from.id)) {
+            if (!isInlineMsg && cb.from && !await checkInlineAcl(env, chatId, cb.message.message_id, cb.from.id)) {
                 await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: botStrings().unauthorized, show_alert: true });
                 return;
             }
-            if (cb.from && !await checkPermissionForChat(env, cb.from.id, 'callback_queries', chatId, cb.message.chat.type)) {
+            if (cb.from && !await checkPermissionForChat(env, cb.from.id, 'callback_queries', chatId, chatType)) {
                 await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
                 return;
             }
-            if (cb.from && !await enforceForceJoinGate(env, BOT_TOKEN, chatId, cb.from.id, cb.from, cb.message.chat.type, 'callbacks', false)) {
+            if (!isInlineMsg && cb.from && !await enforceForceJoinGate(env, BOT_TOKEN, chatId, cb.from.id, cb.from, chatType, 'callbacks', false)) {
                 await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
                 return;
             }
@@ -31209,11 +32135,11 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 await handleProxyCallback(BOT_TOKEN, chatId, cb, data);
                 return;
             }
-            if (data && data.startsWith('CAPT:')) {
+            if (!isInlineMsg && data && data.startsWith('CAPT:')) {
                 await handleGroupCaptchaCallback(env, ctx, BOT_TOKEN, chatId, cb, data, cbChatLang);
                 return;
             }
-            if (data && data.startsWith('GWARN:')) {
+            if (!isInlineMsg && data && data.startsWith('GWARN:')) {
                 const L = sysStr('moderation', cbChatLang);
                 const parts = data.split(':');
                 const action = parts[1];
@@ -31236,7 +32162,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 }
                 return;
             }
-            if (data && (data.startsWith('MLGET:') || data.startsWith('MLALL:') || data.startsWith('WHOIS:') || data.startsWith('BCFEAT:') || data === 'TEMP:DEL')) {
+            if (!isInlineMsg && data && (data.startsWith('MLGET:') || data.startsWith('MLALL:') || data.startsWith('WHOIS:') || data.startsWith('BCFEAT:') || data === 'TEMP:DEL')) {
                 await handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data);
                 return;
             }
@@ -31248,7 +32174,14 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 const cbMatch = await resolveCommandMatch(env.DB, data);
                 if (cbMatch && cbMatch.record) {
                     const answer = tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
-                    await executeCommand(chatId, cb.from.id, cbMatch.record, BOT_TOKEN, env, cb.message.chat.type, cbMatch.args, { message: cb.message, triggerKind: 'inline', userInfo: cb.from, chatUsername: (cb.message.chat && cb.message.chat.username) || '', lang: cbChatLang });
+                    await executeCommand(chatId, cb.from.id, cbMatch.record, BOT_TOKEN, env, chatType, cbMatch.args, {
+                        message: cb.message || null,
+                        inlineMessageId: inlineMsgId,
+                        triggerKind: 'inline',
+                        userInfo: cb.from,
+                        chatUsername: (cb.message && cb.message.chat && cb.message.chat.username) || '',
+                        lang: cbChatLang
+                    });
                     await answer;
                     return;
                 }
@@ -31260,7 +32193,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                         await answer;
                         return;
                     }
-                    await sendDefaultStart(chatId, env, BOT_TOKEN);
+                    if (await hasStartInMenu(env.DB)) await sendDefaultStart(chatId, env, BOT_TOKEN);
                     await answer;
                     return;
                 }
@@ -31268,6 +32201,10 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 return;
             } else if (data && data.startsWith('T:') && cbBlockType !== 'ai_only') {
                 const textToSend = await decodeTextCallback(env.DB, data);
+                if (isInlineMsg) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: textToSend ? stripTagsForPreview(textToSend).slice(0, 200) : '', show_alert: !!(textToSend && textToSend.length > 40) });
+                    return;
+                }
                 const answer = tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
                 if (textToSend) {
                     const resp = await sendMessage(chatId, textToSend, BOT_TOKEN, 'HTML');
@@ -31278,6 +32215,10 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 await answer;
                 return;
             } else if (data && cbBlockType !== 'ai_only') {
+                if (isInlineMsg) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: stripTagsForPreview(data).slice(0, 200) });
+                    return;
+                }
                 const aiSettings = await getAiSettingsFromDb(env);
                 const answer = tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
                 if (aiSettings.ai_enabled === '1' && aiEnabledFor(cb.message.chat.type)) {
@@ -31871,7 +32812,7 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
     const isAdmin = await isAdminUser(env, userId);
     const results = [];
 
-    // 1. Inline-enabled Commands
+    // 1. Inline-enabled Commands (supports text, attached media, and inline buttons)
     try {
         const cmds = await env.DB.prepare('SELECT * FROM commands WHERE enabled = 1 AND inline_enabled = 1 ORDER BY order_idx, command LIMIT 40').all();
         for (const c of (cmds.results || [])) {
@@ -31886,20 +32827,73 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                 if (acc !== 'everyone' && !alw.has(Number(userId)) && !await canUseCommandAccess(env, userId, acc)) continue;
                 if (acc === 'everyone' && alw.size > 0 && !alw.has(Number(userId))) continue;
             }
-            const item = {
-                type: 'article',
-                id: 'cmd_' + simpleHashStr(c.command),
-                title: c.command,
-                description: stripTagsForPreview(c.content || c.response_type || 'Command').slice(0, 100) || 'Run command',
-                input_message_content: {
-                    message_text: escapeTelegramHTML(c.content || c.command).slice(0, 4096),
-                    parse_mode: 'HTML'
+            let inlineRows = c.buttons_json ? kbNormalizeInline(c.buttons_json) : null;
+            if (c.inline_auto_back && c.parent) {
+                if (!inlineRows) inlineRows = [];
+                const backLbl = (c.inline_back_label && String(c.inline_back_label).trim()) || botStrings().back;
+                if (!inlineRows.some(r => r.some(b => b.type === 'command' && b.value === c.parent))) {
+                    inlineRows.push([{ text: backLbl, type: 'command', value: c.parent, style: '' }]);
                 }
-            };
-            if (c.buttons_json) {
-                const rows = kbNormalizeInline(c.buttons_json);
-                if (rows && rows.length) item.reply_markup = await kbInlineMarkupSafe(env.DB, rows);
             }
+            const replyMarkup = (inlineRows && inlineRows.length) ? await kbInlineMarkupSafe(env.DB, inlineRows) : undefined;
+            const mediaItems = normalizeMediaItems(c.media_items_json, {
+                media_type: c.response_type,
+                file_id: c.file_id,
+                media_url: c.media_url,
+                media_meta: c.media_meta
+            });
+            const primary = mediaItems[0] || null;
+            const title = c.command;
+            const desc = stripTagsForPreview(c.content || (primary ? primary.media_type : '') || 'Command').slice(0, 100) || 'Run command';
+            const htmlBody = c.content ? escapeTelegramHTML(c.content) : '';
+            const idBase = 'cmd_' + simpleHashStr(c.command);
+            let item = null;
+
+            if (primary) {
+                const cap = htmlBody ? htmlBody.slice(0, 1024) : undefined;
+                const meta = primary.media_meta || {};
+                const mt = primary.media_type;
+                if (mt === 'photo') {
+                    item = primary.file_id
+                        ? { type: 'photo', id: idBase, photo_file_id: primary.file_id, title, description: desc, caption: cap, parse_mode: cap ? 'HTML' : undefined }
+                        : { type: 'photo', id: idBase, photo_url: primary.media_url, thumbnail_url: primary.media_url, title, description: desc, caption: cap, parse_mode: cap ? 'HTML' : undefined };
+                } else if (mt === 'video' || (mt === 'video_note' && primary.file_id)) {
+                    item = primary.file_id
+                        ? { type: 'video', id: idBase, video_file_id: primary.file_id, title, description: desc, caption: cap, parse_mode: cap ? 'HTML' : undefined }
+                        : { type: 'video', id: idBase, video_url: primary.media_url, mime_type: 'video/mp4', thumbnail_url: primary.media_url, title, description: desc, caption: cap, parse_mode: cap ? 'HTML' : undefined };
+                } else if (mt === 'animation') {
+                    item = primary.file_id
+                        ? { type: 'gif', id: idBase, gif_file_id: primary.file_id, title, caption: cap, parse_mode: cap ? 'HTML' : undefined }
+                        : { type: 'gif', id: idBase, gif_url: primary.media_url, thumbnail_url: primary.media_url, title, caption: cap, parse_mode: cap ? 'HTML' : undefined };
+                } else if (mt === 'audio') {
+                    item = primary.file_id
+                        ? { type: 'audio', id: idBase, audio_file_id: primary.file_id, caption: cap, parse_mode: cap ? 'HTML' : undefined }
+                        : { type: 'audio', id: idBase, audio_url: primary.media_url, title: meta.title || title, caption: cap, parse_mode: cap ? 'HTML' : undefined };
+                } else if (mt === 'voice') {
+                    item = primary.file_id
+                        ? { type: 'voice', id: idBase, voice_file_id: primary.file_id, title, caption: cap, parse_mode: cap ? 'HTML' : undefined }
+                        : { type: 'voice', id: idBase, voice_url: primary.media_url, title, caption: cap, parse_mode: cap ? 'HTML' : undefined };
+                } else if (mt === 'document') {
+                    item = primary.file_id
+                        ? { type: 'document', id: idBase, document_file_id: primary.file_id, title: meta.file_name || title, description: desc, caption: cap, parse_mode: cap ? 'HTML' : undefined }
+                        : { type: 'document', id: idBase, document_url: primary.media_url, mime_type: 'application/pdf', title: meta.file_name || title, description: desc, caption: cap, parse_mode: cap ? 'HTML' : undefined };
+                } else if (mt === 'sticker' && primary.file_id) {
+                    item = { type: 'sticker', id: idBase, sticker_file_id: primary.file_id };
+                }
+            }
+            if (!item) {
+                item = {
+                    type: 'article',
+                    id: idBase,
+                    title,
+                    description: desc,
+                    input_message_content: {
+                        message_text: (htmlBody || escapeTelegramHTML(c.command)).slice(0, 4096),
+                        parse_mode: 'HTML'
+                    }
+                };
+            }
+            if (replyMarkup) item.reply_markup = replyMarkup;
             results.push(item);
         }
     } catch (e) {}
@@ -31991,7 +32985,7 @@ async function getGamesConfig(db) {
             const p = JSON.parse(raw);
             if (p && typeof p === 'object') {
                 return {
-                    announce_mode: ['message', 'silent', 'off'].includes(p.announce_mode) ? p.announce_mode : 'message',
+                    announce_mode: ['message', 'silent', 'ephemeral', 'off'].includes(p.announce_mode) ? p.announce_mode : 'message',
                     announce_cooldown_sec: Math.min(Math.max(parseInt(p.announce_cooldown_sec, 10) || 20, 5), 600),
                     ready_text: String(p.ready_text || ''),
                     edit_message: !!p.edit_message,
@@ -32028,7 +33022,7 @@ async function saveGamesConfigHandler(request, env) {
             };
         }
         const clean = {
-            announce_mode: ['message', 'silent', 'off'].includes(cfg.announce_mode) ? cfg.announce_mode : 'message',
+            announce_mode: ['message', 'silent', 'ephemeral', 'off'].includes(cfg.announce_mode) ? cfg.announce_mode : 'message',
             announce_cooldown_sec: Math.min(Math.max(parseInt(cfg.announce_cooldown_sec, 10) || 20, 5), 600),
             ready_text: String(cfg.ready_text || '').slice(0, 500),
             edit_message: !!cfg.edit_message,
@@ -32116,20 +33110,23 @@ async function handleGameCallback(env, BOT_TOKEN, chatId, cb, data, origin, lang
     const L = sysStr('games', lang);
     const userId = cb.from && cb.from.id;
     const cfg = await getGamesConfig(env.DB);
-    const shouldEdit = !!(cfg.edit_message && parseEditTriggers(cfg.edit_triggers).has('inline') && cb.message && cb.message.message_id);
-        const backRow = shouldEdit ? [[{ text: L.games_back, callback_data: 'GAMEHUB:' }]] : [];
+    const inlineMsgId = cb.inline_message_id || '';
+    const hasEditTarget = !!((cb.message && cb.message.message_id) || inlineMsgId);
+    const shouldEdit = !!(inlineMsgId || (cfg.edit_message && parseEditTriggers(cfg.edit_triggers).has('inline') && hasEditTarget));
+    const editTarget = inlineMsgId ? { inline_message_id: inlineMsgId } : { chat_id: chatId, message_id: cb.message && cb.message.message_id };
+    const backRow = shouldEdit ? [[{ text: L.games_back, callback_data: 'GAMEHUB:' }]] : [];
     if (data.startsWith('GAMEHUB:')) {
         const ct = cb.message && cb.message.chat;
         const hubRows = [];
         for (const g of Object.values(GAME_CATALOG)) {
             const gc = (cfg.games && cfg.games[g.id]) || { enabled: true };
             if (gc.enabled === false) continue;
-            if (!checkChatGate(ct && ct.type, chatId, (ct && ct.username) || '', gc.chat_types, gc.chat_ids)) continue;
+            if (ct && !checkChatGate(ct.type, chatId, ct.username || '', gc.chat_types, gc.chat_ids)) continue;
             hubRows.push([{ text: '🎮 ' + g.name, callback_data: 'GAME:' + g.id, style: 'primary' }, { text: L.games_leaderboard, callback_data: 'GAMELB:' + g.id }]);
         }
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
-        if (cb.message && cb.message.message_id) {
-            await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: hubRows.length ? L.games_hub_title : L.games_none, parse_mode: 'HTML', reply_markup: { inline_keyboard: hubRows } }, { retry: false });
+        if (hasEditTarget) {
+            await tgCall(BOT_TOKEN, 'editMessageText', Object.assign({}, editTarget, { text: hubRows.length ? L.games_hub_title : L.games_none, parse_mode: 'HTML', reply_markup: { inline_keyboard: hubRows } }), { retry: false });
         }
         return;
     }
@@ -32161,7 +33158,6 @@ async function handleGameCallback(env, BOT_TOKEN, chatId, cb, data, origin, lang
         const list = rows.results || [];
         const g = GAME_CATALOG[gid] || { name: gid };
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
-        const medals = ['🥇', '🥈', '🥉'];
         const text = renderTopLeaderboard(
             L.games_lb_title(escapeTelegramHTML(g.name)),
             L.games_lb_empty(escapeTelegramHTML(g.name)),
@@ -32169,10 +33165,10 @@ async function handleGameCallback(env, BOT_TOKEN, chatId, cb, data, origin, lang
         );
         const backKb = { inline_keyboard: [[{ text: '🎮 ' + g.name, callback_data: 'GAME:' + gid, style: 'primary' }]].concat(backRow) };
         if (shouldEdit) {
-            const ed = await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text, parse_mode: 'HTML', reply_markup: backKb }, { retry: false });
+            const ed = await tgCall(BOT_TOKEN, 'editMessageText', Object.assign({}, editTarget, { text, parse_mode: 'HTML', reply_markup: backKb }), { retry: false });
             if (ed && ed.ok) return;
         }
-        await sendRichText(BOT_TOKEN, chatId, text, { reply_markup: backKb });
+        if (!inlineMsgId) await sendRichText(BOT_TOKEN, chatId, text, { reply_markup: backKb });
         return;
     }
     const gid = data.slice(5);
@@ -32186,7 +33182,7 @@ async function handleGameCallback(env, BOT_TOKEN, chatId, cb, data, origin, lang
         return;
     }
     const launchUrl = await signGameParams(env, gid, chatId, userId, (cb.from && cb.from.first_name) || 'Player', (cb.from && cb.from.username) || '', origin);
-    const isPrivate = cb.message && cb.message.chat && cb.message.chat.type === 'private';
+    const isPrivate = !!(cb.message && cb.message.chat && cb.message.chat.type === 'private');
     const btn = isPrivate ? { text: L.games_launch(GAME_CATALOG[gid].name), web_app: { url: launchUrl }, style: 'primary' }
                           : { text: L.games_launch(GAME_CATALOG[gid].name), url: launchUrl, style: 'primary' };
     await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
@@ -32204,10 +33200,10 @@ async function handleGameCallback(env, BOT_TOKEN, chatId, cb, data, origin, lang
         ]
     };
     if (shouldEdit) {
-        const ed = await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: readyMsg, parse_mode: 'HTML', reply_markup: kb }, { retry: false });
+        const ed = await tgCall(BOT_TOKEN, 'editMessageText', Object.assign({}, editTarget, { text: readyMsg, parse_mode: 'HTML', reply_markup: kb }), { retry: false });
         if (ed && ed.ok) return;
     }
-    await sendRichText(BOT_TOKEN, chatId, readyMsg, { reply_markup: kb });
+    if (!inlineMsgId) await sendRichText(BOT_TOKEN, chatId, readyMsg, { reply_markup: kb });
 }
 const gameAnnounceCooldownMap = new Map();
 async function handleGameScoreSubmit(request, env, ctx) {
@@ -32256,7 +33252,8 @@ async function handleGameScoreSubmit(request, env, ctx) {
                     const token = await getSetting(env.DB, 'bot_token');
                     if (token) {
                         await getSystemLanguageFromDb(env);
-                        const isSilent = cfg.announce_mode === 'silent';
+                        const isEphemeral = cfg.announce_mode === 'ephemeral';
+                        const isSilent = cfg.announce_mode === 'silent' || isEphemeral;
                         const escStrict = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                         const safeUser = escStrict(cleanUserDisplayName(userName, 32) || 'Player');
                         const safeGame = escStrict(GAME_CATALOG[gameId].name);
@@ -32266,16 +33263,20 @@ async function handleGameScoreSubmit(request, env, ctx) {
                             ? GS.games_new_best_silent(safeUser, scoreTxt, safeGame)
                             : GS.games_new_best(safeUser, scoreTxt, safeGame);
                         const announceP = (async () => {
-                            const r = await tgCall(token, 'sendMessage', {
+                            let r = await tgCall(token, 'sendMessage', {
                                 chat_id: chatId, text: msgText, parse_mode: 'HTML',
                                 disable_notification: isSilent, disable_web_page_preview: true
                             }, { retry: false });
                             if (r && r.ok === false && /parse entities/i.test(String(r.description || ''))) {
                                 // Never leak raw markup: retry as clean plain text.
-                                return tgCall(token, 'sendMessage', {
+                                r = await tgCall(token, 'sendMessage', {
                                     chat_id: chatId, text: msgText.replace(/<[^>]+>/g, ''),
                                     disable_notification: isSilent, disable_web_page_preview: true
                                 }, { retry: false });
+                            }
+                            if (isEphemeral && r && r.ok && r.result && r.result.message_id) {
+                                await sleepMs(15000);
+                                await tgCall(token, 'deleteMessage', { chat_id: chatId, message_id: r.result.message_id }, { retry: false });
                             }
                             if (!r || !r.ok) console.error('Game announce failed:', JSON.stringify(r));
                             return r;
@@ -33045,6 +34046,15 @@ function runRunner(){
 switchGame(GAME);
 </script></body></html>`;
 
+async function hasStartInMenu(db) {
+    try {
+        const raw = await getSetting(db, 'menu_commands');
+        if (raw === null || raw === undefined || raw === '') return true;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return true;
+        return arr.some(e => String((e && e.command) || '').replace(/^\//, '').trim().toLowerCase() === 'start');
+    } catch (e) { return true; }
+}
 async function sendDefaultStart(chatId, env, BOT_TOKEN) {
     let botName = 'Nyxx Bot';
     try {
@@ -34107,6 +35117,50 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
     const curTrigger = opts.triggerKind || (opts.message ? 'inline' : 'command');
     const allowEditForThisTrigger = !!(cmdRecord.edit_message && allowedTriggers.has(curTrigger));
 
+    const persistInlineAclForMsg = async (msgId) => {
+        if (!msgId) return;
+        await saveInlineAcl(env.DB, chatId, msgId, cmdRecord.inline_access_level || 'everyone', cmdRecord.inline_allowed_users || '', cmdRecord.inline_disallowed_users || '');
+    };
+
+    // Callback tapped on a message sent via Inline Query (@bot): edit using inline_message_id
+    if (opts && opts.inlineMessageId) {
+        const editMarkup = inlineMarkup || { inline_keyboard: [] };
+        let editedOk = false;
+        if (mediaItems.length === 0 && finalContent.length <= 4096) {
+            const payload = {
+                inline_message_id: opts.inlineMessageId,
+                text: finalContent || '\u2800',
+                parse_mode: 'HTML',
+                reply_markup: editMarkup
+            };
+            let res = await tgCall(BOT_TOKEN, 'editMessageText', payload, { retry: false });
+            if (res && !res.ok && isHtmlParseError(res)) {
+                const plain = Object.assign({}, payload);
+                delete plain.parse_mode;
+                plain.text = htmlToPlain(payload.text);
+                res = await tgCall(BOT_TOKEN, 'editMessageText', plain, { retry: false });
+            }
+            if ((res && res.ok) || (res && /message is not modified/i.test(String(res.description || '')))) editedOk = true;
+        } else if (mediaItems.length >= 1 && EDITABLE_MEDIA_KINDS.has(mediaItems[0].media_type) && finalContent.length <= 1024) {
+            const item = mediaItems[0];
+            const mediaObj = { type: item.media_type, media: item.file_id || item.media_url };
+            if (finalContent) { mediaObj.caption = finalContent; mediaObj.parse_mode = 'HTML'; }
+            const payload = { inline_message_id: opts.inlineMessageId, media: mediaObj, reply_markup: editMarkup };
+            let res = await tgCall(BOT_TOKEN, 'editMessageMedia', payload, { retry: false });
+            if (res && !res.ok && finalContent && isHtmlParseError(res)) {
+                payload.media = Object.assign({}, mediaObj, { caption: htmlToPlain(finalContent) });
+                delete payload.media.parse_mode;
+                res = await tgCall(BOT_TOKEN, 'editMessageMedia', payload, { retry: false });
+            }
+            if ((res && res.ok) || (res && /message is not modified/i.test(String(res.description || '')))) editedOk = true;
+        }
+        if (editedOk) return;
+        // Fallback: deliver to the user's private DM if they started the bot
+        if (mediaItems.length > 0) await sendMultiMediaMessage(BOT_TOKEN, userId, mediaItems, finalContent, inlineMarkup, { protect_content: protect });
+        else if (finalContent) await sendRichText(BOT_TOKEN, userId, finalContent, inlineMarkup ? { reply_markup: inlineMarkup } : {});
+        return;
+    }
+
     // Edit-in-place mode: supports inline callbacks AND cross-mode reply keyboard / command triggers
     const sourceMsg = opts && opts.message ? opts.message : null;
     const editTargetId = sourceMsg && sourceMsg.message_id
@@ -34116,11 +35170,6 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
         ? detectMessageMediaKind(sourceMsg)
         : (prevBotMsg ? (prevBotMsg.last_msg_kind || 'text') : 'text');
     const sourceIsAlbum = sourceMsg ? !!sourceMsg.media_group_id : (sourceKind === 'album');
-
-    const persistInlineAclForMsg = async (msgId) => {
-        if (!msgId) return;
-        await saveInlineAcl(env.DB, chatId, msgId, cmdRecord.inline_access_level || 'everyone', cmdRecord.inline_allowed_users || '', cmdRecord.inline_disallowed_users || '');
-    };
 
     if (allowEditForThisTrigger && editTargetId) {
         const editMarkup = inlineMarkup || { inline_keyboard: [] };

@@ -1,17 +1,27 @@
-# Nyxx v5.7.0
 
-Safer fresh-install defaults, automatic installer cron setup, and a cleaner group settings experience.
+## v5.8.0
 
-## ⚙️ Safer Fresh-Install Defaults
-- **Retention enabled by default** on fresh installs, and the **installer** now automatically adds the daily `0 3 * * *` Cloudflare Cron Trigger during deployment (existing schedules are preserved on updates)
-- **Group Access Policy** defaults to **Require Approval** on fresh installs, with a reminder in the Groups tab to set a Nyxx admin in **Users**
-- **Global Flood Protection** defaults to **ON** on fresh installs (`30/min` limit, admins & moderators exempt)
-- **AI Global Rate Limit** defaults to **`30/min`** on fresh installs instead of unlimited
+### Added
+- Expanded Mini-Games from 4 to 7:
+  - Corsairs
+  - Neon Blocks
+  - Minesweeper
+  - Cyber Runner
+- Added a per-game edit modal with enable/disable, inline query, player access, and user allow/deny settings.
+- Added new personal-best announcement modes:
+  - Silent notice
+  - Auto-delete after 15 seconds
+- Added **Web App Host** dashboard page for managing Telegram Mini App files under `/app`.
+- Added channel approval and leave controls, plus the option to use a channel as media storage.
+- Added private DM and channel access policy controls with Open, Require Approval, and Admins Only modes.
+- Added pending DM approval actions, including approving users from the dashboard.
+- Added Web App options to the Bot Profile menu button, including hosted app and Mini-Game presets.
 
-## 🧹 Streamlined Group & Settings UI
-- Removed **Global Group Defaults** from Settings (the tab is now **DM Filters**, keeping private-chat DM Filters & Rules intact)
-- Removed all `"Inherit global"` options tied to Global Group Defaults from **Group Manage**, making every per-group toggle and input direct while keeping **Save as default**, **Copy settings**, and **Apply to all groups** intact
-- Moved **Group language override** to the top of the **General & Welcome** tab in Group Manage
-- Updated Overview's **Getting started** checklist to include **"Add an admin as owner"** (completed once at least one user is promoted to admin)
-
-Update from the dashboard's Update tab. Your bindings and secrets are preserved.
+### Improved
+- Added a global network activity loader for dashboard requests and module loading.
+- Added help accordions for menu commands, access policies, media locks, moderation aliases, and member join gates.
+- Updated menu command guidance for the protected `start` command and default `/start` behavior.
+- Improved channel status display to show pending approval.
+- Added Web App Host navigation and page loading integration.
+- Updated game announcement settings and channel management controls.
+- Removed the display of form button style, success text, and failure text from the relevant form preview.

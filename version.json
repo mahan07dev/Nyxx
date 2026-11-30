@@ -1,8 +1,8 @@
 {
-  "version": "5.7.0",
+  "version": "5.8.0",
   "released": "2026-11-30",
-  "notes": "🔔 Removed global group defaults div, fixed bugs",
+  "notes": "🔔 Web App Host, Approvals and much more...",
   "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-  "worker_sha256": "dcce3c3b8771c2be10bf92a5574eb2b302a34597130a96966cfcfa713cb6fda2",
+  "worker_sha256": "daa0dc2eec29cf3ae17c91c543377105f1cf49071ab2bf9a0fd1de55a8a44ff6",
   "worker_urls": []
 }
