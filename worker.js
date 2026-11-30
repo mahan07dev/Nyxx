@@ -1,15 +1,15 @@
 // @ts-nocheck
 
-// NYXX — v5.6.0
+// NYXX — v5.7.0
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '5.6.0';
+const VERSION = '5.7.0';
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx support KB. Version 5.4.0
+const NYXX_SUPPORT_KB = `Nyxx support KB. Version 5.7.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, say so and point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -2187,7 +2187,6 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Groups</h1><p>Configure how the bot behaves in each group and supergroup.</p></div>
                     <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="go('settings');settingsSetTab('global')"><i class="fa-solid fa-globe"></i> Global settings</button>
                         <button class="btn btn-gray btn-sm" onclick="loadGroups(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                 </div>
@@ -2198,7 +2197,8 @@ details.help.danger > summary { color: var(--red); }
                         <div>Control who is allowed to add your bot to Telegram groups:<br>
                         • <b>Open:</b> anyone can add the bot and it starts working right away.<br>
                         • <b>Require Approval:</b> when someone adds the bot, it stays quiet and sends you a DM with <b>Approve</b> / <b>Leave</b> buttons (or approve it in the <b>Pending approval</b> tab below).<br>
-                        • <b>Admins Only:</b> if anyone other than a Nyxx bot admin adds the bot, it posts a short notice and leaves the group immediately.</div>
+                        • <b>Admins Only:</b> if anyone other than a Nyxx bot admin adds the bot, it posts a short notice and leaves the group immediately.<br><br>
+                        <b>Note:</b> A Nyxx admin must be set in the <b>Users</b> tab (promote your Telegram user to Admin) so approval requests and admin checks work properly.</div>
                     </div>
                     <div class="field" style="margin-bottom:0;">
                         <label class="field-label">Who can add this bot to groups?</label>
@@ -2290,15 +2290,6 @@ details.help.danger > summary { color: var(--red); }
                 <div class="card">
                     <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-wand-magic-sparkles"></i> AI behaviour</div></div>
                     <div class="field">
-                        <label class="field-label">Group language override</label>
-                        <div class="segmented" id="gm-lang-override">
-                            <button type="button" data-v="inherit" onclick="setSeg('gm-lang-override','inherit')">Inherit Global</button>
-                            <button type="button" data-v="en" onclick="setSeg('gm-lang-override','en')">English</button>
-                            <button type="button" data-v="fa" onclick="setSeg('gm-lang-override','fa')">فارسی</button>
-                        </div>
-                        <span class="field-hint">Overrides the global system language for bot messages in this group.</span>
-                    </div>
-                    <div class="field">
                         <label class="field-label">Reply in this group</label>
                         <div class="segmented" id="gm-ai-mode">
                             <button data-v="inherit" onclick="gmSet('ai','inherit')">Inherit</button>
@@ -2336,6 +2327,17 @@ details.help.danger > summary { color: var(--red); }
                 </div>
 
                 <div class="sub-tabpane active" id="gm-pane-general">
+                <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-language"></i> Group language override</div></div>
+                    <div class="field" style="margin-bottom:0;">
+                        <div class="segmented" id="gm-lang-override">
+                            <button type="button" data-v="inherit" onclick="setSeg('gm-lang-override','inherit')">Inherit Global</button>
+                            <button type="button" data-v="en" onclick="setSeg('gm-lang-override','en')">English</button>
+                            <button type="button" data-v="fa" onclick="setSeg('gm-lang-override','fa')">فارسی</button>
+                        </div>
+                        <span class="field-hint">Overrides the global system language for bot messages in this group.</span>
+                    </div>
+                </div>
                 <div class="card" id="gm-subtype-card">
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-layer-group"></i> Group type &amp; special features</div>
@@ -2478,45 +2480,28 @@ details.help.danger > summary { color: var(--red); }
                 <div class="sub-tabpane" id="gm-pane-general-welcome" data-gm-merge="general">
                 <div class="card">
                     <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-hand-sparkles"></i> Welcome, goodbye, captcha &amp; rules</div></div>
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Welcome new members</div><div class="sw-sub">Send a greeting when someone joins this group.</div></div>
-                        <div class="segmented" id="gm-welcome-mode">
-                            <button type="button" data-v="inherit" onclick="setSeg('gm-welcome-mode','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="setSeg('gm-welcome-mode','on')">On</button>
-                            <button type="button" data-v="off" onclick="setSeg('gm-welcome-mode','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-welcome-toggle" onclick="toggleSwitch('gm-welcome-toggle');show($('gm-welcome-opts'),sw('gm-welcome-toggle'))"></button>
                     </div>
-                    <div class="grid grid-2">
+                    <div id="gm-welcome-opts" class="grid grid-2 hidden">
                         <div class="field">
-                            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-                                <label class="field-label" style="margin:0;">Welcome message</label>
-                                <select class="input" id="gm-welcome-text-mode" style="width:auto;height:28px;font-size:12px;" onchange="show($('gm-welcome-text'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
-                            </div>
+                            <label class="field-label">Welcome message</label>
                             <textarea class="textarea" id="gm-welcome-text" rows="3" placeholder="Welcome {{first_name}} to {{title}}!"></textarea>
                             <span class="field-hint">Placeholders: <code>{{first_name}}</code> <code>{{username}}</code> <code>{{title}}</code> <code>{{id}}</code></span>
                         </div>
                         <div class="field">
-                            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-                                <label class="field-label" style="margin:0;">Auto-delete welcome (s)</label>
-                                <select class="input" id="gm-welcome-autodel-mode" style="width:auto;height:28px;font-size:12px;" onchange="show($('gm-welcome-autodel'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
-                            </div>
+                            <label class="field-label">Auto-delete welcome (s)</label>
                             <input type="number" class="input" id="gm-welcome-autodel" min="0" max="25" value="0">
                             <span class="field-hint">0 = keep welcome message. Max 25s auto-cleanup.</span>
                         </div>
                     </div>
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Goodbye message</div><div class="sw-sub">Send a short message when a member leaves or is removed.</div></div>
-                        <div class="segmented" id="gm-goodbye-mode">
-                            <button type="button" data-v="inherit" onclick="setSeg('gm-goodbye-mode','inherit');show($('gm-goodbye-wrap'),true)">Inherit</button>
-                            <button type="button" data-v="on" onclick="setSeg('gm-goodbye-mode','on');show($('gm-goodbye-wrap'),true)">On</button>
-                            <button type="button" data-v="off" onclick="setSeg('gm-goodbye-mode','off');show($('gm-goodbye-wrap'),false)">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-goodbye-toggle" onclick="toggleSwitch('gm-goodbye-toggle');show($('gm-goodbye-wrap'),sw('gm-goodbye-toggle'))"></button>
                     </div>
-                    <div class="field" id="gm-goodbye-wrap">
-                        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-                            <label class="field-label" style="margin:0;">Goodbye message</label>
-                            <select class="input" id="gm-goodbye-text-mode" style="width:auto;height:28px;font-size:12px;" onchange="show($('gm-goodbye-text'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
-                        </div>
+                    <div class="field hidden" id="gm-goodbye-wrap">
+                        <label class="field-label">Goodbye message</label>
                         <textarea class="textarea" id="gm-goodbye-text" rows="2" placeholder="Goodbye {{first_name}}!"></textarea>
                     </div>
                     <div class="switch-row"><div><div class="sw-label">New-member Captcha (Shieldy / Rose style)</div><div class="sw-sub">Mutes newly joined users until they tap the verification button or solve a quick math check.</div></div><button class="switch" id="gm-captcha-toggle" onclick="toggleSwitch('gm-captcha-toggle');show($('gm-captcha-opts'),sw('gm-captcha-toggle'))"></button></div>
@@ -2553,10 +2538,7 @@ details.help.danger > summary { color: var(--red); }
                         </div>
                     </div>
                     <div class="field" style="margin-bottom:8px;">
-                        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-                            <label class="field-label" style="margin:0;">Rules text <span class="muted small">(sent by /rules)</span></label>
-                            <select class="input" id="gm-rules-mode" style="width:auto;height:28px;font-size:12px;" onchange="show($('gm-rules'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
-                        </div>
+                        <label class="field-label">Rules text <span class="muted small">(sent by /rules)</span></label>
                         <textarea class="textarea" id="gm-rules" rows="3" placeholder="1. Be kind&#10;2. No spam…"></textarea>
                         <span class="field-hint">Anyone typing <code>/rules</code> in this group gets this text. Leave blank to disable.</span>
                     </div>
@@ -2627,22 +2609,14 @@ details.help.danger > summary { color: var(--red); }
                         </div>
                     </div>
 
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Trust Telegram group admins &amp; creator</div><div class="sw-sub">When ON, anyone who is already an Admin or Owner in Telegram is automatically treated as a Moderator/Admin here.</div></div>
-                        <div class="segmented" id="gm-trust-tg-admins">
-                            <button type="button" data-v="inherit" onclick="setSeg('gm-trust-tg-admins','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="setSeg('gm-trust-tg-admins','on')">On</button>
-                            <button type="button" data-v="off" onclick="setSeg('gm-trust-tg-admins','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch on" id="gm-trust-tg-admins" onclick="toggleSwitch('gm-trust-tg-admins')"></button>
                     </div>
 
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Block links</div><div class="sw-sub">Delete messages containing website links, bare domains (e.g. <code>site.com</code>), or Telegram links.</div></div>
-                        <div class="segmented" id="gm-link-mode">
-                            <button type="button" data-v="inherit" onclick="gmSetTriMode('link','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="gmSetTriMode('link','on')">On</button>
-                            <button type="button" data-v="off" onclick="gmSetTriMode('link','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-link-toggle" onclick="toggleSwitch('gm-link-toggle');show($('gm-link-level-wrap'),sw('gm-link-toggle'))"></button>
                     </div>
                     <div class="hidden" id="gm-link-level-wrap" style="margin-top:4px;margin-bottom:12px;">
                         <div class="grid grid-2">
@@ -2656,7 +2630,6 @@ details.help.danger > summary { color: var(--red); }
                             <div class="field" style="margin-bottom:0;">
                                 <label class="field-label tiny">Link filter scope</label>
                                 <select class="input" id="gm-link-scope">
-                                    <option value="inherit">Inherit global</option>
                                     <option value="all">All links &amp; domains</option>
                                     <option value="telegram_invites_only">Telegram invite links only (t.me/+)</option>
                                 </select>
@@ -2664,10 +2637,7 @@ details.help.danger > summary { color: var(--red); }
                             </div>
                         </div>
                         <div class="field" style="margin-top:8px;margin-bottom:0;">
-                            <div class="row" style="justify-content:space-between;margin-bottom:4px;">
-                                <label class="field-label tiny" style="margin:0;">Allowed domains (whitelist, comma-separated)</label>
-                                <select class="input" id="gm-allowed-domains-mode" style="width:auto;height:28px;font-size:12px;" onchange="show($('gm-allowed-domains'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
-                            </div>
+                            <label class="field-label tiny">Allowed domains (whitelist, comma-separated)</label>
                             <input class="input mono" id="gm-allowed-domains" placeholder="youtube.com, github.com, t.me">
                             <span class="field-hint">Links from these websites will never be deleted by the link filter.</span>
                         </div>
@@ -2683,10 +2653,7 @@ details.help.danger > summary { color: var(--red); }
                     </div>
 
                     <div class="field">
-                        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-                            <label class="field-label" style="margin:0;">Blacklisted words</label>
-                            <select class="input" id="gm-blacklist-mode" style="width:auto;height:28px;font-size:12px;" onchange="show($('gm-blacklist'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
-                        </div>
+                        <label class="field-label">Blacklisted words</label>
                         <textarea class="textarea" id="gm-blacklist" rows="2" placeholder="badword1, badword2, /spam/"></textarea>
                         <span class="field-hint">Comma-separated. Any message containing one of these (case-insensitive) is deleted. Leave blank to disable.</span>
                     </div>
@@ -2698,39 +2665,26 @@ details.help.danger > summary { color: var(--red); }
                         </div>
                     </div>
 
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Anti-bot protection</div><div class="sw-sub">Protect the group from unauthorized bots.</div></div>
-                        <div class="segmented" id="gm-bot-mode">
-                            <button type="button" data-v="inherit" onclick="gmSetTriMode('bot','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="gmSetTriMode('bot','on')">On</button>
-                            <button type="button" data-v="off" onclick="gmSetTriMode('bot','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-bot-toggle" onclick="toggleSwitch('gm-bot-toggle');show($('gm-antibot-mode-wrap'),sw('gm-bot-toggle'))"></button>
                     </div>
                     <div class="field hidden" id="gm-antibot-mode-wrap" style="margin-top:4px;">
                         <label class="field-label tiny">Anti-bot mode</label>
                         <select class="input" id="gm-antibot-mode">
-                            <option value="inherit">Inherit global</option>
                             <option value="delete_messages">Delete bot messages only</option>
                             <option value="remove_added_bots">Ban bots added by non-moderators</option>
                             <option value="both">Both (delete messages + ban added bots)</option>
                         </select>
                         <span class="field-hint"><b>Ban bots added by non-moderators</b> automatically kicks/bans any bot added by a regular member and posts a short notice.</span>
                     </div>
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Clean up service messages</div><div class="sw-sub">Delete "X joined", pinned notices and similar.</div></div>
-                        <div class="segmented" id="gm-service-mode">
-                            <button type="button" data-v="inherit" onclick="setSeg('gm-service-mode','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="setSeg('gm-service-mode','on')">On</button>
-                            <button type="button" data-v="off" onclick="setSeg('gm-service-mode','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-service-toggle" onclick="toggleSwitch('gm-service-toggle')"></button>
                     </div>
-                    <div class="switch-row perm-row" style="margin-bottom:0;">
+                    <div class="switch-row" style="margin-bottom:0;">
                         <div><div class="sw-label">Track members &amp; index</div><div class="sw-sub">Keeps an index of active members (names, @usernames, join time — never message text) so moderators can target members by <code>@username</code>.</div></div>
-                        <div class="segmented" id="gm-track-mode">
-                            <button type="button" data-v="inherit" onclick="setSeg('gm-track-mode','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="setSeg('gm-track-mode','on')">On</button>
-                            <button type="button" data-v="off" onclick="setSeg('gm-track-mode','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-track-toggle" onclick="toggleSwitch('gm-track-toggle')"></button>
                     </div>
                 </div>
 
@@ -2808,14 +2762,14 @@ details.help.danger > summary { color: var(--red); }
                         <div>Moderators and Admins can run moderation actions in chat using <b>/slash commands</b>, or directly with plain <b>English</b> or <b>Persian</b> words (without a slash).<br>
                         Word aliases only trigger for moderators when replying to a user or including an ID / <code>@username</code> (or a valid lock name for lock/unlock), so normal chat is never interrupted.</div>
                     </div>
-                    <div class="switch-row">
+                    <div class="switch-row" style="flex-wrap: wrap;">
                         <div><div class="sw-label">English word aliases (no slash)</div><div class="sw-sub">Lets moderators type <code>ban</code>, <code>unban</code>, <code>mute 10</code>, <code>unmute</code>, <code>warn</code>, <code>unwarn</code>, <code>kick</code>, <code>lock links</code>, <code>unlock links</code>, <code>locks</code>, <code>special</code>, <code>purge 20</code>.</div></div>
                         <div class="row" style="gap:8px;flex-shrink:0;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="openAliasCmdModal('en')"><i class="fa-solid fa-terminal"></i> Create command</button>
                             <button type="button" class="switch on" id="gm-mod-english" onclick="toggleSwitch('gm-mod-english')"></button>
                         </div>
                     </div>
-                    <div class="switch-row">
+                    <div class="switch-row" style="flex-wrap: wrap;">
                         <div><div class="sw-label">Persian word aliases (no slash)</div><div class="sw-sub">Lets moderators type <code>بن</code>, <code>رفع مسدودیت</code>, <code>سکوت 10</code>, <code>لغو سکوت</code>, <code>اخطار</code>, <code>کسر اخطار</code>, <code>اخراج</code>, <code>قفل لینک</code>, <code>بازکردن لینک</code>, <code>قفل‌ها</code>, <code>ویژه</code>, <code>عزل ویژه</code>, <code>لیست ویژه</code>.</div></div>
                         <div class="row" style="gap:8px;flex-shrink:0;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="openAliasCmdModal('fa')"><i class="fa-solid fa-terminal"></i> Create command</button>
@@ -2859,47 +2813,35 @@ details.help.danger > summary { color: var(--red); }
 
                 <div class="card">
                     <div class="card-head"><div class="card-title c-red"><i class="fa-solid fa-gavel"></i> Warns, Probation, Night Mode &amp; Filters</div></div>
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Warn system (/warn, /warns, /unwarn)</div><div class="sw-sub">Track strikes per member and auto-punish when the warn limit is reached.</div></div>
-                        <div class="segmented" id="gm-warn-mode">
-                            <button type="button" data-v="inherit" onclick="gmSetTriMode('warn','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="gmSetTriMode('warn','on')">On</button>
-                            <button type="button" data-v="off" onclick="gmSetTriMode('warn','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch on" id="gm-warn-toggle" onclick="toggleSwitch('gm-warn-toggle');show($('gm-warn-opts'),sw('gm-warn-toggle'))"></button>
                     </div>
                     <div id="gm-warn-opts" class="grid grid-3" style="margin-bottom:14px;">
                         <div class="field" style="margin-bottom:0;">
-                            <div class="row" style="justify-content:space-between;margin-bottom:4px;"><label class="field-label tiny" style="margin:0;">Max warns</label><select class="input" id="gm-warn-limit-mode" style="width:auto;height:26px;font-size:11px;" onchange="show($('gm-warn-limit'),this.value==='custom')"><option value="inherit">Inherit</option><option value="custom">Custom</option></select></div>
+                            <label class="field-label tiny">Max warns</label>
                             <input type="number" class="input" id="gm-warn-limit" min="1" max="20" value="3">
                         </div>
-                        <div class="field" style="margin-bottom:0;"><label class="field-label tiny">Auto-action at limit</label><select class="input" id="gm-warn-action"><option value="inherit">Inherit global</option><option value="mute">Mute</option><option value="kick">Kick</option><option value="ban">Ban</option></select></div>
+                        <div class="field" style="margin-bottom:0;"><label class="field-label tiny">Auto-action at limit</label><select class="input" id="gm-warn-action"><option value="mute">Mute</option><option value="kick">Kick</option><option value="ban">Ban</option></select></div>
                         <div class="field" style="margin-bottom:0;">
-                            <div class="row" style="justify-content:space-between;margin-bottom:4px;"><label class="field-label tiny" style="margin:0;">Mute duration (m)</label><select class="input" id="gm-warn-mute-mode" style="width:auto;height:26px;font-size:11px;" onchange="show($('gm-warn-mute'),this.value==='custom')"><option value="inherit">Inherit</option><option value="custom">Custom</option></select></div>
+                            <label class="field-label tiny">Mute duration (m)</label>
                             <input type="number" class="input" id="gm-warn-mute" min="1" max="1440" value="60">
                         </div>
                     </div>
 
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Slow mode (per-user cooldown)</div><div class="sw-sub">Delete messages from members who send faster than N seconds apart.</div></div>
-                        <div class="segmented" id="gm-slow-mode">
-                            <button type="button" data-v="inherit" onclick="gmSetTriMode('slow','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="gmSetTriMode('slow','on')">On</button>
-                            <button type="button" data-v="off" onclick="gmSetTriMode('slow','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-slow-toggle" onclick="toggleSwitch('gm-slow-toggle');show($('gm-slow-opts'),sw('gm-slow-toggle'))"></button>
                     </div>
                     <div id="gm-slow-opts" class="field hidden">
                         <div class="row" style="gap:8px;align-items:center;">
                             <label class="field-label tiny" style="margin:0;">Min seconds:</label>
-                            <select class="input" id="gm-slow-sec-mode" style="width:auto;height:30px;font-size:12px;" onchange="show($('gm-slow-sec'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
                             <input type="number" class="input" id="gm-slow-sec" min="2" max="3600" value="10" style="max-width:140px;">
                         </div>
                     </div>
 
                     <div class="field">
-                        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-                            <label class="field-label" style="margin:0;">Group Timezone (IANA name)</label>
-                            <select class="input" id="gm-timezone-mode" style="width:auto;height:28px;font-size:12px;" onchange="show($('gm-timezone'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
-                        </div>
+                        <label class="field-label">Group Timezone (IANA name)</label>
                         <input class="input mono" id="gm-timezone" list="tz-presets" placeholder="UTC" value="UTC">
                         <datalist id="tz-presets"><option value="UTC"><option value="Asia/Tehran"><option value="Europe/London"><option value="America/New_York"><option value="Asia/Dubai"><option value="Europe/Berlin"></datalist>
                         <span class="field-hint">Used by Night Mode hours in this group.</span>
@@ -2918,18 +2860,13 @@ details.help.danger > summary { color: var(--red); }
                         <button type="button" class="btn btn-gray btn-sm" onclick="addGroupNightWindow()"><i class="fa-solid fa-plus"></i> Add another quiet window</button>
                     </div>
 
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Anti-raid (join flood protection)</div><div class="sw-sub">Automatically kicks/blocks sudden waves of joins above the threshold per minute.</div></div>
-                        <div class="segmented" id="gm-raid-mode">
-                            <button type="button" data-v="inherit" onclick="gmSetTriMode('raid','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="gmSetTriMode('raid','on')">On</button>
-                            <button type="button" data-v="off" onclick="gmSetTriMode('raid','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-raid-toggle" onclick="toggleSwitch('gm-raid-toggle');show($('gm-raid-opts'),sw('gm-raid-toggle'))"></button>
                     </div>
                     <div id="gm-raid-opts" class="field hidden">
                         <div class="row" style="gap:8px;align-items:center;">
                             <label class="field-label tiny" style="margin:0;">Max joins/min:</label>
-                            <select class="input" id="gm-raid-limit-mode" style="width:auto;height:30px;font-size:12px;" onchange="show($('gm-raid-limit'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
                             <input type="number" class="input" id="gm-raid-limit" min="3" max="100" value="10" style="max-width:140px;">
                         </div>
                     </div>
@@ -2981,18 +2918,13 @@ details.help.danger > summary { color: var(--red); }
                     </div>
 
                     <div class="section-title">Reputation &amp; Limits</div>
-                    <div class="switch-row perm-row">
+                    <div class="switch-row">
                         <div><div class="sw-label">Reputation (+ / - / منفی replies &amp; /top)</div><div class="sw-sub">When ON, members can reply <code>+</code> or <code>-</code> / <code>منفی</code> to adjust score. Type <code>/top</code> for Top 10.</div></div>
-                        <div class="segmented" id="gm-rep-mode">
-                            <button type="button" data-v="inherit" onclick="gmSetTriMode('rep','inherit')">Inherit</button>
-                            <button type="button" data-v="on" onclick="gmSetTriMode('rep','on')">On</button>
-                            <button type="button" data-v="off" onclick="gmSetTriMode('rep','off')">Off</button>
-                        </div>
+                        <button type="button" class="switch" id="gm-rep-toggle" onclick="toggleSwitch('gm-rep-toggle');show($('gm-rep-opts'),sw('gm-rep-toggle'))"></button>
                     </div>
                     <div id="gm-rep-opts" class="field hidden">
                         <div class="row" style="gap:8px;align-items:center;">
                             <label class="field-label tiny" style="margin:0;">Per-giver cooldown (s):</label>
-                            <select class="input" id="gm-rep-cooldown-mode" style="width:auto;height:30px;font-size:12px;" onchange="show($('gm-rep-cooldown'),this.value==='custom')"><option value="inherit">Inherit global</option><option value="custom">Custom</option></select>
                             <input type="number" class="input" id="gm-rep-cooldown" min="0" max="86400" value="60" style="max-width:140px;">
                         </div>
                         <span class="field-hint">Minimum seconds one user must wait before voting again.</span>
@@ -3000,21 +2932,20 @@ details.help.danger > summary { color: var(--red); }
 
                     <div class="grid grid-3" style="margin-bottom:12px;">
                         <div class="field" style="margin-bottom:0;">
-                            <div class="row" style="justify-content:space-between;margin-bottom:4px;"><label class="field-label tiny" style="margin:0;">Max length (0 = off)</label><select class="input" id="gm-maxlen-mode" style="width:auto;height:26px;font-size:11px;" onchange="show($('gm-maxlen'),this.value==='custom')"><option value="inherit">Inherit</option><option value="custom">Custom</option></select></div>
+                            <label class="field-label tiny">Max length (0 = off)</label>
                             <input type="number" class="input" id="gm-maxlen" min="0" max="4096" value="0">
                             <span class="field-hint">Deletes messages longer than N chars.</span>
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label tiny">Blacklist action</label>
                             <select class="input" id="gm-blacklist-action">
-                                <option value="inherit">Inherit global</option>
                                 <option value="delete">Delete message only</option>
                                 <option value="warn">Delete + Warn</option>
                                 <option value="mute">Delete + Mute 10m</option>
                             </select>
                         </div>
                         <div class="field" style="margin-bottom:0;">
-                            <div class="row" style="justify-content:space-between;margin-bottom:4px;"><label class="field-label tiny" style="margin:0;">Max /purge count</label><select class="input" id="gm-purge-limit-mode" style="width:auto;height:26px;font-size:11px;" onchange="show($('gm-purge-limit'),this.value==='custom')"><option value="inherit">Inherit</option><option value="custom">Custom</option></select></div>
+                            <label class="field-label tiny">Max /purge count</label>
                             <input type="number" class="input" id="gm-purge-limit" min="1" max="1000" value="200">
                             <span class="field-hint">Max deleted per <code>/purge</code> (&lt;48h).</span>
                         </div>
@@ -4195,7 +4126,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="grid grid-2">
                         <div class="field"><label class="field-label">Per-user limit / minute</label><input type="number" class="input" id="ai-rate" value="10" min="0"><span class="field-hint">0 = no limit. 10 is reasonable.</span></div>
                         <div class="field"><label class="field-label">Global limit</label>
-                            <div class="row nowrap"><input type="number" class="input" id="ai-grate" value="0" min="0" style="flex:1;">
+                            <div class="row nowrap"><input type="number" class="input" id="ai-grate" value="30" min="0" style="flex:1;">
                                 <select class="input" id="ai-gwindow" style="width:auto;"><option value="minute">per minute</option><option value="hour">per hour</option></select>
                             </div>
                             <span class="field-hint">Across all users. 0 = no limit.</span>
@@ -4510,7 +4441,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head"><div class="lead"><h1>Settings</h1><p>Bot connection, global flood protection, credentials, and browser recovery.</p></div></div>
                 <div class="tabbar sub-tabbar" id="settings-tabs">
                     <button type="button" class="active" data-stab="general" onclick="settingsSetTab('general')"><i class="fa-solid fa-sliders"></i> General &amp; UI</button>
-                    <button type="button" data-stab="global" onclick="settingsSetTab('global')"><i class="fa-solid fa-globe"></i> Global settings</button>
+                    <button type="button" data-stab="global" onclick="settingsSetTab('global')"><i class="fa-solid fa-user-shield"></i> DM Filters</button>
                     <button type="button" data-stab="bot" onclick="settingsSetTab('bot')"><i class="fa-solid fa-robot"></i> Bot &amp; Webhook</button>
                     <button type="button" data-stab="flood" onclick="settingsSetTab('flood')"><i class="fa-solid fa-shield-halved"></i> Flood Protection</button>
                     <button type="button" data-stab="accounts" id="stab-accounts" onclick="settingsSetTab('accounts')"><i class="fa-solid fa-users-gear"></i> Accounts</button>
@@ -4647,7 +4578,7 @@ details.help.danger > summary { color: var(--red); }
                         <div class="grid grid-2">
                             <div class="field">
                                 <label class="field-label">Max messages per minute</label>
-                                <input type="number" class="input" id="set-gaf-limit" min="2" max="120" value="12">
+                                <input type="number" class="input" id="set-gaf-limit" min="2" max="120" value="30">
                             </div>
                             <div class="field">
                                 <label class="field-label">Mute / cooldown duration (minutes)</label>
@@ -4720,79 +4651,11 @@ details.help.danger > summary { color: var(--red); }
                 <div class="sub-tabpane" id="set-pane-global">
                     <div id="set-global-loader"></div>
                     <div id="set-global-content" class="hidden">
-                        <div class="hint-banner">
-                            <i class="fa-solid fa-globe"></i>
-                            <div><b>Global Group Defaults</b> are inherited dynamically by any group set to <b>Inherit</b> (a per-group value always wins). <b>DM Filters &amp; Rules</b> apply strictly to private DMs (default OFF) and never affect groups or channels.</div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-comments"></i> Global Group Defaults</div></div>
-                            <div class="grid grid-2" style="margin-bottom:12px;">
-                                <div class="field" style="margin-bottom:0;">
-                                    <label class="field-label tiny">Default Timezone (IANA)</label>
-                                    <input class="input mono" id="gg-timezone" list="tz-presets" value="UTC">
-                                </div>
-                                <div class="field" style="margin-bottom:0;">
-                                    <label class="field-label tiny">Max /purge count</label>
-                                    <input type="number" class="input" id="gg-purge-limit" min="1" max="1000" value="200">
-                                </div>
-                            </div>
-                            <div class="switch-row"><div><div class="sw-label">Trust Telegram group admins &amp; creator</div><div class="sw-sub">Treat Telegram group admins as moderators and creators as admins.</div></div><button type="button" class="switch on" id="gg-trust-tg-admins" onclick="toggleSwitch('gg-trust-tg-admins')"></button></div>
-                            <div class="switch-row"><div><div class="sw-label">Clean up service messages</div><div class="sw-sub">Delete join, leave, and pin service notices.</div></div><button type="button" class="switch" id="gg-service" onclick="toggleSwitch('gg-service')"></button></div>
-                            <div class="switch-row"><div><div class="sw-label">Track members &amp; index</div><div class="sw-sub">Save member index for @username moderation.</div></div><button type="button" class="switch" id="gg-track" onclick="toggleSwitch('gg-track')"></button></div>
-
-                            <div class="section-title">Welcome, Goodbye &amp; Rules</div>
-                            <div class="switch-row"><div><div class="sw-label">Welcome new members</div></div><button type="button" class="switch" id="gg-welcome-en" onclick="toggleSwitch('gg-welcome-en')"></button></div>
-                            <div class="grid grid-2">
-                                <div class="field"><label class="field-label tiny">Default welcome message</label><textarea class="textarea" id="gg-welcome-text" rows="2" placeholder="Welcome {{first_name}} to {{title}}!"></textarea></div>
-                                <div class="field"><label class="field-label tiny">Auto-delete welcome (s, 0=keep)</label><input type="number" class="input" id="gg-welcome-autodel" min="0" max="25" value="0"></div>
-                            </div>
-                            <div class="switch-row"><div><div class="sw-label">Goodbye message</div></div><button type="button" class="switch" id="gg-goodbye-en" onclick="toggleSwitch('gg-goodbye-en')"></button></div>
-                            <div class="field"><label class="field-label tiny">Default goodbye message</label><textarea class="textarea" id="gg-goodbye-text" rows="2" placeholder="Goodbye {{first_name}}!"></textarea></div>
-                            <div class="field"><label class="field-label tiny">Default /rules text</label><textarea class="textarea" id="gg-rules-text" rows="2" placeholder="1. Be respectful…"></textarea></div>
-
-                            <div class="section-title">Links, Blacklist &amp; Limits</div>
-                            <div class="switch-row"><div><div class="sw-label">Block links</div></div><button type="button" class="switch" id="gg-link-en" onclick="toggleSwitch('gg-link-en')"></button></div>
-                            <div class="grid grid-2">
-                                <div class="field"><label class="field-label tiny">Link filter scope</label><select class="input" id="gg-link-scope"><option value="all">All links &amp; domains</option><option value="telegram_invites_only">Telegram invite links only</option></select></div>
-                                <div class="field"><label class="field-label tiny">Allowed domains</label><input class="input mono" id="gg-allowed-domains" placeholder="youtube.com, github.com"></div>
-                            </div>
-                            <div class="grid grid-2">
-                                <div class="field"><label class="field-label tiny">Blacklisted words</label><textarea class="textarea" id="gg-blacklist" rows="2" placeholder="badword1, badword2"></textarea></div>
-                                <div class="field"><label class="field-label tiny">Blacklist action</label><select class="input" id="gg-blacklist-action"><option value="delete">Delete message only</option><option value="warn">Delete + Warn</option><option value="mute">Delete + Mute 10m</option></select></div>
-                            </div>
-                            <div class="grid grid-3">
-                                <div class="field"><label class="field-label tiny">Max message length (0=off)</label><input type="number" class="input" id="gg-maxlen" min="0" max="4096" value="0"></div>
-                                <div class="field"><label class="field-label tiny">Slow mode enabled</label><div style="padding-top:4px;"><button type="button" class="switch" id="gg-slow-en" onclick="toggleSwitch('gg-slow-en')"></button></div></div>
-                                <div class="field"><label class="field-label tiny">Slow mode seconds</label><input type="number" class="input" id="gg-slow-sec" min="2" max="3600" value="10"></div>
-                            </div>
-
-                            <div class="section-title">Warns, Anti-Bot, Anti-Raid &amp; Reputation</div>
-                            <div class="switch-row"><div><div class="sw-label">Warn system</div></div><button type="button" class="switch on" id="gg-warn-en" onclick="toggleSwitch('gg-warn-en')"></button></div>
-                            <div class="grid grid-3">
-                                <div class="field"><label class="field-label tiny">Warn limit</label><input type="number" class="input" id="gg-warn-limit" min="1" max="20" value="3"></div>
-                                <div class="field"><label class="field-label tiny">Warn action</label><select class="input" id="gg-warn-action"><option value="mute">Mute</option><option value="kick">Kick</option><option value="ban">Ban</option></select></div>
-                                <div class="field"><label class="field-label tiny">Warn mute (min)</label><input type="number" class="input" id="gg-warn-mute" min="1" max="1440" value="60"></div>
-                            </div>
-                            <div class="grid grid-2">
-                                <div class="switch-row"><div><div class="sw-label">Anti-bot protection</div></div><button type="button" class="switch" id="gg-antibot-en" onclick="toggleSwitch('gg-antibot-en')"></button></div>
-                                <div class="field"><label class="field-label tiny">Anti-bot mode</label><select class="input" id="gg-antibot-mode"><option value="delete_messages">Delete bot messages only</option><option value="remove_added_bots">Ban bots added by non-moderators</option><option value="both">Both</option></select></div>
-                            </div>
-                            <div class="grid grid-2">
-                                <div class="switch-row"><div><div class="sw-label">Anti-raid protection</div></div><button type="button" class="switch" id="gg-raid-en" onclick="toggleSwitch('gg-raid-en')"></button></div>
-                                <div class="field"><label class="field-label tiny">Max joins per minute</label><input type="number" class="input" id="gg-raid-limit" min="3" max="100" value="10"></div>
-                            </div>
-                            <div class="grid grid-2">
-                                <div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Reputation system</div></div><button type="button" class="switch" id="gg-rep-en" onclick="toggleSwitch('gg-rep-en')"></button></div>
-                                <div class="field" style="margin-bottom:0;"><label class="field-label tiny">Reputation cooldown (s)</label><input type="number" class="input" id="gg-rep-cd" min="0" max="86400" value="60"></div>
-                            </div>
-                        </div>
-
                         <div class="card">
                             <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters &amp; Rules (Private Chats Only)</div></div>
                             <div class="hint-banner">
                                 <i class="fa-solid fa-circle-info"></i>
-                                <div>Each toggle below is independent and defaults to <b>OFF</b>. Active DM filters run before AI replies and Contact/Inbox handling.</div>
+                                <div>Each toggle below is independent and defaults to <b>OFF</b>. Active DM filters run before AI replies and Contact/Inbox handling, and never affect groups or channels.</div>
                             </div>
                             <div class="switch-row"><div><div class="sw-label">DM Blacklist filter</div><div class="sw-sub">Block private messages containing blacklisted words.</div></div><button type="button" class="switch" id="dmf-blacklist-en" onclick="toggleSwitch('dmf-blacklist-en')"></button></div>
                             <div class="grid grid-2">
@@ -4817,7 +4680,7 @@ details.help.danger > summary { color: var(--red); }
                         </div>
 
                         <div class="sticky-actions">
-                            <button type="button" class="btn btn-primary" id="gg-save-btn" onclick="saveGlobalDefaults()"><i class="fa-solid fa-check"></i> Save global settings</button>
+                            <button type="button" class="btn btn-primary" id="gg-save-btn" onclick="saveGlobalDefaults()"><i class="fa-solid fa-check"></i> Save DM filters</button>
                         </div>
                     </div>
                 </div>
@@ -7410,8 +7273,8 @@ async function loadOverview(force) {
             card(s.bot_linked ? 'green' : 'red', 'fa-robot', s.bot_linked ? 'Linked' : 'Offline', 'Bot', s.bot_username ? '@' + esc(s.bot_username) : '');
         var steps = [
             { done: s.bot_linked, label: 'Connect your bot token', page: 'settings' },
+            { done: (s.admins_total || 0) > 0, label: 'Add an admin as owner', page: 'users' },
             { done: s.commands_total > 0, label: 'Create your first command', page: 'commands' },
-            { done: !!s.ai_enabled, label: 'Turn on the AI assistant', page: 'ai' },
             { done: s.groups_total > 0, label: 'Add the bot to a group', page: 'groups' }
         ];
         $('ov-checklist').innerHTML = steps.map(function (x) {
@@ -10046,29 +9909,14 @@ function renderGroups() {
             '</div>';
     }).join('') + '</div>';
 }
-var gmGlobalDefaults = {};
-function gmResolvedVal(s, key, modeKey, inheritVal) {
-    if (modeKey && s[modeKey] === 'inherit') return gmGlobalDefaults[key];
-    if (!modeKey && s[key] === 'inherit') return gmGlobalDefaults[key];
-    if (inheritVal !== undefined && s[key] === inheritVal) return gmGlobalDefaults[key];
-    return s[key];
-}
 function renderGroupRightsWarning(rights, s) {
     var box = $('gm-rights-warn');
     if (!box) return;
     if (!rights || !rights.checked) { box.classList.add('hidden'); return; }
-    var effLink = s.link_filter_mode === 'on' || (s.link_filter_mode === 'inherit' && !!gmGlobalDefaults.link_filter);
-    var effSvc = s.auto_delete_service_mode === 'on' || (s.auto_delete_service_mode === 'inherit' && !!gmGlobalDefaults.auto_delete_service);
-    var effSlow = s.slow_mode_mode === 'on' || (s.slow_mode_mode === 'inherit' && !!gmGlobalDefaults.slow_mode_enabled);
-    var effBot = s.anti_bot_state === 'on' || (s.anti_bot_state === 'inherit' && !!gmGlobalDefaults.anti_bot);
-    var effWarn = s.warn_enabled_mode === 'on' || (s.warn_enabled_mode === 'inherit' && gmGlobalDefaults.warn_enabled !== false);
-    var effBl = s.blacklist_words_mode === 'inherit' ? gmGlobalDefaults.blacklist_words : s.blacklist_words;
-    var effMaxLen = s.max_message_length_mode === 'inherit' ? (gmGlobalDefaults.max_message_length || 0) : (s.max_message_length || 0);
-    var effBlAct = s.blacklist_action === 'inherit' ? gmGlobalDefaults.blacklist_action : s.blacklist_action;
     var missing = new Set(rights.missing || []);
-    var needDelete = !!(s.lock_all_non_admins || effLink || s.anti_forward || effBl || s.block_edits || effSvc || effSlow || s.night_mode_enabled || (effMaxLen > 0) || effBot || (s.flood_mode && s.flood_mode !== 'off') || (s.probation_minutes > 0) || s.forced_join_groups === 'on' || (s.forced_add_count > 0) ||
+    var needDelete = !!(s.lock_all_non_admins || s.link_filter || s.anti_forward || s.blacklist_words || s.block_edits || s.auto_delete_service || s.slow_mode_enabled || s.night_mode_enabled || (s.max_message_length > 0) || s.anti_bot || (s.flood_mode && s.flood_mode !== 'off') || (s.probation_minutes > 0) || s.forced_join_groups === 'on' || (s.forced_add_count > 0) ||
         ['files','photos','voice','audio','video','video_note','stickers','gifs','polls','mentions','channels','hyperlinks','usernames','hashtags','commands','phone','contacts','location','replies','inline_buttons','games','dice','emoji','bold','italic','code','english','persian','text_only','apk','forward_from_channels'].some(function (k) { return !!s['block_' + k]; }));
-    var needRestrict = !!(s.captcha_enabled || effWarn || (s.flood_mode && s.flood_mode !== 'off') || (s.probation_minutes > 0) || s.lock_action === 'mute' || effBlAct === 'mute');
+    var needRestrict = !!(s.captcha_enabled || s.warn_enabled !== false || (s.flood_mode && s.flood_mode !== 'off') || (s.probation_minutes > 0) || s.lock_action === 'mute' || s.blacklist_action === 'mute');
     var warns = [];
     if (!rights.isAdmin) warns.push('Bot is not an administrator in this group — moderation, locks, and captcha cannot work.');
     else {
@@ -10174,7 +10022,7 @@ async function openGroup(id) {
     if (!mediaLibrary.length) { api('GET', '/api/media/library').then(function (ml) { if (ml && ml.items) { mediaLibrary = ml.items; renderGroupAutoAnswerRules(); } }).catch(function(){}); }
     try {
         var d = await api('GET', '/api/groups/' + id);
-        manageGroup = d.group; groupSettings = d.settings || {}; gmBotRights = d.bot_rights || null; gmGlobalDefaults = d.global_defaults || {};
+        manageGroup = d.group; groupSettings = d.settings || {}; gmBotRights = d.bot_rights || null;
         $('gm-title').textContent = manageGroup.title || ('Group ' + id);
         $('gm-sub').textContent = manageGroup.type + ' · ID ' + id + (manageGroup.username ? ' · @' + manageGroup.username : '');
         box.innerHTML = kvCard('Members tracked', manageGroup.member_count || 0) + kvCard('Added', fmtTime(manageGroup.added_at)) + kvCard('Last active', fmtTime(manageGroup.last_active));
@@ -10275,27 +10123,25 @@ function applyGroupSettings(s) {
         show($('gm-dmauto-wrap'), !!s.dm_auto_reply_enabled);
     }
     if ($('gm-dmauto-text')) $('gm-dmauto-text').value = s.dm_auto_reply_text || '';
-    setSeg('gm-trust-tg-admins', s.trust_tg_admins_mode || 'inherit');
+    toggleSwitch('gm-trust-tg-admins', s.trust_tg_admins !== false);
     if ($('gm-mod-english')) toggleSwitch('gm-mod-english', s.mod_english_aliases !== false);
     if ($('gm-mod-persian')) toggleSwitch('gm-mod-persian', s.mod_persian_aliases !== false);
     if ($('gm-menu-aliases')) toggleSwitch('gm-menu-aliases', !!s.group_menu_aliases);
     if ($('gm-mod-custom-aliases')) $('gm-mod-custom-aliases').value = s.mod_custom_aliases || '';
     gmAliasConfig = (s.mod_alias_config && typeof s.mod_alias_config === 'object') ? JSON.parse(JSON.stringify(s.mod_alias_config)) : {};
     renderGroupAliasControls();
-    setSeg('gm-link-mode', s.link_filter_mode || 'inherit');
+    toggleSwitch('gm-link-toggle', !!s.link_filter);
     setSeg('gm-link-level', s.link_filter_level || 'admins');
-    if ($('gm-link-scope')) $('gm-link-scope').value = s.link_filter_scope || 'inherit';
-    if ($('gm-allowed-domains-mode')) $('gm-allowed-domains-mode').value = s.allowed_domains_mode || 'inherit';
-    if ($('gm-allowed-domains')) { $('gm-allowed-domains').value = s.allowed_domains || ''; show($('gm-allowed-domains'), (s.allowed_domains_mode || 'inherit') === 'custom'); }
+    if ($('gm-link-scope')) $('gm-link-scope').value = s.link_filter_scope === 'telegram_invites_only' ? 'telegram_invites_only' : 'all';
+    if ($('gm-allowed-domains')) $('gm-allowed-domains').value = s.allowed_domains || '';
     setSeg('gm-forward-level', s.anti_forward_level || 'admins');
     setSeg('gm-blacklist-level', s.blacklist_level || 'admins');
     $('gm-memory-select').value = s.memory === undefined ? 'inherit' : String(s.memory);
     $('gm-ai-trigger').value = s.ai_trigger || 'inherit';
-    setSeg('gm-welcome-mode', s.welcome_mode || 'inherit');
-    if ($('gm-welcome-text-mode')) $('gm-welcome-text-mode').value = s.welcome_text_mode || 'inherit';
-    $('gm-welcome-text').value = s.welcome_text || ''; show($('gm-welcome-text'), (s.welcome_text_mode || 'inherit') === 'custom');
-    if ($('gm-rules-mode')) $('gm-rules-mode').value = s.rules_text_mode || 'inherit';
-    $('gm-rules').value = s.rules_text || ''; show($('gm-rules'), (s.rules_text_mode || 'inherit') === 'custom');
+    toggleSwitch('gm-welcome-toggle', !!s.welcome_enabled);
+    show($('gm-welcome-opts'), !!s.welcome_enabled);
+    $('gm-welcome-text').value = s.welcome_text || '';
+    $('gm-rules').value = s.rules_text || '';
     var fm = s.flood_mode || (s.anti_flood ? 'on' : 'inherit');
     setSeg('gm-flood-mode', fm);
     show($('gm-flood-opts'), fm === 'on');
@@ -10306,21 +10152,18 @@ function applyGroupSettings(s) {
     $('gm-flood-ban-after').value = s.flood_ban_after || 2;
     setSeg('gm-flood-exempt', s.flood_exempt || 'admins');
     toggleSwitch('gm-forward-toggle', !!s.anti_forward);
-    setSeg('gm-bot-mode', s.anti_bot_state || 'inherit');
-    if ($('gm-antibot-mode')) $('gm-antibot-mode').value = s.anti_bot_mode || 'inherit';
-    show($('gm-antibot-mode-wrap'), (s.anti_bot_state || 'inherit') !== 'off');
-    if ($('gm-blacklist-mode')) $('gm-blacklist-mode').value = s.blacklist_words_mode || 'inherit';
-    $('gm-blacklist').value = s.blacklist_words || ''; show($('gm-blacklist'), (s.blacklist_words_mode || 'inherit') === 'custom');
-    setSeg('gm-service-mode', s.auto_delete_service_mode || 'inherit');
-    setSeg('gm-track-mode', s.track_members_mode || 'inherit');
-    show($('gm-link-level-wrap'), (s.link_filter_mode || 'inherit') !== 'off');
+    toggleSwitch('gm-bot-toggle', !!s.anti_bot);
+    if ($('gm-antibot-mode')) $('gm-antibot-mode').value = ['delete_messages', 'remove_added_bots', 'both'].indexOf(s.anti_bot_mode) >= 0 ? s.anti_bot_mode : 'delete_messages';
+    show($('gm-antibot-mode-wrap'), !!s.anti_bot);
+    $('gm-blacklist').value = s.blacklist_words || '';
+    toggleSwitch('gm-service-toggle', !!s.auto_delete_service);
+    toggleSwitch('gm-track-toggle', !!s.track_members);
+    show($('gm-link-level-wrap'), !!s.link_filter);
     show($('gm-forward-level-wrap'), !!s.anti_forward);
-    if ($('gm-welcome-autodel-mode')) $('gm-welcome-autodel-mode').value = s.welcome_auto_delete_mode || 'inherit';
-    if ($('gm-welcome-autodel')) { $('gm-welcome-autodel').value = s.welcome_auto_delete_sec || 0; show($('gm-welcome-autodel'), (s.welcome_auto_delete_mode || 'inherit') === 'custom'); }
-    setSeg('gm-goodbye-mode', s.goodbye_mode || 'inherit');
-    show($('gm-goodbye-wrap'), (s.goodbye_mode || 'inherit') !== 'off');
-    if ($('gm-goodbye-text-mode')) $('gm-goodbye-text-mode').value = s.goodbye_text_mode || 'inherit';
-    if ($('gm-goodbye-text')) { $('gm-goodbye-text').value = s.goodbye_text || ''; show($('gm-goodbye-text'), (s.goodbye_text_mode || 'inherit') === 'custom'); }
+    if ($('gm-welcome-autodel')) $('gm-welcome-autodel').value = s.welcome_auto_delete_sec || 0;
+    toggleSwitch('gm-goodbye-toggle', !!s.goodbye_enabled);
+    show($('gm-goodbye-wrap'), !!s.goodbye_enabled);
+    if ($('gm-goodbye-text')) $('gm-goodbye-text').value = s.goodbye_text || '';
     if ($('gm-captcha-toggle')) { toggleSwitch('gm-captcha-toggle', !!s.captcha_enabled); show($('gm-captcha-opts'), !!s.captcha_enabled); }
     if ($('gm-captcha-mode')) $('gm-captcha-mode').value = s.captcha_mode || 'button';
     if ($('gm-captcha-timeout')) $('gm-captcha-timeout').value = s.captcha_timeout_sec || 120;
@@ -10345,43 +10188,35 @@ function applyGroupSettings(s) {
     });
     if ($('gm-block-edits')) toggleSwitch('gm-block-edits', !!s.block_edits);
     if ($('gm-lock-all')) toggleSwitch('gm-lock-all', !!s.lock_all_non_admins);
-    setSeg('gm-warn-mode', s.warn_enabled_mode || 'inherit');
-    show($('gm-warn-opts'), (s.warn_enabled_mode || 'inherit') !== 'off');
-    if ($('gm-warn-limit-mode')) $('gm-warn-limit-mode').value = s.warn_limit_mode || 'inherit';
-    if ($('gm-warn-limit')) { $('gm-warn-limit').value = s.warn_limit || 3; show($('gm-warn-limit'), (s.warn_limit_mode || 'inherit') === 'custom'); }
-    if ($('gm-warn-action')) $('gm-warn-action').value = s.warn_action || 'inherit';
-    if ($('gm-warn-mute-mode')) $('gm-warn-mute-mode').value = s.warn_mute_minutes_mode || 'inherit';
-    if ($('gm-warn-mute')) { $('gm-warn-mute').value = s.warn_mute_minutes || 60; show($('gm-warn-mute'), (s.warn_mute_minutes_mode || 'inherit') === 'custom'); }
-    setSeg('gm-slow-mode', s.slow_mode_mode || 'inherit');
-    show($('gm-slow-opts'), (s.slow_mode_mode || 'inherit') !== 'off');
-    if ($('gm-slow-sec-mode')) $('gm-slow-sec-mode').value = s.slow_mode_seconds_mode || 'inherit';
-    if ($('gm-slow-sec')) { $('gm-slow-sec').value = s.slow_mode_seconds || 10; show($('gm-slow-sec'), (s.slow_mode_seconds_mode || 'inherit') === 'custom'); }
-    if ($('gm-timezone-mode')) $('gm-timezone-mode').value = (s.timezone && s.timezone !== 'inherit') ? 'custom' : 'inherit';
-    if ($('gm-timezone')) { $('gm-timezone').value = (s.timezone && s.timezone !== 'inherit') ? s.timezone : 'UTC'; show($('gm-timezone'), !!(s.timezone && s.timezone !== 'inherit')); }
+    toggleSwitch('gm-warn-toggle', s.warn_enabled !== false);
+    show($('gm-warn-opts'), s.warn_enabled !== false);
+    if ($('gm-warn-limit')) $('gm-warn-limit').value = s.warn_limit || 3;
+    if ($('gm-warn-action')) $('gm-warn-action').value = ['mute', 'kick', 'ban'].indexOf(s.warn_action) >= 0 ? s.warn_action : 'mute';
+    if ($('gm-warn-mute')) $('gm-warn-mute').value = s.warn_mute_minutes || 60;
+    toggleSwitch('gm-slow-toggle', !!s.slow_mode_enabled);
+    show($('gm-slow-opts'), !!s.slow_mode_enabled);
+    if ($('gm-slow-sec')) $('gm-slow-sec').value = s.slow_mode_seconds || 10;
+    if ($('gm-timezone')) $('gm-timezone').value = (s.timezone && s.timezone !== 'inherit') ? s.timezone : 'UTC';
     if ($('gm-night-toggle')) { toggleSwitch('gm-night-toggle', !!s.night_mode_enabled); show($('gm-night-opts'), !!s.night_mode_enabled); }
     if ($('gm-night-start')) $('gm-night-start').value = s.night_mode_start_hour !== undefined ? s.night_mode_start_hour : 23;
     if ($('gm-night-end')) $('gm-night-end').value = s.night_mode_end_hour !== undefined ? s.night_mode_end_hour : 7;
     if ($('gm-night-mode')) $('gm-night-mode').value = s.night_mode_media_only ? 'media' : 'all';
     gmNightWindows = Array.isArray(s.night_mode_windows) ? s.night_mode_windows.map(function (w) { return Object.assign({}, w); }) : [];
     renderGroupNightWindows();
-    setSeg('gm-raid-mode', s.anti_raid_mode || 'inherit');
-    show($('gm-raid-opts'), (s.anti_raid_mode || 'inherit') !== 'off');
-    if ($('gm-raid-limit-mode')) $('gm-raid-limit-mode').value = s.anti_raid_limit_mode || 'inherit';
-    if ($('gm-raid-limit')) { $('gm-raid-limit').value = s.anti_raid_limit || 10; show($('gm-raid-limit'), (s.anti_raid_limit_mode || 'inherit') === 'custom'); }
+    toggleSwitch('gm-raid-toggle', !!s.anti_raid_enabled);
+    show($('gm-raid-opts'), !!s.anti_raid_enabled);
+    if ($('gm-raid-limit')) $('gm-raid-limit').value = s.anti_raid_limit || 10;
     if ($('gm-probation-min')) $('gm-probation-min').value = s.probation_minutes || 0;
     if ($('gm-probation-block')) $('gm-probation-block').value = s.probation_block || 'links';
     if ($('gm-probation-action')) $('gm-probation-action').value = s.probation_first_msg_action || 'warn';
     if ($('gm-fj-mode')) $('gm-fj-mode').value = s.forced_join_groups || 'inherit';
     if ($('gm-forced-add')) $('gm-forced-add').value = s.forced_add_count || 0;
-    setSeg('gm-rep-mode', s.reputation_mode || 'inherit');
-    show($('gm-rep-opts'), (s.reputation_mode || 'inherit') !== 'off');
-    if ($('gm-rep-cooldown-mode')) $('gm-rep-cooldown-mode').value = s.reputation_cooldown_mode || 'inherit';
-    if ($('gm-rep-cooldown')) { $('gm-rep-cooldown').value = s.reputation_cooldown_sec !== undefined ? s.reputation_cooldown_sec : 60; show($('gm-rep-cooldown'), (s.reputation_cooldown_mode || 'inherit') === 'custom'); }
-    if ($('gm-maxlen-mode')) $('gm-maxlen-mode').value = s.max_message_length_mode || 'inherit';
-    if ($('gm-maxlen')) { $('gm-maxlen').value = s.max_message_length || 0; show($('gm-maxlen'), (s.max_message_length_mode || 'inherit') === 'custom'); }
-    if ($('gm-blacklist-action')) $('gm-blacklist-action').value = s.blacklist_action || 'inherit';
-    if ($('gm-purge-limit-mode')) $('gm-purge-limit-mode').value = s.purge_max_limit_mode || 'inherit';
-    if ($('gm-purge-limit')) { $('gm-purge-limit').value = s.purge_max_limit || 200; show($('gm-purge-limit'), (s.purge_max_limit_mode || 'inherit') === 'custom'); }
+    toggleSwitch('gm-rep-toggle', !!s.reputation_enabled);
+    show($('gm-rep-opts'), !!s.reputation_enabled);
+    if ($('gm-rep-cooldown')) $('gm-rep-cooldown').value = s.reputation_cooldown_sec !== undefined ? s.reputation_cooldown_sec : 60;
+    if ($('gm-maxlen')) $('gm-maxlen').value = s.max_message_length || 0;
+    if ($('gm-blacklist-action')) $('gm-blacklist-action').value = ['delete', 'warn', 'mute'].indexOf(s.blacklist_action) >= 0 ? s.blacklist_action : 'delete';
+    if ($('gm-purge-limit')) $('gm-purge-limit').value = s.purge_max_limit || 200;
     gmAutoRules = Array.isArray(s.custom_filters_rules) ? s.custom_filters_rules.map(function (r) { return Object.assign({}, r); }) : [];
     renderGroupAutoAnswerRules();
     if ($('gm-custom-filters')) $('gm-custom-filters').value = s.custom_filters || '';
@@ -10389,12 +10224,6 @@ function applyGroupSettings(s) {
 function gmSetFloodMode(mode) {
     setSeg('gm-flood-mode', mode);
     show($('gm-flood-opts'), mode === 'on');
-}
-function gmSetTriMode(key, val) {
-    var segMap = { link: 'gm-link-mode', bot: 'gm-bot-mode', warn: 'gm-warn-mode', slow: 'gm-slow-mode', raid: 'gm-raid-mode', rep: 'gm-rep-mode' };
-    var wrapMap = { link: 'gm-link-level-wrap', bot: 'gm-antibot-mode-wrap', warn: 'gm-warn-opts', slow: 'gm-slow-opts', raid: 'gm-raid-opts', rep: 'gm-rep-opts' };
-    if (segMap[key]) setSeg(segMap[key], val);
-    if (wrapMap[key]) show($(wrapMap[key]), val !== 'off');
 }
 function gmToggle(key) {
     var map = { forward: 'gm-forward-toggle' };
@@ -10408,11 +10237,10 @@ function collectGroupSettingsUi() {
     var nEnd = parseInt($('gm-night-end') && $('gm-night-end').value, 10);
     var fMute = parseInt($('gm-flood-mute') && $('gm-flood-mute').value, 10);
     var repCd = parseInt($('gm-rep-cooldown') && $('gm-rep-cooldown').value, 10);
-    var tzMode = $('gm-timezone-mode') ? $('gm-timezone-mode').value : 'inherit';
     return {
         language: getSeg('gm-lang-override') || 'inherit',
         ai: getSeg('gm-ai-mode') || 'inherit',
-        trust_tg_admins_mode: getSeg('gm-trust-tg-admins') || 'inherit',
+        trust_tg_admins: sw('gm-trust-tg-admins'),
         mod_english_aliases: $('gm-mod-english') ? sw('gm-mod-english') : true,
         mod_persian_aliases: $('gm-mod-persian') ? sw('gm-mod-persian') : true,
         group_menu_aliases: $('gm-menu-aliases') ? sw('gm-menu-aliases') : false,
@@ -10442,18 +10270,15 @@ function collectGroupSettingsUi() {
         dm_notify_admins: sw('gm-dmnotify-toggle'),
         dm_auto_reply_enabled: sw('gm-dmauto-toggle'),
         dm_auto_reply_text: $('gm-dmauto-text') ? $('gm-dmauto-text').value : '',
-        link_filter_mode: getSeg('gm-link-mode') || 'inherit',
+        link_filter: sw('gm-link-toggle'),
         link_filter_level: getSeg('gm-link-level') || 'admins',
-        link_filter_scope: $('gm-link-scope') ? $('gm-link-scope').value : 'inherit',
-        allowed_domains_mode: $('gm-allowed-domains-mode') ? $('gm-allowed-domains-mode').value : 'inherit',
+        link_filter_scope: $('gm-link-scope') ? $('gm-link-scope').value : 'all',
         allowed_domains: $('gm-allowed-domains') ? $('gm-allowed-domains').value : '',
         anti_forward_level: getSeg('gm-forward-level') || 'admins',
         blacklist_level: getSeg('gm-blacklist-level') || 'admins',
         memory: $('gm-memory-select').value, ai_trigger: $('gm-ai-trigger').value,
-        welcome_mode: getSeg('gm-welcome-mode') || 'inherit',
-        welcome_text_mode: $('gm-welcome-text-mode') ? $('gm-welcome-text-mode').value : 'inherit',
+        welcome_enabled: sw('gm-welcome-toggle'),
         welcome_text: $('gm-welcome-text').value,
-        rules_text_mode: $('gm-rules-mode') ? $('gm-rules-mode').value : 'inherit',
         rules_text: $('gm-rules').value,
         flood_mode: getSeg('gm-flood-mode') || 'inherit',
         anti_flood: (getSeg('gm-flood-mode') === 'on'),
@@ -10463,17 +10288,14 @@ function collectGroupSettingsUi() {
         flood_kick_after: parseInt($('gm-flood-kick-after').value) || 2,
         flood_ban_after: parseInt($('gm-flood-ban-after').value) || 2,
         flood_exempt: getSeg('gm-flood-exempt') || 'admins',
-        auto_delete_service_mode: getSeg('gm-service-mode') || 'inherit',
-        track_members_mode: getSeg('gm-track-mode') || 'inherit',
+        auto_delete_service: sw('gm-service-toggle'),
+        track_members: sw('gm-track-toggle'),
         anti_forward: sw('gm-forward-toggle'),
-        blacklist_words_mode: $('gm-blacklist-mode') ? $('gm-blacklist-mode').value : 'inherit',
         blacklist_words: $('gm-blacklist').value || '',
-        anti_bot_state: getSeg('gm-bot-mode') || 'inherit',
-        anti_bot_mode: $('gm-antibot-mode') ? $('gm-antibot-mode').value : 'inherit',
-        welcome_auto_delete_mode: $('gm-welcome-autodel-mode') ? $('gm-welcome-autodel-mode').value : 'inherit',
+        anti_bot: sw('gm-bot-toggle'),
+        anti_bot_mode: $('gm-antibot-mode') ? $('gm-antibot-mode').value : 'delete_messages',
         welcome_auto_delete_sec: parseInt($('gm-welcome-autodel') && $('gm-welcome-autodel').value) || 0,
-        goodbye_mode: getSeg('gm-goodbye-mode') || 'inherit',
-        goodbye_text_mode: $('gm-goodbye-text-mode') ? $('gm-goodbye-text-mode').value : 'inherit',
+        goodbye_enabled: sw('gm-goodbye-toggle'),
         goodbye_text: $('gm-goodbye-text') ? $('gm-goodbye-text').value : '',
         captcha_enabled: sw('gm-captcha-toggle'),
         captcha_mode: $('gm-captcha-mode') ? $('gm-captcha-mode').value : 'button',
@@ -10517,36 +10339,29 @@ function collectGroupSettingsUi() {
         block_persian: sw('gm-blk-persian'),
         block_text_only: sw('gm-blk-text-only'),
         lock_all_non_admins: sw('gm-lock-all'),
-        warn_enabled_mode: getSeg('gm-warn-mode') || 'inherit',
-        warn_limit_mode: $('gm-warn-limit-mode') ? $('gm-warn-limit-mode').value : 'inherit',
+        warn_enabled: sw('gm-warn-toggle'),
         warn_limit: parseInt($('gm-warn-limit') && $('gm-warn-limit').value) || 3,
-        warn_action: $('gm-warn-action') ? $('gm-warn-action').value : 'inherit',
-        warn_mute_minutes_mode: $('gm-warn-mute-mode') ? $('gm-warn-mute-mode').value : 'inherit',
+        warn_action: $('gm-warn-action') ? $('gm-warn-action').value : 'mute',
         warn_mute_minutes: parseInt($('gm-warn-mute') && $('gm-warn-mute').value) || 60,
-        slow_mode_mode: getSeg('gm-slow-mode') || 'inherit',
-        slow_mode_seconds_mode: $('gm-slow-sec-mode') ? $('gm-slow-sec-mode').value : 'inherit',
+        slow_mode_enabled: sw('gm-slow-toggle'),
         slow_mode_seconds: parseInt($('gm-slow-sec') && $('gm-slow-sec').value) || 10,
         night_mode_enabled: sw('gm-night-toggle'),
-        timezone: tzMode === 'inherit' ? 'inherit' : (($('gm-timezone') && $('gm-timezone').value.trim()) || 'UTC'),
+        timezone: ($('gm-timezone') && $('gm-timezone').value.trim()) || 'UTC',
         night_mode_start_hour: Number.isFinite(nStart) ? nStart : 23,
         night_mode_end_hour: Number.isFinite(nEnd) ? nEnd : 7,
         night_mode_media_only: ($('gm-night-mode') && $('gm-night-mode').value === 'media'),
         night_mode_windows: gmNightWindows,
-        anti_raid_mode: getSeg('gm-raid-mode') || 'inherit',
-        anti_raid_limit_mode: $('gm-raid-limit-mode') ? $('gm-raid-limit-mode').value : 'inherit',
+        anti_raid_enabled: sw('gm-raid-toggle'),
         anti_raid_limit: parseInt($('gm-raid-limit') && $('gm-raid-limit').value) || 10,
         probation_minutes: parseInt($('gm-probation-min') && $('gm-probation-min').value) || 0,
         probation_block: $('gm-probation-block') ? $('gm-probation-block').value : 'links',
         probation_first_msg_action: $('gm-probation-action') ? $('gm-probation-action').value : 'warn',
         forced_join_groups: $('gm-fj-mode') ? $('gm-fj-mode').value : 'inherit',
         forced_add_count: parseInt($('gm-forced-add') && $('gm-forced-add').value) || 0,
-        reputation_mode: getSeg('gm-rep-mode') || 'inherit',
-        reputation_cooldown_mode: $('gm-rep-cooldown-mode') ? $('gm-rep-cooldown-mode').value : 'inherit',
+        reputation_enabled: sw('gm-rep-toggle'),
         reputation_cooldown_sec: Number.isFinite(repCd) ? repCd : 60,
-        max_message_length_mode: $('gm-maxlen-mode') ? $('gm-maxlen-mode').value : 'inherit',
         max_message_length: parseInt($('gm-maxlen') && $('gm-maxlen').value) || 0,
-        blacklist_action: $('gm-blacklist-action') ? $('gm-blacklist-action').value : 'inherit',
-        purge_max_limit_mode: $('gm-purge-limit-mode') ? $('gm-purge-limit-mode').value : 'inherit',
+        blacklist_action: $('gm-blacklist-action') ? $('gm-blacklist-action').value : 'delete',
         purge_max_limit: parseInt($('gm-purge-limit') && $('gm-purge-limit').value) || 200,
         custom_filters_rules: gmAutoRules.filter(function (r) { return r && String(r.pattern || '').trim(); }),
         custom_filters: $('gm-custom-filters') ? $('gm-custom-filters').value : ''
@@ -15260,7 +15075,7 @@ const BACKUP_ITEMS = [
     { id: 'ai_settings', title: 'AI settings', sub: 'Providers, prompts, model choices' },
     { id: 'menu_commands', title: 'Telegram menu', sub: 'Menu button entries' },
     { id: 'bot_config', title: 'Bot config', sub: 'Name, username, webhook URL (not the token)' },
-    { id: 'system_settings', title: 'Global, DM & System settings', sub: 'Global group defaults, DM filters & auto-answers, permissions, Force Join, games config, language, flood, contact & retention' },
+    { id: 'system_settings', title: 'DM & System settings', sub: 'DM filters & auto-answers, permissions, Force Join, games config, language, flood, contact & retention' },
     { id: 'channels', title: 'Channels', sub: 'Connected channels and their settings' },
     { id: 'proxies', title: 'Proxies', sub: 'MTProto / SOCKS5 proxy list' },
     { id: 'game_scores', title: 'Game scores', sub: 'Mini-game leaderboards' },
@@ -15322,7 +15137,7 @@ async function runCustomBackup() {
                     ['bot_name', 'bot_username', 'webhook_url'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
                 }
                 if (checked.indexOf('groups') >= 0) {
-                    ['group_defaults_json', 'group_access_policy', 'global_group_defaults_json'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
+                    ['group_defaults_json', 'group_access_policy'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
                 }
                 if (checked.indexOf('system_settings') >= 0) {
                     Object.keys(full.settings).forEach(function (k) {
@@ -15595,38 +15410,7 @@ async function loadGlobalDefaults() {
     if (content) show(content, false);
     try {
         var d = await api('GET', '/api/settings/global_defaults');
-        var g = (d && d.group_defaults) || {};
         var dm = (d && d.dm_settings) || {};
-        if ($('gg-timezone')) $('gg-timezone').value = g.timezone || 'UTC';
-        if ($('gg-purge-limit')) $('gg-purge-limit').value = g.purge_max_limit || 200;
-        toggleSwitch('gg-trust-tg-admins', g.trust_tg_admins !== false);
-        toggleSwitch('gg-service', !!g.auto_delete_service);
-        toggleSwitch('gg-track', !!g.track_members);
-        toggleSwitch('gg-welcome-en', !!g.welcome_enabled);
-        if ($('gg-welcome-text')) $('gg-welcome-text').value = g.welcome_text || '';
-        if ($('gg-welcome-autodel')) $('gg-welcome-autodel').value = g.welcome_auto_delete_sec || 0;
-        toggleSwitch('gg-goodbye-en', !!g.goodbye_enabled);
-        if ($('gg-goodbye-text')) $('gg-goodbye-text').value = g.goodbye_text || '';
-        if ($('gg-rules-text')) $('gg-rules-text').value = g.rules_text || '';
-        toggleSwitch('gg-link-en', !!g.link_filter);
-        if ($('gg-link-scope')) $('gg-link-scope').value = g.link_filter_scope || 'all';
-        if ($('gg-allowed-domains')) $('gg-allowed-domains').value = g.allowed_domains || '';
-        if ($('gg-blacklist')) $('gg-blacklist').value = g.blacklist_words || '';
-        if ($('gg-blacklist-action')) $('gg-blacklist-action').value = g.blacklist_action || 'delete';
-        if ($('gg-maxlen')) $('gg-maxlen').value = g.max_message_length || 0;
-        toggleSwitch('gg-slow-en', !!g.slow_mode_enabled);
-        if ($('gg-slow-sec')) $('gg-slow-sec').value = g.slow_mode_seconds || 10;
-        toggleSwitch('gg-warn-en', g.warn_enabled !== false);
-        if ($('gg-warn-limit')) $('gg-warn-limit').value = g.warn_limit || 3;
-        if ($('gg-warn-action')) $('gg-warn-action').value = g.warn_action || 'mute';
-        if ($('gg-warn-mute')) $('gg-warn-mute').value = g.warn_mute_minutes || 60;
-        toggleSwitch('gg-antibot-en', !!g.anti_bot);
-        if ($('gg-antibot-mode')) $('gg-antibot-mode').value = g.anti_bot_mode || 'delete_messages';
-        toggleSwitch('gg-raid-en', !!g.anti_raid_enabled);
-        if ($('gg-raid-limit')) $('gg-raid-limit').value = g.anti_raid_limit || 10;
-        toggleSwitch('gg-rep-en', !!g.reputation_enabled);
-        if ($('gg-rep-cd')) $('gg-rep-cd').value = g.reputation_cooldown_sec !== undefined ? g.reputation_cooldown_sec : 60;
-
         toggleSwitch('dmf-blacklist-en', !!dm.blacklist_enabled);
         if ($('dmf-blacklist-words')) $('dmf-blacklist-words').value = dm.blacklist_words || '';
         if ($('dmf-blacklist-action')) $('dmf-blacklist-action').value = dm.blacklist_action || 'delete';
@@ -15647,37 +15431,6 @@ async function loadGlobalDefaults() {
 }
 async function saveGlobalDefaults() {
     await withBusy($('gg-save-btn'), async function () {
-        var groupDefaults = {
-            timezone: ($('gg-timezone') && $('gg-timezone').value.trim()) || 'UTC',
-            purge_max_limit: parseInt($('gg-purge-limit') && $('gg-purge-limit').value, 10) || 200,
-            trust_tg_admins: sw('gg-trust-tg-admins'),
-            auto_delete_service: sw('gg-service'),
-            track_members: sw('gg-track'),
-            welcome_enabled: sw('gg-welcome-en'),
-            welcome_text: $('gg-welcome-text') ? $('gg-welcome-text').value : '',
-            welcome_auto_delete_sec: parseInt($('gg-welcome-autodel') && $('gg-welcome-autodel').value, 10) || 0,
-            goodbye_enabled: sw('gg-goodbye-en'),
-            goodbye_text: $('gg-goodbye-text') ? $('gg-goodbye-text').value : '',
-            rules_text: $('gg-rules-text') ? $('gg-rules-text').value : '',
-            link_filter: sw('gg-link-en'),
-            link_filter_scope: $('gg-link-scope') ? $('gg-link-scope').value : 'all',
-            allowed_domains: $('gg-allowed-domains') ? $('gg-allowed-domains').value : '',
-            blacklist_words: $('gg-blacklist') ? $('gg-blacklist').value : '',
-            blacklist_action: $('gg-blacklist-action') ? $('gg-blacklist-action').value : 'delete',
-            max_message_length: parseInt($('gg-maxlen') && $('gg-maxlen').value, 10) || 0,
-            slow_mode_enabled: sw('gg-slow-en'),
-            slow_mode_seconds: parseInt($('gg-slow-sec') && $('gg-slow-sec').value, 10) || 10,
-            warn_enabled: sw('gg-warn-en'),
-            warn_limit: parseInt($('gg-warn-limit') && $('gg-warn-limit').value, 10) || 3,
-            warn_action: $('gg-warn-action') ? $('gg-warn-action').value : 'mute',
-            warn_mute_minutes: parseInt($('gg-warn-mute') && $('gg-warn-mute').value, 10) || 60,
-            anti_bot: sw('gg-antibot-en'),
-            anti_bot_mode: $('gg-antibot-mode') ? $('gg-antibot-mode').value : 'delete_messages',
-            anti_raid_enabled: sw('gg-raid-en'),
-            anti_raid_limit: parseInt($('gg-raid-limit') && $('gg-raid-limit').value, 10) || 10,
-            reputation_enabled: sw('gg-rep-en'),
-            reputation_cooldown_sec: parseInt($('gg-rep-cd') && $('gg-rep-cd').value, 10) || 0
-        };
         var dmSettings = {
             blacklist_enabled: sw('dmf-blacklist-en'),
             blacklist_words: $('dmf-blacklist-words') ? $('dmf-blacklist-words').value : '',
@@ -15693,8 +15446,8 @@ async function saveGlobalDefaults() {
             rules_text: $('dmf-rules-text') ? $('dmf-rules-text').value : ''
         };
         try {
-            await api('POST', '/api/settings/global_defaults', { group_defaults: groupDefaults, dm_settings: dmSettings });
-            toast('Global settings saved.');
+            await api('POST', '/api/settings/global_defaults', { dm_settings: dmSettings });
+            toast('DM filters saved.');
         } catch (e) { toast(e.message, 'error'); }
     });
 }
@@ -16792,7 +16545,7 @@ export default {
 // CRON / RETENTION
 // ============================================================================
 const CRON_DEFAULTS = {
-    cron_enabled: '0',
+    cron_enabled: '1',
     cron_sessions_days: 1,
     cron_bot_sessions_days: 30,
     cron_login_attempts_hours: 2,
@@ -18058,15 +17811,16 @@ const IDEMPOTENT_DATA_MIGRATIONS = [
 const REQUIRED_SETTINGS = {
     password_version: '',
     system_language: 'en',
-    group_access_policy: 'open',
+    group_access_policy: 'approval',
     group_defaults_json: '',
-    global_group_defaults_json: '{}',
     global_dm_settings_json: '{}',
     dm_auto_answers_json: '{}',
     force_join_config: '{}',
     ai_memory: '0',
     ai_group_memory: '0',
+    ai_global_rate_limit: '30',
     mcp_memory_limit: '0',
+    cron_enabled: '1',
     auto_remove_enabled: '0',
     dm_save_private: 'featured_only',
     dm_save_featured: '0',
@@ -18082,12 +17836,13 @@ const REQUIRED_SETTINGS = {
     contact_rate_limit: '5',
     contact_last_read_at: '',
     media_storage_delete_after_upload: '0',
-    global_antiflood_enabled: '0',
-    global_antiflood_limit: '12',
+    global_antiflood_enabled: '1',
+    global_antiflood_limit: '30',
     global_antiflood_action: 'mute',
     global_antiflood_mute_minutes: '10',
     global_antiflood_kick_after: '2',
     global_antiflood_ban_after: '2',
+    global_antiflood_exempt: 'admins_moderators',
     global_antiflood_exempt_admins: '1'
 };
 
@@ -18269,9 +18024,13 @@ async function initializeDatabase(db) {
         catch (e) { console.error('Schema batch failed (continuing):', e.message); }
 
         let current = 1;
+        let isFreshInstall = true;
         try {
             const versionRow = await db.prepare("SELECT value FROM settings WHERE key = 'schema_version'").first();
-            if (versionRow && versionRow.value) current = parseInt(versionRow.value, 10) || 1;
+            if (versionRow && versionRow.value) {
+                current = parseInt(versionRow.value, 10) || 1;
+                isFreshInstall = false;
+            }
         } catch (e) {}
 
         for (let v = current + 1; v <= SCHEMA_VERSION; v++) {
@@ -18498,20 +18257,31 @@ async function initializeDatabase(db) {
             )`).run();
         } catch (e) { /* ignore */ }
 
-        // Ensure system-language and default-off memory settings exist in D1.
+        // Ensure system-language and default settings exist in D1.
         try {
             await db.batch([
                 db.prepare("INSERT INTO settings (key, value) VALUES ('system_language', 'en') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('group_access_policy', 'open') ON CONFLICT(key) DO NOTHING"),
-                db.prepare("INSERT INTO settings (key, value) VALUES ('global_group_defaults_json', '{}') ON CONFLICT(key) DO NOTHING"),
+                db.prepare("INSERT INTO settings (key, value) VALUES ('group_access_policy', 'approval') ON CONFLICT(key) DO NOTHING"),
                 db.prepare("INSERT INTO settings (key, value) VALUES ('global_dm_settings_json', '{}') ON CONFLICT(key) DO NOTHING"),
                 db.prepare("INSERT INTO settings (key, value) VALUES ('ai_memory', '0') ON CONFLICT(key) DO NOTHING"),
                 db.prepare("INSERT INTO settings (key, value) VALUES ('ai_group_memory', '0') ON CONFLICT(key) DO NOTHING"),
+                db.prepare("INSERT INTO settings (key, value) VALUES ('ai_global_rate_limit', '30') ON CONFLICT(key) DO NOTHING"),
                 db.prepare("INSERT INTO settings (key, value) VALUES ('mcp_memory_limit', '0') ON CONFLICT(key) DO NOTHING"),
                 db.prepare("INSERT INTO settings (key, value) VALUES ('auto_remove_enabled', '0') ON CONFLICT(key) DO NOTHING"),
                 db.prepare("INSERT INTO settings (key, value) VALUES ('dm_save_private', 'featured_only') ON CONFLICT(key) DO NOTHING"),
                 db.prepare("INSERT INTO settings (key, value) VALUES ('dm_save_featured', '0') ON CONFLICT(key) DO NOTHING"),
             ]);
+            if (isFreshInstall) {
+                await db.batch([
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('cron_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('group_access_policy', 'approval') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('ai_global_rate_limit', '30') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_limit', '30') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_exempt', 'admins_moderators') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_exempt_admins', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                ]);
+            }
         } catch (e) { /* ignore */ }
 
         // ── MARK SCHEMA READY ────────────────────────────────────────────
@@ -21339,72 +21109,6 @@ function isValidIanaTimezone(tz) {
     try { new Intl.DateTimeFormat('en-US', { timeZone: tz.trim() }); return true; }
     catch (e) { return false; }
 }
-const GLOBAL_GROUP_BASE_DEFAULTS = {
-    timezone: 'UTC',
-    blacklist_words: '',
-    blacklist_action: 'delete',
-    link_filter: false,
-    link_filter_scope: 'all',
-    allowed_domains: '',
-    max_message_length: 0,
-    slow_mode_enabled: false,
-    slow_mode_seconds: 10,
-    rules_text: '',
-    trust_tg_admins: true,
-    warn_enabled: true,
-    warn_limit: 3,
-    warn_action: 'mute',
-    warn_mute_minutes: 60,
-    anti_bot: false,
-    anti_bot_mode: 'delete_messages',
-    anti_raid_enabled: false,
-    anti_raid_limit: 10,
-    welcome_enabled: false,
-    welcome_text: '',
-    welcome_auto_delete_sec: 0,
-    goodbye_enabled: false,
-    goodbye_text: '',
-    purge_max_limit: 200,
-    track_members: false,
-    reputation_enabled: false,
-    reputation_cooldown_sec: 60,
-    auto_delete_service: false,
-};
-function normalizeGlobalGroupDefaults(raw) {
-    const src = raw && typeof raw === 'object' ? raw : {};
-    const out = Object.assign({}, GLOBAL_GROUP_BASE_DEFAULTS);
-    out.timezone = isValidIanaTimezone(src.timezone) ? String(src.timezone).trim() : 'UTC';
-    out.blacklist_words = String(src.blacklist_words || '').slice(0, 2000);
-    out.blacklist_action = ['delete', 'warn', 'mute'].includes(src.blacklist_action) ? src.blacklist_action : 'delete';
-    out.link_filter = !!src.link_filter;
-    out.link_filter_scope = ['all', 'telegram_invites_only'].includes(src.link_filter_scope) ? src.link_filter_scope : 'all';
-    out.allowed_domains = String(src.allowed_domains || '').slice(0, 2000);
-    out.max_message_length = Math.min(Math.max(parseInt(src.max_message_length, 10) || 0, 0), 4096);
-    out.slow_mode_enabled = !!src.slow_mode_enabled;
-    out.slow_mode_seconds = Math.min(Math.max(parseInt(src.slow_mode_seconds, 10) || 10, 2), 3600);
-    out.rules_text = String(src.rules_text || '').slice(0, 4000);
-    out.trust_tg_admins = src.trust_tg_admins !== undefined ? !!src.trust_tg_admins : true;
-    out.warn_enabled = src.warn_enabled !== undefined ? !!src.warn_enabled : true;
-    out.warn_limit = Math.min(Math.max(parseInt(src.warn_limit, 10) || 3, 1), 20);
-    out.warn_action = ['mute', 'kick', 'ban'].includes(src.warn_action) ? src.warn_action : 'mute';
-    out.warn_mute_minutes = Math.min(Math.max(parseInt(src.warn_mute_minutes, 10) || 60, 1), 1440);
-    out.anti_bot = !!src.anti_bot;
-    out.anti_bot_mode = ['delete_messages', 'remove_added_bots', 'both'].includes(src.anti_bot_mode) ? src.anti_bot_mode : 'delete_messages';
-    out.anti_raid_enabled = !!src.anti_raid_enabled;
-    out.anti_raid_limit = Math.min(Math.max(parseInt(src.anti_raid_limit, 10) || 10, 3), 100);
-    out.welcome_enabled = !!src.welcome_enabled;
-    out.welcome_text = String(src.welcome_text || '').slice(0, 2000);
-    out.welcome_auto_delete_sec = Math.min(Math.max(parseInt(src.welcome_auto_delete_sec, 10) || 0, 0), 25);
-    out.goodbye_enabled = !!src.goodbye_enabled;
-    out.goodbye_text = String(src.goodbye_text || '').slice(0, 2000);
-    out.purge_max_limit = Math.min(Math.max(parseInt(src.purge_max_limit, 10) || 200, 1), 1000);
-    out.track_members = !!src.track_members;
-    out.reputation_enabled = !!src.reputation_enabled;
-    const repCd = parseInt(src.reputation_cooldown_sec, 10);
-    out.reputation_cooldown_sec = Number.isFinite(repCd) ? Math.min(Math.max(repCd, 0), 86400) : 60;
-    out.auto_delete_service = !!src.auto_delete_service;
-    return out;
-}
 const GLOBAL_DM_DEFAULTS = {
     blacklist_enabled: false,
     blacklist_words: '',
@@ -21436,13 +21140,6 @@ function normalizeGlobalDmSettings(raw) {
         rules_text: String(src.rules_text || '').slice(0, 4000),
     };
 }
-async function getGlobalGroupDefaults(db) {
-    try {
-        const raw = await getSetting(db, 'global_group_defaults_json');
-        if (raw) return normalizeGlobalGroupDefaults(JSON.parse(raw));
-    } catch (e) {}
-    return normalizeGlobalGroupDefaults({});
-}
 async function getGlobalDmSettings(db) {
     try {
         const raw = await getSetting(db, 'global_dm_settings_json');
@@ -21453,20 +21150,18 @@ async function getGlobalDmSettings(db) {
 async function getGlobalDefaultsHandler(env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     await initializeDatabase(env.DB);
-    const [group_defaults, dm_settings] = await Promise.all([getGlobalGroupDefaults(env.DB), getGlobalDmSettings(env.DB)]);
-    return apiJson({ success: true, group_defaults, dm_settings });
+    const dm_settings = await getGlobalDmSettings(env.DB);
+    return apiJson({ success: true, dm_settings });
 }
 async function saveGlobalDefaultsHandler(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         const body = await request.json();
         await initializeDatabase(env.DB);
-        const writes = [];
-        if (body.group_defaults) writes.push(['global_group_defaults_json', JSON.stringify(normalizeGlobalGroupDefaults(body.group_defaults))]);
-        if (body.dm_settings) writes.push(['global_dm_settings_json', JSON.stringify(normalizeGlobalDmSettings(body.dm_settings))]);
-        await setSettingsBatch(env.DB, writes);
-        await bumpDomainEpochs(env.DB, ['settings', 'groups']);
-        await logAction(env.DB, null, 'Global group defaults & DM filters updated');
+        if (body.dm_settings) {
+            await setSetting(env.DB, 'global_dm_settings_json', JSON.stringify(normalizeGlobalDmSettings(body.dm_settings)));
+        }
+        await logAction(env.DB, null, 'DM filters & rules updated');
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
 }
@@ -21474,18 +21169,14 @@ async function saveGlobalDefaultsHandler(request, env) {
 function normalizeGroupSettings(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
     const out = Object.assign({}, GROUP_DEFAULT_SETTINGS, src);
-    const tri = (modeVal, legacyBool, defaultTrue) => {
-        if (['inherit', 'on', 'off'].includes(modeVal)) return modeVal;
-        if (defaultTrue) return legacyBool === false ? 'off' : 'inherit';
-        return legacyBool === true ? 'on' : 'inherit';
-    };
-    const customMode = (modeVal, hasNonDefault) => {
-        if (modeVal === 'inherit' || modeVal === 'custom') return modeVal;
-        return hasNonDefault ? 'custom' : 'inherit';
+    const boolFromLegacy = (modeVal, val, defaultTrue) => {
+        if (modeVal === 'on') return true;
+        if (modeVal === 'off') return false;
+        if (val !== undefined) return !!val;
+        return !!defaultTrue;
     };
 
-    out.trust_tg_admins_mode = tri(src.trust_tg_admins_mode, src.trust_tg_admins, true);
-    out.trust_tg_admins = out.trust_tg_admins_mode !== 'off';
+    out.trust_tg_admins = src.trust_tg_admins_mode === 'off' ? false : (src.trust_tg_admins !== undefined ? !!src.trust_tg_admins : true);
     out.mod_english_aliases = src.mod_english_aliases !== undefined ? !!src.mod_english_aliases : true;
     out.mod_persian_aliases = src.mod_persian_aliases !== undefined ? !!src.mod_persian_aliases : true;
     out.group_menu_aliases = !!out.group_menu_aliases;
@@ -21514,13 +21205,8 @@ function normalizeGroupSettings(raw) {
         out.memory = Number.isFinite(n) && n > 0 ? String(n) : '0';
     }
     if (!['admins', 'admins_moderators'].includes(out.link_filter_level)) out.link_filter_level = 'admins';
-    if (!['inherit', 'all', 'telegram_invites_only'].includes(src.link_filter_scope)) {
-        out.link_filter_scope = src.link_filter_scope === 'telegram_invites_only' ? 'telegram_invites_only' : 'inherit';
-    } else {
-        out.link_filter_scope = src.link_filter_scope;
-    }
+    out.link_filter_scope = src.link_filter_scope === 'telegram_invites_only' ? 'telegram_invites_only' : 'all';
     out.allowed_domains = String(src.allowed_domains || '').slice(0, 2000);
-    out.allowed_domains_mode = customMode(src.allowed_domains_mode, !!out.allowed_domains.trim());
     if (!['admins', 'admins_moderators'].includes(out.anti_forward_level)) out.anti_forward_level = 'admins';
     if (!['admins', 'admins_moderators'].includes(out.blacklist_level)) out.blacklist_level = 'admins';
     for (const k of ['commands', 'featured_commands', 'ai_chat', 'callback_queries', 'mcp_telegram', 'rules_command']) {
@@ -21540,40 +21226,22 @@ function normalizeGroupSettings(raw) {
     out.anti_flood = out.flood_mode === 'on';
     if (!['admins', 'admins_moderators', 'none'].includes(out.flood_exempt)) out.flood_exempt = 'admins';
 
-    out.welcome_mode = tri(src.welcome_mode, src.welcome_enabled, false);
-    out.welcome_enabled = out.welcome_mode === 'on';
+    out.welcome_enabled = boolFromLegacy(src.welcome_mode, src.welcome_enabled, false);
     out.welcome_text = String(src.welcome_text || '').slice(0, 2000);
-    out.welcome_text_mode = customMode(src.welcome_text_mode, !!out.welcome_text.trim());
     out.welcome_auto_delete_sec = Math.min(Math.max(parseInt(src.welcome_auto_delete_sec, 10) || 0, 0), 25);
-    out.welcome_auto_delete_mode = customMode(src.welcome_auto_delete_mode, out.welcome_auto_delete_sec > 0);
-
     out.rules_text = String(src.rules_text || '').slice(0, 4000);
-    out.rules_text_mode = customMode(src.rules_text_mode, !!out.rules_text.trim());
 
-    out.link_filter_mode = tri(src.link_filter_mode, src.link_filter, false);
-    out.link_filter = out.link_filter_mode === 'on';
+    out.link_filter = boolFromLegacy(src.link_filter_mode, src.link_filter, false);
     out.anti_forward = !!out.anti_forward;
 
-    out.anti_bot_state = tri(src.anti_bot_state, src.anti_bot, false);
-    out.anti_bot = out.anti_bot_state === 'on';
-    if (!['inherit', 'delete_messages', 'remove_added_bots', 'both'].includes(src.anti_bot_mode)) {
-        out.anti_bot_mode = 'inherit';
-    } else {
-        out.anti_bot_mode = src.anti_bot_mode;
-    }
+    out.anti_bot = boolFromLegacy(src.anti_bot_state, src.anti_bot, false);
+    out.anti_bot_mode = ['delete_messages', 'remove_added_bots', 'both'].includes(src.anti_bot_mode) ? src.anti_bot_mode : 'delete_messages';
 
-    out.auto_delete_service_mode = tri(src.auto_delete_service_mode, src.auto_delete_service, false);
-    out.auto_delete_service = out.auto_delete_service_mode === 'on';
-    out.track_members_mode = tri(src.track_members_mode, src.track_members, false);
-    out.track_members = out.track_members_mode === 'on';
+    out.auto_delete_service = boolFromLegacy(src.auto_delete_service_mode, src.auto_delete_service, false);
+    out.track_members = boolFromLegacy(src.track_members_mode, src.track_members, false);
 
     out.blacklist_words = String(src.blacklist_words || '').slice(0, 2000);
-    out.blacklist_words_mode = customMode(src.blacklist_words_mode, !!out.blacklist_words.trim());
-    if (!['inherit', 'delete', 'warn', 'mute'].includes(src.blacklist_action)) {
-        out.blacklist_action = 'inherit';
-    } else {
-        out.blacklist_action = src.blacklist_action;
-    }
+    out.blacklist_action = ['delete', 'warn', 'mute'].includes(src.blacklist_action) ? src.blacklist_action : 'delete';
 
     const limit = parseInt(out.flood_limit, 10);
     out.flood_limit = Number.isFinite(limit) ? Math.min(Math.max(limit, 2), 120) : 6;
@@ -21590,10 +21258,8 @@ function normalizeGroupSettings(raw) {
     for (const k of GROUP_BOOLEAN_LOCKS) out['block_' + k] = !!out['block_' + k];
     out.lock_all_non_admins = !!out.lock_all_non_admins;
 
-    out.goodbye_mode = tri(src.goodbye_mode, src.goodbye_enabled, false);
-    out.goodbye_enabled = out.goodbye_mode === 'on';
+    out.goodbye_enabled = boolFromLegacy(src.goodbye_mode, src.goodbye_enabled, false);
     out.goodbye_text = String(src.goodbye_text || '').slice(0, 2000);
-    out.goodbye_text_mode = customMode(src.goodbye_text_mode, !!out.goodbye_text.trim());
 
     out.captcha_enabled = !!out.captcha_enabled;
     if (!['button', 'math'].includes(out.captcha_mode)) out.captcha_mode = 'button';
@@ -21603,25 +21269,15 @@ function normalizeGroupSettings(raw) {
     out.captcha_text = String(out.captcha_text || '').slice(0, 1000);
     out.rules_in_private = !!out.rules_in_private;
 
-    out.warn_enabled_mode = tri(src.warn_enabled_mode, src.warn_enabled, true);
-    out.warn_enabled = out.warn_enabled_mode !== 'off';
+    out.warn_enabled = boolFromLegacy(src.warn_enabled_mode, src.warn_enabled, true);
     out.warn_limit = Math.min(Math.max(parseInt(src.warn_limit, 10) || 3, 1), 20);
-    out.warn_limit_mode = customMode(src.warn_limit_mode, src.warn_limit !== undefined && parseInt(src.warn_limit, 10) !== 3);
-    if (!['inherit', 'mute', 'kick', 'ban'].includes(src.warn_action)) {
-        out.warn_action = 'inherit';
-    } else {
-        out.warn_action = src.warn_action;
-    }
+    out.warn_action = ['mute', 'kick', 'ban'].includes(src.warn_action) ? src.warn_action : 'mute';
     out.warn_mute_minutes = Math.min(Math.max(parseInt(src.warn_mute_minutes, 10) || 60, 1), 1440);
-    out.warn_mute_minutes_mode = customMode(src.warn_mute_minutes_mode, src.warn_mute_minutes !== undefined && parseInt(src.warn_mute_minutes, 10) !== 60);
 
-    out.slow_mode_mode = tri(src.slow_mode_mode, src.slow_mode_enabled, false);
-    out.slow_mode_enabled = out.slow_mode_mode === 'on';
+    out.slow_mode_enabled = boolFromLegacy(src.slow_mode_mode, src.slow_mode_enabled, false);
     out.slow_mode_seconds = Math.min(Math.max(parseInt(src.slow_mode_seconds, 10) || 10, 2), 3600);
-    out.slow_mode_seconds_mode = customMode(src.slow_mode_seconds_mode, src.slow_mode_seconds !== undefined && parseInt(src.slow_mode_seconds, 10) !== 10);
 
-    if (src.timezone === undefined || src.timezone === 'inherit') out.timezone = 'inherit';
-    else out.timezone = isValidIanaTimezone(src.timezone) ? String(src.timezone).trim() : 'inherit';
+    out.timezone = (src.timezone && src.timezone !== 'inherit' && isValidIanaTimezone(src.timezone)) ? String(src.timezone).trim() : 'UTC';
 
     out.night_mode_enabled = !!out.night_mode_enabled;
     const ns = parseInt(out.night_mode_start_hour, 10);
@@ -21636,10 +21292,8 @@ function normalizeGroupSettings(raw) {
         }))
         : [];
 
-    out.anti_raid_mode = tri(src.anti_raid_mode, src.anti_raid_enabled, false);
-    out.anti_raid_enabled = out.anti_raid_mode === 'on';
+    out.anti_raid_enabled = boolFromLegacy(src.anti_raid_mode, src.anti_raid_enabled, false);
     out.anti_raid_limit = Math.min(Math.max(parseInt(src.anti_raid_limit, 10) || 10, 3), 100);
-    out.anti_raid_limit_mode = customMode(src.anti_raid_limit_mode, src.anti_raid_limit !== undefined && parseInt(src.anti_raid_limit, 10) !== 10);
 
     out.probation_minutes = Math.min(Math.max(parseInt(out.probation_minutes, 10) || 0, 0), 43200);
     if (!['links', 'links_media', 'all_non_text'].includes(out.probation_block)) out.probation_block = 'links';
@@ -21647,53 +21301,15 @@ function normalizeGroupSettings(raw) {
     if (!['inherit', 'on', 'off'].includes(out.forced_join_groups)) out.forced_join_groups = 'inherit';
     out.forced_add_count = Math.min(Math.max(parseInt(out.forced_add_count, 10) || 0, 0), 100);
 
-    out.reputation_mode = tri(src.reputation_mode, src.reputation_enabled, false);
-    out.reputation_enabled = out.reputation_mode === 'on';
+    out.reputation_enabled = boolFromLegacy(src.reputation_mode, src.reputation_enabled, false);
     const repCd = parseInt(src.reputation_cooldown_sec, 10);
     out.reputation_cooldown_sec = Number.isFinite(repCd) ? Math.min(Math.max(repCd, 0), 86400) : 60;
-    out.reputation_cooldown_mode = customMode(src.reputation_cooldown_mode, src.reputation_cooldown_sec !== undefined && parseInt(src.reputation_cooldown_sec, 10) !== 60);
 
     out.max_message_length = Math.min(Math.max(parseInt(src.max_message_length, 10) || 0, 0), 4096);
-    out.max_message_length_mode = customMode(src.max_message_length_mode, out.max_message_length > 0);
     out.purge_max_limit = Math.min(Math.max(parseInt(src.purge_max_limit, 10) || 200, 1), 1000);
-    out.purge_max_limit_mode = customMode(src.purge_max_limit_mode, src.purge_max_limit !== undefined && parseInt(src.purge_max_limit, 10) !== 200);
 
     out.custom_filters = String(out.custom_filters || '').slice(0, 4000);
     out.custom_filters_rules = normalizeAutoAnswerRules(out.custom_filters_rules);
-    return out;
-}
-function resolveGroupSettingsWithGlobals(groupNorm, g) {
-    const out = Object.assign({}, groupNorm);
-    const triRes = (mode, gVal) => mode === 'on' ? true : (mode === 'off' ? false : !!gVal);
-    out.timezone = groupNorm.timezone === 'inherit' ? g.timezone : groupNorm.timezone;
-    out.blacklist_words = groupNorm.blacklist_words_mode === 'inherit' ? g.blacklist_words : groupNorm.blacklist_words;
-    out.blacklist_action = groupNorm.blacklist_action === 'inherit' ? g.blacklist_action : groupNorm.blacklist_action;
-    out.link_filter = triRes(groupNorm.link_filter_mode, g.link_filter);
-    out.link_filter_scope = groupNorm.link_filter_scope === 'inherit' ? g.link_filter_scope : groupNorm.link_filter_scope;
-    out.allowed_domains = groupNorm.allowed_domains_mode === 'inherit' ? g.allowed_domains : groupNorm.allowed_domains;
-    out.max_message_length = groupNorm.max_message_length_mode === 'inherit' ? g.max_message_length : groupNorm.max_message_length;
-    out.slow_mode_enabled = triRes(groupNorm.slow_mode_mode, g.slow_mode_enabled);
-    out.slow_mode_seconds = groupNorm.slow_mode_seconds_mode === 'inherit' ? g.slow_mode_seconds : groupNorm.slow_mode_seconds;
-    out.rules_text = groupNorm.rules_text_mode === 'inherit' ? g.rules_text : groupNorm.rules_text;
-    out.trust_tg_admins = triRes(groupNorm.trust_tg_admins_mode, g.trust_tg_admins);
-    out.warn_enabled = triRes(groupNorm.warn_enabled_mode, g.warn_enabled);
-    out.warn_limit = groupNorm.warn_limit_mode === 'inherit' ? g.warn_limit : groupNorm.warn_limit;
-    out.warn_action = groupNorm.warn_action === 'inherit' ? g.warn_action : groupNorm.warn_action;
-    out.warn_mute_minutes = groupNorm.warn_mute_minutes_mode === 'inherit' ? g.warn_mute_minutes : groupNorm.warn_mute_minutes;
-    out.anti_bot = triRes(groupNorm.anti_bot_state, g.anti_bot);
-    out.anti_bot_mode = groupNorm.anti_bot_mode === 'inherit' ? g.anti_bot_mode : groupNorm.anti_bot_mode;
-    out.anti_raid_enabled = triRes(groupNorm.anti_raid_mode, g.anti_raid_enabled);
-    out.anti_raid_limit = groupNorm.anti_raid_limit_mode === 'inherit' ? g.anti_raid_limit : groupNorm.anti_raid_limit;
-    out.welcome_enabled = triRes(groupNorm.welcome_mode, g.welcome_enabled);
-    out.welcome_text = groupNorm.welcome_text_mode === 'inherit' ? g.welcome_text : groupNorm.welcome_text;
-    out.welcome_auto_delete_sec = groupNorm.welcome_auto_delete_mode === 'inherit' ? g.welcome_auto_delete_sec : groupNorm.welcome_auto_delete_sec;
-    out.goodbye_enabled = triRes(groupNorm.goodbye_mode, g.goodbye_enabled);
-    out.goodbye_text = groupNorm.goodbye_text_mode === 'inherit' ? g.goodbye_text : groupNorm.goodbye_text;
-    out.purge_max_limit = groupNorm.purge_max_limit_mode === 'inherit' ? g.purge_max_limit : groupNorm.purge_max_limit;
-    out.track_members = triRes(groupNorm.track_members_mode, g.track_members);
-    out.reputation_enabled = triRes(groupNorm.reputation_mode, g.reputation_enabled);
-    out.reputation_cooldown_sec = groupNorm.reputation_cooldown_mode === 'inherit' ? g.reputation_cooldown_sec : groupNorm.reputation_cooldown_sec;
-    out.auto_delete_service = triRes(groupNorm.auto_delete_service_mode, g.auto_delete_service);
     return out;
 }
 async function addGroupManually(request, env) {
@@ -21869,13 +21485,10 @@ async function getGroupDetail(env, url) {
         let settings = {};
         try { settings = JSON.parse(row.settings_json || '{}'); } catch (e) {}
         const token = await getSetting(env.DB, 'bot_token');
-        const [botRights, globalDefaults] = await Promise.all([
-            getBotMissingGroupRights(env.DB, token, id),
-            getGlobalGroupDefaults(env.DB)
-        ]);
+        const botRights = await getBotMissingGroupRights(env.DB, token, id);
         const storageChat = String((await getSetting(env.DB, 'media_storage_chat_id')) || '').trim();
         const isMediaStorage = storageChat === String(id) || (row.username && storageChat.toLowerCase() === ('@' + row.username.toLowerCase()));
-        return apiJson({ group: row, settings: normalizeGroupSettings(settings), global_defaults: globalDefaults, is_media_storage: isMediaStorage, bot_rights: botRights });
+        return apiJson({ group: row, settings: normalizeGroupSettings(settings), is_media_storage: isMediaStorage, bot_rights: botRights });
     } catch (err) { return internalError(err); }
 }
 async function saveGroupSettings(request, env, url) {
@@ -22087,26 +21700,23 @@ async function sendGroupMessage(request, env, url) {
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
 }
-// Per-group settings cache — epoch-checked. Resolves Inherit global defaults at runtime.
+// Per-group settings cache — epoch-checked.
 const groupSettingsCache = new Map();
 async function getGroupSettings(db, chatId) {
     const currentEpoch = await getDomainEpoch(db, 'groups');
     const cached = groupSettingsCache.get(chatId);
     if (cached && cached.epoch === currentEpoch) return Object.assign({}, cached.data);
     try {
-        const [row, globalDefaults] = await Promise.all([
-            db.prepare('SELECT settings_json FROM groups WHERE id = ?').bind(chatId).first(),
-            getGlobalGroupDefaults(db)
-        ]);
+        const row = await db.prepare('SELECT settings_json FROM groups WHERE id = ?').bind(chatId).first();
         let s = {};
         if (row && row.settings_json) { try { s = JSON.parse(row.settings_json); } catch (e) {} }
-        const resolved = resolveGroupSettingsWithGlobals(normalizeGroupSettings(s), globalDefaults);
+        const resolved = normalizeGroupSettings(s);
         groupSettingsCache.set(chatId, { data: resolved, epoch: currentEpoch });
         if (groupSettingsCache.size > 1000) {
             for (const [k, v] of groupSettingsCache) if (v.epoch !== currentEpoch) groupSettingsCache.delete(k);
         }
         return Object.assign({}, resolved);
-    } catch (e) { return resolveGroupSettingsWithGlobals(normalizeGroupSettings({}), normalizeGlobalGroupDefaults({})); }
+    } catch (e) { return normalizeGroupSettings({}); }
 }
 function normalizeAutoAnswerRules(raw) {
     if (!Array.isArray(raw)) return [];
@@ -22502,7 +22112,7 @@ async function getGlobalFloodPolicy(db) {
         : (exemptAdmins === '0' ? 'none' : 'admins_moderators');
     return {
         enabled: enabled === '1',
-        flood_limit: Math.min(Math.max(parseInt(limit, 10) || 12, 2), 120),
+        flood_limit: Math.min(Math.max(parseInt(limit, 10) || 30, 2), 120),
         flood_action: ['mute', 'kick', 'ban'].includes(action) ? action : 'mute',
         flood_mute_minutes: Number.isFinite(parseInt(muteMin, 10)) ? Math.min(Math.max(parseInt(muteMin, 10), 0), 1440) : 10,
         flood_kick_after: Math.min(Math.max(parseInt(kickAfter, 10) || 2, 1), 20),
@@ -23026,7 +22636,7 @@ async function getAiSettingsFromDb(env) {
         ai_enabled: '0', ai_provider: 'openai', ai_model: '', ai_trigger: 'no_command',
         ai_memory: '0', ai_group_memory: '0', ai_fallback: 'Sorry, I am currently unavailable. Please try again later.',
         ai_temperature: '0.7', ai_max_tokens: '1024', ai_top_p: '1.0', ai_suggested_questions_enabled: '0', ai_suggested_one_time: '1',
-        ai_rate_limit: '10', ai_global_rate_limit: '0', ai_global_rate_window: 'minute', ai_ignore_prefixes: '/, !, #',
+        ai_rate_limit: '10', ai_global_rate_limit: '30', ai_global_rate_window: 'minute', ai_ignore_prefixes: '/, !, #',
         ai_group_mention: '1', ai_private_reply: '1', ai_group_reply: '1', ai_ignore_bots: '1', ai_ignore_forwarded: '1',
         ai_typing_indicator: '1', ai_retry_on_failure: '0', ai_knowledge_bases: '[]', ai_suggested_questions: '[]',
         ai_streaming: '0', ai_strict_mode: '0', ai_rtl_support: '0',
@@ -23508,7 +23118,7 @@ async function getSettings(env, originUrl) {
             nav_style: ['classic', 'pills', 'glass', 'compact'].includes(navStyle) ? navStyle : 'glass',
             nav_structure: ['grouped', 'flat', 'topbar'].includes(navStructure) ? navStructure : 'topbar',
             global_antiflood_enabled: gafEnabled === '1' ? '1' : '0',
-            global_antiflood_limit: gafLimit || '12',
+            global_antiflood_limit: gafLimit || '30',
             global_antiflood_action: ['mute', 'kick', 'ban'].includes(gafAction) ? gafAction : 'mute',
             global_antiflood_mute_minutes: gafMute !== null && gafMute !== undefined && gafMute !== '' ? gafMute : '10',
             global_antiflood_kick_after: gafKickAfter || '2',
@@ -23524,7 +23134,7 @@ async function saveGlobalAntiFlood(request, env) {
         const b = await request.json();
         await initializeDatabase(env.DB);
         const enabled = (b.enabled === '1' || b.enabled === true || b.enabled === 1) ? '1' : '0';
-        const limit = String(Math.min(Math.max(parseInt(b.limit, 10) || 12, 2), 120));
+        const limit = String(Math.min(Math.max(parseInt(b.limit, 10) || 30, 2), 120));
         const rawMute = parseInt(b.mute_minutes, 10);
         const muteMin = String(Number.isFinite(rawMute) ? Math.min(Math.max(rawMute, 0), 1440) : 10);
         const action = ['mute', 'kick', 'ban'].includes(b.action) ? b.action : 'mute';
@@ -26429,13 +26039,13 @@ function getMcpToolDefinitions(categories) {
     }}, 'write');
     push({ type: 'function', function: {
         name: 'get_global_defaults',
-        description: 'Read Global Group Defaults (inherited by groups) and Global DM Filters & Rules.',
+        description: 'Read Global DM Filters & Rules (dm_settings).',
         parameters: { type: 'object', properties: {} }
     }}, 'read');
     push({ type: 'function', function: {
         name: 'update_global_defaults',
-        description: 'Update Global Group Defaults (group_defaults) and/or Global DM Filters & Rules (dm_settings).',
-        parameters: { type: 'object', properties: { group_defaults: { type: 'object' }, dm_settings: { type: 'object' } } }
+        description: 'Update Global DM Filters & Rules (dm_settings).',
+        parameters: { type: 'object', properties: { dm_settings: { type: 'object' } } }
     }}, 'write');
     push({ type: 'function', function: {
         name: 'get_dm_auto_answers',
@@ -27400,9 +27010,8 @@ async function executeMcpTool(name, args, env, categories, origin) {
 
         case 'update_global_defaults': {
             requireWrite();
-            const [curG, curDm] = await Promise.all([getGlobalGroupDefaults(env.DB), getGlobalDmSettings(env.DB)]);
+            const curDm = await getGlobalDmSettings(env.DB);
             const payload = {
-                group_defaults: args.group_defaults ? Object.assign({}, curG, args.group_defaults) : curG,
                 dm_settings: args.dm_settings ? Object.assign({}, curDm, args.dm_settings) : curDm,
             };
             return await callApi({ path: '/api/settings/global_defaults', method: 'POST', payload, handler: async (r, e) => await saveGlobalDefaultsHandler(r, e) });

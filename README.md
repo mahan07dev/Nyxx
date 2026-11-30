@@ -31,7 +31,7 @@
 
 <h3>👉 <a href="https://mahan07dev.github.io/Nyxx/installer">https://mahan07dev.github.io/Nyxx/installer</a></h3>
 
-<p>The wizard creates the Worker, creates and binds the D1 database, uploads the latest code, and gives you your dashboard URL. It also handles updates and deletion of existing panels.</p>
+<p>The wizard creates the Worker, creates and binds the D1 database, uploads the latest code, registers the daily Cron Trigger (<code>0 3 * * *</code>) for Retention, and gives you your dashboard URL. It also handles updates and deletion of existing panels.</p>
 
 <hr>
 
@@ -44,7 +44,8 @@
   <li><b>Multi-argument commands</b> — <code>/start</code>, <code>/start fa</code> and <code>/start fa game</code> can coexist; Nyxx resolves the longest match and passes trailing text into <code>{{args}}</code> / <code>{{arg1}}</code></li>
   <li><b>Edit current message</b> — per-command toggle with individual trigger checkboxes (<b>Inline button</b>, <b>Reply button</b>, <b>Typed /command</b>) to edit the bot's message in place, with automatic fallback when media types change</li>
   <li><b>Per-command passwords</b> — lock individual commands behind a password prompt with customizable Dismiss and automatic Back buttons</li>
-  <li><b>Command Templates</b> — one-click starter packs (Edit-in-Place Menu, Proxy Seller Bot, Support FAQ Desk, Protected Digital Store)</li>
+  <li><b>Command Templates &amp; Batch Edit</b> — one-click starter packs (Edit-in-Place Menu, Proxy Seller Bot, Support FAQ Desk, Protected Digital Store) plus multi-select batch editing for access, edit-in-place, protect content, inline queries, and Force Join</li>
+  <li><b>DM Auto-Answers &amp; Filters</b> — private-chat-only keyword, exact, regex, and media auto-answers alongside slash commands</li>
   <li><b>Custom Popup alert &amp; Toast buttons</b> — inline buttons can open native Telegram centered popup alerts or top toast banners with custom text and placeholders</li>
   <li>Custom auto-back controls — separate toggles and custom back-button labels for both reply keyboards and inline keyboards</li>
   <li><b>Proxy sharing &amp; testing</b> — share MTProto/SOCKS5 buttons and test live ping, IP, location, ISP, and TLS secret details with <code>PROXY:</code> / <code>PROXY_MSG:</code> callbacks or <code>{{proxy_info:...}}</code></li>
@@ -63,7 +64,7 @@
 
 <h3>Mini-games</h3>
 <ul>
-  <li><b>6 built-in games</b> — Neon Snake, Corsairs, Brick Breaker, Sky Dash, Neon Blocks, and Minesweeper, launchable by URL, inline query, or bot buttons</li>
+  <li><b>7 built-in games</b> — Neon Snake, Corsairs, Brick Breaker, Sky Dash, Neon Blocks, Minesweeper, and Cyber Runner, launchable by URL, inline query, or bot buttons</li>
   <li><b>Sound effects &amp; Tap-to-Play</b> — built-in Web Audio API retro synth sounds with a mute toggle, plus a Tap-to-Play overlay so games never auto-start</li>
   <li><b>3-row Telegram game card &amp; Top 10 leaderboards</b> — Launch, My Score (personal best, chat rank &amp; plays), and Top 10 chat leaderboard, plus cooldown-limited personal-best announcements</li>
   <li><b>Granular controls</b> — per-game enable switch, inline query toggle, access level, Allowed/Disallowed user IDs, and chat-type / exact-chat gates</li>
@@ -96,9 +97,12 @@
   <li><b>Web Push notifications</b> — VAPID-authenticated push alerts delivered even when the dashboard is closed, with subscribe/unsubscribe, optional message-preview toggle, and a test button</li>
   <li><b>Contact automation</b> — admin notifications, auto-reply, away mode, and per-user rate limits</li>
   <li><b>Group subtypes</b> — detects regular groups, supergroups, <b>Forums</b> (replies stay inside active topics via <code>message_thread_id</code>), <b>Comments / Discussion</b> (auto-comment on new channel posts &amp; exempt linked forwards), and <b>Direct Messages Groups</b> (admin alerts &amp; auto-reply)</li>
-  <li><b>Group management suite</b> — media locks (files, photos, voice, video, stickers, GIFs, polls, mentions, channel posts, or lock all for non-admins), welcome/goodbye with optional auto-delete, private-sendable rules, captcha, warn system with auto-action, slow mode, scheduled night mode, anti-raid, link/forward/word-blacklist/custom filters, max message length, anti-bot, and service-message cleanup</li>
-  <li><b>Anti-flood escalation (per-group &amp; global)</b> — unified global and per-group structure (<code>inherit</code>, <code>on</code>, or <code>off</code> per group) with mute/cooldown → kick → ban escalation across private chats and groups</li>
-  <li>Per-group &amp; global permission overrides for commands, featured commands, AI, callbacks, rules, and MCP — each with multi-line <b>Allowed &amp; Disallowed user IDs</b></li>
+  <li><b>Group Access Policy</b> — control who can add your bot to groups (<b>Require Approval</b> by default on fresh installs, Open, or Admins Only) with instant DM Approve / Leave buttons</li>
+  <li><b>Group management suite</b> — 30+ media &amp; content locks, welcome/goodbye with optional auto-delete, private-sendable rules, captcha, warn system with auto-action, slow mode, scheduled night mode, anti-raid, new-member probation &amp; forced add, reputation (<code>+</code> / <code>-</code> / <code>منفی</code> &amp; <code>/top</code>), 38 English &amp; Persian word moderation aliases + auto-generated <code>/aliases</code> command, link/forward/word-blacklist/custom auto-answer filters, max message length, anti-bot, and service-message cleanup</li>
+  <li><b>Group templates &amp; chat</b> — save any group's configuration as a starter template for new groups, copy settings between groups, apply to all groups, and send/edit/delete announcements from the Group Chat tab</li>
+  <li><b>Anti-flood escalation (per-group &amp; global)</b> — Global Flood Protection defaults to ON (<code>30/min</code>, admins/moderators exempt) on fresh installs, with per-group <code>inherit</code>, <code>on</code>, or <code>off</code> and mute/cooldown → kick → ban escalation</li>
+  <li><b>DM Filters &amp; Rules</b> — standalone private-chat blacklist, link filter, max length, slow mode, and <code>/rules</code> in Settings</li>
+  <li>Per-group &amp; global permission overrides (plus Global Bot Access Gate) for commands, featured commands, AI, callbacks, rules, and MCP — each with multi-line <b>Allowed &amp; Disallowed user IDs</b></li>
   <li>Broadcast with visual <b>Audience Builder</b> (base audience pills + include/exclude IDs + custom picker), any media type, keyboards, delivery pacing, and newest-first history</li>
   <li>Automatic unreachable-user detection when Telegram reports blocked / deactivated users</li>
 </ul>
@@ -108,7 +112,7 @@
   <li>7 providers: OpenAI, Gemini, DeepSeek, Groq, OpenRouter, Ollama, Custom</li>
   <li>Primary + up to 5 fallback providers</li>
   <li>Streaming replies, strict mode, RTL support, knowledge bases</li>
-  <li>Conversation memory (message-count and character-bounded), per-user and global rate limits</li>
+  <li>Conversation memory (message-count and character-bounded), per-user and global rate limits (global cap defaults to <code>30/min</code> on fresh installs)</li>
   <li>Playground, suggested questions, and MCP tool integration</li>
   <li><b>Parallel MCP tool execution</b> — multiple tool calls in a single round-trip</li>
 </ul>
@@ -116,11 +120,11 @@
 <h3>MCP server</h3>
 <ul>
   <li>Full JSON-RPC 2.0 server at <code>/mcp</code> (Streamable HTTP)</li>
-  <li><b>32 tools</b> across four categories: read / write / outbound / dangerous</li>
-  <li><b>Read:</b> stats, users, commands, groups, menu, settings, webhook health, memory, bot info, group settings, user memory, logs, broadcast history, featured commands</li>
-  <li><b>Write:</b> commands, menu, AI settings, bot info, group settings, roles, blocks</li>
-  <li><b>Outbound:</b> send DM, broadcast (with keyboards)</li>
-  <li><b>Dangerous:</b> delete user, clear all AI memory, clear one user's memory — all require <code>confirm: true</code> and are off by default</li>
+  <li><b>80+ tools</b> across four categories: read / write / outbound / dangerous</li>
+  <li><b>Read:</b> stats, users, DMs, reachability, commands, featured commands, groups, group settings/memory/reputation/strikes/special users, channels, media library, proxies, mini-games, permissions, Force Join, Contact/Inbox, DM filters/auto-answers, logs, broadcasts, schema health, WebApp files</li>
+  <li><b>Write:</b> commands, featured commands, menu, AI settings, system settings, bot profile &amp; WebApp files, group &amp; channel settings, roles, blocks, proxies, mini-games, permissions, Force Join, retention &amp; schema auto-heal</li>
+  <li><b>Outbound:</b> send DM, broadcast, group message, channel post (with keyboards &amp; media)</li>
+  <li><b>Dangerous:</b> delete user/unreachable users, clear AI/DM/inbox/log/group memory, leave/remove groups or channels, delete media, run cleanup — all require <code>confirm: true</code> and are off by default</li>
   <li>Bearer-token auth with hashed tokens, session memory, and rate limiting</li>
   <li>Multi-mode chat UI at <code>/chat</code> — switch between <b>Nyxx built-in support</b>, <b>Your Bot's AI</b>, and <b>MCP</b> right from the composer (also reachable via the <b>Nyxx AI support</b> button)</li>
   <li>Works with Claude Desktop, Cursor, Cline, and any MCP-compatible client</li>
@@ -131,21 +135,23 @@
   <li>Responsive UI, light &amp; dark themes, mobile friendly</li>
   <li><b>Navigation style presets</b> — switch live between visual styles (Classic, Modern Pills, Frosted Glass, Compact) and structures (Top Bar default with category dropdowns, Grouped, Flat List)</li>
   <li><b>Unified bulk progress modals</b> — live item counts, progress bars, and cancellation across reachability checks, deleting unreachable users, media validation/bulk edits, storage reindexing, and multi-wave broadcasts</li>
-  <li><b>Privacy-first defaults</b> — on fresh D1 setups, memory and DM-saving options (<code>ai_memory</code>, <code>ai_group_memory</code>, <code>mcp_memory_limit</code>, <code>dm_save_private</code>, <code>dm_save_featured</code>) default to <b>OFF</b></li>
+  <li><b>Safe &amp; privacy-first fresh-install defaults</b> — on fresh D1 setups, Retention is <b>ON</b> (with a <code>0 3 * * *</code> Cron Trigger provisioned by the installer), Group Access Policy is <b>Require Approval</b>, Global Flood Protection is <b>ON</b> (<code>30/min</code>, admins/moderators exempt), AI Global Rate Limit is <code>30/min</code>, and memory/DM-saving options (<code>ai_memory</code>, <code>ai_group_memory</code>, <code>mcp_memory_limit</code>, <code>dm_save_private</code>, <code>dm_save_featured</code>) default to <b>OFF</b></li>
+  <li><b>Overview Getting Started checklist</b> — guides initial setup including connecting the bot token, adding an admin as bot owner, creating a command, and adding the bot to a group</li>
   <li><b>Searchable command combobox</b> — parent-folder and button-command pickers filter large command sets live and accept custom commands or argument variants</li>
   <li>Live status indicators and toast notifications, with errors surfaced as toasts above modals instead of inline boxes</li>
-  <li>Backup &amp; restore (full or selective), including media library tables, <code>allowed_users</code> and <code>expires_at</code></li>
-  <li>Scheduled cleanup via Cloudflare Cron</li>
+  <li><b>Encrypted Backup &amp; Restore</b> — full or selective snapshots with optional <b>AES-256-GCM passphrase encryption</b> for AI keys and sensitive secrets, covering commands, media library, groups, channels, proxies, game scores, and community records</li>
+  <li><b>D1 Storage Breakdown</b> — live database size and per-table row counts inside the Memory tab</li>
+  <li>Scheduled cleanup via Cloudflare Cron (provisioned automatically by the installer)</li>
   <li>Activity log with auto-delete and search</li>
   <li><b>Schema health</b> — dry-run drift report and one-click auto-heal (tables, columns, indexes, settings, backfills, and safe cleanup of expired / orphaned rows)</li>
   <li><b>Webhook diagnostics</b> — Telegram API latency, registered URL, pending updates, last error</li>
   <li><b>Media storage</b> setting for upload hosting</li>
-  <li><b>Bot Profile</b> — live avatar preview, capability badges, Default Chat Menu Button (Commands / Default / Web App), and Suggested Default Admin Rights for Groups &amp; Channels</li>
+  <li><b>Bot Profile &amp; WebApp Host</b> — live avatar preview, capability badges, Default Chat Menu Button (Commands / Default / Web App), Suggested Default Admin Rights for Groups &amp; Channels, and a built-in multi-page Mini App host at <code>/app/*</code></li>
   <li><b>Browser &amp; Recovery tools</b> — reset Service Workers, clear caches/localStorage, and test connectivity directly from Settings or the pre-login screen (no password required)</li>
   <li><b>Username + password login &amp; Accounts manager</b> — create tab-restricted accounts and rename accounts without resetting passwords</li>
   <li><b>Safe concurrent editing</b> — version-checked saves detect conflicts instead of silently overwriting concurrent edits</li>
-  <li><b>Full System Language support (English &amp; Farsi)</b> — switching to فارسی (<code>fa</code>) translates all bot user-facing strings, moderation, flood protection, captcha, Force Join defaults, proxies, mini-games, and passwords</li>
-  <li><b>Flexible Retention &amp; storage sync</b> — every cleanup option in <b>System → Retention</b> is optional (<code>0</code> = keep forever), includes mini-game leaderboard scores, and stays synced with Memory and Activity Log</li>
+  <li><b>Full System Language support (English &amp; Farsi)</b> — global and per-section/per-group/per-channel English/فارسی overrides covering bot strings, moderation, flood protection, captcha, Force Join defaults, proxies, mini-games, and passwords</li>
+  <li><b>Flexible Retention &amp; storage sync</b> — enabled by default on fresh installs, every cleanup option in <b>System → Retention</b> is optional (<code>0</code> = keep forever), includes mini-game leaderboard scores, and stays synced with Memory and Activity Log</li>
   <li>In-dashboard updates with automatic webhook secret rotation, 15s propagation lock timer, and automatic cache/SW refresh</li>
   <li>Factory reset</li>
 </ul>

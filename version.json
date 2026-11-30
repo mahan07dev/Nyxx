@@ -1,8 +1,8 @@
 {
-  "version": "5.6.0",
-  "released": "2026-11-29",
-  "notes": "🔔 Enhanced group support",
+  "version": "5.7.0",
+  "released": "2026-11-30",
+  "notes": "🔔 Removed global group defaults div, fixed bugs",
   "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-  "worker_sha256": "6f021b58641062d42605562acada2e1aabd965e36c6f80740ba30ff49260ed2d",
+  "worker_sha256": "dcce3c3b8771c2be10bf92a5574eb2b302a34597130a96966cfcfa713cb6fda2",
   "worker_urls": []
 }

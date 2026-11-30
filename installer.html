@@ -1322,7 +1322,7 @@ details.fallback[open] > summary i { transform: rotate(90deg); }
 
         <div id="progress-card" class="hidden" style="margin-top:var(--s5);">
             <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
-            <div id="progress-text">Step 0 of 8</div>
+            <div id="progress-text">Step 0 of 9</div>
             <div class="progress" id="progress"></div>
             <div class="err-box hidden" id="errbox">
                 <div class="err-title" id="err-title"><i class="fa-solid fa-circle-xmark"></i> Installation Failed</div>
@@ -1383,8 +1383,8 @@ const DEFAULT_PROXY = "https://nyxx-proxy.nova-06272b19.workers.dev/";
 const PROXY_JS_URL = "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/proxy.js";
 const WORKER_JS_URL = "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js";
 const VERSION_JSON_URL = "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/version.json";
-const WORKER_JS_SHA256 = "6f021b58641062d42605562acada2e1aabd965e36c6f80740ba30ff49260ed2d";
-const API_TIMEOUT_MS = 90000;
+const WORKER_JS_SHA256 = "dcce3c3b8771c2be10bf92a5574eb2b302a34597130a96966cfcfa713cb6fda2";
+const API_TIMEOUT_MS = 100000;
 const WORKER_NAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 const TOKEN_DEEPLINK = "https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=Nyxx%20Installer";
 
@@ -1415,11 +1415,11 @@ const STORAGE_KEY = 'nyxx_install_state_v4';
 const CONFIG_KEY = 'nyxx_config_v4';
 const CACHE_KEY = 'nyxx_worker_cache';
 
-const STEPS = ['verify', 'account', 'sub', 'db', 'fetch', 'deploy', 'enable', 'online'];
+const STEPS = ['verify', 'account', 'sub', 'db', 'fetch', 'deploy', 'enable', 'cron', 'online'];
 const STEP_LABELS = {
   verify: 'Verifying token', account: 'Finding account', sub: 'Setting subdomain',
   db: 'Creating D1 database', fetch: 'Downloading worker code', deploy: 'Deploying worker',
-  enable: 'Enabling subdomain', online: 'Waiting for panel to come online'
+  enable: 'Enabling subdomain', cron: 'Setting up cron trigger', online: 'Waiting for panel to come online'
 };
 
 const STEP_ORDER = ['welcome', 'account', 'security', 'installer', 'create', 'result'];
@@ -2853,6 +2853,11 @@ async function install() {
       return true;
     });
 
+    await runStep('cron', async () => {
+      await setupWorkerCron(installState.accountId, installState.workerName, token, isUpdate);
+      return true;
+    });
+
     const panelUrl = `https://${installState.workerName}.${installState.subName}.workers.dev`;
     installState.panelUrl = panelUrl;
     saveState();
@@ -3029,6 +3034,12 @@ async function continueFromStep(startStep) {
           await runStep('enable', async () => {
             await delay(200);
             await api('POST', `https://api.cloudflare.com/client/v4/accounts/${installState.accountId}/workers/scripts/${encodeURIComponent(installState.workerName)}/subdomain`, token, JSON.stringify({ enabled: true }), 'application/json');
+            return true;
+          });
+          break;
+        case 'cron':
+          await runStep('cron', async () => {
+            await setupWorkerCron(installState.accountId, installState.workerName, token, isUpdate);
             return true;
           });
           break;
@@ -3298,6 +3309,25 @@ async function sha256(text) {
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function setupWorkerCron(accountId, workerName, token, isUpdate) {
+  await delay(200);
+  try {
+    let shouldSet = !isUpdate;
+    if (isUpdate) {
+      const cur = await api('GET', `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(workerName)}/schedules`, token);
+      const schedules = (cfOk(cur) && Array.isArray(cur.json?.result?.schedules)) ? cur.json.result.schedules : [];
+      shouldSet = schedules.length === 0;
+    }
+    if (shouldSet) {
+      const cr = await api('PUT', `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(workerName)}/schedules`, token, JSON.stringify([{ cron: '0 3 * * *' }]), 'application/json');
+      if (!cfOk(cr)) {
+        showToast('Cron trigger could not be added automatically (' + cfErr(cr) + '). You can add "0 3 * * *" in Cloudflare Dashboard → Triggers.', 'warn');
+      }
+    }
+  } catch (e) {
+    showToast('Cron trigger skipped: ' + (e.message || 'unknown error'), 'warn');
+  }
 }
 function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function probePanelUrl(url) {

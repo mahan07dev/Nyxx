@@ -1,8 +1,102 @@
 @@@@ SEARCH
-                if (!box) return;
-                if (typeof window.skeletonRows === 'function') box.innerHTML = window.skeletonRows(3);
-                var swText = 'Checking…', cacheText = 'Checking…', lsCount = 0;
+- Check the [README](README.md) first
+
+Not every idea will fit the project's scope, but I'll explain my reasoning when declining.
+
+---
+
+## Development
+
+Three core files, no build step:
+
+| File | Purpose |
+|---|---|
+| `worker.js` | Bot engine, dashboard, REST API, AI, MCP server, `/chat` UI |
+| `installer.html` | Install / update / delete wizard |
+| `proxy.js` | CORS proxy + optional OAuth relay |
+
+### Testing locally
+
+1. Create a Cloudflare Worker and a D1 database, bind the database as `DB`
+2. Deploy `worker.js`, open the worker URL, and complete the setup wizard
+3. For the installer, open `installer.html` in a browser; for the proxy, deploy `proxy.js` to a Worker
+
+When testing changes, verify the core flows:
+
+- Setup wizard, login, and dashboard navigation (desktop & mobile, light & dark)
+- Commands, keyboards, Force Join, Media Library, and Broadcast/DM sending
+- Group moderation, Flood Protection, Channels, and Mini-Games
+- AI Assistant, `/chat`, and the `/mcp` JSON-RPC endpoint
+- Settings, Permissions/Accounts, Retention, Backup/Restore, and Schema auto-heal
+- Installer deploy, Cron Trigger setup, and in-dashboard updates
+
+---
+
+## Code style
+
+- Plain JavaScript (ES2020+), no build step, no runtime dependencies in `worker.js`
+- Never bypass CSRF checks, webhook secret validation, or password hashing
+- Keep schema migrations non-destructive (`Settings → Schema health → Run auto-heal` must stay in sync)
+- Never leak stack traces or secrets to clients
+
+---
+
+## Commit messages
+
+```
+<area>: <short summary>
+```
+
+Examples: `ai: fix streaming throttle`, `installer: add cron setup step`, `docs: simplify contributing guide`.
+
 @@@@ SPLIT
-                if (!box) return;
-                var swText = 'Checking…', cacheText = 'Checking…', lsCount = 0;
+- Check the [README](README.md) first
+
+Not every idea will fit the project's scope, but I'll explain my reasoning when declining.
+
+---
+
+## Development
+
+Three core files, no build step:
+
+| File | Purpose |
+|---|---|
+| `worker.js` | Bot engine, dashboard, REST API, AI, MCP server, `/chat` UI |
+| `installer.html` | Install / update / delete wizard |
+| `proxy.js` | CORS proxy + optional OAuth relay |
+
+### Testing locally
+
+1. Create a Cloudflare Worker and a D1 database, bind the database as `DB`
+2. Deploy `worker.js`, open the worker URL, and complete the setup wizard
+3. For the installer, open `installer.html` in a browser; for the proxy, deploy `proxy.js` to a Worker
+
+When testing changes, verify the core flows:
+
+- Setup wizard, login, and dashboard navigation (desktop & mobile, light & dark)
+- Commands, keyboards, Force Join, Media Library, and Broadcast/DM sending
+- Group moderation, Flood Protection, Channels, and Mini-Games
+- AI Assistant, `/chat`, and the `/mcp` JSON-RPC endpoint
+- Settings, Permissions/Accounts, Retention, Backup/Restore, and Schema auto-heal
+- Installer deploy, Cron Trigger setup, and in-dashboard updates
+
+---
+
+## Code style
+
+- Plain JavaScript (ES2020+), no build step, no runtime dependencies in `worker.js`
+- Never bypass CSRF checks, webhook secret validation, or password hashing
+- Keep schema migrations non-destructive (`Settings → Schema health → Run auto-heal` must stay in sync)
+- Never leak stack traces or secrets to clients
+
+---
+
+## Commit messages
+
+```
+<area>: <short summary>
+```
+
+Examples: `ai: fix streaming throttle`, `installer: add cron setup step`, `docs: simplify contributing guide`.
 @@@@ END
