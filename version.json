@@ -1,8 +1,8 @@
 {
-  "version": "5.8.0",
-  "released": "2026-11-30",
-  "notes": "🔔 Web App Host, Approvals and much more...",
+  "version": "5.9.0",
+  "released": "2026-12-01",
+  "notes": "🔔 New Aliases, Menu commands overhaul, etc...",
   "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-  "worker_sha256": "daa0dc2eec29cf3ae17c91c543377105f1cf49071ab2bf9a0fd1de55a8a44ff6",
+  "worker_sha256": "45a21a747231ac5e27620e3f17337ca2a6cbddeafefd599ecb72cae445446a6b",
   "worker_urls": []
 }

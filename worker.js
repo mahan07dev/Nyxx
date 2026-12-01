@@ -1,15 +1,15 @@
 // @ts-nocheck
 
-// NYXX — v5.8.0
+// NYXX — v5.9.0
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '5.8.0';
+const VERSION = '5.9.0';
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx support KB. Version 5.8.0
+const NYXX_SUPPORT_KB = `Nyxx support KB. Version 5.9.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, say so and point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -436,6 +436,15 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .segmented button:hover:not(.active) { color: var(--text); background: var(--fill-1); }
 .segmented button:active:not(.active) { transform: scale(0.94); }
 .segmented button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.12); transform: scale(1.02); }
+.segmented.skl-loading {
+    position: relative; overflow: hidden; pointer-events: none;
+    background: linear-gradient(90deg, var(--fill-1) 0%, var(--fill-2) 50%, var(--fill-1) 100%);
+    background-size: 320px 100%; animation: shimmer 1.5s ease-in-out infinite;
+}
+.segmented.skl-loading button {
+    color: transparent !important; background: transparent !important;
+    box-shadow: none !important; transform: none !important;
+}
 .check { display: flex; align-items: center; gap: var(--s2); font-size: var(--fs-subhead); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 .pw-wrap { position: relative; }
@@ -2090,17 +2099,47 @@ details.help.danger > summary { color: var(--red); }
                 <div class="card">
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-list"></i> Telegram menu commands</div>
+                        <span class="badge" id="menu-sync-badge">—</span>
                         <div style="flex:1"></div>
                         <button class="btn btn-gray btn-sm" onclick="loadMenu(true)" aria-label="Refresh menu"><i class="fa-solid fa-rotate"></i></button>
                     </div>
                     <details class="help">
-                        <summary><i class="fa-solid fa-circle-info"></i> How menu commands &amp; default /start work</summary>
-                        <div>These appear in the blue menu button (the "☰" next to the message box). Use <b>lowercase</b>, no slash. <code>start</code> is protected by a multi-click guard — deleting <code>start</code> and publishing also disables the default Nyxx welcome text (unless you create a custom <code>/start</code> command in Commands).</div>
+                        <summary><i class="fa-solid fa-circle-info"></i> How menu commands, scopes &amp; /start work</summary>
+                        <div>Commands must be <b>1–32 characters</b> of lowercase <code>a-z</code>, <code>0-9</code>, or <code>_</code> (no slash), with descriptions up to <b>256 characters</b> (max 100 per list). In <b>Default</b> and <b>DMs</b>, <code>start</code> is protected by a multi-click guard — deleting <code>start</code> and syncing disables the default Nyxx welcome text (unless you create a custom <code>/start</code> command).</div>
                     </details>
+                    <div class="hint-banner" style="margin-bottom:14px;">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div><b>Scope note:</b> Menu scopes only change what appears in the Telegram menu button. Your command handlers and permissions still enforce chat type and access rules.</div>
+                    </div>
+                    <div class="row" style="gap:12px;margin-bottom:14px;flex-wrap:wrap;align-items:flex-end;">
+                        <div>
+                            <label class="field-label tiny">Scope</label>
+                            <div class="segmented segmented_mobile" id="menu-scope-seg">
+                                <button type="button" class="active" data-v="default" onclick="selectMenuScope('default')">Default</button>
+                                <button type="button" data-v="all_private_chats" onclick="selectMenuScope('all_private_chats')">DMs</button>
+                                <button type="button" data-v="all_group_chats" onclick="selectMenuScope('all_group_chats')">Groups</button>
+                                <button type="button" data-v="all_chat_administrators" onclick="selectMenuScope('all_chat_administrators')">Group admins</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="field-label tiny">Language</label>
+                            <div class="segmented" id="menu-lang-seg">
+                                <button type="button" class="active" data-v="" onclick="selectMenuLang('')">All</button>
+                                <button type="button" data-v="fa" onclick="selectMenuLang('fa')">Persian</button>
+                                <button type="button" data-v="en" onclick="selectMenuLang('en')">English</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+                        <select class="input" id="menu-copy-from" style="max-width:250px;height:32px;font-size:13px;"><option value="">Copy from another scope…</option></select>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyMenuFromScope()"><i class="fa-regular fa-copy"></i> Copy from…</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="resetCurrentMenuScope()"><i class="fa-solid fa-eraser"></i> Reset scope</button>
+                    </div>
                     <div id="menu-rows" class="grid" style="margin-bottom:16px;"></div>
-                    <div class="row">
-                        <button class="btn btn-gray btn-sm" onclick="addMenuRow()"><i class="fa-solid fa-plus"></i> Add entry</button>
-                        <button class="btn btn-primary" onclick="publishMenu()"><i class="fa-solid fa-cloud-arrow-up"></i> Publish to Telegram</button>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="addMenuRow()"><i class="fa-solid fa-plus"></i> Add entry</button>
+                        <button type="button" class="btn btn-gray" id="menu-save-btn" onclick="saveMenuLocal()"><i class="fa-regular fa-floppy-disk"></i> Save locally</button>
+                        <button type="button" class="btn btn-primary" id="menu-sync-btn" onclick="syncMenuScope()"><i class="fa-solid fa-cloud-arrow-up"></i> Sync to Telegram</button>
                     </div>
                     <div id="menu-result" class="small" style="margin-top:10px;"></div>
                 </div>
@@ -2317,6 +2356,7 @@ details.help.danger > summary { color: var(--red); }
                         <button class="btn btn-gray btn-sm" onclick="syncGroup()"><i class="fa-solid fa-rotate"></i> Sync with Telegram</button>
                         <button class="btn btn-gray btn-sm" id="gm-set-storage-btn" onclick="setGroupAsMediaStorage()"><i class="fa-solid fa-database"></i> Use as Media Storage</button>
                         <button class="btn btn-gray btn-sm" onclick="saveGroupAsDefault()"><i class="fa-regular fa-bookmark"></i> Save as default</button>
+                        <button class="btn btn-gray btn-sm" onclick="openGroupTemplateModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Recommended template</button>
                         <button class="btn btn-gray btn-sm" onclick="applyGroupDefaultsToAll()"><i class="fa-solid fa-layer-group"></i> Apply to all groups</button>
                         <div style="flex:1"></div>
                         <span class="badge" id="gm-status-badge">—</span>
@@ -2330,6 +2370,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="field-hint" style="margin-top:8px;">
                         <i class="fa-solid fa-circle-info"></i> <b>Sync:</b> refreshes title, member count, and warns if the bot is missing Telegram admin rights.<br>
                         <b>Save as default:</b> saves this group's rules as the starter template for any <i>brand-new</i> group the bot joins later (existing groups stay untouched).<br>
+                        <b>Recommended template:</b> fills recommended moderation &amp; anti-spam values into this form (remember to save afterwards).<br>
                         <b>Apply to all groups:</b> copies this group's rules to every existing group at once.<br>
                         <b>Copy settings:</b> pulls another group's setup into this group.
                     </div>
@@ -2849,6 +2890,10 @@ details.help.danger > summary { color: var(--red); }
                         </div>
                     </div>
                     <div class="switch-row">
+                        <div><div class="sw-label">Delete user's message on aliases</div><div class="sw-sub">Deletes the user's triggering message before replying when an English or Persian word alias is used. Can be overridden per alias below.</div></div>
+                        <button type="button" class="switch" id="gm-mod-delete-msg" onclick="toggleSwitch('gm-mod-delete-msg')"></button>
+                    </div>
+                    <div class="switch-row">
                         <div><div class="sw-label">Menu command aliases in this group (no slash)</div><div class="sw-sub">Optionally allow exact words <code>rules</code> / <code>قوانین</code>, <code>games</code> / <code>بازی‌ها</code>, and <code>top</code> / <code>برترین‌ها</code> to open those features without a slash (follows English &amp; Persian toggles above).</div></div>
                         <button type="button" class="switch" id="gm-menu-aliases" onclick="toggleSwitch('gm-menu-aliases')"></button>
                     </div>
@@ -2858,11 +2903,11 @@ details.help.danger > summary { color: var(--red); }
                         <span class="field-hint">Add your own shortcut words mapped to any built-in mod command (<code>word =&gt; /command</code>, one per line).</span>
                     </div>
                     <details class="perm-acl-details" style="margin-bottom:12px;">
-                        <summary><i class="fa-solid fa-sliders"></i> Per-alias enable &amp; access control (19 English + 19 Persian)</summary>
+                        <summary><i class="fa-solid fa-sliders"></i> Per-alias enable &amp; access control (21 English + 21 Persian)</summary>
                         <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap;">
                             <div class="segmented" id="gm-alias-lang-tab">
-                                <button type="button" class="active" data-v="en" onclick="setGmAliasLang('en')">English (19)</button>
-                                <button type="button" data-v="fa" onclick="setGmAliasLang('fa')">Persian (19)</button>
+                                <button type="button" class="active" data-v="en" onclick="setGmAliasLang('en')">English (21)</button>
+                                <button type="button" data-v="fa" onclick="setGmAliasLang('fa')">Persian (21)</button>
                             </div>
                             <input class="input" id="gm-alias-search" placeholder="Filter aliases…" oninput="renderGroupAliasControls()" style="flex:1;min-width:140px;height:34px;">
                             <button type="button" class="btn btn-primary btn-sm" onclick="openAliasCmdModal(gmAliasLangTab)"><i class="fa-solid fa-terminal"></i> Create command</button>
@@ -2878,7 +2923,8 @@ details.help.danger > summary { color: var(--red); }
                             • <b>Warnings:</b> <code>/warn [reason]</code> · <code>warn</code> · <code>اخطار</code> | <code>/unwarn</code> · <code>unwarn</code> · <code>کسر اخطار</code> | <code>/resetwarns</code> · <code>resetwarns</code> · <code>حذف اخطارها</code> | <code>/warns</code> · <code>warns</code> · <code>اخطارها</code><br>
                             • <b>Locks:</b> <code>/lock &lt;name&gt;</code> · <code>lock &lt;name&gt;</code> · <code>قفل &lt;نام&gt;</code> | <code>/unlock &lt;name&gt;</code> · <code>unlock &lt;name&gt;</code> · <code>بازکردن &lt;نام&gt;</code> | <code>/locks</code> · <code>locks</code> · <code>قفل‌ها</code><br>
                             • <b>Bulk Delete:</b> <code>/purge [N]</code> · <code>purge [N]</code> · <code>پاکسازی [N]</code> (Telegram only deletes messages under 48h old)<br>
-                            • <b>Special (Exempt) Users:</b> <code>/special</code> · <code>special</code> · <code>ویژه</code> | <code>/unspecial</code> · <code>unspecial</code> · <code>عزل ویژه</code> | <code>/specials</code> · <code>specials</code> · <code>لیست ویژه</code>
+                            • <b>Special (Exempt) Users:</b> <code>/special</code> · <code>special</code> · <code>ویژه</code> | <code>/unspecial</code> · <code>unspecial</code> · <code>عزل ویژه</code> | <code>/specials</code> · <code>specials</code> · <code>لیست ویژه</code><br>
+                            • <b>Tag All &amp; Echo:</b> <code>/tag</code> · <code>tag</code> · <code>تگ</code> (reply to notify all users) | <code>/echo &lt;text&gt;</code> · <code>echo &lt;text&gt;</code> · <code>اکو &lt;متن&gt;</code>
                         </div>
                     </details>
                 </div>
@@ -4847,15 +4893,23 @@ details.help.danger > summary { color: var(--red); }
 
                 <div class="sub-tabpane" id="bi-pane-menu">
                 <div class="card">
-                    <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-bars"></i> Default Chat Menu Button</div></div>
+                    <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-bars"></i> Scoped Chat Menu Button</div></div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-circle-info"></i>
-                        <div>Controls the button next to the message box in private chats with your bot. Choose <b>Open Mini App</b> to launch a Telegram Web App (manage your hosted <code>/app</code> site under <a href="#" onclick="go('webapp');return false;"><b>System → Web App Host</b></a>).</div>
+                        <div>Choose the menu button behavior for <b>DMs</b>, <b>Groups</b>, and <b>Channels</b>. Telegram's native bottom-left menu button applies to private DMs; Group &amp; Channel preferences are also stored in Nyxx. Manage your hosted <code>/app</code> site under <a href="#" onclick="go('webapp');return false;"><b>System → Web App Host</b></a>.</div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label tiny">Menu button scope</label>
+                        <div class="segmented" id="bi-menu-scope-seg">
+                            <button type="button" class="active" data-v="dm" onclick="selectBiMenuScope('dm')">DM (Private)</button>
+                            <button type="button" data-v="groups" onclick="selectBiMenuScope('groups')">Groups</button>
+                            <button type="button" data-v="channels" onclick="selectBiMenuScope('channels')">Channels</button>
+                        </div>
                     </div>
                     <div class="grid grid-3">
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label tiny">Button behavior</label>
-                            <select class="input" id="bi-menu-type" onchange="show($('bi-menu-webapp-wrap'),this.value==='web_app')">
+                            <select class="input" id="bi-menu-type" onchange="onBiMenuInputChanged();show($('bi-menu-webapp-wrap'),this.value==='web_app')">
                                 <option value="commands">Commands menu (default)</option>
                                 <option value="default">Standard / Default</option>
                                 <option value="web_app">Open Mini App (Web App)</option>
@@ -4863,8 +4917,8 @@ details.help.danger > summary { color: var(--red); }
                         </div>
                         <div class="field hidden" id="bi-menu-webapp-wrap" style="grid-column:span 2;margin-bottom:0;">
                             <div class="grid grid-2" style="margin-bottom:10px;">
-                                <div><label class="field-label tiny">Web App button label</label><input class="input" id="bi-menu-text" placeholder="Open App"></div>
-                                <div><label class="field-label tiny">HTTPS Web App URL</label><input class="input" id="bi-menu-url" placeholder="https://example.com/app"></div>
+                                <div><label class="field-label tiny">Web App button label</label><input class="input" id="bi-menu-text" placeholder="Open App" oninput="onBiMenuInputChanged()"></div>
+                                <div><label class="field-label tiny">HTTPS Web App URL</label><input class="input" id="bi-menu-url" placeholder="https://example.com/app" oninput="onBiMenuInputChanged()"></div>
                             </div>
                             <div class="row" style="gap:8px;flex-wrap:wrap;">
                                 <select class="input" id="bi-webapp-preset" style="flex:1;min-width:190px;" onchange="applyWebAppPreset(this.value)">
@@ -6419,6 +6473,25 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
+<div class="modal hidden" id="group-template-modal" role="dialog" aria-modal="true" aria-labelledby="gtpl-title">
+    <div class="modal-bg" onclick="closeGroupTemplateModal()"></div>
+    <div class="sheet">
+        <div class="sheet-head"><div class="sheet-title" id="gtpl-title">Recommended Group Template</div></div>
+        <div class="sheet-body">
+            <div class="hint-banner">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <div><b>These settings below are recommended to manage any kinds of group with over 25 users:</b></div>
+            </div>
+            <div id="gtpl-list" class="list" style="margin-bottom:12px;"></div>
+            <div class="tiny muted"><i class="fa-solid fa-circle-info" style="color:var(--accent)"></i> Setting the template only updates the fields in this form — click <b>Save group settings</b> afterwards to save your changes.</div>
+        </div>
+        <div class="sheet-foot">
+            <button type="button" class="btn btn-gray" onclick="closeGroupTemplateModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="applyRecommendedGroupTemplate()"><i class="fa-solid fa-check"></i> Set template</button>
+        </div>
+    </div>
+</div>
+
 <div class="toasts" id="toasts"></div>
 <div id="global-net-loader" class="global-net-loader" aria-hidden="true"><span class="gnl-ring"></span></div>
 
@@ -6457,7 +6530,7 @@ var __loadedModules = {};
 function ensureModule(name) {
     if (__loadedModules[name]) return __loadedModules[name];
     _bumpNetLoader(1);
-    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}').catch(function (err) {
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r36').catch(function (err) {
         console.error('[nyxx] failed to load module ' + name, err);
         delete __loadedModules[name];
     }).finally(function () { _bumpNetLoader(-1); });
@@ -6679,8 +6752,17 @@ function toggleSwitch(id, force) {
 function sw(id) { var el = $(id); return !!(el && el.classList.contains('on')); }
 function setSeg(containerId, value) {
     var c = $(containerId); if (!c) return;
+    c.classList.remove('skl-loading');
     c.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === value); });
 }
+function setSegLoading(containerIds, on) {
+    var ids = Array.isArray(containerIds) ? containerIds : [containerIds];
+    ids.forEach(function (id) {
+        var el = $(id);
+        if (el) el.classList.toggle('skl-loading', !!on);
+    });
+}
+window.setSegLoading = setSegLoading;
 function getSeg(containerId) {
     var c = $(containerId); if (!c) return null;
     var a = c.querySelector('button.active'); return a ? a.dataset.v : null;
@@ -8450,35 +8532,158 @@ function downloadJson(name, obj) {
 /* ============================================================
    MENU + FEATURED
    ============================================================ */
+var MENU_SCOPE_META = [
+    { scope: 'default', label: 'Default' },
+    { scope: 'all_private_chats', label: 'DMs' },
+    { scope: 'all_group_chats', label: 'Groups' },
+    { scope: 'all_chat_administrators', label: 'Group admins' }
+];
+var MENU_LANG_META = [
+    { code: '', label: 'All' },
+    { code: 'fa', label: 'Persian' },
+    { code: 'en', label: 'English' }
+];
+var menuScope = 'default';
+var menuLang = '';
+var menuScopesMap = {};
 var menuEntries = [];
+var menuLoaded = false;
+var menuDeleteCounters = {};
+
+function menuScopeKey(sc, lg) { return (sc || 'default') + ':' + (lg || ''); }
+function menuRowsSkeleton(n) {
+    var s = '';
+    for (var i = 0; i < (n || 3); i++) {
+        s += '<div class="menu-entry">' +
+            '<div class="menu-inputs">' +
+                '<div class="skl menu-cmd" style="height:38px;border-radius:10px;"></div>' +
+                '<div class="skl menu-desc" style="height:38px;flex:1;border-radius:10px;"></div>' +
+            '</div>' +
+            '<div class="menu-actions">' +
+                '<div class="skl" style="width:36px;height:36px;border-radius:10px;"></div>' +
+                '<div class="skl" style="width:36px;height:36px;border-radius:10px;"></div>' +
+                '<div class="skl" style="width:36px;height:36px;border-radius:10px;"></div>' +
+            '</div>' +
+        '</div>';
+    }
+    return s;
+}
+function updateMenuSyncBadge() {
+    var b = $('menu-sync-badge');
+    if (!b) return;
+    b.classList.remove('skl');
+    var cur = menuScopesMap[menuScopeKey(menuScope, menuLang)] || { synced: false };
+    if (cur.synced) {
+        b.className = 'badge green';
+        b.innerHTML = '<i class="fa-solid fa-circle-check"></i> Synced';
+    } else {
+        b.className = 'badge orange';
+        b.innerHTML = '<i class="fa-solid fa-clock"></i> Has unsynced changes';
+    }
+}
+function populateMenuCopyOptions() {
+    var sel = $('menu-copy-from');
+    if (!sel) return;
+    var curKey = menuScopeKey(menuScope, menuLang);
+    var opts = '<option value="">Copy from another scope…</option>';
+    MENU_SCOPE_META.forEach(function (sm) {
+        MENU_LANG_META.forEach(function (lm) {
+            var k = menuScopeKey(sm.scope, lm.code);
+            if (k === curKey) return;
+            var entry = menuScopesMap[k];
+            var cnt = entry && Array.isArray(entry.commands) ? entry.commands.length : 0;
+            if (cnt > 0) {
+                opts += '<option value="' + esc(k) + '">' + esc(sm.label) + ' · ' + esc(lm.label) + ' (' + cnt + ')</option>';
+            }
+        });
+    });
+    sel.innerHTML = opts;
+}
+function markCurrentMenuUnsynced() {
+    var k = menuScopeKey(menuScope, menuLang);
+    if (!menuScopesMap[k]) menuScopesMap[k] = { scope: menuScope, language_code: menuLang, commands: [], synced: false };
+    menuScopesMap[k].commands = menuEntries;
+    menuScopesMap[k].synced = false;
+    updateMenuSyncBadge();
+    populateMenuCopyOptions();
+}
+function loadActiveMenuEntriesIntoEditor() {
+    var k = menuScopeKey(menuScope, menuLang);
+    var entry = menuScopesMap[k];
+    menuEntries = entry && Array.isArray(entry.commands)
+        ? entry.commands.map(function (e) {
+            return Object.assign({}, e, { locked: !!(e.locked || (String(e.command || '').trim().toLowerCase() === 'start' && (menuScope === 'default' || menuScope === 'all_private_chats'))) });
+        })
+        : [];
+    setSeg('menu-scope-seg', menuScope);
+    setSeg('menu-lang-seg', menuLang);
+    updateMenuSyncBadge();
+    populateMenuCopyOptions();
+    renderMenu();
+}
+function selectMenuScope(sc) {
+    if (sc === menuScope) return;
+    menuScope = sc;
+    $('menu-result').innerHTML = '';
+    loadActiveMenuEntriesIntoEditor();
+}
+function selectMenuLang(lg) {
+    if (lg === menuLang) return;
+    menuLang = lg;
+    $('menu-result').innerHTML = '';
+    loadActiveMenuEntriesIntoEditor();
+}
 async function loadMenu(force) {
-    if (menuEntries.length && !force) { renderMenu(); return; }
-    $('menu-rows').innerHTML = '<div class="skl skl-card"></div><div class="skl skl-card"></div>';
+    if (menuLoaded && !force) { loadActiveMenuEntriesIntoEditor(); return; }
+    setSegLoading(['menu-scope-seg', 'menu-lang-seg'], true);
+    var badge = $('menu-sync-badge');
+    if (badge) { badge.className = 'badge skl'; badge.textContent = 'Loading…'; }
+    $('menu-rows').innerHTML = menuRowsSkeleton(3);
     try {
         var d = await api('GET', '/api/menu_commands');
-        menuEntries = (d.menu || []).map(function (e) {
-            return Object.assign({}, e, { locked: !!(e.locked || String(e.command || '').trim().toLowerCase() === 'start') });
+        menuScopesMap = {};
+        var list = Array.isArray(d.scopes) ? d.scopes : [];
+        list.forEach(function (s) {
+            var k = menuScopeKey(s.scope, s.language_code || '');
+            menuScopesMap[k] = {
+                scope: s.scope,
+                language_code: s.language_code || '',
+                commands: Array.isArray(s.commands) ? s.commands : [],
+                synced: !!s.synced,
+                last_synced_at: s.last_synced_at || null
+            };
         });
-        if (!d.configured && !menuEntries.length) {
-            menuEntries.unshift({ command: 'start', description: 'Start the bot', locked: true });
+        if (!menuScopesMap[menuScopeKey('default', '')] && Array.isArray(d.menu)) {
+            menuScopesMap[menuScopeKey('default', '')] = {
+                scope: 'default', language_code: '', commands: d.menu, synced: !!d.configured, last_synced_at: null
+            };
         }
-        renderMenu();
-    } catch (e) { $('menu-rows').innerHTML = errorState(e.message, 'loadMenu(true)'); }
+        menuLoaded = true;
+        loadActiveMenuEntriesIntoEditor();
+    } catch (e) {
+        $('menu-rows').innerHTML = errorState(e.message, 'loadMenu(true)');
+    } finally {
+        setSegLoading(['menu-scope-seg', 'menu-lang-seg'], false);
+        updateMenuSyncBadge();
+    }
 }
-var menuDeleteCounters = {};
 function renderMenu() {
     var box = $('menu-rows');
-    if (!menuEntries.length) { box.innerHTML = emptyState('fa-solid fa-list', 'No entries yet.'); return; }
+    if (!menuEntries.length) {
+        box.innerHTML = emptyState('fa-solid fa-list', 'No commands in this scope + language yet.', 'Add entries below, copy from another scope, or sync empty to clear this scope on Telegram.');
+        return;
+    }
+    var lockStartHere = (menuScope === 'default' || menuScope === 'all_private_chats');
     box.innerHTML = menuEntries.map(function (e, i) {
         var isStart = String(e.command || '').trim().toLowerCase() === 'start';
-        var isLocked = !!(e.locked || isStart);
-        if (isStart && !e.locked) e.locked = true;
+        var isLocked = !!(e.locked || (isStart && lockStartHere));
+        if (isStart && lockStartHere && !e.locked) e.locked = true;
         return '<div class="menu-entry">' +
             '<div class="menu-inputs">' +
                 '<input class="input mono menu-cmd" value="' + esc(e.command) + '" ' + (isLocked ? 'readonly' : '') +
-                    ' oninput="onMenuCmdEdit(' + i + ', this.value)" placeholder="command">' +
+                    ' oninput="onMenuCmdEdit(' + i + ', this.value)" placeholder="command (a-z, 0-9, _)">' +
                 '<input class="input menu-desc" value="' + esc(e.description) + '"' +
-                    ' placeholder="Description" oninput="menuEntries[' + i + '].description=this.value">' +
+                    ' placeholder="Description (1-256 chars)" oninput="onMenuDescEdit(' + i + ', this.value)">' +
             '</div>' +
             '<div class="menu-actions">' +
                 '<button class="icon-btn" onclick="moveMenu(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>' +
@@ -8491,16 +8696,31 @@ function renderMenu() {
 }
 function onMenuCmdEdit(i, val) {
     if (!menuEntries[i]) return;
-    var clean = String(val || '').replace(/^\\//, '').trim().toLowerCase();
+    var clean = String(val || '').replace(/^\\//, '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
     menuEntries[i].command = clean;
-    if (clean === 'start') { menuEntries[i].locked = true; renderMenu(); }
+    if (clean === 'start' && (menuScope === 'default' || menuScope === 'all_private_chats')) {
+        menuEntries[i].locked = true;
+        renderMenu();
+    }
+    markCurrentMenuUnsynced();
 }
-function addMenuRow() { menuEntries.push({ command: '', description: '', locked: false }); renderMenu(); }
+function onMenuDescEdit(i, val) {
+    if (!menuEntries[i]) return;
+    menuEntries[i].description = val;
+    markCurrentMenuUnsynced();
+}
+function addMenuRow() {
+    if (menuEntries.length >= 100) { toast('Maximum 100 commands allowed per list.', 'error'); return; }
+    menuEntries.push({ command: '', description: '', locked: false });
+    markCurrentMenuUnsynced();
+    renderMenu();
+}
 function removeMenu(i) {
     var entry = menuEntries[i];
     if (!entry) return;
-    if (entry.locked || String(entry.command || '').trim().toLowerCase() === 'start') {
-        var key = String(entry.command || i);
+    var lockStartHere = (menuScope === 'default' || menuScope === 'all_private_chats');
+    if (entry.locked || (lockStartHere && String(entry.command || '').trim().toLowerCase() === 'start')) {
+        var key = menuScopeKey(menuScope, menuLang) + ':' + String(entry.command || i);
         var state = menuDeleteCounters[key] || { left: 9, timer: null };
         if (state.timer) clearTimeout(state.timer);
         if (state.left > 0) {
@@ -8513,27 +8733,97 @@ function removeMenu(i) {
         delete menuDeleteCounters[key];
     }
     menuEntries.splice(i, 1);
+    markCurrentMenuUnsynced();
     renderMenu();
 }
 function moveMenu(i, d) {
     var j = i + d; if (j < 0 || j >= menuEntries.length) return;
-    var t = menuEntries[i]; menuEntries[i] = menuEntries[j]; menuEntries[j] = t; renderMenu();
+    var t = menuEntries[i]; menuEntries[i] = menuEntries[j]; menuEntries[j] = t;
+    markCurrentMenuUnsynced();
+    renderMenu();
 }
-async function publishMenu() {
-    var clean = menuEntries.filter(function (e) { return e.command && e.description; }).map(function (e) {
-        var cmd = String(e.command || '').replace(/^\\//, '').trim().toLowerCase();
-        return { command: cmd, description: String(e.description || '').trim(), locked: !!(e.locked || cmd === 'start') };
+function copyMenuFromScope() {
+    var sel = $('menu-copy-from');
+    var srcKey = sel ? sel.value : '';
+    if (!srcKey || !menuScopesMap[srcKey]) { toast('Choose a source scope first.', 'info'); return; }
+    var srcList = menuScopesMap[srcKey].commands || [];
+    menuEntries = srcList.map(function (e) {
+        var isStart = String(e.command || '').trim().toLowerCase() === 'start';
+        var lockStartHere = (menuScope === 'default' || menuScope === 'all_private_chats');
+        return { command: e.command, description: e.description, locked: !!(isStart && lockStartHere) };
     });
-    var btn = document.querySelector('button[onclick="publishMenu()"]');
-    await withBusy(btn, async function () {
-    try {
-        var d = await api('POST', '/api/menu_commands', { menu: clean });
-        if (d.warning) $('menu-result').innerHTML = '<span style="color:var(--orange)"><i class="fa-solid fa-triangle-exclamation"></i> ' + esc(d.warning) + '</span>';
-        else $('menu-result').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-check"></i> Published</span>';
-        menuEntries = clean;
-    } catch (e) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    sel.value = '';
+    markCurrentMenuUnsynced();
+    renderMenu();
+    toast('Copied into current scope — save locally or sync to Telegram.', 'info');
+}
+async function resetCurrentMenuScope() {
+    if (menuEntries.length && !await confirmDialog('Clear all commands in this scope + language?', 'Reset scope')) return;
+    menuEntries = [];
+    markCurrentMenuUnsynced();
+    renderMenu();
+    $('menu-result').innerHTML = '<span class="muted">Scope cleared in editor — click <b>Save locally</b> or <b>Sync to Telegram</b> to apply.</span>';
+}
+function validateMenuEntriesClient() {
+    if (menuEntries.length > 100) return { error: 'Maximum 100 commands allowed per list.' };
+    var seen = new Set();
+    var clean = [];
+    for (var i = 0; i < menuEntries.length; i++) {
+        var e = menuEntries[i];
+        var cmd = String(e.command || '').replace(/^\\//, '').trim();
+        var desc = String(e.description || '').trim();
+        if (!cmd && !desc) continue;
+        if (!/^[a-z0-9_]{1,32}$/.test(cmd)) return { error: 'Command "' + (cmd || '(empty)') + '" must be 1–32 chars of lowercase a-z, 0-9, or _.' };
+        if (desc.length < 1 || desc.length > 256) return { error: 'Description for "' + cmd + '" must be 1–256 chars.' };
+        if (seen.has(cmd)) return { error: 'Duplicate command "' + cmd + '" in this list.' };
+        seen.add(cmd);
+        clean.push({ command: cmd, description: desc, locked: !!(e.locked || (cmd === 'start' && (menuScope === 'default' || menuScope === 'all_private_chats'))) });
+    }
+    return { clean: clean };
+}
+async function saveMenuLocal() {
+    var v = validateMenuEntriesClient();
+    if (v.error) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(v.error) + '</span>'; toast(v.error, 'error'); return; }
+    await withBusy($('menu-save-btn'), async function () {
+        try {
+            var d = await api('PUT', '/api/menu_commands', { scope: menuScope, language_code: menuLang, menu: v.clean, sync: false });
+            menuEntries = v.clean;
+            menuScopesMap[menuScopeKey(menuScope, menuLang)] = {
+                scope: menuScope, language_code: menuLang, commands: v.clean, synced: false, last_synced_at: null
+            };
+            updateMenuSyncBadge();
+            populateMenuCopyOptions();
+            renderMenu();
+            $('menu-result').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-check"></i> Saved locally (not synced to Telegram yet).</span>';
+            toast('Menu saved locally.');
+        } catch (e) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
     });
 }
+async function syncMenuScope() {
+    var v = validateMenuEntriesClient();
+    if (v.error) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(v.error) + '</span>'; toast(v.error, 'error'); return; }
+    await withBusy($('menu-sync-btn'), async function () {
+        try {
+            var d = await api('POST', '/api/menu_commands/sync', { scope: menuScope, language_code: menuLang, menu: v.clean });
+            menuEntries = v.clean;
+            var isSynced = !d.warning;
+            menuScopesMap[menuScopeKey(menuScope, menuLang)] = {
+                scope: menuScope, language_code: menuLang, commands: v.clean, synced: isSynced, last_synced_at: isSynced ? new Date().toISOString() : null
+            };
+            updateMenuSyncBadge();
+            populateMenuCopyOptions();
+            renderMenu();
+            if (d.warning) {
+                $('menu-result').innerHTML = '<span style="color:var(--orange)"><i class="fa-solid fa-triangle-exclamation"></i> ' + esc(d.warning) + '</span>';
+            } else {
+                var msg = v.clean.length ? 'Synced to Telegram (setMyCommands).' : 'Cleared scope on Telegram (deleteMyCommands).';
+                $('menu-result').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-check"></i> ' + esc(msg) + '</span>';
+                toast(msg);
+            }
+        } catch (e) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    });
+}
+function publishMenu() { return syncMenuScope(); }
 
 var featured = [];
 var featuredEditing = null;
@@ -9156,18 +9446,19 @@ async function loadUsers(force) {
     _usersLoading = true;
     var box = $('users-list');
     box.innerHTML = skeletonRows(3);
+    setSegLoading('dm-access-policy', true);
     try {
         var q = $('user-search').value.trim();
         var d = await api('GET', '/api/users?filter=' + userFilter + '&page=' + usersPage + (q ? '&search=' + encodeURIComponent(q) : ''));
         users = d.users || [];
         usersTotal = d.total || 0;
         usersTotalPages = d.total_pages || 1;
-        if (d.dm_access_policy) setSeg('dm-access-policy', d.dm_access_policy);
+        setSeg('dm-access-policy', d.dm_access_policy || 'open');
         if (usersPage > usersTotalPages) { usersPage = usersTotalPages; return loadUsers(true); }
         renderUsers();
         renderUsersPager();
     } catch (e) { box.innerHTML = errorState(e.message, 'loadUsers(true)'); }
-    finally { _usersLoading = false; }
+    finally { _usersLoading = false; setSegLoading('dm-access-policy', false); }
 }
 async function saveDmAccessPolicy(policy) {
     setSeg('dm-access-policy', policy);
@@ -9864,7 +10155,9 @@ var GM_ALIAS_ITEMS = [
     { cmd: '/locks',      en: 'locks',      fa: 'قفل‌ها',        enDesc: 'Show active locks',                      faDesc: 'نمایش قفل‌های فعال گروه' },
     { cmd: '/special',    en: 'special',    fa: 'ویژه',          enDesc: 'Exempt user from all locks & filters',   faDesc: 'معاف کردن کاربر از همه قفل‌ها و فیلترها' },
     { cmd: '/unspecial',  en: 'unspecial',  fa: 'عزل ویژه',      enDesc: 'Remove special exemption',               faDesc: 'حذف کاربر از لیست ویژه' },
-    { cmd: '/specials',   en: 'specials',   fa: 'لیست ویژه',     enDesc: 'List special users',                     faDesc: 'نمایش لیست کاربران ویژه' }
+    { cmd: '/specials',   en: 'specials',   fa: 'لیست ویژه',     enDesc: 'List special users',                     faDesc: 'نمایش لیست کاربران ویژه' },
+    { cmd: '/tag',        en: 'tag',        fa: 'تگ',            enDesc: 'Reply to a message to tag all group users', faDesc: 'ریپلای روی پیام برای تگ کردن همه اعضای گروه' },
+    { cmd: '/echo',       en: 'echo',       fa: 'اکو',           enDesc: 'Repeat your message (supports multiline)', faDesc: 'ارسال دوباره متن شما (پشتیبانی از چند خط)', defaultDeleteMsg: true }
 ];
 var GM_LOCK_LABELS_EN = ['all','edits','links','forwards','bots','files','apk','photos','voice','audio','video','video_note','stickers','gifs','polls','mentions','channels','forward_channels','hyperlinks','usernames','hashtags','commands','phone','contacts','location','replies','inline_buttons','games','dice','emoji','bold','italic','code','english','persian','text_only'];
 var GM_LOCK_LABELS_FA = ['همه','ویرایش','لینک','فوروارد','ربات','فایل','اپ','عکس','ویس','صوت','ویدیو','ویدیومسیج','استیکر','گیف','نظرسنجی','منشن','کانال','فوروارد_کانال','هایپرلینک','یوزرنیم','هشتگ','دستور','شماره','مخاطب','موقعیت','ریپلای','دکمه','بازی','تاس','ایموجی','بولد','ایتالیک','کد','انگلیسی','فارسی','متن'];
@@ -9905,7 +10198,11 @@ function buildAliasListText(lang, opts) {
         items.forEach(function (it) {
             var r = getGmAliasRule(lang + ':' + it.cmd);
             var statusPrefix = opts.filter === 'all' ? (r.enabled !== false ? '✅ ' : '❌ ') : '• ';
-            var accessTag = r.access === 'admins' ? (lang === 'fa' ? ' <i>(فقط ادمین‌ها)</i>' : ' <i>(Admins only)</i>') : '';
+            var accessTag = r.access === 'admins'
+                ? (lang === 'fa' ? ' <i>(فقط ادمین‌ها)</i>' : ' <i>(Admins only)</i>')
+                : (r.access === 'all'
+                    ? (lang === 'fa' ? ' <i>(همه کاربران)</i>' : ' <i>(All users)</i>')
+                    : (lang === 'fa' ? ' <i>(ناظران و ادمین‌ها)</i>' : ' <i>(Mods &amp; admins)</i>'));
             var word = lang === 'fa' ? it.fa : it.en;
             var desc = opts.incDesc ? (' — ' + esc(lang === 'fa' ? it.faDesc : it.enDesc)) : '';
             lines.push(statusPrefix + '<code>' + esc(word) + '</code>' + desc + accessTag);
@@ -10031,7 +10328,15 @@ function setGmAliasLang(lang) {
 }
 function getGmAliasRule(key) {
     var r = gmAliasConfig && gmAliasConfig[key];
-    return r ? Object.assign({ enabled: true, access: 'all', allowed: '', disallowed: '' }, r) : { enabled: true, access: 'all', allowed: '', disallowed: '' };
+    var cmdPart = String(key || '').split(':').slice(1).join(':');
+    var defItem = GM_ALIAS_ITEMS.find(function (it) { return it.cmd === cmdPart; });
+    var defDel = (defItem && defItem.defaultDeleteMsg) ? 'on' : 'inherit';
+    var base = { enabled: true, access: 'mods', delete_msg: defDel, allowed: '', disallowed: '' };
+    if (!r) return base;
+    var merged = Object.assign(base, r);
+    if (merged.access !== 'all' && merged.access !== 'mods' && merged.access !== 'admins') merged.access = 'mods';
+    if (merged.delete_msg !== 'inherit' && merged.delete_msg !== 'on' && merged.delete_msg !== 'off') merged.delete_msg = defDel;
+    return merged;
 }
 function updateGmAliasRule(key, field, value) {
     if (!gmAliasConfig) gmAliasConfig = {};
@@ -10053,7 +10358,8 @@ function renderGroupAliasControls() {
         var label = gmAliasLangTab === 'fa' ? it.fa : it.en;
         var rule = getGmAliasRule(key);
         var keyEsc = esc(key).replace(/&#39;/g, "\\'");
-        var isCustom = rule.enabled === false || rule.access === 'admins' || !!(rule.allowed && rule.allowed.trim()) || !!(rule.disallowed && rule.disallowed.trim());
+        var defaultDel = it.defaultDeleteMsg ? 'on' : 'inherit';
+        var isCustom = rule.enabled === false || rule.access !== 'mods' || (rule.delete_msg && rule.delete_msg !== defaultDel) || !!(rule.allowed && rule.allowed.trim()) || !!(rule.disallowed && rule.disallowed.trim());
         return '<div class="card compact" style="margin-bottom:8px;background:var(--surface-2);">' +
             '<div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
                 '<div style="display:flex;align-items:center;gap:8px;">' +
@@ -10061,10 +10367,16 @@ function renderGroupAliasControls() {
                     '<span class="tiny muted">→ ' + esc(it.cmd) + '</span>' +
                     (isCustom ? '<span class="badge blue">Custom</span>' : '') +
                 '</div>' +
-                '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
                     '<select class="input" style="width:auto;height:30px;font-size:12px;" onchange="updateGmAliasRule(\\'' + keyEsc + '\\',\\'access\\',this.value);renderGroupAliasControls()">' +
-                        '<option value="all"' + (rule.access !== 'admins' ? ' selected' : '') + '>All users (default)</option>' +
+                        '<option value="all"' + (rule.access === 'all' ? ' selected' : '') + '>All users (everyone)</option>' +
+                        '<option value="mods"' + (rule.access === 'mods' ? ' selected' : '') + '>Mods &amp; admins (default)</option>' +
                         '<option value="admins"' + (rule.access === 'admins' ? ' selected' : '') + '>Admins only</option>' +
+                    '</select>' +
+                    '<select class="input" style="width:auto;height:30px;font-size:12px;" onchange="updateGmAliasRule(\\'' + keyEsc + '\\',\\'delete_msg\\',this.value);renderGroupAliasControls()" title="Delete user\\x27s triggering message">' +
+                        '<option value="inherit"' + (rule.delete_msg === 'inherit' ? ' selected' : '') + '>Delete msg: Inherit</option>' +
+                        '<option value="on"' + (rule.delete_msg === 'on' ? ' selected' : '') + '>Delete msg: On</option>' +
+                        '<option value="off"' + (rule.delete_msg === 'off' ? ' selected' : '') + '>Delete msg: Off</option>' +
                     '</select>' +
                     '<button type="button" class="switch ' + (rule.enabled !== false ? 'on' : '') + '" onclick="updateGmAliasRule(\\'' + keyEsc + '\\',\\'enabled\\',' + (rule.enabled === false ? 'true' : 'false') + ');renderGroupAliasControls()" title="Enable or disable this alias"></button>' +
                 '</div>' +
@@ -10085,6 +10397,7 @@ var _groupsLoading = false;
 async function loadGroups(force) {
     if (_groupsLoading) return;
     _groupsLoading = true;
+    setSegLoading('grp-access-policy', true);
     try {
         var box = $('groups-list');
         box.innerHTML = skeletonRows(3);
@@ -10095,7 +10408,7 @@ async function loadGroups(force) {
             renderGroups();
         }
         catch (e) { box.innerHTML = errorState(e.message, 'loadGroups(true)'); }
-    } finally { _groupsLoading = false; }
+    } finally { _groupsLoading = false; setSegLoading('grp-access-policy', false); }
 }
 async function saveGroupAccessPolicy(policy) {
     setSeg('grp-access-policy', policy);
@@ -10173,7 +10486,8 @@ function renderGroupRightsWarning(rights, s) {
     if (!box) return;
     if (!rights || !rights.checked) { box.classList.add('hidden'); return; }
     var missing = new Set(rights.missing || []);
-    var needDelete = !!(s.lock_all_non_admins || s.link_filter || s.anti_forward || s.blacklist_words || s.block_edits || s.auto_delete_service || s.slow_mode_enabled || s.night_mode_enabled || (s.max_message_length > 0) || s.anti_bot || (s.flood_mode && s.flood_mode !== 'off') || (s.probation_minutes > 0) || s.forced_join_groups === 'on' || (s.forced_add_count > 0) ||
+    var hasAliasDelete = !!(s.mod_alias_delete_user_message || (s.mod_alias_config && Object.values(s.mod_alias_config).some(function (r) { return r && r.delete_msg === 'on'; })));
+    var needDelete = !!(s.lock_all_non_admins || s.link_filter || s.anti_forward || s.blacklist_words || s.block_edits || s.auto_delete_service || s.slow_mode_enabled || s.night_mode_enabled || (s.max_message_length > 0) || s.anti_bot || (s.flood_mode && s.flood_mode !== 'off') || (s.probation_minutes > 0) || s.forced_join_groups === 'on' || (s.forced_add_count > 0) || hasAliasDelete ||
         ['files','photos','voice','audio','video','video_note','stickers','gifs','polls','mentions','channels','hyperlinks','usernames','hashtags','commands','phone','contacts','location','replies','inline_buttons','games','dice','emoji','bold','italic','code','english','persian','text_only','apk','forward_from_channels'].some(function (k) { return !!s['block_' + k]; }));
     var needRestrict = !!(s.captcha_enabled || s.warn_enabled !== false || (s.flood_mode && s.flood_mode !== 'off') || (s.probation_minutes > 0) || s.lock_action === 'mute' || s.blacklist_action === 'mute');
     var warns = [];
@@ -10274,10 +10588,12 @@ async function saveDmAutoAnswers() {
         } catch (e) { toast(e.message, 'error'); }
     });
 }
+var GM_SEG_IDS = ['gm-lang-override','gm-ai-mode','gm-commands-perm','gm-featured-perm','gm-ai-perm','gm-callback-perm','gm-mcp-perm','gm-rules-perm','gm-flood-mode','gm-flood-action','gm-flood-exempt','gm-link-level','gm-forward-level','gm-blacklist-level','gm-media-exempt'];
 async function openGroup(id) {
     go('group-manage');
     var box = $('gm-cards');
     box.innerHTML = '<div class="skl skl-card"></div><div class="skl skl-card"></div><div class="skl skl-card"></div>';
+    setSegLoading(GM_SEG_IDS, true);
     if (!mediaLibrary.length) { api('GET', '/api/media/library').then(function (ml) { if (ml && ml.items) { mediaLibrary = ml.items; renderGroupAutoAnswerRules(); } }).catch(function(){}); }
     try {
         var d = await api('GET', '/api/groups/' + id);
@@ -10315,6 +10631,87 @@ async function openGroup(id) {
             }
         }).catch(function () {});
     } catch (e) { toast(e.message, 'error'); }
+    finally { setSegLoading(GM_SEG_IDS, false); }
+}
+var GROUP_RECOMMENDED_TEMPLATE = {
+    trust_tg_admins: true,
+    mod_english_aliases: true,
+    mod_persian_aliases: true,
+    flood_mode: 'on',
+    anti_flood: true,
+    flood_limit: 8,
+    flood_mute_minutes: 10,
+    flood_action: 'mute',
+    flood_kick_after: 2,
+    flood_ban_after: 2,
+    flood_exempt: 'admins_moderators',
+    anti_raid_enabled: true,
+    anti_raid_limit: 10,
+    captcha_enabled: true,
+    captcha_mode: 'button',
+    captcha_timeout_sec: 120,
+    captcha_max_attempts: 3,
+    captcha_fail_action: 'kick',
+    captcha_text: "👋 Welcome {{first_name}}! Tap verify within {{timeout}}s to chat.",
+    welcome_enabled: true,
+    welcome_text: "👋 Welcome {{first_name}} to {{title}}!",
+    welcome_auto_delete_sec: 20,
+    warn_enabled: true,
+    warn_limit: 3,
+    warn_action: 'mute',
+    warn_mute_minutes: 60,
+    slow_mode_enabled: true,
+    slow_mode_seconds: 5,
+    probation_minutes: 10,
+    probation_block: 'links_media',
+    probation_first_msg_action: 'warn',
+    link_filter: true,
+    link_filter_level: 'admins_moderators',
+    link_filter_scope: 'all',
+    anti_forward: true,
+    anti_forward_level: 'admins_moderators',
+    block_forward_from_channels: true,
+    block_inline_buttons: true,
+    anti_bot: true,
+    anti_bot_mode: 'both',
+    auto_delete_service: true,
+    track_members: true,
+    max_message_length: 1500,
+    media_exempt_level: 'admins_moderators',
+    lock_action: 'delete'
+};
+var GROUP_RECOMMENDED_ITEMS = [
+    ['Flood Protection', 'Custom On · max 8 msgs/min · 10m mute (2 mutes → kick, 2 kicks → ban) · Admins + Mods exempt'],
+    ['Anti-Raid Join Protection', 'Enabled · max 10 joins/min'],
+    ['New-Member Captcha', 'Enabled · One-tap button · 120s timeout · kick on fail · prompt filled in'],
+    ['New-Member Probation', '10 minutes · blocks links & media · 1st-message link/forward → delete + warn'],
+    ['Warn System', 'Enabled · max 3 warns → 60m mute'],
+    ['Slow Mode', 'Enabled · 5s per-user cooldown'],
+    ['Welcome Message', 'Enabled · greeting filled in · auto-delete after 20s'],
+    ['Link & Forward Filters', 'Block all links & forwards (Admins + Mods exempt) · block channel forwards & inline buttons/bots'],
+    ['Anti-Bot & Cleanup', 'Anti-bot: delete messages + ban added bots · clean service messages On · track members On · max length 1500 chars'],
+    ['Mod Aliases & Admin Trust', 'Trust Telegram group admins On · English & Persian word aliases On']
+];
+function openGroupTemplateModal() {
+    var box = $('gtpl-list');
+    if (box) {
+        box.innerHTML = GROUP_RECOMMENDED_ITEMS.map(function (it) {
+            return '<div class="list-row"><div class="lr-main"><div class="lr-title">' + esc(it[0]) + '</div><div class="lr-sub" style="white-space:normal;max-height:none;">' + esc(it[1]) + '</div></div><span class="badge green">On</span></div>';
+        }).join('');
+    }
+    $('group-template-modal').classList.remove('hidden');
+    trackModal('group-template-modal');
+}
+function closeGroupTemplateModal() {
+    $('group-template-modal').classList.add('hidden');
+    untrackModal('group-template-modal');
+}
+function applyRecommendedGroupTemplate() {
+    var merged = Object.assign({}, collectGroupSettingsUi(), GROUP_RECOMMENDED_TEMPLATE);
+    applyGroupSettings(merged);
+    renderGroupRightsWarning(gmBotRights, merged);
+    closeGroupTemplateModal();
+    toast('Recommended template applied to form — click "Save group settings" to save.', 'info');
 }
 async function saveGroupAsDefault() {
     if (!manageGroup) return;
@@ -10385,6 +10782,7 @@ function applyGroupSettings(s) {
     toggleSwitch('gm-trust-tg-admins', s.trust_tg_admins !== false);
     if ($('gm-mod-english')) toggleSwitch('gm-mod-english', s.mod_english_aliases !== false);
     if ($('gm-mod-persian')) toggleSwitch('gm-mod-persian', s.mod_persian_aliases !== false);
+    if ($('gm-mod-delete-msg')) toggleSwitch('gm-mod-delete-msg', !!s.mod_alias_delete_user_message);
     if ($('gm-menu-aliases')) toggleSwitch('gm-menu-aliases', !!s.group_menu_aliases);
     if ($('gm-mod-custom-aliases')) $('gm-mod-custom-aliases').value = s.mod_custom_aliases || '';
     gmAliasConfig = (s.mod_alias_config && typeof s.mod_alias_config === 'object') ? JSON.parse(JSON.stringify(s.mod_alias_config)) : {};
@@ -10502,6 +10900,7 @@ function collectGroupSettingsUi() {
         trust_tg_admins: sw('gm-trust-tg-admins'),
         mod_english_aliases: $('gm-mod-english') ? sw('gm-mod-english') : true,
         mod_persian_aliases: $('gm-mod-persian') ? sw('gm-mod-persian') : true,
+        mod_alias_delete_user_message: $('gm-mod-delete-msg') ? sw('gm-mod-delete-msg') : false,
         group_menu_aliases: $('gm-menu-aliases') ? sw('gm-menu-aliases') : false,
         mod_custom_aliases: $('gm-mod-custom-aliases') ? $('gm-mod-custom-aliases').value : '',
         mod_alias_config: gmAliasConfig || {},
@@ -12828,7 +13227,21 @@ var PERM_LABELS = {
 var permState = {};
 var permAclState = {};
 var globalBotAccess = {};
+function permSkeletonRows(n) {
+    var html = '';
+    for (var i = 0; i < (n || 6); i++) {
+        html += '<div class="switch-row perm-row" style="margin-bottom:10px;flex-direction:column;align-items:stretch;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+                '<div class="perm-text" style="flex:1;min-width:200px;"><div class="skl skl-line w40"></div><div class="skl skl-line w80" style="margin-bottom:0;"></div></div>' +
+                '<div class="segmented perm-seg skl-loading"><button type="button">Everyone</button><button type="button">Moderator+</button><button type="button">Admin only</button></div>' +
+            '</div>' +
+        '</div>';
+    }
+    return html;
+}
 async function loadPermissions(force) {
+    var box = $('perm-list');
+    if (box) box.innerHTML = permSkeletonRows(6);
     try {
         var d = await api('GET', '/api/permissions');
         permState = d.permissions || {};
@@ -12845,7 +13258,10 @@ async function loadPermissions(force) {
         if ($('gba-deny-msg')) $('gba-deny-msg').value = globalBotAccess.deny_message || '';
         renderPermissions();
         loadAdmins();
-    } catch (e) { toast(e.message, 'error'); }
+    } catch (e) {
+        if (box) box.innerHTML = errorState(e.message, 'loadPermissions(true)');
+        toast(e.message, 'error');
+    }
 }
 function renderPermissions() {
     var box = $('perm-list');
@@ -13361,6 +13777,7 @@ document.addEventListener('keydown', function (e) {
         else if (top === 'media-fileid-modal') closeAddFileIdModal();
         else if (top === 'cmd-batch-modal') closeBatchEditModal();
         else if (top === 'game-edit-modal') closeGameEditModal();
+        else if (top === 'group-template-modal') closeGroupTemplateModal();
         else if (top === 'account-modal' && window.closeAccountModal) window.closeAccountModal();
     }
     if (e.key === 'Escape') { closeAllDropdowns(); if (typeof closeTopbarDropdowns === 'function') closeTopbarDropdowns(null); }
@@ -13434,6 +13851,7 @@ var _channelsLoading = false;
 async function loadChannels(force) {
     if (_channelsLoading) return;
     _channelsLoading = true;
+    setSegLoading('ch-access-policy', true);
     try {
         var box = $('channels-list');
         if (!box) return;
@@ -13441,11 +13859,11 @@ async function loadChannels(force) {
         try {
             var d = await api('GET', '/api/channels');
             channels = d.channels || [];
-            if (d.channel_access_policy) setSeg('ch-access-policy', d.channel_access_policy);
+            setSeg('ch-access-policy', d.channel_access_policy || 'open');
             renderChannels();
         }
         catch (e) { box.innerHTML = errorState(e.message, 'loadChannels(true)'); }
-    } finally { _channelsLoading = false; }
+    } finally { _channelsLoading = false; setSegLoading('ch-access-policy', false); }
 }
 async function saveChannelAccessPolicy(policy) {
     setSeg('ch-access-policy', policy);
@@ -13542,6 +13960,7 @@ async function openChannel(id) {
     go('channel-manage');
     var box = $('chm-cards');
     if (box) box.innerHTML = '<div class="skl skl-card"></div><div class="skl skl-card"></div><div class="skl skl-card"></div>';
+    setSegLoading('chm-lang-override', true);
     if (!mediaLibrary.length) { api('GET', '/api/media/library').then(function (ml) { if (ml && ml.items) { mediaLibrary = ml.items; renderChannelAutoAnswerRules(); } }).catch(function(){}); }
     try {
         var d = await api('GET', '/api/channels/' + id);
@@ -13564,6 +13983,7 @@ async function openChannel(id) {
             : '<i class="fa-solid fa-database"></i> Use as Media Storage';
         loadChannelPosts();
     } catch (e) { toast(e.message, 'error'); }
+    finally { setSegLoading('chm-lang-override', false); }
 }
 function applyChannelSettings(s) {
     setSeg('chm-lang-override', s.language || 'inherit');
@@ -14771,6 +15191,7 @@ function quickAttachGameBtn(prefix) {
 async function loadGamesPage() {
     var box = $('games-cards-list');
     if (box) box.innerHTML = skeletonRows(2);
+    setSegLoading('games-announce-mode', true);
     try {
         var d = await api('GET', '/api/games/config');
         gamesCfg = (d && d.config) || gamesCfg;
@@ -14788,6 +15209,7 @@ async function loadGamesPage() {
         renderGamesCards();
         loadGameLeaderboard();
     } catch (e) { if (box) box.innerHTML = errorState(e.message, 'loadGamesPage()'); }
+    finally { setSegLoading('games-announce-mode', false); }
 }
 var editingGameId = null;
 function renderGamesCards() {
@@ -14958,6 +15380,7 @@ const openModals     = window.openModals;
 
 // ---- Settings page ----
 async function loadSettings(force) {
+    if (window.setSegLoading) window.setSegLoading(['sys-lang', 'set-gaf-action', 'set-gaf-exempt'], true);
     try {
         var d = await api('GET', '/api/settings');
         $('set-token').value = d.bot_token_masked || '';
@@ -14982,6 +15405,7 @@ async function loadSettings(force) {
             setSeg('set-gaf-exempt', d.global_antiflood_exempt || (d.global_antiflood_exempt_admins === '0' ? 'none' : 'admins_moderators'));
         }
     } catch (e) { /* silent */ }
+    finally { if (window.setSegLoading) window.setSegLoading(['sys-lang', 'set-gaf-action', 'set-gaf-exempt'], false); }
 }
 
 async function saveGlobalAntiFlood() {
@@ -15254,7 +15678,42 @@ function applyRightsCheckboxes(containerId, rights) {
         cb.checked = !!rights[cb.dataset.r];
     });
 }
+var biMenuScope = 'dm';
+var biMenuButtons = {
+    dm: { type: 'commands', text: '', web_app: { url: '' } },
+    groups: { type: 'commands', text: '', web_app: { url: '' } },
+    channels: { type: 'commands', text: '', web_app: { url: '' } }
+};
+function readCurrentBiMenuInputs() {
+    var mt = $('bi-menu-type') ? $('bi-menu-type').value : 'commands';
+    if (mt === 'web_app') {
+        return {
+            type: 'web_app',
+            text: ($('bi-menu-text') && $('bi-menu-text').value.trim()) || 'Open App',
+            web_app: { url: ($('bi-menu-url') && $('bi-menu-url').value.trim()) || '' }
+        };
+    }
+    return { type: mt, text: '', web_app: { url: '' } };
+}
+function applyBiMenuInputsFromScope(sc) {
+    var cfg = biMenuButtons[sc] || { type: 'commands', text: '', web_app: { url: '' } };
+    var mt = cfg.type || 'commands';
+    if ($('bi-menu-type')) $('bi-menu-type').value = mt;
+    show($('bi-menu-webapp-wrap'), mt === 'web_app');
+    if ($('bi-menu-text')) $('bi-menu-text').value = cfg.text || '';
+    if ($('bi-menu-url')) $('bi-menu-url').value = (cfg.web_app && cfg.web_app.url) || '';
+    if (window.setSeg) window.setSeg('bi-menu-scope-seg', sc);
+}
+function onBiMenuInputChanged() {
+    biMenuButtons[biMenuScope] = readCurrentBiMenuInputs();
+}
+function selectBiMenuScope(sc) {
+    biMenuButtons[biMenuScope] = readCurrentBiMenuInputs();
+    biMenuScope = ['dm', 'groups', 'channels'].indexOf(sc) >= 0 ? sc : 'dm';
+    applyBiMenuInputsFromScope(biMenuScope);
+}
 async function loadBotInfo(force) {
+    if (window.setSegLoading) window.setSegLoading('bi-menu-scope-seg', true);
     try {
         var d = await api('GET', '/api/bot_info');
         $('bi-name').value = d.name || '';
@@ -15275,17 +15734,21 @@ async function loadBotInfo(force) {
             if (d.me.has_main_web_app) caps.push('<span class="badge orange">Mini App</span>');
             $('bi-live-caps').innerHTML = caps.join('');
         }
-        if (d.menu_button && $('bi-menu-type')) {
-            var mt = d.menu_button.type || 'commands';
-            $('bi-menu-type').value = mt;
-            show($('bi-menu-webapp-wrap'), mt === 'web_app');
-            if ($('bi-menu-text')) $('bi-menu-text').value = d.menu_button.text || '';
-            if ($('bi-menu-url')) $('bi-menu-url').value = (d.menu_button.web_app && d.menu_button.web_app.url) || '';
+        if (d.menu_buttons) {
+            biMenuButtons = {
+                dm: d.menu_buttons.dm || d.menu_button || { type: 'commands' },
+                groups: d.menu_buttons.groups || { type: 'commands' },
+                channels: d.menu_buttons.channels || { type: 'commands' }
+            };
+        } else if (d.menu_button) {
+            biMenuButtons.dm = d.menu_button;
         }
+        applyBiMenuInputsFromScope(biMenuScope);
         applyRightsCheckboxes('bi-rights-group', d.default_admin_rights_groups);
         applyRightsCheckboxes('bi-rights-channel', d.default_admin_rights_channels);
         $('bi-result').innerHTML = '<span style="color:var(--green)">Loaded from Telegram.</span>';
     } catch (e) { $('bi-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    finally { if (window.setSegLoading) window.setSegLoading('bi-menu-scope-seg', false); }
 }
 function applyWebAppPreset(val) {
     if (!val) return;
@@ -15297,6 +15760,7 @@ function applyWebAppPreset(val) {
         $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Play Game';
         $('bi-menu-url').value = window.location.origin + '/games?game=' + gid;
     }
+    onBiMenuInputChanged();
     $('bi-webapp-preset').value = '';
 }
 
@@ -15509,20 +15973,26 @@ async function saveWebAppAll() {
 async function publishBotInfo() {
     await withSelfBusy(async function () {
         try {
-            var mt = $('bi-menu-type') ? $('bi-menu-type').value : 'commands';
-            var menuUrl = $('bi-menu-url') ? $('bi-menu-url').value.trim() : '';
-            if (mt === 'web_app' && !/^https:\\/\\//i.test(menuUrl)) {
-                toast('Enter a valid HTTPS Web App URL for the menu button.', 'error');
-                return;
+            biMenuButtons[biMenuScope] = readCurrentBiMenuInputs();
+            var scopes = ['dm', 'groups', 'channels'];
+            for (var i = 0; i < scopes.length; i++) {
+                var sc = scopes[i];
+                var cfg = biMenuButtons[sc];
+                if (cfg && cfg.type === 'web_app') {
+                    var u = (cfg.web_app && cfg.web_app.url) || '';
+                    if (!/^https:\\/\\//i.test(u)) {
+                        selectBiMenuScope(sc);
+                        toast('Enter a valid HTTPS Web App URL for ' + sc.toUpperCase() + ' menu button.', 'error');
+                        return;
+                    }
+                }
             }
-            var menuButton = mt === 'web_app'
-                ? { type: 'web_app', text: $('bi-menu-text').value.trim() || 'Open App', web_app: { url: menuUrl } }
-                : { type: mt };
             await api('POST', '/api/bot_info', {
                 name: $('bi-name').value,
                 description: $('bi-desc').value,
                 short_description: $('bi-short').value,
-                menu_button: menuButton,
+                menu_button: biMenuButtons.dm,
+                menu_buttons: biMenuButtons,
                 default_admin_rights_groups: readRightsCheckboxes('bi-rights-group'),
                 default_admin_rights_channels: readRightsCheckboxes('bi-rights-channel')
             });
@@ -15668,12 +16138,21 @@ async function runCustomBackup() {
                     Object.keys(full.settings).forEach(function (k) { if (k.indexOf('ai_') === 0 || k.indexOf('mcp_ai') === 0) custom.settings[k] = full.settings[k]; });
                     if (full.encrypted_secrets) custom.encrypted_secrets = full.encrypted_secrets;
                 }
-                if (checked.indexOf('menu_commands') >= 0 && full.settings.menu_commands !== undefined) custom.settings.menu_commands = full.settings.menu_commands;
+                if (checked.indexOf('menu_commands') >= 0) {
+                    if (full.settings.menu_commands !== undefined) custom.settings.menu_commands = full.settings.menu_commands;
+                    if (Array.isArray(full.menu_command_scopes)) custom.menu_command_scopes = full.menu_command_scopes;
+                }
                 if (checked.indexOf('bot_config') >= 0) {
-                    ['bot_name', 'bot_username', 'webhook_url'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
+                    ['bot_name', 'bot_username', 'webhook_url', 'bot_menu_buttons_scoped'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
+                }
+                if (checked.indexOf('users') >= 0) {
+                    ['dm_access_policy'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
                 }
                 if (checked.indexOf('groups') >= 0) {
                     ['group_defaults_json', 'group_access_policy'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
+                }
+                if (checked.indexOf('channels') >= 0) {
+                    ['channel_access_policy'].forEach(function (k) { if (full.settings[k] !== undefined) custom.settings[k] = full.settings[k]; });
                 }
                 if (checked.indexOf('system_settings') >= 0) {
                     Object.keys(full.settings).forEach(function (k) {
@@ -15814,6 +16293,8 @@ window.loadBotInfo           = loadBotInfo;
 window.publishBotInfo        = publishBotInfo;
 window.renderSystemLanguageSections = renderSystemLanguageSections;
 window.saveSystemLanguageSections   = saveSystemLanguageSections;
+window.selectBiMenuScope     = selectBiMenuScope;
+window.onBiMenuInputChanged  = onBiMenuInputChanged;
 window.applyWebAppPreset     = applyWebAppPreset;
 window.loadWebAppPage        = loadWebAppPage;
 window.selectWebAppFile      = selectWebAppFile;
@@ -15951,10 +16432,31 @@ async function deleteAccount(id) {
     catch (e) { toast(e.message, 'error'); }
 }
 
+function dmFiltersSkeleton() {
+    var swRow = function (w) {
+        return '<div class="switch-row"><div><div class="skl skl-line ' + (w || 'w40') + '"></div><div class="skl skl-line w80" style="margin-bottom:0;"></div></div><div class="skl" style="width:51px;height:31px;border-radius:999px;flex-shrink:0;"></div></div>';
+    };
+    var fld = function (h) {
+        return '<div class="field"><div class="skl skl-line w40" style="height:11px;margin-bottom:8px;"></div><div class="skl" style="width:100%;height:' + (h || 38) + 'px;border-radius:10px;"></div></div>';
+    };
+    return '<div class="card">' +
+        '<div class="card-head"><div class="skl" style="width:22px;height:22px;border-radius:6px;"></div><div class="skl skl-line w40" style="height:18px;margin-bottom:0;"></div></div>' +
+        '<div class="skl" style="width:100%;height:46px;border-radius:14px;margin-bottom:16px;"></div>' +
+        swRow('w40') +
+        '<div class="grid grid-2">' + fld(64) + fld(38) + '</div>' +
+        swRow('w40') +
+        '<div class="grid grid-2">' + fld(38) + fld(38) + '</div>' +
+        '<div class="grid grid-2">' + swRow('w60') + fld(38) + '</div>' +
+        '<div class="grid grid-2">' + swRow('w60') + fld(38) + '</div>' +
+        swRow('w40') +
+        '<div class="field" style="margin-bottom:0;"><div class="skl skl-line w40" style="height:11px;margin-bottom:8px;"></div><div class="skl" style="width:100%;height:64px;border-radius:10px;"></div></div>' +
+    '</div>' +
+    '<div class="sticky-actions"><div class="skl" style="width:150px;height:38px;border-radius:10px;"></div></div>';
+}
 async function loadGlobalDefaults() {
     var loader = $('set-global-loader');
     var content = $('set-global-content');
-    if (loader) { loader.innerHTML = skeletonRows(4); show(loader, true); }
+    if (loader) { loader.innerHTML = dmFiltersSkeleton(); show(loader, true); }
     if (content) show(content, false);
     try {
         var d = await api('GET', '/api/settings/global_defaults');
@@ -16884,8 +17386,12 @@ export default {
                 if (request.method === 'DELETE') return await deleteCommand(request, env);
             }
 
-            if (request.method === 'GET' && url.pathname === '/api/menu_commands') return await getMenuCommands(env);
-            if (request.method === 'POST' && url.pathname === '/api/menu_commands') return await setMenuCommands(request, env);
+            if (url.pathname === '/api/menu_commands') {
+                if (request.method === 'GET') return await getMenuCommands(env, url);
+                if (request.method === 'POST' || request.method === 'PUT') return await setMenuCommands(request, env);
+                if (request.method === 'DELETE') return await deleteMenuCommandsScope(request, env, url);
+            }
+            if (request.method === 'POST' && url.pathname === '/api/menu_commands/sync') return await syncMenuCommandsHandler(request, env);
             if (request.method === 'GET' && url.pathname === '/api/dm/auto_answers') return await getDmAutoAnswersHandler(env);
             if (request.method === 'POST' && url.pathname === '/api/dm/auto_answers') return await saveDmAutoAnswersHandler(request, env);
 
@@ -17608,7 +18114,7 @@ async function demoteAdminHandler(request, env) {
 // DATABASE
 // ============================================================================
 const dbInitCache = new WeakMap();
-const SCHEMA_VERSION = 33;
+const SCHEMA_VERSION = 36;
 
 const MIGRATIONS = {
     2: [
@@ -17859,6 +18365,17 @@ const MIGRATIONS = {
         `INSERT INTO settings (key, value) VALUES ('dm_access_policy', 'open') ON CONFLICT(key) DO NOTHING`,
         `INSERT INTO settings (key, value) VALUES ('webapp_enabled', '1') ON CONFLICT(key) DO NOTHING`,
         `INSERT INTO settings (key, value) VALUES ('webapp_spa_fallback', '0') ON CONFLICT(key) DO NOTHING`,
+    ],
+    34: [
+        `UPDATE groups SET settings_json = REPLACE(settings_json, '"access":"all"', '"access":"mods"') WHERE settings_json LIKE '%"mod_alias_config"%' AND settings_json LIKE '%"access":"all"%' AND settings_json NOT LIKE '%"delete_msg"%'`,
+    ],
+    35: [
+        `UPDATE groups SET settings_json = REPLACE(REPLACE(settings_json, '"access":"all"', '"access":"mods"'), '"access": "all"', '"access":"mods"') WHERE settings_json LIKE '%"mod_alias_config"%' AND (settings_json LIKE '%"access":"all"%' OR settings_json LIKE '%"access": "all"%') AND settings_json NOT LIKE '%"delete_msg"%'`,
+        `UPDATE settings SET value = REPLACE(REPLACE(value, '"access":"all"', '"access":"mods"'), '"access": "all"', '"access":"mods"') WHERE key = 'group_defaults_json' AND value LIKE '%"mod_alias_config"%' AND (value LIKE '%"access":"all"%' OR value LIKE '%"access": "all"%') AND value NOT LIKE '%"delete_msg"%'`,
+    ],
+    36: [
+        `CREATE TABLE IF NOT EXISTS menu_command_scopes (scope TEXT NOT NULL, language_code TEXT NOT NULL DEFAULT '', commands_json TEXT NOT NULL DEFAULT '[]', synced INTEGER NOT NULL DEFAULT 0, last_synced_at DATETIME, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (scope, language_code))`,
+        `INSERT OR IGNORE INTO menu_command_scopes (scope, language_code, commands_json, synced, last_synced_at) SELECT 'default', '', COALESCE(NULLIF(value, ''), '[]'), CASE WHEN COALESCE(value, '') != '' THEN 1 ELSE 0 END, CASE WHEN COALESCE(value, '') != '' THEN CURRENT_TIMESTAMP ELSE NULL END FROM settings WHERE key = 'menu_commands'`,
     ],
 };
 
@@ -18212,6 +18729,14 @@ const DESIRED_SCHEMA = {
         settings_json: { type: 'TEXT' },
         member_count: { type: 'INTEGER', default: '0' },
         version: { type: 'INTEGER', default: '1' }
+    }},
+    menu_command_scopes: { columns: {
+        scope: { type: 'TEXT', primary: true },
+        language_code: { type: 'TEXT', primary: true, default: "''" },
+        commands_json: { type: 'TEXT', default: "'[]'" },
+        synced: { type: 'INTEGER', default: '0' },
+        last_synced_at: { type: 'DATETIME' },
+        updated_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' }
     }}
 };
 
@@ -18370,17 +18895,23 @@ const IDEMPOTENT_DATA_MIGRATIONS = [
     // v11: backfill commands.access_level from is_admin_only
     `UPDATE commands SET access_level = 'admin' WHERE is_admin_only = 1 AND (access_level IS NULL OR access_level = 'everyone')`,
     // v12: backfill featured_replies.access_level from admin_only
-    `UPDATE featured_replies SET access_level = 'admin' WHERE admin_only = 1 AND (access_level IS NULL OR access_level = 'everyone')`
+    `UPDATE featured_replies SET access_level = 'admin' WHERE admin_only = 1 AND (access_level IS NULL OR access_level = 'everyone')`,
+    // v35: heal legacy per-alias access ('all' before delete_msg existed -> 'mods')
+    `UPDATE groups SET settings_json = REPLACE(REPLACE(settings_json, '"access":"all"', '"access":"mods"'), '"access": "all"', '"access":"mods"') WHERE settings_json LIKE '%"mod_alias_config"%' AND (settings_json LIKE '%"access":"all"%' OR settings_json LIKE '%"access": "all"%') AND settings_json NOT LIKE '%"delete_msg"%'`,
+    `UPDATE settings SET value = REPLACE(REPLACE(value, '"access":"all"', '"access":"mods"'), '"access": "all"', '"access":"mods"') WHERE key = 'group_defaults_json' AND value LIKE '%"mod_alias_config"%' AND (value LIKE '%"access":"all"%' OR value LIKE '%"access": "all"%') AND value NOT LIKE '%"delete_msg"%'`,
+    // v36: heal old single menu_commands setting into default scope
+    `INSERT OR IGNORE INTO menu_command_scopes (scope, language_code, commands_json, synced, last_synced_at) SELECT 'default', '', COALESCE(NULLIF(value, ''), '[]'), CASE WHEN COALESCE(value, '') != '' THEN 1 ELSE 0 END, CASE WHEN COALESCE(value, '') != '' THEN CURRENT_TIMESTAMP ELSE NULL END FROM settings WHERE key = 'menu_commands'`,
 ];
 
 const REQUIRED_SETTINGS = {
     password_version: '',
     system_language: 'en',
     group_access_policy: 'approval',
-    channel_access_policy: 'open',
+    channel_access_policy: 'approval',
     dm_access_policy: 'open',
     webapp_enabled: '1',
     webapp_spa_fallback: '0',
+    bot_menu_buttons_scoped: '{}',
     group_defaults_json: '',
     global_dm_settings_json: '{}',
     dm_auto_answers_json: '{}',
@@ -18827,6 +19358,15 @@ async function initializeDatabase(db) {
                 include_preview INTEGER DEFAULT 0,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             )`).run();
+            await db.prepare(`CREATE TABLE IF NOT EXISTS menu_command_scopes (
+                scope TEXT NOT NULL,
+                language_code TEXT NOT NULL DEFAULT '',
+                commands_json TEXT NOT NULL DEFAULT '[]',
+                synced INTEGER NOT NULL DEFAULT 0,
+                last_synced_at DATETIME,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (scope, language_code)
+            )`).run();
         } catch (e) { /* ignore */ }
 
         // Ensure every required default setting exists in D1 so Schema Health is clean on fresh installs.
@@ -18836,10 +19376,15 @@ async function initializeDatabase(db) {
             );
             await runBatchChunks(db, reqStmts, 50);
             if (isFreshInstall) {
+                const freshGroupDefaults = JSON.stringify(Object.assign({}, GROUP_DEFAULT_SETTINGS, {
+                    anti_raid_enabled: true,
+                    anti_raid_limit: 10,
+                }));
                 await db.batch([
                     db.prepare("INSERT INTO settings (key, value) VALUES ('cron_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('group_access_policy', 'approval') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
-                    db.prepare("INSERT INTO settings (key, value) VALUES ('channel_access_policy', 'open') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('channel_access_policy', 'approval') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('group_defaults_json', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(freshGroupDefaults),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('dm_access_policy', 'open') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('webapp_enabled', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('webapp_spa_fallback', '0') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
@@ -18848,6 +19393,12 @@ async function initializeDatabase(db) {
                     db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_limit', '30') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_exempt', 'admins_moderators') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
                     db.prepare("INSERT INTO settings (key, value) VALUES ('global_antiflood_exempt_admins', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('bot_menu_buttons_scoped', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ dm: { type: 'commands' }, groups: { type: 'commands' }, channels: { type: 'commands' } })),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('menu_commands', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(FRESH_MENU_DEFAULTS.default)),
+                    db.prepare("INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced) VALUES ('default', '', ?, 0) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0").bind(JSON.stringify(FRESH_MENU_DEFAULTS.default)),
+                    db.prepare("INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced) VALUES ('all_private_chats', '', ?, 0) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0").bind(JSON.stringify(FRESH_MENU_DEFAULTS.all_private_chats)),
+                    db.prepare("INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced) VALUES ('all_group_chats', '', ?, 0) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0").bind(JSON.stringify(FRESH_MENU_DEFAULTS.all_group_chats)),
+                    db.prepare("INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced) VALUES ('all_chat_administrators', '', ?, 0) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0").bind(JSON.stringify(FRESH_MENU_DEFAULTS.all_chat_administrators)),
                 ]);
             }
         } catch (e) { /* ignore */ }
@@ -20072,7 +20623,7 @@ async function getMemoryOverview(env) {
 
         let dbStats = null;
         try {
-            const tableNames = ['users','groups','channels','commands','ai_messages','dm_messages','media_library','logs','broadcast_history','game_scores','mcp_sessions','proxies','featured_replies','blocked_users','group_members','group_reputation','group_exempt','group_adds','group_strikes','settings'];
+            const tableNames = ['users','groups','channels','commands','menu_command_scopes','ai_messages','dm_messages','media_library','logs','broadcast_history','game_scores','mcp_sessions','proxies','featured_replies','blocked_users','group_members','group_reputation','group_exempt','group_adds','group_strikes','settings'];
             const tables = {};
             let bytes = 0;
             // each count is isolated: a missing table no longer breaks everything
@@ -20783,11 +21334,19 @@ async function exportCommandPack(env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
-        const commands = await env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label FROM commands ORDER BY order_idx, command').all();
+        const [commands, scopeRows] = await Promise.all([
+            env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label FROM commands ORDER BY order_idx, command').all(),
+            env.DB.prepare('SELECT scope, language_code, commands_json FROM menu_command_scopes ORDER BY scope, language_code').all().catch(() => ({ results: [] })),
+        ]);
         let menu = [];
         const raw = await getSetting(env.DB, 'menu_commands');
         if (raw) { try { menu = JSON.parse(raw); } catch (e) {} }
-        return apiJson({ success: true, data: { app: 'nyxx-command-pack', version: VERSION, exported_at: new Date().toISOString(), commands: commands.results || [], menu } });
+        const menu_scopes = (scopeRows.results || []).map(r => {
+            let cmds = [];
+            try { cmds = JSON.parse(r.commands_json || '[]'); } catch (e) {}
+            return { scope: r.scope, language_code: r.language_code || '', commands: cmds };
+        });
+        return apiJson({ success: true, data: { app: 'nyxx-command-pack', version: VERSION, exported_at: new Date().toISOString(), commands: commands.results || [], menu, menu_scopes } });
     } catch (err) { return internalError(err); }
 }
 async function importCommandPack(request, env) {
@@ -20826,9 +21385,26 @@ async function importCommandPack(request, env) {
         `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', c.buttons_json || '', access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', i);
         });
         await runBatchChunks(env.DB, stmts);
-        if (Array.isArray(data.menu) && data.menu.length) {
+        if (Array.isArray(data.menu_scopes) && data.menu_scopes.length) {
+            for (const s of data.menu_scopes) {
+                if (!s || !MENU_SCOPES.includes(s.scope)) continue;
+                const v = validateMenuList(s.commands || []);
+                if (!v.ok) continue;
+                const lg = normalizeMenuLanguage(s.language_code);
+                await env.DB.prepare(
+                    "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0, updated_at = CURRENT_TIMESTAMP"
+                ).bind(s.scope, lg, JSON.stringify(v.clean)).run();
+                if (s.scope === 'default' && lg === '') await setSetting(env.DB, 'menu_commands', JSON.stringify(v.clean));
+            }
+        } else if (Array.isArray(data.menu) && data.menu.length) {
             const ok = data.menu.filter(m => m && m.command && m.description);
-            if (ok.length) await setSetting(env.DB, 'menu_commands', JSON.stringify(ok));
+            if (ok.length) {
+                const json = JSON.stringify(ok);
+                await setSetting(env.DB, 'menu_commands', json);
+                await env.DB.prepare(
+                    "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES ('default', '', ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0, updated_at = CURRENT_TIMESTAMP"
+                ).bind(json).run();
+            }
         }
         await bumpDomainEpoch(env.DB, 'reply_buttons');
         await logAction(env.DB, null, `Command pack imported (${valid.length})`);
@@ -20837,76 +21413,269 @@ async function importCommandPack(request, env) {
 }
 
 // ============================================================================
-// MENU COMMANDS
+// MENU COMMANDS (SCOPED + PER-LANGUAGE)
 // ============================================================================
+const MENU_SCOPES = ['default', 'all_private_chats', 'all_group_chats', 'all_chat_administrators'];
+const MENU_LANGUAGES = ['', 'fa', 'en'];
+const FRESH_MENU_DEFAULTS = {
+    default: [
+        { command: 'start', description: 'Start the bot', locked: true },
+        { command: 'games', description: 'Play mini-games' }
+    ],
+    all_private_chats: [
+        { command: 'start', description: 'Start the bot', locked: true },
+        { command: 'games', description: 'Play mini-games' }
+    ],
+    all_group_chats: [
+        { command: 'rules', description: 'View group rules' },
+        { command: 'games', description: 'Play mini-games' },
+        { command: 'warns', description: 'Check warning count' },
+        { command: 'top', description: 'View reputation leaderboard' }
+    ],
+    all_chat_administrators: [
+        { command: 'warn', description: 'Warn a member' },
+        { command: 'unwarn', description: 'Remove a warning from a member' },
+        { command: 'resetwarns', description: 'Reset a member warnings' },
+        { command: 'mute', description: 'Mute a member' },
+        { command: 'unmute', description: 'Unmute a member' },
+        { command: 'kick', description: 'Kick a member from the group' },
+        { command: 'ban', description: 'Ban a member' },
+        { command: 'unban', description: 'Unban a member' },
+        { command: 'lock', description: 'Lock group or media type' },
+        { command: 'unlock', description: 'Unlock group or media type' },
+        { command: 'locks', description: 'Show active locks' },
+        { command: 'purge', description: 'Bulk delete messages' },
+        { command: 'special', description: 'Exempt user from locks and filters' },
+        { command: 'unspecial', description: 'Remove user from special list' },
+        { command: 'specials', description: 'List special users' },
+        { command: 'banlist', description: 'List banned users' },
+        { command: 'mutelist', description: 'List muted users' },
+        { command: 'unmuteall', description: 'Unmute all muted users' },
+        { command: 'tag', description: 'Tag all group members' },
+        { command: 'echo', description: 'Repeat a message cleanly' }
+    ]
+};
+function normalizeMenuScope(s) {
+    return MENU_SCOPES.includes(s) ? s : 'default';
+}
+function normalizeMenuLanguage(l) {
+    const v = String(l || '').trim().toLowerCase();
+    return MENU_LANGUAGES.includes(v) ? v : '';
+}
+function validateMenuList(menu, scope) {
+    if (!Array.isArray(menu)) return { ok: false, error: 'Menu data must be an array.' };
+    if (menu.length > 100) return { ok: false, error: 'Maximum 100 commands allowed per scope list.' };
+    const seen = new Set();
+    const clean = [];
+    const lockStart = !scope || scope === 'default' || scope === 'all_private_chats';
+    for (const e of menu) {
+        if (!e || typeof e !== 'object') return { ok: false, error: 'Invalid menu entry.' };
+        const cmd = String(e.command || '').replace(/^\//, '').trim();
+        const desc = String(e.description || '').trim();
+        if (!/^[a-z0-9_]{1,32}$/.test(cmd)) {
+            return { ok: false, error: `Command "${cmd || '(empty)'}" must be 1–32 characters of lowercase a-z, 0-9, or _.` };
+        }
+        if (desc.length < 1 || desc.length > 256) {
+            return { ok: false, error: `Description for "${cmd}" must be 1–256 characters.` };
+        }
+        if (seen.has(cmd)) {
+            return { ok: false, error: `Duplicate command "${cmd}" in this list.` };
+        }
+        seen.add(cmd);
+        clean.push({ command: cmd, description: desc, locked: !!(e.locked || (cmd === 'start' && lockStart)) });
+    }
+    return { ok: true, clean };
+}
+async function syncMenuCommandsToTelegram(token, scope, languageCode, cleanList) {
+    const scopeObj = { type: normalizeMenuScope(scope) };
+    const lang = normalizeMenuLanguage(languageCode);
+    if (!cleanList || !cleanList.length) {
+        const payload = { scope: scopeObj };
+        if (lang) payload.language_code = lang;
+        return await tgFetchJson(`https://api.telegram.org/bot${token}/deleteMyCommands`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+    }
+    const tgCommands = cleanList.map(e => ({ command: e.command, description: e.description }));
+    const payload = { commands: tgCommands, scope: scopeObj };
+    if (lang) payload.language_code = lang;
+    return await tgFetchJson(`https://api.telegram.org/bot${token}/setMyCommands`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+}
 async function ensureAndPublishStartMenu(db, token) {
     if (!db || !token) return;
     try {
-        const raw = await getSetting(db, 'menu_commands');
-        let menu = null;
-        if (raw !== null && raw !== undefined && raw !== '') {
-            try { menu = JSON.parse(raw); } catch (e) { menu = null; }
-        }
-        if (!Array.isArray(menu)) {
-            menu = [{ command: 'start', description: 'Start the bot', locked: true }];
+        let rows = (await db.prepare('SELECT scope, language_code, commands_json FROM menu_command_scopes').all()).results || [];
+        if (!rows.length) {
+            const raw = await getSetting(db, 'menu_commands');
+            let menu = null;
+            if (raw !== null && raw !== undefined && raw !== '') {
+                try { menu = JSON.parse(raw); } catch (e) { menu = null; }
+            }
+            if (!Array.isArray(menu)) menu = FRESH_MENU_DEFAULTS.default;
+            await db.prepare(
+                "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced) VALUES ('default', '', ?, 0) ON CONFLICT(scope, language_code) DO NOTHING"
+            ).bind(JSON.stringify(menu)).run();
             await setSetting(db, 'menu_commands', JSON.stringify(menu));
-        } else {
-            menu = menu.map(e => ({
-                command: String(e.command || '').replace(/^\//, '').trim().toLowerCase(),
-                description: String(e.description || ''),
-                locked: !!(e.locked || String(e.command || '').trim().toLowerCase() === 'start')
-            }));
+            rows = [{ scope: 'default', language_code: '', commands_json: JSON.stringify(menu) }];
         }
-        const tgPayload = menu.filter(e => e.command && e.description).map(e => ({ command: e.command, description: e.description }));
-        await tgFetchJson(`https://api.telegram.org/bot${token}/setMyCommands`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ commands: tgPayload })
-        });
+        for (const r of rows) {
+            let list = [];
+            try { list = JSON.parse(r.commands_json || '[]'); } catch (e) {}
+            if (!Array.isArray(list) || !list.length) continue;
+            try {
+                const resp = await syncMenuCommandsToTelegram(token, r.scope, r.language_code || '', list);
+                if (resp && resp.ok) {
+                    await db.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?')
+                        .bind(r.scope, r.language_code || '').run();
+                }
+            } catch (e) {}
+        }
     } catch (e) { console.warn('ensureAndPublishStartMenu failed:', e && e.message); }
 }
-async function getMenuCommands(env) {
+async function getMenuCommands(env, url) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
-        const raw = await getSetting(env.DB, 'menu_commands');
-        const configured = raw !== null && raw !== undefined && raw !== '';
-        let menu = [];
-        if (raw) { try { menu = JSON.parse(raw); } catch (e) {} }
-        menu = (Array.isArray(menu) ? menu : []).map(e => ({
-            command: String(e.command || '').replace(/^\//, '').trim().toLowerCase(),
-            description: String(e.description || ''),
-            locked: !!(e.locked || String(e.command || '').trim().toLowerCase() === 'start')
-        }));
-        return apiJson({ menu, configured });
+        const rows = (await env.DB.prepare('SELECT scope, language_code, commands_json, synced, last_synced_at FROM menu_command_scopes ORDER BY scope, language_code').all()).results || [];
+        const scopes = rows.map(r => {
+            let cmds = [];
+            try { cmds = JSON.parse(r.commands_json || '[]'); } catch (e) {}
+            const lockStart = r.scope === 'default' || r.scope === 'all_private_chats';
+            return {
+                scope: r.scope,
+                language_code: r.language_code || '',
+                commands: (Array.isArray(cmds) ? cmds : []).map(e => ({
+                    command: String(e.command || '').replace(/^\//, '').trim().toLowerCase(),
+                    description: String(e.description || ''),
+                    locked: !!(e.locked || (lockStart && String(e.command || '').trim().toLowerCase() === 'start'))
+                })),
+                synced: !!r.synced,
+                last_synced_at: r.last_synced_at || null
+            };
+        });
+        const reqScope = normalizeMenuScope((url && url.searchParams && url.searchParams.get('scope')) || 'default');
+        const reqLang = normalizeMenuLanguage((url && url.searchParams && url.searchParams.get('language_code')) || '');
+        const match = scopes.find(s => s.scope === reqScope && s.language_code === reqLang);
+        let menu = match ? match.commands : [];
+        if (!match && reqScope === 'default' && reqLang === '') {
+            const raw = await getSetting(env.DB, 'menu_commands');
+            if (raw) { try { menu = JSON.parse(raw); } catch (e) {} }
+        }
+        return apiJson({
+            menu: Array.isArray(menu) ? menu : [],
+            configured: scopes.length > 0,
+            scope: reqScope,
+            language_code: reqLang,
+            synced: match ? match.synced : false,
+            scopes
+        });
     } catch (err) { return internalError(err); }
 }
 async function setMenuCommands(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
-        const { menu } = await request.json();
-        if (!menu || !Array.isArray(menu)) return apiJson({ error: 'Menu data is invalid.' }, 400);
-        for (const e of menu) if (!e.command || !e.description) return apiJson({ error: 'Every menu entry needs both a command and a description.' }, 400);
-        const storedMenu = menu.map(e => {
-            const cmd = String(e.command || '').replace(/^\//, '').trim().toLowerCase();
-            return { command: cmd, description: String(e.description || '').trim(), locked: !!(e.locked || cmd === 'start') };
-        });
-        const tgCommands = storedMenu.map(e => ({ command: e.command, description: e.description }));
+        const body = await request.json();
+        const scope = body.scope !== undefined ? normalizeMenuScope(body.scope) : 'default';
+        if (body.scope !== undefined && !MENU_SCOPES.includes(body.scope)) return apiJson({ error: 'Invalid menu scope.' }, 400);
+        const lang = normalizeMenuLanguage(body.language_code);
+        if (body.language_code !== undefined && !MENU_LANGUAGES.includes(String(body.language_code || '').trim().toLowerCase())) {
+            return apiJson({ error: 'Invalid language_code. Allowed: empty, fa, en.' }, 400);
+        }
+        const v = validateMenuList(body.menu, scope);
+        if (!v.ok) return apiJson({ error: v.error }, 400);
         await initializeDatabase(env.DB);
+        const json = JSON.stringify(v.clean);
+        const shouldSync = body.sync === true;
+        await env.DB.prepare(
+            "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0, updated_at = CURRENT_TIMESTAMP"
+        ).bind(scope, lang, json).run();
+        if (scope === 'default' && lang === '') await setSetting(env.DB, 'menu_commands', json);
+        if (!shouldSync) {
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false });
+        }
         const token = await getSetting(env.DB, 'bot_token');
-        await setSetting(env.DB, 'menu_commands', JSON.stringify(storedMenu));
         if (!token) {
-            return apiJson({ success: true, warning: 'Saved locally. Connect your bot token in Settings to publish the menu to Telegram.' });
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
         }
         try {
-            const resp = await tgFetchJson(`https://api.telegram.org/bot${token}/setMyCommands`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ commands: tgCommands }) });
-            if (!resp.ok) {
-                return apiJson({ success: true, warning: 'Saved locally, but Telegram rejected the publish: ' + (resp.description || 'unknown error') });
+            const resp = await syncMenuCommandsToTelegram(token, scope, lang, v.clean);
+            if (!resp || !resp.ok) {
+                return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false, warning: 'Saved locally, but Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
             }
+            await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
         } catch (e) {
-            return apiJson({ success: true, warning: 'Saved locally, but could not reach Telegram: ' + e.message });
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false, warning: 'Saved locally, but could not reach Telegram: ' + e.message });
         }
-        return apiJson({ success: true });
+        return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: true });
+    } catch (err) { return internalError(err); }
+}
+async function syncMenuCommandsHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json().catch(() => ({}));
+        const scope = normalizeMenuScope(body.scope || 'default');
+        const lang = normalizeMenuLanguage(body.language_code);
+        await initializeDatabase(env.DB);
+        let list = [];
+        if (Array.isArray(body.menu)) {
+            const v = validateMenuList(body.menu, scope);
+            if (!v.ok) return apiJson({ error: v.error }, 400);
+            list = v.clean;
+            const json = JSON.stringify(list);
+            await env.DB.prepare(
+                "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0, updated_at = CURRENT_TIMESTAMP"
+            ).bind(scope, lang, json).run();
+            if (scope === 'default' && lang === '') await setSetting(env.DB, 'menu_commands', json);
+        } else {
+            const row = await env.DB.prepare('SELECT commands_json FROM menu_command_scopes WHERE scope = ? AND language_code = ?').bind(scope, lang).first();
+            if (row && row.commands_json) { try { list = JSON.parse(row.commands_json) || []; } catch (e) {} }
+        }
+        const token = await getSetting(env.DB, 'bot_token');
+        if (!token) {
+            return apiJson({ success: true, scope, language_code: lang, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
+        }
+        try {
+            const resp = await syncMenuCommandsToTelegram(token, scope, lang, list);
+            if (!resp || !resp.ok) {
+                return apiJson({ success: true, scope, language_code: lang, synced: false, warning: 'Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
+            }
+            await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
+            await logAction(env.DB, null, `Menu synced (${scope}${lang ? '/' + lang : ''}, ${list.length} cmds)`);
+        } catch (e) {
+            return apiJson({ success: true, scope, language_code: lang, synced: false, warning: 'Could not reach Telegram: ' + e.message });
+        }
+        return apiJson({ success: true, scope, language_code: lang, synced: true, count: list.length });
+    } catch (err) { return internalError(err); }
+}
+async function deleteMenuCommandsScope(request, env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        let body = {};
+        try { body = await request.json(); } catch (e) {}
+        const scope = normalizeMenuScope(body.scope || (url && url.searchParams.get('scope')) || 'default');
+        const lang = normalizeMenuLanguage(body.language_code !== undefined ? body.language_code : ((url && url.searchParams.get('language_code')) || ''));
+        await initializeDatabase(env.DB);
+        await env.DB.prepare(
+            "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, '[]', 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = '[]', synced = 0, updated_at = CURRENT_TIMESTAMP"
+        ).bind(scope, lang).run();
+        if (scope === 'default' && lang === '') await setSetting(env.DB, 'menu_commands', '[]');
+        if (body.sync === true || (url && url.searchParams.get('sync') === '1')) {
+            const token = await getSetting(env.DB, 'bot_token');
+            if (token) {
+                const resp = await syncMenuCommandsToTelegram(token, scope, lang, []);
+                if (resp && resp.ok) {
+                    await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
+                    return apiJson({ success: true, scope, language_code: lang, synced: true });
+                }
+            }
+        }
+        return apiJson({ success: true, scope, language_code: lang, synced: false });
     } catch (err) { return internalError(err); }
 }
 
@@ -21634,7 +22403,7 @@ const GROUP_BOOLEAN_LOCKS = [
 ];
 const GROUP_DEFAULT_SETTINGS = {
     ai: 'inherit', ai_trigger: 'inherit', memory: 'inherit', mention: 'inherit',
-    trust_tg_admins: true, mod_english_aliases: true, mod_persian_aliases: true, group_menu_aliases: false, mod_custom_aliases: '', mod_alias_config: {},
+    trust_tg_admins: true, mod_english_aliases: true, mod_persian_aliases: true, mod_alias_delete_user_message: false, group_menu_aliases: false, mod_custom_aliases: '', mod_alias_config: {},
     welcome_enabled: false, welcome_text: '', rules_text: '',
     flood_mode: 'inherit', anti_flood: false, flood_limit: 6, flood_mute_minutes: 10,
     flood_action: 'mute', flood_kick_after: 2, flood_ban_after: 2, flood_exempt: 'admins',
@@ -21752,6 +22521,7 @@ function normalizeGroupSettings(raw) {
     out.trust_tg_admins = src.trust_tg_admins_mode === 'off' ? false : (src.trust_tg_admins !== undefined ? !!src.trust_tg_admins : true);
     out.mod_english_aliases = src.mod_english_aliases !== undefined ? !!src.mod_english_aliases : true;
     out.mod_persian_aliases = src.mod_persian_aliases !== undefined ? !!src.mod_persian_aliases : true;
+    out.mod_alias_delete_user_message = !!src.mod_alias_delete_user_message;
     out.group_menu_aliases = !!out.group_menu_aliases;
     out.mod_custom_aliases = String(src.mod_custom_aliases || '').slice(0, 4000);
     const cleanAliasCfg = {};
@@ -21760,7 +22530,8 @@ function normalizeGroupSettings(raw) {
             if (!/^(?:en|fa):\/[a-z]+$/.test(k) || !v || typeof v !== 'object') continue;
             cleanAliasCfg[k] = {
                 enabled: v.enabled !== false,
-                access: v.access === 'admins' ? 'admins' : 'all',
+                access: ['all', 'mods', 'admins'].includes(v.access) ? v.access : 'mods',
+                delete_msg: ['inherit', 'on', 'off'].includes(v.delete_msg) ? v.delete_msg : (k.endsWith(':/echo') ? 'on' : 'inherit'),
                 allowed: normalizeAllowedUsersStr(v.allowed || ''),
                 disallowed: normalizeAllowedUsersStr(v.disallowed || ''),
             };
@@ -22056,7 +22827,13 @@ async function getGroupDetail(env, url) {
         const row = await env.DB.prepare('SELECT * FROM groups WHERE id = ?').bind(id).first();
         if (!row) return apiJson({ error: 'Group not found.' }, 404);
         let settings = {};
-        try { settings = JSON.parse(row.settings_json || '{}'); } catch (e) {}
+        if (row.settings_json) { try { settings = JSON.parse(row.settings_json); } catch (e) {} }
+        else {
+            try {
+                const rawDef = await getSetting(env.DB, 'group_defaults_json');
+                if (rawDef) settings = JSON.parse(rawDef) || {};
+            } catch (e) {}
+        }
         const token = await getSetting(env.DB, 'bot_token');
         const botRights = await getBotMissingGroupRights(env.DB, token, id);
         const storageChat = String((await getSetting(env.DB, 'media_storage_chat_id')) || '').trim();
@@ -22283,6 +23060,12 @@ async function getGroupSettings(db, chatId) {
         const row = await db.prepare('SELECT settings_json FROM groups WHERE id = ?').bind(chatId).first();
         let s = {};
         if (row && row.settings_json) { try { s = JSON.parse(row.settings_json); } catch (e) {} }
+        else {
+            try {
+                const rawDef = await getSetting(db, 'group_defaults_json');
+                if (rawDef) s = JSON.parse(rawDef) || {};
+            } catch (e) {}
+        }
         const resolved = normalizeGroupSettings(s);
         groupSettingsCache.set(chatId, { data: resolved, epoch: currentEpoch });
         if (groupSettingsCache.size > 1000) {
@@ -24372,6 +25155,26 @@ async function saveWebAppFilesHandler(request, env) {
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
 }
+function normalizeMenuButtonEntry(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const type = ['commands', 'default', 'web_app'].includes(src.type) ? src.type : 'commands';
+    if (type === 'web_app') {
+        const url = String((src.web_app && src.web_app.url) || src.url || '').trim();
+        const text = String(src.text || 'Open App').trim().slice(0, 64) || 'Open App';
+        return { type: 'web_app', text, web_app: { url } };
+    }
+    return { type };
+}
+function normalizeScopedMenuButtons(raw, fallbackDm) {
+    let src = raw;
+    if (typeof raw === 'string') { try { src = JSON.parse(raw); } catch (e) { src = {}; } }
+    src = src && typeof src === 'object' ? src : {};
+    return {
+        dm: normalizeMenuButtonEntry(src.dm || fallbackDm || { type: 'commands' }),
+        groups: normalizeMenuButtonEntry(src.groups || { type: 'commands' }),
+        channels: normalizeMenuButtonEntry(src.channels || { type: 'commands' }),
+    };
+}
 async function getBotInfo(env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
@@ -24381,8 +25184,9 @@ async function getBotInfo(env) {
             const raw = await getSetting(env.DB, 'webapp_files_json');
             if (raw) { const p = JSON.parse(raw); if (p && Object.keys(p).length) webappFiles = p; }
         } catch (e) {}
+        const scopedRaw = await getSetting(env.DB, 'bot_menu_buttons_scoped');
         const token = await getSetting(env.DB, 'bot_token');
-        if (!token) return apiJson({ error: 'Bot token is not set.', webapp_files: webappFiles }, 400);
+        if (!token) return apiJson({ error: 'Bot token is not set.', webapp_files: webappFiles, menu_buttons: normalizeScopedMenuButtons(scopedRaw) }, 400);
         const [meRes, nameRes, descRes, shortRes, menuRes, rightsGrp, rightsCh] = await Promise.all([
             tgFetchJson(`https://api.telegram.org/bot${token}/getMe`),
             tgFetchJson(`https://api.telegram.org/bot${token}/getMyName`),
@@ -24403,6 +25207,9 @@ async function getBotInfo(env) {
                 }
             } catch (e) {}
         }
+        const liveDmBtn = (menuRes && menuRes.ok) ? normalizeMenuButtonEntry(menuRes.result) : null;
+        const menuButtons = normalizeScopedMenuButtons(scopedRaw, liveDmBtn);
+        if (liveDmBtn) menuButtons.dm = liveDmBtn;
         return apiJson({
             success: true,
             me: (meRes && meRes.ok) ? meRes.result : null,
@@ -24410,7 +25217,8 @@ async function getBotInfo(env) {
             name: (nameRes && nameRes.ok) ? nameRes.result.name : '',
             description: (descRes && descRes.ok) ? descRes.result.description : '',
             short_description: (shortRes && shortRes.ok) ? shortRes.result.short_description : '',
-            menu_button: (menuRes && menuRes.ok) ? menuRes.result : { type: 'commands' },
+            menu_button: menuButtons.dm,
+            menu_buttons: menuButtons,
             default_admin_rights_groups: (rightsGrp && rightsGrp.ok) ? rightsGrp.result : {},
             default_admin_rights_channels: (rightsCh && rightsCh.ok) ? rightsCh.result : {},
             webapp_files: webappFiles,
@@ -24421,7 +25229,7 @@ async function setBotInfo(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         const body = await request.json();
-        const { name, description, short_description, menu_button, default_admin_rights_groups, default_admin_rights_channels } = body;
+        const { name, description, short_description, menu_button, menu_buttons, default_admin_rights_groups, default_admin_rights_channels } = body;
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
@@ -24429,7 +25237,18 @@ async function setBotInfo(request, env) {
         if (name !== undefined) jobs.push(tgFetchJson(`https://api.telegram.org/bot${token}/setMyName`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) }));
         if (description !== undefined) jobs.push(tgFetchJson(`https://api.telegram.org/bot${token}/setMyDescription`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description }) }));
         if (short_description !== undefined) jobs.push(tgFetchJson(`https://api.telegram.org/bot${token}/setMyShortDescription`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ short_description }) }));
-        if (menu_button !== undefined) jobs.push(tgFetchJson(`https://api.telegram.org/bot${token}/setChatMenuButton`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ menu_button }) }));
+        if (menu_buttons !== undefined || menu_button !== undefined) {
+            const curRaw = await getSetting(env.DB, 'bot_menu_buttons_scoped');
+            const curScoped = normalizeScopedMenuButtons(curRaw);
+            const nextScoped = menu_buttons
+                ? normalizeScopedMenuButtons(Object.assign({}, curScoped, menu_buttons))
+                : Object.assign({}, curScoped, { dm: normalizeMenuButtonEntry(menu_button) });
+            await setSetting(env.DB, 'bot_menu_buttons_scoped', JSON.stringify(nextScoped));
+            const dmBtn = nextScoped.dm;
+            if (dmBtn.type !== 'web_app' || (dmBtn.web_app && /^https:\/\//i.test(dmBtn.web_app.url || ''))) {
+                jobs.push(tgFetchJson(`https://api.telegram.org/bot${token}/setChatMenuButton`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ menu_button: dmBtn }) }));
+            }
+        }
         if (default_admin_rights_groups !== undefined) jobs.push(tgFetchJson(`https://api.telegram.org/bot${token}/setMyDefaultAdministratorRights`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rights: default_admin_rights_groups, for_channels: false }) }));
         if (default_admin_rights_channels !== undefined) jobs.push(tgFetchJson(`https://api.telegram.org/bot${token}/setMyDefaultAdministratorRights`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rights: default_admin_rights_channels, for_channels: true }) }));
         await Promise.all(jobs);
@@ -24489,6 +25308,24 @@ async function decryptBackupSecrets(box, passphrase) {
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uDecode(box.iv) }, aesKey, b64uDecode(box.data));
     return JSON.parse(new TextDecoder().decode(plain));
 }
+function upgradeAndNormalizeGroupSettingsJson(rawJson) {
+    if (!rawJson) return rawJson;
+    try {
+        const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+        if (!parsed || typeof parsed !== 'object') return typeof rawJson === 'string' ? rawJson : '';
+        if (parsed.mod_alias_config && typeof parsed.mod_alias_config === 'object' && !Array.isArray(parsed.mod_alias_config)) {
+            for (const [k, v] of Object.entries(parsed.mod_alias_config)) {
+                if (!v || typeof v !== 'object') continue;
+                if (v.delete_msg === undefined && v.access === 'all') {
+                    v.access = 'mods';
+                }
+            }
+        }
+        return JSON.stringify(normalizeGroupSettings(parsed));
+    } catch (e) {
+        return typeof rawJson === 'string' ? rawJson : '';
+    }
+}
 async function exportBackup(env, request) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
@@ -24499,7 +25336,7 @@ async function exportBackup(env, request) {
             passphrase = String(b.passphrase || '');
             includeSecrets = !!b.include_secrets;
         }
-        const [commands, featured, mediaLib, users, messages, settingsRows, broadcastRows, groupsRows, dmRows, channelsRows, proxiesRows, scoresRows, groupExemptRows, groupAddsRows, groupRepRows, groupMembersRows, groupStrikesRows, inlineAclRows] = await Promise.all([
+        const [commands, featured, mediaLib, users, messages, settingsRows, broadcastRows, groupsRows, dmRows, channelsRows, proxiesRows, scoresRows, menuScopesRows, groupExemptRows, groupAddsRows, groupRepRows, groupMembersRows, groupStrikesRows, inlineAclRows] = await Promise.all([
             env.DB.prepare('SELECT * FROM commands').all(),
             env.DB.prepare('SELECT command, kind, content, buttons_json, success_text, failure_text, admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, extra_config, delete_user_message, inline_enabled, enabled, button_style FROM featured_replies').all(),
             env.DB.prepare('SELECT file_id, media_type, media_meta, label, caption, file_name, file_size, allowed_users, disallowed_users, expires_at, storage_chat_id, storage_message_id, is_valid, last_validated_at, uploaded_at FROM media_library ORDER BY id').all(),
@@ -24512,6 +25349,7 @@ async function exportBackup(env, request) {
             env.DB.prepare('SELECT * FROM channels').all(),
             env.DB.prepare('SELECT * FROM proxies').all(),
             env.DB.prepare('SELECT * FROM game_scores').all(),
+            env.DB.prepare('SELECT scope, language_code, commands_json, synced, last_synced_at, updated_at FROM menu_command_scopes ORDER BY scope, language_code').all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT * FROM group_exempt').all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT * FROM group_adds').all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT * FROM group_reputation').all().catch(() => ({ results: [] })),
@@ -24522,6 +25360,7 @@ async function exportBackup(env, request) {
         const settings = {};
         const encryptedPayload = {};
         for (const row of settingsRows.results) settings[row.key] = row.value;
+        if (settings.group_defaults_json) settings.group_defaults_json = upgradeAndNormalizeGroupSettingsJson(settings.group_defaults_json);
         delete settings.session;
         if (passphrase) {
             for (const k of AI_SECRET_KEYS) {
@@ -24540,13 +25379,19 @@ async function exportBackup(env, request) {
             for (const k of AI_SECRET_KEYS) delete settings[k];
         }
         const blockedRows = await env.DB.prepare('SELECT user_id, block_type, blocked_at FROM blocked_users').all();
+        const exportGroups = (groupsRows.results || []).map(g => (
+            g && g.settings_json
+                ? Object.assign({}, g, { settings_json: upgradeAndNormalizeGroupSettingsJson(g.settings_json) })
+                : g
+        ));
         const outData = {
             app: 'nyxx', version: VERSION, exported_at: new Date().toISOString(),
             commands: commands.results || [], featured: featured.results || [],
             media_library: mediaLib.results || [],
             users: users.results || [],
             ai_messages: messages.results || [], dm_messages: dmRows.results || [],
-            groups: groupsRows.results || [], channels: channelsRows.results || [],
+            groups: exportGroups, channels: channelsRows.results || [],
+            menu_command_scopes: menuScopesRows.results || [],
             proxies: proxiesRows.results || [], game_scores: scoresRows.results || [],
             group_exempt: groupExemptRows.results || [],
             group_adds: groupAddsRows.results || [],
@@ -24598,6 +25443,9 @@ async function restoreBackup(request, env) {
             if (Array.isArray(data.group_strikes)) clearOps.push(env.DB.prepare('DELETE FROM group_strikes'));
         }
         if (wants('commands') && Array.isArray(data.inline_acl)) clearOps.push(env.DB.prepare('DELETE FROM inline_acl'));
+        if (wants('menu_commands') && (Array.isArray(data.menu_command_scopes) || (data.settings && data.settings.menu_commands !== undefined))) {
+            clearOps.push(env.DB.prepare('DELETE FROM menu_command_scopes'));
+        }
         if (clearOps.length) await env.DB.batch(clearOps);
 
         if (wants('commands') && Array.isArray(data.commands)) {
@@ -24655,7 +25503,9 @@ async function restoreBackup(request, env) {
                 .bind(m.chat_id, m.direction || 'in', m.source || null, m.kind || 'text', m.text || '', m.photo_url || null, m.file_id || null, m.media_meta || null, m.media_items_json || '', m.created_at || new Date().toISOString(), m.read_at || null)));
         }
         if (wants('groups') && Array.isArray(data.groups)) {
-            await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'groups', data.groups.filter(g => g && g.id)));
+            await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'groups', data.groups.filter(g => g && g.id), {
+                map: (g) => g.settings_json ? Object.assign({}, g, { settings_json: upgradeAndNormalizeGroupSettingsJson(g.settings_json) }) : g
+            }));
         }
         if (wants('channels') && Array.isArray(data.channels)) {
             await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'channels', data.channels.filter(c => c && c.id)));
@@ -24691,6 +25541,8 @@ async function restoreBackup(request, env) {
                 .bind(h.message || '', h.photo_url || null, h.kind || 'text', h.buttons_json || null, h.file_id || null, h.media_meta || null, h.media_items_json || '', h.recipient_count || 0, h.sent_count || 0, h.sent_at || new Date().toISOString())));
         }
         const settings = Object.assign({}, data.settings || {}, decryptedSecrets || {});
+        if (settings.group_defaults_json) settings.group_defaults_json = upgradeAndNormalizeGroupSettingsJson(settings.group_defaults_json);
+        if (settings.bot_menu_buttons_scoped) settings.bot_menu_buttons_scoped = JSON.stringify(normalizeScopedMenuButtons(settings.bot_menu_buttons_scoped));
         const setStmts = [];
         for (const [k, v] of Object.entries(settings)) {
             if (k === 'session' || k === 'schema_version' || k === 'schema_ready_version' || k.startsWith('epoch:')) continue;
@@ -24699,6 +25551,22 @@ async function restoreBackup(request, env) {
             setStmts.push(env.DB.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(k, String(v)));
         }
         await runBatchChunks(env.DB, setStmts);
+        if (wants('menu_commands')) {
+            if (Array.isArray(data.menu_command_scopes) && data.menu_command_scopes.length) {
+                const mStmts = data.menu_command_scopes
+                    .filter(s => s && MENU_SCOPES.includes(s.scope))
+                    .map(s => env.DB.prepare(
+                        'INSERT OR REPLACE INTO menu_command_scopes (scope, language_code, commands_json, synced, last_synced_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)'
+                    ).bind(s.scope, normalizeMenuLanguage(s.language_code), typeof s.commands_json === 'string' ? s.commands_json : JSON.stringify(s.commands_json || []), s.synced ? 1 : 0, s.last_synced_at || null, s.updated_at || new Date().toISOString()));
+                if (mStmts.length) await runBatchChunks(env.DB, mStmts);
+            } else if (settings.menu_commands !== undefined) {
+                await env.DB.prepare(
+                    "INSERT OR REPLACE INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES ('default', '', ?, 0, CURRENT_TIMESTAMP)"
+                ).bind(String(settings.menu_commands || '[]')).run();
+            }
+        }
+        groupMemberBuffer.clear();
+        tgGroupRoleCache.clear();
         // Restoring writes settings via raw SQL (not setSetting), so we must
         // bump every domain epoch explicitly — otherwise every cached read
         // (settings, AI, user roles, blocks, group settings, tokens, …)
@@ -24718,7 +25586,7 @@ async function factoryReset(request, env) {
         try { body = await request.json(); } catch (e) {}
         if (!body || body.confirmation !== 'FACTORY RESET') return apiJson({ error: 'Please type FACTORY RESET exactly to confirm.' }, 400);
         await initializeDatabase(env.DB);
-        const tables = ['settings', 'users', 'commands', 'sessions', 'logs', 'ai_messages', 'dm_messages', 'ai_rate_limits', 'blocked_users', 'login_attempts', 'login_attempts_ip', 'broadcast_history', 'broadcast_recipients', 'groups', 'group_flood', 'group_strikes', 'group_captcha', 'group_exempt', 'group_adds', 'group_members', 'group_reputation', 'featured_replies', 'admin_accounts', 'admin_messages', 'contact_pending_reply', 'media_library', 'channels', 'proxies', 'game_scores', 'push_subscriptions', 'inline_acl', 'mcp_tokens', 'mcp_sessions', 'mcp_rate_limits'];
+        const tables = ['settings', 'users', 'commands', 'menu_command_scopes', 'sessions', 'logs', 'ai_messages', 'dm_messages', 'ai_rate_limits', 'blocked_users', 'login_attempts', 'login_attempts_ip', 'broadcast_history', 'broadcast_recipients', 'groups', 'group_flood', 'group_strikes', 'group_captcha', 'group_exempt', 'group_adds', 'group_members', 'group_reputation', 'featured_replies', 'admin_accounts', 'admin_messages', 'contact_pending_reply', 'media_library', 'channels', 'proxies', 'game_scores', 'push_subscriptions', 'inline_acl', 'mcp_tokens', 'mcp_sessions', 'mcp_rate_limits'];
         await runBatchChunks(env.DB, tables.map(t => env.DB.prepare(`DROP TABLE IF EXISTS ${t}`)));
         dbInitCache.delete(env.DB);
         // Slow path runs again after the DROP TABLEs, and Fix 2 makes it bump
@@ -24729,6 +25597,15 @@ async function factoryReset(request, env) {
         // explicitly to avoid serving stale auth state after a reset.
         invalidateSessionCache();
         csrfCache.clear();
+        groupMemberBuffer.clear();
+        tgGroupRoleCache.clear();
+        groupFloodMemMap.clear();
+        groupJoinTimeMap.clear();
+        groupRecentViolationMap.clear();
+        fjMemberCache.clear();
+        userUpsertThrottle.clear();
+        userTouchThrottle.clear();
+        groupUpsertThrottle.clear();
         await logAction(env.DB, null, 'FACTORY RESET performed');
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
@@ -27307,10 +28184,16 @@ async function executeMcpTool(name, args, env, categories, origin) {
 
         case 'get_menu': {
             requireRead();
-            const raw = await getSetting(env.DB, 'menu_commands');
+            const sc = normalizeMenuScope(args.scope || 'default');
+            const lg = normalizeMenuLanguage(args.language_code || '');
+            const row = await env.DB.prepare('SELECT commands_json, synced FROM menu_command_scopes WHERE scope = ? AND language_code = ?').bind(sc, lg).first();
             let menu = [];
-            if (raw) { try { menu = JSON.parse(raw); } catch (e) {} }
-            return { menu, count: menu.length };
+            if (row && row.commands_json) { try { menu = JSON.parse(row.commands_json); } catch (e) {} }
+            else if (sc === 'default' && lg === '') {
+                const raw = await getSetting(env.DB, 'menu_commands');
+                if (raw) { try { menu = JSON.parse(raw); } catch (e) {} }
+            }
+            return { scope: sc, language_code: lg, synced: !!(row && row.synced), menu, count: menu.length };
         }
 
         case 'get_settings': {
@@ -27432,19 +28315,18 @@ async function executeMcpTool(name, args, env, categories, origin) {
         case 'set_menu': {
             requireWrite();
             if (!Array.isArray(args.menu)) throw new Error('menu must be an array of {command, description}.');
+            const sc = normalizeMenuScope(args.scope || 'default');
+            const lg = normalizeMenuLanguage(args.language_code || '');
             const menu = args.menu.map(e => ({
                 command: String((e && (e.command || e.name || e.cmd)) || '').replace(/^\//, '').trim(),
                 description: String((e && (e.description || e.desc)) || '').trim(),
             })).filter(e => e.command && e.description);
-            if (!menu.length) throw new Error('menu must contain at least one {command, description} entry.');
-            if (menu.length > 100) throw new Error('Telegram allows at most 100 menu entries.');
-            for (const e of menu) {
-                if (e.command.length > 32) throw new Error(`Menu command "${e.command}" is too long (max 32 chars).`);
-                if (e.description.length < 3) throw new Error(`Menu description for "${e.command}" is too short (min 3 chars).`);
-                if (e.description.length > 256) throw new Error(`Menu description for "${e.command}" is too long (max 256 chars).`);
+            if ((sc === 'default' || sc === 'all_private_chats') && menu.length && !menu.some(e => e.command === 'start')) {
+                menu.unshift({ command: 'start', description: 'Start the bot' });
             }
-            if (!menu.some(e => e.command === 'start')) menu.unshift({ command: 'start', description: 'Start the bot' });
-            return await callApi({ path: '/api/menu_commands', method: 'POST', payload: { menu }, handler: async (r, e) => await setMenuCommands(r, e) });
+            const v = validateMenuList(menu, sc);
+            if (!v.ok) throw new Error(v.error);
+            return await callApi({ path: '/api/menu_commands', method: 'POST', payload: { scope: sc, language_code: lg, menu: v.clean, sync: true }, handler: async (r, e) => await setMenuCommands(r, e) });
         }
 
         case 'update_ai_settings': {
@@ -29067,9 +29949,9 @@ async function send(){
 
 
 async function handleServiceWorker(request, env) {
-    const sw = `// Nyxx Service Worker v${VERSION}
-const CACHE = 'nyxx-shell-v${VERSION}';
-const API_CACHE = 'nyxx-api-v${VERSION}';
+    const sw = `// Nyxx Service Worker v${VERSION}-r36
+const CACHE = 'nyxx-shell-v${VERSION}-r36';
+const API_CACHE = 'nyxx-api-v${VERSION}-r36';
 
 self.addEventListener('install', function(event) {
     self.skipWaiting();
@@ -29185,7 +30067,7 @@ self.addEventListener('fetch', function(event) {
         if (url.pathname.startsWith('/api/')) return;
 
         // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
-        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}') {
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r36') {
             event.respondWith(
                 caches.open(CACHE).then(function(cache) {
                     return cache.match(req).then(function(cached) {
@@ -29967,6 +30849,7 @@ const SYSTEM_STRINGS = {
         special_removed: (name) => `✅ Removed <b>${name}</b> from special users.`,
         special_list_title: '⭐ <b>Special Users (Exempt from filters &amp; locks)</b>',
         special_list_empty: 'No special users in this group.',
+        mod_tag_empty: '⚠️ No group members found yet to tag.',
         anti_bot_removed: (name) => `🤖 Removed unauthorized bot <b>${name}</b>.`,
         forced_add_reminder: (user, cur, req) => `👋 ${user}, please add <b>${req - cur}</b> more member(s) to this group before sending messages (${cur}/${req}).`,
         rep_up: (name, score) => `👍 +1 reputation to <b>${name}</b> (Score: <b>${score}</b>)`,
@@ -30146,6 +31029,7 @@ Guidelines:
         special_removed: (name) => `✅ کاربر <b>${name}</b> از لیست کاربران ویژه حذف شد.`,
         special_list_title: '⭐ <b>کاربران ویژه (معاف از فیلتر و قفل‌ها)</b>',
         special_list_empty: 'هیچ کاربر ویژه‌ای در این گروه وجود ندارد.',
+        mod_tag_empty: '⚠️ هنوز کاربری برای تگ کردن در این گروه ثبت نشده است.',
         anti_bot_removed: (name) => `🤖 ربات غیرمجاز <b>${name}</b> از گروه حذف شد.`,
         forced_add_reminder: (user, cur, req) => `👋 ${user}، لطفاً پیش از ارسال پیام حداقل <b>${req - cur}</b> عضو دیگر به گروه اضافه کنید (${cur}/${req}).`,
         rep_up: (name, score) => `👍 یک امتیاز مثبت به <b>${name}</b> اضافه شد (امتیاز: <b>${score}</b>)`,
@@ -32477,25 +33361,40 @@ const GROUP_ALIAS_DEFS = [
     { cmd: '/special',    en: 'special',    fa: 'ویژه',          mode: 'target' },
     { cmd: '/unspecial',  en: 'unspecial',  fa: 'عزل ویژه',      mode: 'target' },
     { cmd: '/specials',   en: 'specials',   fa: 'لیست ویژه',     mode: 'exact' },
+    { cmd: '/tag',        en: 'tag',        fa: 'تگ',            mode: 'reply_exact' },
+    { cmd: '/echo',       en: 'echo',       fa: 'اکو',           mode: 'args', defaultDeleteMsg: true },
 ];
 function matchAliasPhrase(rawText, rawLower, phrase, caseSensitive) {
     const src = caseSensitive ? rawText : rawLower;
     const p = caseSensitive ? phrase : phrase.toLowerCase();
-    if (src === p) return [];
-    if (src.startsWith(p + ' ')) return rawText.slice(phrase.length + 1).trim().split(/\s+/).filter(Boolean);
+    if (src === p) return { args: [], rawArgs: '' };
+    if (src.startsWith(p) && /\s/.test(src[p.length])) {
+        const rest = rawText.slice(p.length).trim();
+        return { args: rest ? rest.split(/\s+/).filter(Boolean) : [], rawArgs: rest };
+    }
     return null;
 }
 function parseGroupModAlias(msg, gs) {
     const raw = String((msg && msg.text) || '').trim();
     if (!raw) return null;
     if (raw.startsWith('/')) {
-        const parts = raw.split(/\s+/);
-        return { cmd: parts[0].split('@')[0].toLowerCase(), args: parts.slice(1), isAlias: false, aliasLang: null, aliasKey: null, bareMinutes: false };
+        const wsIdx = raw.search(/\s/);
+        const cmdTok = wsIdx >= 0 ? raw.slice(0, wsIdx) : raw;
+        const rest = wsIdx >= 0 ? raw.slice(wsIdx).trim() : '';
+        return {
+            cmd: cmdTok.split('@')[0].toLowerCase(),
+            args: rest ? rest.split(/\s+/).filter(Boolean) : [],
+            rawArgs: rest,
+            isAlias: false,
+            aliasLang: null,
+            aliasKey: null,
+            bareMinutes: false
+        };
     }
     const rawLower = raw.toLowerCase();
     const isReply = !!(msg.reply_to_message && msg.reply_to_message.from);
+    const isReplyAny = !!msg.reply_to_message;
     const hasIdOrMention = /(?:^|\s)(?:\d{5,}|@[A-Za-z0-9_]{3,})/.test(raw);
-    const tokens = raw.split(/\s+/);
 
     if (gs && gs.mod_custom_aliases) {
         for (const line of String(gs.mod_custom_aliases).split('\n')) {
@@ -32504,9 +33403,9 @@ function parseGroupModAlias(msg, gs) {
             const alias = line.slice(0, idx).trim();
             const targetCmd = line.slice(idx + 2).trim().toLowerCase();
             if (!alias || !targetCmd.startsWith('/')) continue;
-            const args = matchAliasPhrase(raw, rawLower, alias, false);
-            if (args !== null) {
-                return { cmd: targetCmd, args, isAlias: true, aliasLang: null, aliasKey: null, bareMinutes: targetCmd === '/mute' };
+            const matched = matchAliasPhrase(raw, rawLower, alias, false);
+            if (matched !== null) {
+                return { cmd: targetCmd, args: matched.args, rawArgs: matched.rawArgs, isAlias: true, aliasLang: null, aliasKey: null, bareMinutes: targetCmd === '/mute' };
             }
         }
     }
@@ -32520,9 +33419,12 @@ function parseGroupModAlias(msg, gs) {
         const ordered = GROUP_ALIAS_DEFS.slice().sort((a, b) => b[langCode].length - a[langCode].length);
         for (const def of ordered) {
             const phrase = def[langCode];
-            const args = matchAliasPhrase(raw, rawLower, phrase, langCode === 'fa');
-            if (args === null) continue;
+            const matched = matchAliasPhrase(raw, rawLower, phrase, langCode === 'fa');
+            if (matched === null) continue;
+            const args = matched.args;
             if (def.mode === 'exact' && args.length !== 0) continue;
+            if (def.mode === 'reply_exact' && (!isReplyAny || args.length !== 0)) continue;
+            if (def.mode === 'args' && !matched.rawArgs) continue;
             if (def.mode === 'lock' && args.length > 1) continue;
             if (def.mode === 'purge' && !(isReply || (args.length === 1 && /^\d+$/.test(args[0])))) continue;
             if (def.mode === 'self_or_target' && !(args.length === 0 || isReply || hasIdOrMention)) continue;
@@ -32530,6 +33432,7 @@ function parseGroupModAlias(msg, gs) {
             return {
                 cmd: def.cmd,
                 args,
+                rawArgs: matched.rawArgs,
                 isAlias: true,
                 aliasLang: langCode,
                 aliasKey: langCode + ':' + def.cmd,
@@ -32539,15 +33442,20 @@ function parseGroupModAlias(msg, gs) {
     }
     return null;
 }
-async function checkGroupAliasAccess(env, BOT_TOKEN, chatId, userId, gs, aliasKey) {
+async function checkGroupAliasAccess(env, BOT_TOKEN, chatId, userId, gs, aliasKey, cmd) {
+    const defaultAccess = (!aliasKey && cmd === '/warns') ? 'all' : 'mods';
+    const defItem = GROUP_ALIAS_DEFS.find(d => d.cmd === cmd);
+    const defaultDel = (aliasKey && defItem && defItem.defaultDeleteMsg) ? 'on' : 'inherit';
     const rule = (aliasKey && gs && gs.mod_alias_config && gs.mod_alias_config[aliasKey]) || null;
-    if (!rule) return { enabled: true, access: 'all', explicitAllowed: false, explicitDisallowed: false };
-    if (rule.enabled === false) return { enabled: false, access: 'all', explicitAllowed: false, explicitDisallowed: false };
-    if (await isAdminUser(env, userId)) return { enabled: true, access: rule.access || 'all', explicitAllowed: true, explicitDisallowed: false };
+    if (!rule) return { enabled: true, access: defaultAccess, deleteMsg: defaultDel, explicitAllowed: false, explicitDisallowed: false };
+    const acc = ['all', 'mods', 'admins'].includes(rule.access) ? rule.access : 'mods';
+    const deleteMsg = ['inherit', 'on', 'off'].includes(rule.delete_msg) ? rule.delete_msg : defaultDel;
+    if (rule.enabled === false) return { enabled: false, access: acc, deleteMsg, explicitAllowed: false, explicitDisallowed: false };
+    if (await isAdminUser(env, userId)) return { enabled: true, access: acc, deleteMsg, explicitAllowed: true, explicitDisallowed: false };
     const dis = parseAllowedUserIds(rule.disallowed);
-    if (dis.has(Number(userId))) return { enabled: true, access: rule.access || 'all', explicitAllowed: false, explicitDisallowed: true };
+    if (dis.has(Number(userId))) return { enabled: true, access: acc, deleteMsg, explicitAllowed: false, explicitDisallowed: true };
     const alw = parseAllowedUserIds(rule.allowed);
-    return { enabled: true, access: rule.access || 'all', explicitAllowed: alw.has(Number(userId)), explicitDisallowed: false };
+    return { enabled: true, access: acc, deleteMsg, explicitAllowed: alw.has(Number(userId)), explicitDisallowed: false };
 }
 async function resolveModTarget(env, msg, chatId, args, gs) {
     let target = (msg.reply_to_message && msg.reply_to_message.from && !msg.reply_to_message.from.is_bot) ? msg.reply_to_message.from : null;
@@ -32583,18 +33491,30 @@ async function handleBuiltInGroupModCommand(env, BOT_TOKEN, msg, chatId, modRole
     if (!parsed) return false;
     const cmd = parsed.cmd;
     const args = parsed.args;
-    const MOD_CMDS = ['/warn', '/unwarn', '/resetwarns', '/warns', '/mute', '/unmute', '/kick', '/ban', '/unban', '/lock', '/unlock', '/locks', '/banlist', '/mutelist', '/unmuteall', '/purge', '/special', '/unspecial', '/specials'];
+    const MOD_CMDS = ['/warn', '/unwarn', '/resetwarns', '/warns', '/mute', '/unmute', '/kick', '/ban', '/unban', '/lock', '/unlock', '/locks', '/banlist', '/mutelist', '/unmuteall', '/purge', '/special', '/unspecial', '/specials', '/tag', '/echo'];
     if (!MOD_CMDS.includes(cmd)) return false;
 
-    const aliasAcl = await checkGroupAliasAccess(env, BOT_TOKEN, chatId, msg.from.id, gs, parsed.aliasKey);
+    const aliasAcl = await checkGroupAliasAccess(env, BOT_TOKEN, chatId, msg.from.id, gs, parsed.aliasKey, cmd);
     if (!aliasAcl.enabled) return false;
     if (aliasAcl.explicitDisallowed) return false;
 
-    if (cmd === '/warns') {
-        if (aliasAcl.access === 'admins' && !aliasAcl.explicitAllowed) {
-            const r = modRole || await getEffectiveGroupRole(env, chatId, msg.from.id, gs, BOT_TOKEN);
-            if (r !== 'admin') return false;
+    const shouldDeleteTrigger = parsed.isAlias && (
+        aliasAcl.deleteMsg === 'on' ||
+        (aliasAcl.deleteMsg !== 'off' && !!gs.mod_alias_delete_user_message)
+    );
+    const deleteTriggerIfNeeded = async () => {
+        if (shouldDeleteTrigger && msg && msg.message_id) {
+            await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: msg.message_id }, { retry: false });
         }
+    };
+
+    if (cmd === '/warns') {
+        if (!aliasAcl.explicitAllowed && aliasAcl.access !== 'all') {
+            const r = modRole || await getEffectiveGroupRole(env, chatId, msg.from.id, gs, BOT_TOKEN);
+            if (aliasAcl.access === 'admins' && r !== 'admin') return false;
+            if (aliasAcl.access === 'mods' && r !== 'admin' && r !== 'moderator') return false;
+        }
+        await deleteTriggerIfNeeded();
         const L = sysStr('moderation', lang);
         const target = (msg.reply_to_message && msg.reply_to_message.from) || msg.from;
         const row = await env.DB.prepare('SELECT warn_count FROM group_strikes WHERE chat_id = ? AND user_id = ?').bind(chatId, target.id).first();
@@ -32606,13 +33526,14 @@ async function handleBuiltInGroupModCommand(env, BOT_TOKEN, msg, chatId, modRole
         const effRole = modRole || await getEffectiveGroupRole(env, chatId, msg.from.id, gs, BOT_TOKEN);
         if (aliasAcl.access === 'admins') {
             if (effRole !== 'admin') return false;
-        } else {
+        } else if (aliasAcl.access === 'mods') {
             if (effRole !== 'admin' && effRole !== 'moderator') return false;
         }
     }
 
     const L = sysStr('moderation', lang);
     if (cmd === '/locks') {
+        await deleteTriggerIfNeeded();
         const active = ALL_LOCK_SETTING_KEYS.filter(([k]) => !!gs[k]).map(([, label]) => `<code>${label}</code>`);
         await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: L.mod_locks_list(active), parse_mode: 'HTML' });
         return true;
@@ -32621,6 +33542,7 @@ async function handleBuiltInGroupModCommand(env, BOT_TOKEN, msg, chatId, modRole
         const locking = cmd === '/lock';
         const nameArg = (args[0] || '').trim().toLowerCase();
         if (!nameArg) {
+            await deleteTriggerIfNeeded();
             const merged = Object.assign({}, gs, { lock_all_non_admins: locking });
             await env.DB.prepare('UPDATE groups SET settings_json = ? WHERE id = ?').bind(JSON.stringify(merged), chatId).run();
             await bumpDomainEpoch(env.DB, 'groups');
@@ -32631,13 +33553,123 @@ async function handleBuiltInGroupModCommand(env, BOT_TOKEN, msg, chatId, modRole
         const key = lockDict[nameArg];
         if (!key) {
             if (parsed.isAlias) return false;
+            await deleteTriggerIfNeeded();
             await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: L.mod_lock_unknown(escapeTelegramHTML(nameArg)), parse_mode: 'HTML' });
             return true;
         }
+        await deleteTriggerIfNeeded();
         const merged = Object.assign({}, gs, { [key]: locking });
         await env.DB.prepare('UPDATE groups SET settings_json = ? WHERE id = ?').bind(JSON.stringify(merged), chatId).run();
         await bumpDomainEpoch(env.DB, 'groups');
         await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: L.mod_lock_toggled(escapeTelegramHTML(nameArg), locking), parse_mode: 'HTML' });
+        return true;
+    }
+    if (cmd === '/warn' && !gs.warn_enabled) return false;
+    if (cmd === '/echo') {
+        const outText = String(parsed.rawArgs || '').trim();
+        if (!outText) return false;
+        await deleteTriggerIfNeeded();
+        const threadExtra = (msg.is_topic_message && msg.message_thread_id) ? { message_thread_id: msg.message_thread_id } : {};
+        const echoExtra = Object.assign(
+            {},
+            msg.reply_to_message && msg.reply_to_message.message_id ? { reply_to_message_id: msg.reply_to_message.message_id } : {},
+            threadExtra
+        );
+        const parts = splitTelegramMessage(outText);
+        for (let i = 0; i < parts.length; i++) {
+            await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: parts[i] }, i === 0 ? echoExtra : threadExtra));
+        }
+        return true;
+    }
+    await deleteTriggerIfNeeded();
+
+    if (cmd === '/tag') {
+        let myBotId = parseInt(await getSetting(env.DB, 'bot_id'), 10) || 0;
+        if (!myBotId) {
+            try {
+                const me = await tgFetchJson(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+                if (me && me.ok && me.result && me.result.id) {
+                    myBotId = me.result.id;
+                    await setSetting(env.DB, 'bot_id', String(myBotId));
+                }
+            } catch (e) {}
+        }
+        const memberMap = new Map();
+        const addMember = (uid, uname, fname) => {
+            const idNum = Number(uid);
+            if (!idNum || idNum <= 0 || (myBotId && idNum === myBotId)) return;
+            const prev = memberMap.get(idNum) || { user_id: idNum, username: '', first_name: '' };
+            if (uname && !prev.username) prev.username = String(uname).trim();
+            if (fname && !prev.first_name) prev.first_name = String(fname).trim();
+            memberMap.set(idNum, prev);
+        };
+        try {
+            const rows = await env.DB.prepare(
+                `SELECT user_id, MAX(username) AS username, MAX(first_name) AS first_name FROM (
+                    SELECT user_id, username, first_name FROM group_members WHERE chat_id = ?
+                    UNION ALL
+                    SELECT id AS user_id, username, first_name FROM users WHERE last_group_id = ?
+                    UNION ALL
+                    SELECT gr.user_id, COALESCE(u.username, '') AS username, COALESCE(u.first_name, '') AS first_name FROM group_reputation gr LEFT JOIN users u ON u.id = gr.user_id WHERE gr.chat_id = ?
+                    UNION ALL
+                    SELECT ge.user_id, COALESCE(u.username, '') AS username, COALESCE(u.first_name, '') AS first_name FROM group_exempt ge LEFT JOIN users u ON u.id = ge.user_id WHERE ge.chat_id = ?
+                    UNION ALL
+                    SELECT gs.user_id, COALESCE(u.username, '') AS username, COALESCE(u.first_name, '') AS first_name FROM group_strikes gs LEFT JOIN users u ON u.id = gs.user_id WHERE gs.chat_id = ? AND COALESCE(gs.banned, 0) = 0
+                ) GROUP BY user_id LIMIT 2000`
+            ).bind(chatId, chatId, chatId, chatId, chatId).all();
+            for (const r of (rows.results || [])) addMember(r.user_id, r.username, r.first_name);
+        } catch (e) {}
+        for (const buf of groupMemberBuffer.values()) {
+            if (Number(buf.chatId) === Number(chatId)) addMember(buf.userId, buf.username, buf.firstName);
+        }
+        try {
+            const adminsRes = await tgCall(BOT_TOKEN, 'getChatAdministrators', { chat_id: chatId }, { retry: false });
+            if (adminsRes && adminsRes.ok && Array.isArray(adminsRes.result)) {
+                for (const m of adminsRes.result) {
+                    if (m && m.user && !m.user.is_bot) addMember(m.user.id, m.user.username, m.user.first_name);
+                }
+            }
+        } catch (e) {}
+        try {
+            const bannedRows = await env.DB.prepare('SELECT user_id FROM group_strikes WHERE chat_id = ? AND banned = 1').bind(chatId).all();
+            for (const b of (bannedRows.results || [])) memberMap.delete(Number(b.user_id));
+        } catch (e) {}
+
+        const replyTargetId = (msg.reply_to_message && msg.reply_to_message.message_id) || (!shouldDeleteTrigger ? msg.message_id : 0);
+        const baseExtra = Object.assign(
+            {},
+            replyTargetId ? { reply_to_message_id: replyTargetId } : {},
+            msg.is_topic_message && msg.message_thread_id ? { message_thread_id: msg.message_thread_id } : {}
+        );
+        if (!memberMap.size) {
+            await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: L.mod_tag_empty }, baseExtra));
+            return true;
+        }
+        const tags = [];
+        for (const u of memberMap.values()) {
+            if (u.username) tags.push('@' + escapeTelegramHTML(u.username.replace(/^@+/, '')));
+            else {
+                const label = escapeTelegramHTML(cleanUserDisplayName(u.first_name, 16) || 'User');
+                tags.push(`<a href="tg://user?id=${u.user_id}">${label}</a>`);
+            }
+        }
+        const TG_TAG_CHUNK_LIMIT = 4000;
+        const chunks = [];
+        let cur = '';
+        for (const t of tags) {
+            const next = cur ? (cur + ' ' + t) : t;
+            if (next.length > TG_TAG_CHUNK_LIMIT) {
+                if (cur) chunks.push(cur);
+                cur = t;
+            } else {
+                cur = next;
+            }
+        }
+        if (cur) chunks.push(cur);
+        for (let i = 0; i < chunks.length; i++) {
+            if (i > 0) await sleepMs(200);
+            await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: chunks[i], parse_mode: 'HTML' }, baseExtra));
+        }
         return true;
     }
     if (cmd === '/banlist') {
@@ -34048,6 +35080,16 @@ switchGame(GAME);
 
 async function hasStartInMenu(db) {
     try {
+        const rows = (await db.prepare("SELECT scope, commands_json FROM menu_command_scopes WHERE scope IN ('default', 'all_private_chats') AND language_code = ''").all()).results || [];
+        if (rows.length) {
+            for (const r of rows) {
+                try {
+                    const arr = JSON.parse(r.commands_json || '[]');
+                    if (Array.isArray(arr) && arr.some(e => String((e && e.command) || '').replace(/^\//, '').trim().toLowerCase() === 'start')) return true;
+                } catch (e) {}
+            }
+            return false;
+        }
         const raw = await getSetting(db, 'menu_commands');
         if (raw === null || raw === undefined || raw === '') return true;
         const arr = JSON.parse(raw);

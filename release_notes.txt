@@ -1,27 +1,52 @@
+# Release v5.9.0
 
-## v5.8.0
+## ✨ New Features
 
-### Added
-- Expanded Mini-Games from 4 to 7:
-  - Corsairs
-  - Neon Blocks
-  - Minesweeper
-  - Cyber Runner
-- Added a per-game edit modal with enable/disable, inline query, player access, and user allow/deny settings.
-- Added new personal-best announcement modes:
-  - Silent notice
-  - Auto-delete after 15 seconds
-- Added **Web App Host** dashboard page for managing Telegram Mini App files under `/app`.
-- Added channel approval and leave controls, plus the option to use a channel as media storage.
-- Added private DM and channel access policy controls with Open, Require Approval, and Admins Only modes.
-- Added pending DM approval actions, including approving users from the dashboard.
-- Added Web App options to the Bot Profile menu button, including hosted app and Mini-Game presets.
+### 👥 3-Level Per-Alias Access Control
+- Upgraded English and Persian moderation alias permissions from 2 levels to **3 levels**:
+  - **All users (`all`)**: Everyone in the group, including non-admins.
+  - **Mods & admins (`mods`)**: Moderators and admins *(new default)*.
+  - **Admins only (`admins`)**: Admins only.
+- Updated generated alias list commands (`/aliases`) and backend enforcement to reflect and enforce all three access levels accurately.
 
-### Improved
-- Added a global network activity loader for dashboard requests and module loading.
-- Added help accordions for menu commands, access policies, media locks, moderation aliases, and member join gates.
-- Updated menu command guidance for the protected `start` command and default `/start` behavior.
-- Improved channel status display to show pending approval.
-- Added Web App Host navigation and page loading integration.
-- Updated game announcement settings and channel management controls.
-- Removed the display of form button style, success text, and failure text from the relevant form preview.
+### 🗑️ Delete User's Message for Aliases
+- Added a **Delete user's message on aliases** toggle in **Groups → Moderation Commands & Aliases** (`mod_alias_delete_user_message`).
+- Added a per-alias **Delete msg** override (`Inherit` / `On` / `Off`) inside **Per-alias enable & access control** for each of the 21 English and 21 Persian aliases.
+- When active, the bot deletes the user's triggering message before sending its response (and skips deletion if an input doesn't match a valid alias/lock).
+- Updated group permission warnings to flag missing `Delete messages` rights when alias message deletion is enabled.
+
+### 🏷️ New `Tag All` (`تگ` / `tag`) & `Echo` (`اکو` / `echo`) Aliases
+- **`تگ` / `tag` (`/tag`)**: Reply to any message (including your own or the bot's) with `تگ` or `tag` to reply to that message and tag all known/tracked users in the group.
+  - Built for groups with hundreds of users by combining tracked group members, active buffers, and chat administrators.
+  - Sends all tags in a single reply whenever possible and continues cleanly in follow-up replies if Telegram's message length limit is exceeded.
+- **`اکو` / `echo` (`/echo`)**: Accepts any single-line or multiline text argument and echoes the user's message back without the command/keyword prefix.
+  - Has **Delete user's message** enabled (`On`) by default while other aliases default to `Inherit` (`Off`), and can be overridden per alias.
+
+### 📋 Recommended Group Template (25+ Users)
+- Added a **Recommended template** button in **Group Settings** next to **Save as default** and **Apply to all groups**.
+- Opens a preview modal explaining the recommended configuration for groups with over 25 users (Flood Protection, Anti-Raid, Captcha, Probation, Warn System, Slow Mode, Welcome auto-delete, Link/Forward/Channel-forward/Inline-button filters, Anti-Bot, Service message cleanup, Member tracking, and Max message length).
+- Clicking **Set template** populates the form without auto-saving so you can review or tweak fields before saving.
+
+---
+
+## 🛡️ Safer Fresh-Install Defaults
+- **Default per-alias access control** is now **Mods & admins** (`mods`) instead of everyone.
+- **Default channel access policy** on fresh installs is now **Require Approval** (`approval`) instead of open.
+- **Anti-raid join protection** is now **enabled by default** (`anti_raid_enabled: true`, limit `10` joins/min) for new groups on fresh installs.
+
+---
+
+## 🎨 UI & Loading Improvements
+- Added shimmer loading states (`.skl-loading`) to all async-loaded segmented controls across **Users**, **Groups**, **Group Manage**, **Channels**, **Channel Manage**, **Mini-Games**, **Permissions**, and **Settings**.
+- Fixed the **Settings → DM Filters** loading skeleton so it matches the actual card, switch rows, and 2-column form layout instead of a list-style avatar skeleton.
+- Updated **Per-alias enable & access control** and the group alias cheat-sheet to include all **21 English + 21 Persian** aliases.
+
+---
+
+## 🔧 Database, Backup, Restore & Service Worker Fixes
+- **Schema Migration (`v35`) & Auto-Heal**: Automatically upgrades legacy `mod_alias_config` entries (where `"access":"all"` pre-dated `delete_msg`) to `"mods"` in both `groups.settings_json` and `group_defaults_json`, while preserving explicit `"all"` choices made in v5.9.0+.
+- **Backup & Restore**:
+  - Full and custom backups normalize and preserve new group settings, `mod_alias_delete_user_message`, per-alias `delete_msg` overrides, and anti-raid defaults.
+  - Custom backups now include `dm_access_policy` when **Users** is selected and `channel_access_policy` when **Channels** is selected.
+  - Restoring older backups automatically upgrades legacy alias rules and clears stale in-memory role/member caches.
+- **Service Worker & Cache Busting**: Bumped Service Worker cache keys and client module asset versions (`-r35`) and ensured all in-memory group/user caches clear cleanly on restore and factory reset.
