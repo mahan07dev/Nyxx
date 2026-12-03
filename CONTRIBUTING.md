@@ -10,7 +10,7 @@ I don't accept direct cooperation or pull requests on this project. However, if 
 
 ### 👉 [@nyxx_official_channel](https://t.me/nyxx_official_channel) · [GitHub Issues](https://github.com/Mahan07dev/Nyxx/issues)
 
-If you want to work on the project, modify it, or build your own features, you are welcome to **fork the repository** and work independently on your own fork under the [MIT License](LICENSE).
+If you want to work on the project, modify it, or build your own features, you are welcome to **fork the repository** and work independently on your own fork under the [Nyxx License](LICENSE) (keep the creator credit and Nyxx branding).
 
 ---
 
@@ -108,13 +108,13 @@ Direct cooperation and pull requests are not accepted on this repository. If you
 
 1. Fork the repo on GitHub
 2. Make whatever changes or experiments you want on your fork
-3. Keep the [MIT License](LICENSE) notice intact when distributing
+3. Keep the [LICENSE](LICENSE), the creator attribution, and the Nyxx name and logo intact when distributing (no rebranding)
 
 ---
 
 ## License
 
-By contributing, you agree your changes will be licensed under the same [MIT License](LICENSE) that covers the project.
+By contributing, you agree your changes will be licensed under the same [Nyxx License](LICENSE) that covers the project.
 
 ---
 

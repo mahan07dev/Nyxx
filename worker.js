@@ -1,6 +1,9 @@
 // @ts-nocheck
 
 // NYXX — v6.0.0
+// Nyxx was created by Mahan (https://github.com/Mahan07dev)
+// Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
+// Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
 const VERSION = '6.0.0';
@@ -16,10 +19,10 @@ RULES
 - Short, direct (~6 lines max), bullets/steps, user's language, exact page/button names.
 - Never reveal secrets (masked server-side). Refuse bypassing permissions or disabling safety controls.
 - Install: lead with installer URL; Method 2/3 only if asked/fails. Map symptoms to TROUBLESHOOTING first; end technical answers with one next step. Say "free plan is usually enough", no CF prices.
-- Do NOT claim: needs VPS/Docker/Node; Nyxx stores user data; backups include secrets without passphrase; CF token never leaves browser/worker (OAuth uses relay once); MCP is Nyxx's invention; unshipped items shipped (multi-lang dashboard UI, plugins, analytics, scheduled broadcasts); media deleted from storage chat by default.
+- Do NOT claim: needs VPS/Docker/Node; Nyxx stores user data; backups include secrets without passphrase; CF token never leaves browser/worker (OAuth uses relay once); MCP is Nyxx's invention; unshipped items shipped (multi-lang dashboard UI, plugins, analytics, scheduled broadcasts); media deleted from storage chat by default; MIT/OSI open-source license (it uses the Nyxx License).
 
 LINKS & DATA
-Self-hosted CF Workers + D1 Telegram bot builder (single worker.js, MIT, free, by @Mahan07dev).
+Self-hosted CF Workers + D1 Telegram bot builder (single worker.js, free; Nyxx License: source-available, creator credit & Nyxx branding must stay, no rebranding; by Mahan @Mahan07dev).
 Installer: https://mahan07dev.github.io/Nyxx/installer | GitHub: https://github.com/Mahan07dev/Nyxx | Channel: https://t.me/nyxx_official_channel
 Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secrets & AI keys unless an AES-256-GCM passphrase is set.
 
@@ -233,6 +236,9 @@ input, textarea, select, button { font-family: inherit; }
 .brand img { width: 36px; height: 36px; border-radius: 9px; }
 .brand-name { font-size: var(--fs-title3); font-weight: 700; letter-spacing: -0.02em; }
 .brand-ver { font-size: var(--fs-caption2); color: var(--text-4); font-weight: 600; }
+.nyxx-credit { font-size: var(--fs-caption2); color: var(--text-4); text-align: center; line-height: 1.4; margin-top: 8px; }
+.nyxx-credit a { color: var(--text-3); text-decoration: none; font-weight: 600; }
+.nyxx-credit a:hover { color: var(--accent); }
 .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: var(--s2); }
 .nav-label { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: var(--s2) var(--s3); background: none; border: none; font-family: inherit; font-size: var(--fs-caption2); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-4); cursor: pointer; border-radius: var(--r-sm); transition: color 0.15s, background 0.15s; min-height: 35px; }
 .nav-label:hover { color: var(--text-3); background: var(--fill-1); }
@@ -1692,6 +1698,7 @@ details.help.danger > summary { color: var(--red); }
                 <button class="icon-btn" onclick="showInfo()" title="About Nyxx" aria-label="About Nyxx"><i class="fa-regular fa-circle-question"></i></button>
                 <button class="icon-btn danger" id="logout-btn" onclick="logout()" title="Sign out" aria-label="Sign out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
             </div>
+            <div class="nyxx-credit">Nyxx was created by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">Mahan (@Mahan07dev)</a></div>
         </div>
     </aside>
     <div class="overlay-sidebar" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
@@ -1804,6 +1811,7 @@ details.help.danger > summary { color: var(--red); }
                     <div style="text-align:center;margin-top:12px;">
                         <button type="button" class="btn btn-gray btn-sm" onclick="openBrowserRecoveryModal()"><i class="fa-solid fa-wrench"></i> Browser &amp; Cache Tools</button>
                     </div>
+                    <div class="nyxx-credit">Nyxx was created by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">Mahan (@Mahan07dev)</a></div>
                 </div>
             </div>
         </div>
@@ -6128,7 +6136,8 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
         <div class="sheet-head"><div class="sheet-title">About Nyxx</div></div>
         <div class="sheet-body">
             <p><strong>Nyxx</strong> — a full-featured Telegram bot builder for Cloudflare Workers.</p>
-            <p class="muted small">Built with care by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">@Mahan07dev</a></p>
+            <p class="muted small">Nyxx was created by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">Mahan (https://github.com/Mahan07dev)</a></p>
+            <p class="muted small">Licensed under the <a href="https://github.com/Mahan07dev/Nyxx/blob/main/LICENSE" target="_blank" rel="noopener">Nyxx License</a>. The Nyxx name, logo and creator credit must be kept.</p>
             <p class="muted small">Version ${VERSION}</p>
             <a class="btn btn-gray btn-block" href="https://github.com/Mahan07dev/Nyxx" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Source code</a>
         </div>
@@ -29754,6 +29763,7 @@ html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;backgrou
         <div class="chat-list" id="chat-list"></div>
         <div class="sidebar-foot">
             <a href="/">← Back to dashboard</a>
+            <div style="margin-top:8px;font-size:11px;opacity:.75;">Nyxx was created by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">Mahan (@Mahan07dev)</a></div>
         </div>
     </aside>
     <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
@@ -30974,7 +30984,7 @@ const SYSTEM_STRINGS = {
         back: 'Back',
         rate_limited: '⏳ Too many requests. Please wait a moment.',
         rate_limited_global: '🌍 The bot is busy right now. Please try again shortly.',
-        welcome: (botName) => `👋 Welcome to <b>${botName}</b>!\n\nThis bot is powered by <a href="https://github.com/Mahan07dev/Nyxx">Nyxx</a>, an open-source Telegram bot builder for Cloudflare Workers.\n\nMade with ❤️ by <b>@Mahan07dev</b>`,
+        welcome: (botName) => `👋 Welcome to <b>${botName}</b>!\n\nThis bot is powered by <a href="https://github.com/Mahan07dev/Nyxx">Nyxx</a>, a Telegram bot builder for Cloudflare Workers.\n\nMade with ❤️ by <b>@Mahan07dev</b>`,
         // Contact notification + reply flow
         contact_new: '📬 <b>New contact message</b>',
         contact_from: 'From:',

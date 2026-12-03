@@ -17,7 +17,7 @@
 <img src="https://img.shields.io/badge/Cloudflare-D1-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare D1">
 <img src="https://img.shields.io/badge/Telegram-Bot_API-26A5E4?logo=telegram&logoColor=white" alt="Telegram Bot API">
 <img src="https://img.shields.io/badge/MCP-Model_Context_Protocol-black" alt="MCP">
-<img src="https://img.shields.io/badge/License-MIT-green" alt="MIT License">
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-Nyxx_License-blue" alt="Nyxx License"></a>
 <a href="https://deepwiki.com/mahan07dev/Nyxx"><img src="https://img.shields.io/badge/Ask-DeepWiki-blue?logo=readthedocs" alt="Ask DeepWiki"></a>
 </p>
 
@@ -317,7 +317,7 @@ database_id = "&lt;your-d1-database-id&gt;"
 
 <details>
 <summary><b>Can I customize the worker?</b></summary>
-<p>Yes. <code>worker.js</code> is fully open source and meant to be modified.</p>
+<p>Yes. <code>worker.js</code> is source-available and meant to be modified. The <a href="LICENSE">Nyxx License</a> lets you modify, use and even sell it, as long as you keep the creator credit and the Nyxx branding (no rebranding).</p>
 </details>
 
 <hr>
@@ -365,7 +365,7 @@ database_id = "&lt;your-d1-database-id&gt;"
 
 <p>I don't accept direct cooperation or pull requests on this project, but if you have any ideas, feedback, or bug reports, feel free to share them with me in any way — such as <a href="https://t.me/nyxx_official_channel">@nyxx_official_channel</a> on Telegram or <a href="https://github.com/Mahan07dev/Nyxx/issues">GitHub Issues</a>.</p>
 
-<p>If you'd like to work on the project yourself, you're welcome to <b>fork the repository</b> and build on your own fork under the MIT License.</p>
+<p>If you'd like to work on the project yourself, you're welcome to <b>fork the repository</b> and build on your own fork under the <a href="LICENSE">Nyxx License</a>.</p>
 
 <p>See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> for details.</p>
 
@@ -373,7 +373,12 @@ database_id = "&lt;your-d1-database-id&gt;"
 
 <h2>License</h2>
 
-<p><a href="LICENSE">MIT</a> — free to use, modify, and distribute.</p>
+<p><a href="LICENSE">Nyxx License 1.0</a> — free to use, modify, distribute, and even sell, with two conditions:</p>
+<ul>
+  <li><b>Keep the credit:</b> <code>Nyxx was created by Mahan (https://github.com/Mahan07dev)</code> must stay visible in the README, the dashboard, the installer, and any page where it is distributed or sold</li>
+  <li><b>Keep the brand:</b> the Nyxx name and logo must stay; no rebranding or presenting it as your own product</li>
+</ul>
+<p>Versions before 6.0.0 were released under the MIT License and remain available under it.</p>
 
 <hr>
 
@@ -386,7 +391,7 @@ database_id = "&lt;your-d1-database-id&gt;"
 
 <div align="center">
 
-<p>Made with ❤️ using Cloudflare Workers &amp; the Telegram Bot API.</p>
+<p>Nyxx was created by <a href="https://github.com/Mahan07dev">Mahan (@Mahan07dev)</a> — made with ❤️ using Cloudflare Workers &amp; the Telegram Bot API.</p>
 
 <p>⭐ Star the repo if you find it useful.</p>
 

@@ -1,21 +1,88 @@
-MIT License
+NYXX LICENSE
+Version 1.0
+SPDX-License-Identifier: LicenseRef-Nyxx-1.0
 
-Copyright (c) 2026 Mahan07dev
+Copyright (c) 2026 Mahan (GitHub: Mahan07dev - https://github.com/Mahan07dev)
+All rights reserved except as expressly granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This license applies to Nyxx version 6.0.0 and all later versions of the
+Software. Versions released before 6.0.0 were published under the MIT
+License and remain available to their recipients under that license.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. DEFINITIONS
+"Software" means Nyxx, including worker.js, installer.html, proxy.js, the
+documentation, and all associated files in this repository.
+"Creator" means Mahan, GitHub user Mahan07dev.
+"You" means any person or entity exercising rights under this license.
+"Brand" means the name "Nyxx", the Nyxx logo (including logo.webp), and the
+associated visual identity.
+"Attribution Notice" means the following text, with the link active
+wherever the medium allows:
+    Nyxx was created by Mahan (https://github.com/Mahan07dev)
 
+2. GRANT
+Subject to the conditions below, the Creator grants You a worldwide,
+non-exclusive, royalty-free license to use, copy, modify, merge, publish,
+distribute, sublicense, and sell the Software and modified versions of it,
+including for commercial purposes.
+
+3. ATTRIBUTION (REQUIRED)
+In every copy, substantial portion, modified version, and service or
+product built on the Software, You must:
+  a) keep this license text and all copyright and license notices;
+  b) keep the Attribution Notice, unaltered in substance, visible in
+     (i) the README or equivalent documentation, (ii) the dashboard user
+     interface (for example a footer or About section) and the installer,
+     and (iii) any website, store listing, or product page where the
+     Software or a derivative is distributed, offered, or sold; and
+  c) keep the Creator's name and GitHub link in source-code headers.
+You must not remove, hide, alter, or replace these notices, and must not
+state or imply that anyone other than the Creator created the Software.
+
+4. BRANDING (NO REBRANDING)
+The Brand belongs exclusively to the Creator. This license grants no
+trademark rights beyond the right to reproduce the Brand unchanged as
+needed to comply with this license. You must:
+  a) keep the Brand intact and visible in the Software and its user
+     interface;
+  b) not rename, rebrand, replace, or obscure the Brand, and not use the
+     Brand, or a confusingly similar name or logo, for any other product;
+  c) not present the Software or a derivative as Your own original product
+     or claim authorship of it; and
+  d) mark modified versions as modified, and not represent them as the
+     official Nyxx release or as endorsed by the Creator.
+
+5. THIRD-PARTY COMPONENTS
+Third-party libraries, fonts, icons, and services referenced by the
+Software remain under their own licenses and terms. This license does not
+change them.
+
+6. CONTRIBUTIONS
+Any contribution You voluntarily submit to the Creator for inclusion in the
+Software is licensed to the Creator and to recipients under this license,
+and You confirm You have the right to submit it.
+
+7. TERMINATION
+Your rights under this license end automatically if You breach Section 3
+or 4. They are reinstated if You fully cure the breach within 30 days after
+written notice from the Creator (a notice sent through GitHub issues,
+GitHub reports, or Telegram is sufficient). A second breach is not
+eligible for cure. After termination You must stop using, distributing, and
+offering the Software. Termination does not affect other remedies the
+Creator has under applicable law, including for copyright and trademark
+infringement.
+
+8. NO WARRANTY; LIMITATION OF LIABILITY
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+CREATOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+9. GENERAL
+If any provision of this license is held unenforceable, the remaining
+provisions stay in effect. Failure to enforce a provision is not a waiver.
+This license is the entire agreement about the Software between You and
+the Creator and applies to every recipient of the Software, who receives
+the license directly from the Creator.

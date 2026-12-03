@@ -1,6 +1,16 @@
 ## Nyxx v6.0.0
 
-Mini-Games access control, a redesigned Web App Host, finer-grained system language overrides, and a much more capable MCP toolset.
+New Nyxx License, Mini-Games access control, a redesigned Web App Host, finer-grained system language overrides, and a much more capable MCP toolset.
+
+### 📜 License change
+- **Nyxx is now under the Nyxx License 1.0** (`LicenseRef-Nyxx-1.0`), replacing MIT. It is source-available: you can use, modify, distribute and sell it, with two conditions:
+  - **Keep the credit:** `Nyxx was created by Mahan (https://github.com/Mahan07dev)` must stay visible in the README, the dashboard, the installer, and any page where Nyxx or a derivative is distributed or sold.
+  - **Keep the brand:** the Nyxx name and logo must stay. No rebranding, and no presenting it as your own product.
+- **Versions before 6.0.0 stay MIT** for everyone who already has them. The new license applies from this release onward.
+- Creator credit now appears in the dashboard sidebar, login screen, About modal, `/chat` sidebar and installer. The About modal also links the license.
+- Source headers added to `worker.js` and `installer.html`.
+- README, CONTRIBUTING and the Nyxx AI support knowledge base now describe the new license.
+- The bot's `/start` welcome no longer calls Nyxx "open-source".
 
 ### ⚠️ Breaking / behavior changes
 - **Mini-Games are now opt-in.** The `/games` domain, direct browser access, and all 7 games are **OFF** on fresh installs. Installs that never saved Mini-Games settings will also start with every game disabled.
@@ -45,3 +55,4 @@ Mini-Games access control, a redesigned Web App Host, finer-grained system langu
 - **Schema 36 → 37, automatic.** If any game was enabled in your saved Mini-Games settings, the `/games` domain stays **ON** after migration. Direct browser access stays **OFF**.
 - After updating, hard-refresh once so the new service worker takes over.
 - If the dashboard reports a schema mismatch, run **Settings → Schema health → Run auto-heal**.
+- If you fork or redistribute Nyxx 6.0.0 or later, read [`LICENSE`](LICENSE) first: the credit and branding must stay.
