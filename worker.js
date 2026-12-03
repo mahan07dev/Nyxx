@@ -1698,7 +1698,7 @@ details.help.danger > summary { color: var(--red); }
                 <button class="icon-btn" onclick="showInfo()" title="About Nyxx" aria-label="About Nyxx"><i class="fa-regular fa-circle-question"></i></button>
                 <button class="icon-btn danger" id="logout-btn" onclick="logout()" title="Sign out" aria-label="Sign out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
             </div>
-            <div class="nyxx-credit">Nyxx was created by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">Mahan (@Mahan07dev)</a></div>
+            <div class="nyxx-credit mobile">Nyxx was created by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">Mahan (@Mahan07dev)</a></div>
         </div>
     </aside>
     <div class="overlay-sidebar" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
@@ -29748,6 +29748,11 @@ html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;backgrou
     .msg .actions{opacity:1}
     .empty-chat h2{font-size:20px}
     .empty-chat p{font-size:13px}
+}
+@media (min-width: 769px) {
+    .nyxx-credit.mobile {
+        display: none !important;
+    }
 }
 </style></head>
 <body>
