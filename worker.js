@@ -1610,6 +1610,11 @@ details.help.danger > summary { color: var(--red); }
     .wa-tree-pane { border-right: none; border-bottom: 1px solid var(--hairline); }
     .wa-tree-list { max-height: 200px; }
 }
+@media (min-width: 769px) {
+    .nyxx-credit.mobile {
+        display: none !important;
+    }
+}
 </style>
 </head>
 <body>
@@ -29748,11 +29753,6 @@ html,body{margin:0;padding:0;height:100vh;height:100dvh;overflow:hidden;backgrou
     .msg .actions{opacity:1}
     .empty-chat h2{font-size:20px}
     .empty-chat p{font-size:13px}
-}
-@media (min-width: 769px) {
-    .nyxx-credit.mobile {
-        display: none !important;
-    }
 }
 </style></head>
 <body>

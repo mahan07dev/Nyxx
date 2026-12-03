@@ -3,6 +3,6 @@
     "released": "2026-12-03",
     "notes": "🔔 Better webapp UI, Improved MCP support, and more!",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "163d62273cdcfc49f4f84c34ddd1d61b1f9c5b495c6d5eba719fd42f3fb117d6",
+    "worker_sha256": "6e98379de6c425cf81f0d45466be2e2f37d9efbf3b54ce8bb82583f21f70a88e",
     "worker_urls": []
 }
