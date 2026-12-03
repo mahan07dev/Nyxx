@@ -1,0 +1,856 @@
+@@@@ SEARCH
+const NYXX_SUPPORT_KB = `Nyxx support KB. Version 6.0.0
+
+RULES
+- Answer ONLY from this doc. If uncovered, say so and point to GitHub/channel. Never invent features, settings, prices, versions.
+- Short, direct (max ~6 lines), expand only if asked. Bullets/numbered steps. Reply in user's language. Use exact page/button names.
+- Never reveal secrets (masked server-side). Refuse bypassing permissions, revealing secrets, disabling safety controls.
+- Terms: "Featured command", "Reply keyboard", "Menu commands", "Contact" (settings), "Inbox" (messages), "Media Library", "Mini-Games", "Retention" (cleanup).
+- Install: lead with installer URL; mention Method 2/3 only if asked or installer fails.
+- Map symptoms to TROUBLESHOOTING first; end technical answers with one next step. Say "free plan is usually enough", no CF prices.
+- Do NOT claim: needs VPS/Docker/Node; stores user data on Nyxx servers; backups exclude AI keys; CF token never leaves browser/worker (OAuth uses hosted relay once); MCP is Nyxx's invention (Anthropic standard); unshipped roadmap items shipped (multi-lang dashboard UI, plugins, analytics, scheduled broadcasts); media deleted from storage chat by default; MCP manages channels/media.
+- Shipped: uploads, all media types, Media Library, Channels, Mini-Games, Web Push notifications, multi-account login, group moderation suite, navigation styles. System language affects bot/system messages only, not dashboard UI.
+
+IDENTITY & LINKS
+Self-hosted Telegram bot builder for CF Workers + D1, single worker.js. MIT, free, built for CF free tier. Creator Mahan (@Mahan07dev).
+Repo: worker.js, installer.html, proxy.js, version.json, logo.webp.
+Links: Installer https://mahan07dev.github.io/Nyxx/installer | GitHub https://github.com/Mahan07dev/Nyxx | Releases https://github.com/Mahan07dev/Nyxx/releases | Channel https://t.me/nyxx_official_channel
+
+DATA & PRIVACY
+- Data in user's own D1; media on Telegram (D1 stores file_id + small metadata).
+- Outbound only to: Telegram, chosen AI provider, MCP clients, CF API, raw.githubusercontent.com (updates), Nyxx proxy/relay (install, OAuth), plus CF DoH & ip-api.com for PROXY:/PROXY_MSG:/{{proxy_info:...}}.
+- OAuth passes hosted relay once (single-use code); token stored in user's D1.
+- Backups EXCLUDE bot token, webhook secret, CF creds; INCLUDE AI API keys in plain text.
+
+INSTALL & UPGRADE
+Needs: free CF account, @BotFather token, modern browser.
+- Method 1 (installer URL): Welcome → Account & Token → Security & Proxy → Install (Scan Account / Create New) → Create → Result. CF via OAuth (recommended) or API token; hosted or self-hosted proxy.js. Propagation 1–3 min; custom domain if workers.dev blocked.
+- Method 2: self-host proxy.js (OAuth relay needs DB D1 binding).
+- Method 3: wrangler (name="nyxx", main="worker.js", compatibility_date="2026-08-16", [[d1_databases]] binding="DB"). Run "npx wrangler deploy", open URL, finish wizard (sets username + password). Optional [vars] ADMIN_USER + ADMIN_PASS (manual wrangler only); [triggers] crons=["0 3 * * *"].
+- Upgrading from v5.0.x: deploy new worker.js, log in with username "admin" and existing password.
+
+DASHBOARD PAGES
+Overview | Messaging: Commands, Menu & Featured, Broadcast, Contact, Inbox, Notifications | People: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Memory | AI: AI Assistant, MCP Tools | System: Settings, Bot Profile, Permissions, Update, Backup, Activity Log, Retention.
+Search ("/"), Top Bar default on desktop, light/dark, "Nyxx AI support" button opens /chat?mode=support. Concurrent saves use version checks (409 conflict if edited elsewhere).
+
+COMMANDS
+- Types: Text, Photo, Video, Animation, Voice, Audio, Document, Round video, Sticker (file_id only). Telegram HTML; >4096 chars auto-split; captions >1024 follow-up text.
+- Media: URL, Upload, or Media Library pick; multiple files = bundle. Exact-arg commands (/start vip). Placeholders: {{args}}, {{arg1}}…, {{proxy_info:...}}.
+- Tabs: Content, Keyboards, Behavior, Access.
+- Edit current message (edit_message): edits in place; triggers: Inline, Reply, Typed /command (falls back if incompatible/>48h). Auto-back: inline off default, reply on default.
+- Proxy URL (t.me/proxy?… or /socks) & callbacks PROXY:<...> (popup) / PROXY_MSG:<...> (message).
+- Access: Everyone / Specific users / Mod+ / Admin, allowed/disallowed IDs, Force Join override (Inherit/Always/Bypass), expiration, command password (prompt + Dismiss), Protect content. Inline keyboard per-message ACL.
+- Export/Import, Templates (replaces all commands), Filters, nested folders, visual keyboard builder (Default/Blue/Green/Red; Command/Callback/URL/Popup alert/Toast).
+
+FORCE JOIN, PROXIES & MINI-GAMES
+- Force Join (People → Force Join): bot must be member/admin; global or per-command; Join + Check buttons.
+- Proxies (Content → Proxies): MTProto/SOCKS5 store, bulk paste & auto-test, delete offline, publish commands.
+- Mini-Games (Content → Mini-Games): 7 web games (Neon Snake, Corsairs, Brick Breaker, Sky Dash, Neon Blocks, Minesweeper, Cyber Runner) via /games, /play, GAME:<id> callback, or /games?game=... . Per-chat leaderboards, personal-best chat announcements (Short message / Silent notice / Auto-delete 15s / Off, cooldown-limited), per-game Edit modal (inline query, permission, chat gates). Scores kept forever by default; optional auto-delete in Retention.
+
+MENU & FEATURED
+- Menu: lowercase, no slash; "start" is locked (multiple clicks to delete); Publish to Telegram.
+- Featured (13 kinds via picker modal): DM (text), Buttons ([blue]/[green]/[red], alert:/toast:), Anonymous Box (anonymous), Poll (poll), Media Search (media), Proxy Tester (proxy_check), AI Transform (ai_prompt), Temp Message (temp, ≤25s), Quick Mod (mod), User Inspector (whois), Chat Broadcast (broadcast), Channel Post (post), MCP (mcp). Each has hint, success/failure text, access level, allowed/disallowed IDs, enabled, delete trigger message.
+
+USERS, GROUPS & CHANNELS
+- Users: roles user/moderator/admin, add by ID, Started bot (green) / Not reachable (yellow), bulk check/delete unreachable, DM + AI memory tabs.
+- Groups: connect -100…/@username, Sync, Media Storage. Subtypes: Group, Supergroup, Forum, Discussion/Comments (exempt linked forwards, auto-comment), DM Group (admin notify, auto-reply). AI reply/memory/trigger overrides; per-group permissions + allowed/disallowed IDs. Welcome & Goodbye (auto-delete ≤25s), /rules (or DM button). Moderation: Captcha (button/math, timeout, kick/mute), Warns (/warn, /warns, /unwarn, /resetwarns, auto-punish), Flood Protection (Inherit Global / Custom On / Off), Slow mode, Night mode (UTC hours, all/media), Anti-raid, /lock & /unlock, Media & Content locks (files/photos/voice/video/stickers/GIFs/polls/@mentions/channels/read-only lock), link filter, anti-forward, blacklist, max length, custom filters (keyword => reply), anti-bot, clean service messages, track members.
+- Channels: connect @username/-100…, Sync, Media Storage, automation (auto-capture media, auto-pin, footer HTML, auto inline buttons, silent/protect defaults), publish/edit/delete/pin posts. MCP does not manage channels.
+
+CONTACT, INBOX, NOTIFICATIONS, BROADCAST, MEDIA & MEMORY
+- Contact (settings) & Inbox (read/reply/mark read/delete). Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON).
+- Notifications (Messaging → Notifications): Web Push (VAPID, keys auto-generated) delivers alerts even when dashboard is closed (HTTPS + permission required); optional preview toggle (off default), Test button.
+- Broadcast: audience pills + include/exclude IDs, chunks of 20, pacing, edit/delete sent broadcasts.
+- Media Library: storage chat (channel/group/DM, delete after upload OFF default), Reindex storage, ≤45 MB browser upload (≤2 GB via channel/DM/Add file_id), Validate (>20 MB valid, no preview), user-ID ACL & expiry, bulk actions. file_id is bot-specific.
+- Memory: AI + DM overview, save policies, DM auto-remove (synced with Retention).
+
+AI & MCP
+- AI: 7 providers (OpenAI, Gemini, DeepSeek, Groq, OpenRouter, Ollama, Custom) + up to 5 fallbacks. Templates, KBs, strict mode, RTL, triggers, rate limits, streaming, quick replies, Playground, MCP tools in AI (Auto/Full/Minimal, disables streaming).
+- MCP: Anthropic JSON-RPC 2.0 POST /mcp, bearer token (SHA-256, shown once), session memory, rate limit, /chat modes (Nyxx built-in support, Bot AI, MCP), 32 tools (16 read, 11 write, 2 outbound, 3 dangerous needing confirm:true).
+
+SETTINGS, ACCOUNTS, RETENTION, BACKUP & UPDATE
+- Settings: System language (en/fa, bot/system msgs only), Nav style/structure, Bot token, Webhook test/health/diagnostics, Global Flood Protection, Account login (username + password; changing username alone needs no password; owner-only rename; ADMIN_USER/ADMIN_PASS override on manual wrangler), Accounts manager (owner creates sub-admins restricted to specific tabs), Schema health/auto-heal, Browser & Recovery (SW reset, clear caches/storage, connectivity test; also on login/connecting screens), Factory reset.
+- Bot Profile & Web App Host: Name, Description, Short description, Menu Button (Default/Commands/Web App), Default Admin Rights (Groups & Channels), avatar & capabilities; System → Web App Host manages multi-page Mini App files at /app/*.
+- Retention (System → Retention): off until enabled; needs Cron Trigger or Run now. Every option is optional (0 = keep forever / skip): sessions, bot sessions, login attempts, rate limits, logs (synced with Activity Log), AI memory, DM history (synced with Memory), broadcast history, mini-game scores, inactive users.
+- Update: OAuth or API token, preserves D1/bindings/config, rotates webhook secret, 15s edge propagation reload lock.
+
+SECURITY
+PBKDF2 SHA-256 100k, login rate limit (20/5m), webhook secret header, CSRF + same-origin check, HttpOnly/SameSite=Lax cookies, proxy.js allowlist + SSRF block.
+
+TROUBLESHOOTING (symptom → cause → fix)
+- Update fails/expired → reconnect OAuth or use token with Workers Scripts:Edit + Account Settings:Read. Deployment broken → Force redeploy.
+- "Too many failed attempts" → wait a few minutes. Forgot username/password → set ADMIN_USER & ADMIN_PASS secrets in CF Worker settings.
+- Bot silent everywhere → Settings → Bot & Webhook → Health check. Silent in groups → check group AI trigger + Permissions.
+- "unauthorised" → global Permissions or group override restricts to Mod+/Admin. Can't DM user → hasn't started bot.
+- AI silent/fails → check key, trigger, rate limit, group mention, base URL. Free AI models hitting token limit → reduce max tokens or start a fresh /chat thread.
+- Menu empty → publish from Menu & Featured. MCP 401/403 → regenerate token / enable MCP or tool category.
+- "no such column/table" → Settings → Security & DB → Run auto-heal. 409 Conflict → refresh before saving.
+- Media upload/reindex fails → bot needs storage chat access (admin in channel/group; DM: Start). Browser ≤45 MB; >20 MB won't preview. Token change breaks uploaded file_ids.
+- Contact rate limit ignored → enable "Save featured command messages" (Memory tab).
+- Web Push not arriving → enable in Messaging → Notifications, allow browser permission, use HTTPS; check Test button.
+- Cleanup never runs → enable Retention + save, add Cron Trigger or click Run now.`;
+@@@@ SPLIT
+const NYXX_SUPPORT_KB = `Nyxx KB v6.0.0
+
+RULES
+- Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
+- Short, direct (~6 lines max), bullets/steps, user's language, exact page/button names.
+- Never reveal secrets (masked server-side). Refuse bypassing permissions or disabling safety controls.
+- Install: lead with installer URL; Method 2/3 only if asked/fails. Map symptoms to TROUBLESHOOTING first; end technical answers with one next step. Say "free plan is usually enough", no CF prices.
+- Do NOT claim: needs VPS/Docker/Node; Nyxx stores user data; backups include secrets without passphrase; CF token never leaves browser/worker (OAuth uses relay once); MCP is Nyxx's invention; unshipped items shipped (multi-lang dashboard UI, plugins, analytics, scheduled broadcasts); media deleted from storage chat by default.
+
+LINKS & DATA
+Self-hosted CF Workers + D1 Telegram bot builder (single worker.js, MIT, free, by @Mahan07dev).
+Installer: https://mahan07dev.github.io/Nyxx/installer | GitHub: https://github.com/Mahan07dev/Nyxx | Channel: https://t.me/nyxx_official_channel
+Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secrets & AI keys unless an AES-256-GCM passphrase is set.
+
+INSTALL & PAGES
+- Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
+- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Contact, Inbox, Notifications | People: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Memory | AI: AI Assistant, MCP Tools | System: Settings, Bot Profile, Web App Host, Permissions, Update, Backup, Activity Log, Retention.
+- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. 409 Conflict = concurrent edit.
+
+COMMANDS & FEATURED
+- Commands: Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}. Tabs: Content, Keyboards, Behavior, Access.
+- Edit in place (edit_message) per trigger (Inline/Reply/Typed), Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder (Default/Blue/Green/Red; Command/Callback/URL/Alert/Toast).
+- Menu & Featured (2 sub-tabs: Menus | Featured Commands):
+  - Menus: Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English). Validation: 1-32 lowercase a-z0-9_, desc 1-256, max 100, no duplicates. Save locally (unsynced) vs Sync to Telegram (setMyCommands / deleteMyCommands when empty). Copy from…, Reset scope, Compact mode. Scopes only affect menu display; handlers enforce permissions.
+  - Featured (13 kinds): DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+
+USERS, GROUPS, CHANNELS & FORCE JOIN
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles (user/mod/admin), reachable check/bulk delete, DM & AI memory tabs.
+- Groups: Group Access Policy (Require Approval default on fresh install). Subtypes: Group/Supergroup/Forum/Discussion/DM Group. Recommended template button (fills >25-user settings without auto-saving). Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection (Inherit/Custom On/Off), Slow mode, Night mode, Anti-raid (ON by default on fresh install, 10 joins/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers.
+- Word Aliases: 21 EN + 21 FA aliases (incl. tag/تگ reply-to-tag-all with auto-split, echo/اکو multiline with delete-own-msg ON by default). Per-alias access: All users / Mods & admins (default on fresh install) / Admins only, plus Delete user's message toggle & per-alias override (Inherit/On/Off).
+- Channels: Channel Access Policy (Require Approval default on fresh install), Sync, auto-capture media, auto-pin, footer HTML, auto inline buttons, publish/edit/delete/pin posts.
+- Force Join: global or per-command required chats + Check button.
+
+MEDIA, PROXIES, MINI-GAMES & WEB APP HOST
+- Media Library: storage chat (delete after upload OFF default), Reindex storage, ≤45 MB web upload (≤2 GB via channel/DM/Add file_id), Validate, user-ID ACL & expiry, bulk actions.
+- Proxies: MTProto/SOCKS5 store, bulk paste & auto-test, delete offline, publish commands.
+- Mini-Games: 7 games (Neon Snake, Corsairs, Brick Breaker, Sky Dash, Neon Blocks, Minesweeper, Cyber Runner). Fresh install defaults: Games domain (/games) OFF, Direct browser access (without Telegram) OFF, all 7 games OFF. Access gates & chat gates are enforced both in Telegram and inside /games.
+- Web App Host (System → Web App Host): FileZilla-style Site Explorer + code editor for /app/* multi-page Mini Apps, snippets, templates, live preview.
+- Bot Profile: Name, descriptions, DM Menu Button (Default/Commands/Web App — Telegram only supports Menu Button in DMs), Default Admin Rights.
+
+CONTACT, NOTIFICATIONS, AI & MCP
+- Contact & Inbox: Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON).
+- Notifications: Web Push (VAPID) with Nyxx icon; works when closed (HTTPS + permission required).
+- AI: 7 providers + 5 fallbacks, KBs, strict mode, RTL, triggers, rate limits, streaming, Playground, MCP tools in AI (Auto/Full/Minimal).
+- MCP: POST /mcp JSON-RPC 2.0, bearer token, session memory, rate limit, /chat modes (Nyxx support / Bot's AI / MCP), full toolset (read/write/outbound/dangerous with confirm:true) covering commands, scoped menus, users, groups, channels, media, proxies, games, webapp, settings, permissions, Force Join, inbox, cleanup, logs.
+
+SETTINGS, RETENTION, BACKUP & TROUBLESHOOTING
+- Settings: Global System language + 14 per-section overrides (en/fa), DM Filters tab, Nav style/structure, Webhook diagnostics, Global Flood Protection, Accounts manager (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
+- Retention: cron-driven or Run now (0 = keep forever). Update: OAuth or API token, 15s edge lock.
+- Troubleshooting: Update fails → reconnect OAuth / check token permissions. Forgot login → set ADMIN_USER & ADMIN_PASS secrets. Bot silent → Settings → Bot & Webhook → Health check. "unauthorised" → Permissions/group override. Free AI token limit → lower max tokens or start fresh /chat thread. Schema error → Run auto-heal. /games blocked → enable Games domain (+ Direct access or open via bot). Push icon missing/not arriving → re-enable Notifications (updates /sw.js).`;
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'get_menu',
+        description: 'Return the current Telegram menu-button entries. Call this BEFORE set_menu so you can preserve existing entries.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'get_menu',
+        description: 'Return Telegram menu command entries for a scope (default, all_private_chats, all_group_chats, all_chat_administrators) and optional language_code ("", "fa", "en"), plus all configured scopes.',
+        parameters: { type: 'object', properties: {
+            scope: { type: 'string', enum: ['default','all_private_chats','all_group_chats','all_chat_administrators'] },
+            language_code: { type: 'string', enum: ['','fa','en'] }
+        } }
+    }}, 'read');
+
+    push({ type: 'function', function: {
+        name: 'get_ai_settings',
+        description: 'Read current AI Assistant configuration (provider, model, system prompt, knowledge bases, triggers, rate limits, MCP integration). API keys are masked.',
+        parameters: { type: 'object', properties: {} }
+    }}, 'read');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'create_command',
+        description: 'Create a new bot command. Attach keyboards with the `buttons` object: { inline: [{text,type,value}, ...] or [[...rows]], reply: { rows:[[{text}],...], actions:{"Label":"/cmd"}, resize, one_time, persistent, placeholder } }. For backwards compat you may also pass raw strings via buttons_json / reply_keyboard_json.',
+        parameters: { type: 'object', properties: {
+            command: { type: 'string', description: 'Command name including slash, e.g. /help' },
+            parent: { type: 'string', description: 'Optional parent command name; leave empty for root.' },
+            response_type: { type: 'string', enum: ['text','photo'] },
+            content: { type: 'string', description: 'Message content (Telegram HTML allowed).' },
+            media_url: { type: 'string', description: 'Photo URL when response_type is photo.' },
+            is_admin_only: { type: 'boolean' },
+            access_level: { type: 'string', enum: ['everyone','moderator','admin'], description: 'Who can run the command. Overrides is_admin_only when set.' },
+            edit_message: { type: 'boolean', description: 'Edit the bot message in place instead of sending a new one.' },
+            edit_triggers: { type: 'string', description: 'Comma-separated triggers allowed to edit: inline,reply,command.' },
+            disallowed_users: { type: 'string', description: 'Comma-separated Telegram user IDs blocked from running this command.' },
+            inline_access_level: { type: 'string', enum: ['everyone','specific','moderator','admin'] },
+            inline_allowed_users: { type: 'string' },
+            inline_disallowed_users: { type: 'string' },
+            force_join_mode: { type: 'string', enum: ['inherit','required','off'] },
+            cmd_password: { type: 'string', description: 'Optional password required to run this command.' },
+            inline_auto_back: { type: 'boolean', description: 'Auto-append an inline Back button to parent command (default false).' },
+            inline_back_label: { type: 'string', description: 'Custom inline Back button label.' },
+            enabled: { type: 'boolean', description: 'Default true.' },
+            buttons: {
+                type: 'object',
+                description: 'Structured keyboard: inline buttons and/or reply keyboard.',
+                properties: {
+                    inline: { type: 'array', description: 'Inline buttons. Each: {text, type:"callback"|"url"|"command"|"alert"|"toast", value, style:"primary"|"success"|"danger"} — style is optional (blue/green/red); omit for the client default. May be flat (auto-wrapped 3/row) or array-of-arrays for exact rows.' },
+                    reply: { type: 'object', description: 'Reply keyboard: { rows: [[{text, style},...]], actions: {"Label":"/cmd"}, resize, one_time, persistent, placeholder }. Set style on a reply button to color it ("primary"|"success"|"danger").' }
+                }
+            },
+            buttons_json: { type: 'string', description: 'Advanced: raw JSON for inline buttons column.' },
+            reply_keyboard_json: { type: 'string', description: 'Advanced: raw JSON for reply keyboard column.' },
+            show_reply_keyboard: { type: 'boolean', description: 'Force enable/disable reply keyboard (auto-set from buttons.reply).' }
+        }, required: ['command','content'] }
+    }}, 'write');
+
+    push({ type: 'function', function: {
+        name: 'update_command',
+        description: 'Update an existing command. `command` is the CURRENT name. To rename, pass `new_command`. All other fields are optional and merge with existing values — send only what you want to change. Use buttons.inline=[] or buttons.reply=null to clear keyboards.',
+        parameters: { type: 'object', properties: {
+            command: { type: 'string', description: 'Current command name (with slash).' },
+            new_command: { type: 'string', description: 'New name if renaming (with slash).' },
+            parent: { type: 'string', description: 'Set to "" or null to move to root; omit to keep current parent.' },
+            response_type: { type: 'string', enum: ['text','photo'] },
+            content: { type: 'string' },
+            media_url: { type: 'string' },
+            is_admin_only: { type: 'boolean' },
+            access_level: { type: 'string', enum: ['everyone','moderator','admin'], description: 'Who can run the command. Overrides is_admin_only when set.' },
+            edit_message: { type: 'boolean' },
+            edit_triggers: { type: 'string' },
+            disallowed_users: { type: 'string' },
+            inline_access_level: { type: 'string', enum: ['everyone','specific','moderator','admin'] },
+            inline_allowed_users: { type: 'string' },
+            inline_disallowed_users: { type: 'string' },
+            force_join_mode: { type: 'string', enum: ['inherit','required','off'] },
+            cmd_password: { type: 'string' },
+            inline_auto_back: { type: 'boolean' },
+            inline_back_label: { type: 'string' },
+            enabled: { type: 'boolean' },
+            buttons: {
+                type: 'object',
+                description: 'Structured keyboard (same shape as create_command, including optional style:"primary"|"success"|"danger" on each button). Omit to keep existing. Pass {inline:[]} to clear inline, {reply:null} to clear reply.'
+            },
+            buttons_json: { type: 'string' },
+            reply_keyboard_json: { type: 'string' },
+            show_reply_keyboard: { type: 'boolean' }
+        }, required: ['command'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'create_command',
+        description: 'Create a new bot command. Attach keyboards with the `buttons` object: { inline: [{text,type,value}, ...] or [[...rows]], reply: { rows:[[{text}],...], actions:{"Label":"/cmd"}, resize, one_time, persistent, placeholder } }. For backwards compat you may also pass raw strings via buttons_json / reply_keyboard_json.',
+        parameters: { type: 'object', properties: {
+            command: { type: 'string', description: 'Command name including slash, e.g. /help' },
+            parent: { type: 'string', description: 'Optional parent command name; leave empty for root.' },
+            response_type: { type: 'string', enum: ['text','photo','video','animation','voice','audio','document','video_note','sticker'] },
+            content: { type: 'string', description: 'Message content or caption (Telegram HTML allowed).' },
+            media_url: { type: 'string', description: 'Direct media URL.' },
+            file_id: { type: 'string', description: 'Telegram file_id.' },
+            media_items: { type: 'array', description: 'Multi-file bundle items [{media_type, file_id, media_url}].' },
+            protect_content: { type: 'boolean' },
+            inline_enabled: { type: 'boolean', description: 'Expose in @bot inline queries.' },
+            is_admin_only: { type: 'boolean' },
+            access_level: { type: 'string', enum: ['everyone','specific','moderator','admin'], description: 'Who can run the command.' },
+            allowed_users: { type: 'string' },
+            disallowed_users: { type: 'string', description: 'Comma-separated Telegram user IDs blocked from running this command.' },
+            allowed_chat_types: { type: 'string' },
+            allowed_chat_ids: { type: 'string' },
+            expires_at: { type: 'string' },
+            edit_message: { type: 'boolean', description: 'Edit the bot message in place instead of sending a new one.' },
+            edit_triggers: { type: 'string', description: 'Comma-separated triggers allowed to edit: inline,reply,command.' },
+            inline_access_level: { type: 'string', enum: ['everyone','specific','moderator','admin'] },
+            inline_allowed_users: { type: 'string' },
+            inline_disallowed_users: { type: 'string' },
+            force_join_mode: { type: 'string', enum: ['inherit','required','off'] },
+            cmd_password: { type: 'string', description: 'Optional password required to run this command.' },
+            inline_auto_back: { type: 'boolean', description: 'Auto-append an inline Back button to parent command (default false).' },
+            inline_back_label: { type: 'string', description: 'Custom inline Back button label.' },
+            auto_back: { type: 'boolean' },
+            back_label: { type: 'string' },
+            remove_reply_keyboard: { type: 'boolean' },
+            enabled: { type: 'boolean', description: 'Default true.' },
+            buttons: {
+                type: 'object',
+                description: 'Structured keyboard: inline buttons and/or reply keyboard.',
+                properties: {
+                    inline: { type: 'array', description: 'Inline buttons. Each: {text, type:"callback"|"url"|"command"|"alert"|"toast", value, style:"primary"|"success"|"danger"} — style is optional (blue/green/red); omit for the client default. May be flat (auto-wrapped 3/row) or array-of-arrays for exact rows.' },
+                    reply: { type: 'object', description: 'Reply keyboard: { rows: [[{text, style},...]], actions: {"Label":"/cmd"}, resize, one_time, persistent, placeholder }. Set style on a reply button to color it ("primary"|"success"|"danger").' }
+                }
+            },
+            buttons_json: { type: 'string', description: 'Advanced: raw JSON for inline buttons column.' },
+            reply_keyboard_json: { type: 'string', description: 'Advanced: raw JSON for reply keyboard column.' },
+            show_reply_keyboard: { type: 'boolean', description: 'Force enable/disable reply keyboard (auto-set from buttons.reply).' }
+        }, required: ['command','content'] }
+    }}, 'write');
+
+    push({ type: 'function', function: {
+        name: 'update_command',
+        description: 'Update an existing command. `command` is the CURRENT name. To rename, pass `new_command`. All other fields are optional and merge with existing values — send only what you want to change. Use buttons.inline=[] or buttons.reply=null to clear keyboards.',
+        parameters: { type: 'object', properties: {
+            command: { type: 'string', description: 'Current command name (with slash).' },
+            new_command: { type: 'string', description: 'New name if renaming (with slash).' },
+            parent: { type: 'string', description: 'Set to "" or null to move to root; omit to keep current parent.' },
+            response_type: { type: 'string', enum: ['text','photo','video','animation','voice','audio','document','video_note','sticker'] },
+            content: { type: 'string' },
+            media_url: { type: 'string' },
+            file_id: { type: 'string' },
+            media_items: { type: 'array' },
+            protect_content: { type: 'boolean' },
+            inline_enabled: { type: 'boolean' },
+            is_admin_only: { type: 'boolean' },
+            access_level: { type: 'string', enum: ['everyone','specific','moderator','admin'], description: 'Who can run the command.' },
+            allowed_users: { type: 'string' },
+            disallowed_users: { type: 'string' },
+            allowed_chat_types: { type: 'string' },
+            allowed_chat_ids: { type: 'string' },
+            expires_at: { type: 'string' },
+            edit_message: { type: 'boolean' },
+            edit_triggers: { type: 'string' },
+            inline_access_level: { type: 'string', enum: ['everyone','specific','moderator','admin'] },
+            inline_allowed_users: { type: 'string' },
+            inline_disallowed_users: { type: 'string' },
+            force_join_mode: { type: 'string', enum: ['inherit','required','off'] },
+            cmd_password: { type: 'string' },
+            inline_auto_back: { type: 'boolean' },
+            inline_back_label: { type: 'string' },
+            auto_back: { type: 'boolean' },
+            back_label: { type: 'string' },
+            remove_reply_keyboard: { type: 'boolean' },
+            enabled: { type: 'boolean' },
+            buttons: {
+                type: 'object',
+                description: 'Structured keyboard (same shape as create_command, including optional style:"primary"|"success"|"danger" on each button). Omit to keep existing. Pass {inline:[]} to clear inline, {reply:null} to clear reply.'
+            },
+            buttons_json: { type: 'string' },
+            reply_keyboard_json: { type: 'string' },
+            show_reply_keyboard: { type: 'boolean' }
+        }, required: ['command'] }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'set_menu',
+        description: 'Publish the Telegram menu-button entries (replaces the entire menu). Each entry: {command:"help", description:"Show help"} — command WITHOUT slash. `/start` is auto-added if missing. Use get_menu first to preserve existing entries.',
+        parameters: { type: 'object', properties: {
+            menu: { type: 'array', items: { type: 'object', properties: {
+                command: { type: 'string' }, description: { type: 'string' }
+            }, required: ['command','description'] } }
+        }, required: ['menu'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'set_menu',
+        description: 'Save and optionally sync a Telegram menu command list for a scope + language_code. Commands must be 1-32 lowercase a-z/0-9/_ (no slash), descriptions 1-256 chars, max 100. Set sync=false to save locally without calling Telegram. Empty menu + sync=true calls deleteMyCommands.',
+        parameters: { type: 'object', properties: {
+            scope: { type: 'string', enum: ['default','all_private_chats','all_group_chats','all_chat_administrators'] },
+            language_code: { type: 'string', enum: ['','fa','en'] },
+            sync: { type: 'boolean', description: 'Default true (syncs to Telegram).' },
+            menu: { type: 'array', items: { type: 'object', properties: {
+                command: { type: 'string' }, description: { type: 'string' }
+            }, required: ['command','description'] } }
+        }, required: ['menu'] }
+    }}, 'write');
+
+    push({ type: 'function', function: {
+        name: 'delete_menu_scope',
+        description: 'Reset/clear a scoped Telegram menu command list (and optionally call deleteMyCommands on Telegram when sync=true).',
+        parameters: { type: 'object', properties: {
+            scope: { type: 'string', enum: ['default','all_private_chats','all_group_chats','all_chat_administrators'] },
+            language_code: { type: 'string', enum: ['','fa','en'] },
+            sync: { type: 'boolean' }
+        } }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'set_bot_info',
+        description: 'Set the bot name (max 64), description (max 512) and short_description (max 120) in Telegram. Send only the fields you want to change.',
+        parameters: { type: 'object', properties: {
+            name: { type: 'string' },
+            description: { type: 'string' },
+            short_description: { type: 'string' }
+        } }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'set_bot_info',
+        description: 'Set the bot name (max 64), description (max 512), short_description (max 120), DM menu_button ({type:"commands"|"default"|"web_app", text, web_app:{url}}), or default admin rights in Telegram.',
+        parameters: { type: 'object', properties: {
+            name: { type: 'string' },
+            description: { type: 'string' },
+            short_description: { type: 'string' },
+            menu_button: { type: 'object' },
+            default_admin_rights_groups: { type: 'object' },
+            default_admin_rights_channels: { type: 'object' }
+        } }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'update_group_settings',
+        description: 'Update one or more settings on a group. Only the fields you pass will change — existing values are preserved. Common fields: ai ("inherit"|"on"|"off"), welcome_enabled (bool), welcome_text (str), rules_text (str), anti_flood (bool), flood_limit (num), flood_mute_minutes (num), flood_action ("mute"|"kick"|"ban"), link_filter (bool), anti_forward (bool), blacklist_words (str), anti_bot (bool), track_members (bool), ai_trigger ("inherit"|"mention"|"reply"|"either"|"both"|"none"), memory ("inherit"|"0"|"5"|"10"|"20"). Call get_group_settings first to see current values.',
+        parameters: { type: 'object', properties: {
+            groupId: { type: 'number' },
+            settings: { type: 'object', description: 'Partial settings object — only fields you want to change.' }
+        }, required: ['groupId','settings'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'update_group_settings',
+        description: 'Update one or more settings on a group (partial merge; call get_group_settings first). Supports AI overrides, flood_mode/flood_limit, anti_raid_enabled/anti_raid_limit, captcha_enabled/mode/timeout_sec, warn_enabled/limit/action, slow_mode_enabled/seconds, night_mode_enabled, probation_minutes, forced_join_groups, forced_add_count, reputation_enabled, welcome/goodbye/rules, locks (block_*), link_filter, anti_forward, blacklist_words, anti_bot, track_members, language, mod_english_aliases, mod_persian_aliases, mod_alias_delete_user_message, mod_alias_config.',
+        parameters: { type: 'object', properties: {
+            groupId: { type: 'number' },
+            settings: { type: 'object', description: 'Partial settings object — only fields you want to change.' }
+        }, required: ['groupId','settings'] }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'add_user',
+        description: 'Manually add a Telegram user by numeric ID and test reachability.',
+        parameters: { type: 'object', properties: { userId: { type: 'number' } }, required: ['userId'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'add_user',
+        description: 'Manually add a Telegram user by numeric ID and test reachability.',
+        parameters: { type: 'object', properties: { userId: { type: 'number' } }, required: ['userId'] }
+    }}, 'write');
+
+    push({ type: 'function', function: {
+        name: 'approve_user',
+        description: 'Approve a pending user for private DM access.',
+        parameters: { type: 'object', properties: { userId: { type: 'number' } }, required: ['userId'] }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'sync_channel',
+        description: 'Sync channel title, subscriber count, and bot admin rights from Telegram.',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' } }, required: ['channelId'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'sync_channel',
+        description: 'Sync channel title, subscriber count, and bot admin rights from Telegram.',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' } }, required: ['channelId'] }
+    }}, 'write');
+
+    push({ type: 'function', function: {
+        name: 'approve_channel',
+        description: 'Approve a pending channel when Channel Access Policy is set to approval.',
+        parameters: { type: 'object', properties: { channelId: { type: 'number' } }, required: ['channelId'] }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'add_media_file_id',
+        description: 'Validate and add an existing Telegram file_id to Media Library.',
+        parameters: { type: 'object', properties: { file_id: { type: 'string' }, media_type: { type: 'string' }, label: { type: 'string' }, allowed_users: { type: 'string' } }, required: ['file_id'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'add_media_file_id',
+        description: 'Validate and add an existing Telegram file_id to Media Library.',
+        parameters: { type: 'object', properties: { file_id: { type: 'string' }, media_type: { type: 'string' }, label: { type: 'string' }, allowed_users: { type: 'string' } }, required: ['file_id'] }
+    }}, 'write');
+
+    push({ type: 'function', function: {
+        name: 'validate_media',
+        description: 'Validate Media Library file_ids against Telegram getFile.',
+        parameters: { type: 'object', properties: { ids: { type: 'array', items: { type: 'number' } } }, required: ['ids'] }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'update_games_config',
+        description: 'Update Mini-Games settings (announce_mode, announce_cooldown_sec, ready_text, edit_message, edit_triggers, games).',
+        parameters: { type: 'object', properties: { config: { type: 'object' } }, required: ['config'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'update_games_config',
+        description: 'Update Mini-Games settings (partial merge): domain_enabled, allow_direct_access, announce_mode, announce_cooldown_sec, ready_text, edit_message, edit_triggers, and per-game {enabled, inline_enabled, access, allowed, disallowed, chat_types, chat_ids}.',
+        parameters: { type: 'object', properties: { config: { type: 'object' } }, required: ['config'] }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'save_webapp_files',
+        description: 'Update and publish hosted Mini App (/app/*) files map ({ "index.html": "..." }).',
+        parameters: { type: 'object', properties: { files: { type: 'object' } }, required: ['files'] }
+    }}, 'write');
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'save_webapp_files',
+        description: 'Update and publish hosted Mini App (/app/*) files map ({ "index.html": "..." }), enabled flag, and spa_fallback.',
+        parameters: { type: 'object', properties: { files: { type: 'object' }, enabled: { type: 'boolean' }, spa_fallback: { type: 'boolean' } }, required: ['files'] }
+    }}, 'write');
+@@@@ END
+
+@@@@ SEARCH
+        case 'list_groups': {
+            requireRead();
+            const filter = args.filter === 'all' ? 'all' : 'active';
+            const rows = await env.DB.prepare(
+                'SELECT id, title, type, username, is_active, member_count, last_active, settings_json FROM groups ORDER BY last_active DESC LIMIT 300'
+            ).all();
+            let groups = rows.results || [];
+            if (filter === 'active') groups = groups.filter(g => g.is_active == 1);
+            return {
+                count: groups.length, filter,
+                groups: groups.map(g => {
+                    let settings = {};
+                    try { settings = JSON.parse(g.settings_json || '{}'); } catch (e) {}
+                    return {
+                        id: g.id, title: g.title || '', type: g.type || '', username: g.username || '',
+                        is_active: g.is_active == 1, member_count: g.member_count || 0,
+                        last_active: g.last_active, ai_mode: settings.ai || 'inherit',
+                        track_members: !!settings.track_members,
+                    };
+                }),
+            };
+        }
+
+        case 'get_menu': {
+            requireRead();
+            const sc = normalizeMenuScope(args.scope || 'default');
+            const lg = normalizeMenuLanguage(args.language_code || '');
+            const row = await env.DB.prepare('SELECT commands_json, synced FROM menu_command_scopes WHERE scope = ? AND language_code = ?').bind(sc, lg).first();
+            let menu = [];
+            if (row && row.commands_json) { try { menu = JSON.parse(row.commands_json); } catch (e) {} }
+            else if (sc === 'default' && lg === '') {
+                const raw = await getSetting(env.DB, 'menu_commands');
+                if (raw) { try { menu = JSON.parse(raw); } catch (e) {} }
+            }
+            return { scope: sc, language_code: lg, synced: !!(row && row.synced), menu, count: menu.length };
+        }
+@@@@ SPLIT
+        case 'list_groups': {
+            requireRead();
+            const filter = args.filter === 'all' ? 'all' : 'active';
+            const rows = await env.DB.prepare(
+                'SELECT id, title, type, chat_subtype, username, is_active, COALESCE(approved, 1) AS approved, member_count, last_active, settings_json FROM groups ORDER BY last_active DESC LIMIT 300'
+            ).all();
+            let groups = rows.results || [];
+            if (filter === 'active') groups = groups.filter(g => g.is_active == 1);
+            return {
+                count: groups.length, filter,
+                groups: groups.map(g => {
+                    let settings = {};
+                    try { settings = JSON.parse(g.settings_json || '{}'); } catch (e) {}
+                    return {
+                        id: g.id, title: g.title || '', type: g.type || '', chat_subtype: g.chat_subtype || g.type || '',
+                        username: g.username || '', is_active: g.is_active == 1, approved: g.approved !== 0,
+                        member_count: g.member_count || 0, last_active: g.last_active, ai_mode: settings.ai || 'inherit',
+                        track_members: !!settings.track_members,
+                    };
+                }),
+            };
+        }
+
+        case 'get_menu': {
+            requireRead();
+            const url = new URL('http://localhost/api/menu_commands');
+            if (args.scope) url.searchParams.set('scope', String(args.scope));
+            if (args.language_code !== undefined) url.searchParams.set('language_code', String(args.language_code));
+            return await callApi({ path: url.pathname + url.search, method: 'GET', handler: async (r, e) => await getMenuCommands(e, url) });
+        }
+
+        case 'get_ai_settings':
+            requireRead();
+            return await callApi({ path: '/api/ai_settings', method: 'GET', handler: async (r, e) => await getAiSettings(e) });
+@@@@ END
+
+@@@@ SEARCH
+            const payload = {
+                command: cmdName,
+                parent: args.parent || null,
+                response_type: args.response_type || 'text',
+                content,
+                media_url: args.media_url || '',
+                file_id: args.file_id || '',
+                media_items_json: args.media_items ? JSON.stringify(args.media_items) : '',
+                protect_content: args.protect_content ? 1 : 0,
+                edit_message: args.edit_message ? 1 : 0,
+                edit_triggers: args.edit_triggers || 'inline,reply,command',
+                inline_access_level: args.inline_access_level || 'everyone',
+                inline_allowed_users: args.inline_allowed_users || '',
+                inline_disallowed_users: args.inline_disallowed_users || '',
+                inline_auto_back: args.inline_auto_back ? 1 : 0,
+                inline_back_label: args.inline_back_label || '',
+                allowed_users: args.allowed_users || '',
+                disallowed_users: args.disallowed_users || '',
+                force_join_mode: args.force_join_mode || 'inherit',
+                cmd_password: args.cmd_password || '',
+                expires_at: args.expires_at || '',
+                is_admin_only: args.is_admin_only ? 1 : 0,
+                access_level: args.access_level || (args.is_admin_only ? 'admin' : 'everyone'),
+                enabled: args.enabled !== undefined ? (args.enabled ? 1 : 0) : 1,
+            };
+@@@@ SPLIT
+            const payload = {
+                command: cmdName,
+                parent: args.parent || null,
+                response_type: args.response_type || 'text',
+                content,
+                media_url: args.media_url || '',
+                file_id: args.file_id || '',
+                media_items_json: args.media_items ? JSON.stringify(args.media_items) : '',
+                protect_content: args.protect_content ? 1 : 0,
+                inline_enabled: args.inline_enabled ? 1 : 0,
+                edit_message: args.edit_message ? 1 : 0,
+                edit_triggers: args.edit_triggers || 'inline,reply,command',
+                inline_access_level: args.inline_access_level || 'everyone',
+                inline_allowed_users: args.inline_allowed_users || '',
+                inline_disallowed_users: args.inline_disallowed_users || '',
+                inline_auto_back: args.inline_auto_back ? 1 : 0,
+                inline_back_label: args.inline_back_label || '',
+                auto_back: args.auto_back !== undefined ? (args.auto_back ? 1 : 0) : 1,
+                back_label: args.back_label || '',
+                remove_reply_keyboard: args.remove_reply_keyboard ? 1 : 0,
+                allowed_users: args.allowed_users || '',
+                disallowed_users: args.disallowed_users || '',
+                allowed_chat_types: args.allowed_chat_types || '',
+                allowed_chat_ids: args.allowed_chat_ids || '',
+                force_join_mode: args.force_join_mode || 'inherit',
+                cmd_password: args.cmd_password || '',
+                expires_at: args.expires_at || '',
+                is_admin_only: args.is_admin_only ? 1 : 0,
+                access_level: args.access_level || (args.is_admin_only ? 'admin' : 'everyone'),
+                enabled: args.enabled !== undefined ? (args.enabled ? 1 : 0) : 1,
+            };
+@@@@ END
+
+@@@@ SEARCH
+                media_items_json: args.media_items !== undefined ? JSON.stringify(args.media_items) : (existing.media_items_json || ''),
+                protect_content: args.protect_content !== undefined ? (args.protect_content ? 1 : 0) : (existing.protect_content ? 1 : 0),
+                edit_message: args.edit_message !== undefined ? (args.edit_message ? 1 : 0) : (existing.edit_message ? 1 : 0),
+                edit_triggers: args.edit_triggers !== undefined ? String(args.edit_triggers) : (existing.edit_triggers || 'inline,reply,command'),
+                inline_access_level: args.inline_access_level !== undefined ? String(args.inline_access_level) : (existing.inline_access_level || 'everyone'),
+                inline_allowed_users: args.inline_allowed_users !== undefined ? String(args.inline_allowed_users) : (existing.inline_allowed_users || ''),
+                inline_disallowed_users: args.inline_disallowed_users !== undefined ? String(args.inline_disallowed_users) : (existing.inline_disallowed_users || ''),
+                inline_auto_back: args.inline_auto_back !== undefined ? (args.inline_auto_back ? 1 : 0) : (existing.inline_auto_back ? 1 : 0),
+                inline_back_label: args.inline_back_label !== undefined ? String(args.inline_back_label) : (existing.inline_back_label || ''),
+                allowed_users: args.allowed_users !== undefined ? String(args.allowed_users) : (existing.allowed_users || ''),
+                disallowed_users: args.disallowed_users !== undefined ? String(args.disallowed_users) : (existing.disallowed_users || ''),
+                force_join_mode: args.force_join_mode !== undefined ? String(args.force_join_mode) : (existing.force_join_mode || 'inherit'),
+@@@@ SPLIT
+                media_items_json: args.media_items !== undefined ? JSON.stringify(args.media_items) : (existing.media_items_json || ''),
+                protect_content: args.protect_content !== undefined ? (args.protect_content ? 1 : 0) : (existing.protect_content ? 1 : 0),
+                inline_enabled: args.inline_enabled !== undefined ? (args.inline_enabled ? 1 : 0) : (existing.inline_enabled ? 1 : 0),
+                edit_message: args.edit_message !== undefined ? (args.edit_message ? 1 : 0) : (existing.edit_message ? 1 : 0),
+                edit_triggers: args.edit_triggers !== undefined ? String(args.edit_triggers) : (existing.edit_triggers || 'inline,reply,command'),
+                inline_access_level: args.inline_access_level !== undefined ? String(args.inline_access_level) : (existing.inline_access_level || 'everyone'),
+                inline_allowed_users: args.inline_allowed_users !== undefined ? String(args.inline_allowed_users) : (existing.inline_allowed_users || ''),
+                inline_disallowed_users: args.inline_disallowed_users !== undefined ? String(args.inline_disallowed_users) : (existing.inline_disallowed_users || ''),
+                inline_auto_back: args.inline_auto_back !== undefined ? (args.inline_auto_back ? 1 : 0) : (existing.inline_auto_back ? 1 : 0),
+                inline_back_label: args.inline_back_label !== undefined ? String(args.inline_back_label) : (existing.inline_back_label || ''),
+                auto_back: args.auto_back !== undefined ? (args.auto_back ? 1 : 0) : (existing.auto_back !== undefined ? existing.auto_back : 1),
+                back_label: args.back_label !== undefined ? String(args.back_label) : (existing.back_label || ''),
+                remove_reply_keyboard: args.remove_reply_keyboard !== undefined ? (args.remove_reply_keyboard ? 1 : 0) : (existing.remove_reply_keyboard ? 1 : 0),
+                allowed_users: args.allowed_users !== undefined ? String(args.allowed_users) : (existing.allowed_users || ''),
+                disallowed_users: args.disallowed_users !== undefined ? String(args.disallowed_users) : (existing.disallowed_users || ''),
+                allowed_chat_types: args.allowed_chat_types !== undefined ? String(args.allowed_chat_types) : (existing.allowed_chat_types || ''),
+                allowed_chat_ids: args.allowed_chat_ids !== undefined ? String(args.allowed_chat_ids) : (existing.allowed_chat_ids || ''),
+                force_join_mode: args.force_join_mode !== undefined ? String(args.force_join_mode) : (existing.force_join_mode || 'inherit'),
+@@@@ END
+
+@@@@ SEARCH
+        case 'set_menu': {
+            requireWrite();
+            if (!Array.isArray(args.menu)) throw new Error('menu must be an array of {command, description}.');
+            const sc = normalizeMenuScope(args.scope || 'default');
+            const lg = normalizeMenuLanguage(args.language_code || '');
+            const menu = args.menu.map(e => ({
+                command: String((e && (e.command || e.name || e.cmd)) || '').replace(/^\//, '').trim(),
+                description: String((e && (e.description || e.desc)) || '').trim(),
+            })).filter(e => e.command && e.description);
+            if ((sc === 'default' || sc === 'all_private_chats') && menu.length && !menu.some(e => e.command === 'start')) {
+                menu.unshift({ command: 'start', description: 'Start the bot' });
+            }
+            const v = validateMenuList(menu, sc);
+            if (!v.ok) throw new Error(v.error);
+            return await callApi({ path: '/api/menu_commands', method: 'POST', payload: { scope: sc, language_code: lg, menu: v.clean, sync: true }, handler: async (r, e) => await setMenuCommands(r, e) });
+        }
+@@@@ SPLIT
+        case 'set_menu': {
+            requireWrite();
+            if (!Array.isArray(args.menu)) throw new Error('menu must be an array of {command, description}.');
+            const sc = normalizeMenuScope(args.scope || 'default');
+            const lg = normalizeMenuLanguage(args.language_code || '');
+            const menu = args.menu.map(e => ({
+                command: String((e && (e.command || e.name || e.cmd)) || '').replace(/^\//, '').trim(),
+                description: String((e && (e.description || e.desc)) || '').trim(),
+            })).filter(e => e.command && e.description);
+            const v = validateMenuList(menu, sc);
+            if (!v.ok) throw new Error(v.error);
+            const doSync = args.sync !== false;
+            return await callApi({ path: '/api/menu_commands', method: 'POST', payload: { scope: sc, language_code: lg, menu: v.clean, sync: doSync }, handler: async (r, e) => await setMenuCommands(r, e) });
+        }
+
+        case 'delete_menu_scope': {
+            requireWrite();
+            const sc = normalizeMenuScope(args.scope || 'default');
+            const lg = normalizeMenuLanguage(args.language_code || '');
+            const url = new URL(`http://localhost/api/menu_commands?scope=${encodeURIComponent(sc)}&language_code=${encodeURIComponent(lg)}`);
+            return await callApi({ path: url.pathname + url.search, method: 'DELETE', payload: { scope: sc, language_code: lg, sync: !!args.sync }, handler: async (r, e) => await deleteMenuCommandsScope(r, e, url) });
+        }
+@@@@ END
+
+@@@@ SEARCH
+        case 'set_bot_info': {
+            requireWrite();
+            const payload = {};
+            if (args.name !== undefined) {
+                const n = String(args.name).trim();
+                if (!n) throw new Error('name cannot be empty.');
+                if (n.length > 64) throw new Error('Bot name must be ≤ 64 characters.');
+                payload.name = n;
+            }
+            if (args.description !== undefined) {
+                const d = String(args.description);
+                if (d.length > 512) throw new Error('Bot description must be ≤ 512 characters.');
+                payload.description = d;
+            }
+            if (args.short_description !== undefined) {
+                const s = String(args.short_description);
+                if (s.length > 120) throw new Error('Bot short_description must be ≤ 120 characters.');
+                payload.short_description = s;
+            }
+            if (!Object.keys(payload).length) throw new Error('Provide at least one of: name, description, short_description.');
+            return await callApi({ path: '/api/bot_info', method: 'POST', payload, handler: async (r, e) => await setBotInfo(r, e) });
+        }
+@@@@ SPLIT
+        case 'set_bot_info': {
+            requireWrite();
+            const payload = {};
+            if (args.name !== undefined) {
+                const n = String(args.name).trim();
+                if (!n) throw new Error('name cannot be empty.');
+                if (n.length > 64) throw new Error('Bot name must be ≤ 64 characters.');
+                payload.name = n;
+            }
+            if (args.description !== undefined) {
+                const d = String(args.description);
+                if (d.length > 512) throw new Error('Bot description must be ≤ 512 characters.');
+                payload.description = d;
+            }
+            if (args.short_description !== undefined) {
+                const s = String(args.short_description);
+                if (s.length > 120) throw new Error('Bot short_description must be ≤ 120 characters.');
+                payload.short_description = s;
+            }
+            if (args.menu_button !== undefined) payload.menu_button = args.menu_button;
+            if (args.default_admin_rights_groups !== undefined) payload.default_admin_rights_groups = args.default_admin_rights_groups;
+            if (args.default_admin_rights_channels !== undefined) payload.default_admin_rights_channels = args.default_admin_rights_channels;
+            if (!Object.keys(payload).length) throw new Error('Provide at least one bot profile field to update.');
+            return await callApi({ path: '/api/bot_info', method: 'POST', payload, handler: async (r, e) => await setBotInfo(r, e) });
+        }
+@@@@ END
+
+@@@@ SEARCH
+        case 'add_user':
+            requireWrite();
+            return await callApi({ path: '/api/users/add', method: 'POST', payload: { userId: args.userId }, handler: async (r, e) => await addUserManually(r, e) });
+@@@@ SPLIT
+        case 'add_user':
+            requireWrite();
+            return await callApi({ path: '/api/users/add', method: 'POST', payload: { userId: args.userId }, handler: async (r, e) => await addUserManually(r, e) });
+
+        case 'approve_user': {
+            requireWrite();
+            const uid = parseInt(args.userId, 10);
+            if (!uid) throw new Error('userId is required.');
+            const url = new URL(`http://localhost/api/users/${uid}/approve`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await approveUserHandler(e, url) });
+        }
+@@@@ END
+
+@@@@ SEARCH
+        case 'sync_channel': {
+            requireWrite();
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const url = new URL(`http://localhost/api/channels/${cid}/sync`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await syncChannelStatus(e, url) });
+        }
+@@@@ SPLIT
+        case 'sync_channel': {
+            requireWrite();
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const url = new URL(`http://localhost/api/channels/${cid}/sync`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await syncChannelStatus(e, url) });
+        }
+
+        case 'approve_channel': {
+            requireWrite();
+            const cid = parseInt(args.channelId, 10);
+            if (!cid) throw new Error('channelId is required.');
+            const url = new URL(`http://localhost/api/channels/${cid}/approve`);
+            return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await approveChannelHandler(e, url) });
+        }
+@@@@ END
+
+@@@@ SEARCH
+        case 'add_media_file_id':
+            requireWrite();
+            return await callApi({ path: '/api/media/add_file_id', method: 'POST', payload: args, handler: async (r, e) => await addMediaByFileId(r, e) });
+@@@@ SPLIT
+        case 'add_media_file_id':
+            requireWrite();
+            return await callApi({ path: '/api/media/add_file_id', method: 'POST', payload: args, handler: async (r, e) => await addMediaByFileId(r, e) });
+
+        case 'validate_media':
+            requireWrite();
+            return await callApi({ path: '/api/media/validate', method: 'POST', payload: { ids: args.ids }, handler: async (r, e) => await validateMediaLibraryItems(r, e) });
+@@@@ END
+
+@@@@ SEARCH
+        case 'update_games_config':
+            requireWrite();
+            return await callApi({ path: '/api/games/config', method: 'POST', payload: { config: args.config }, handler: async (r, e) => await saveGamesConfigHandler(r, e) });
+@@@@ SPLIT
+        case 'update_games_config': {
+            requireWrite();
+            const cur = await getGamesConfig(env.DB);
+            const inc = args.config || {};
+            const mergedGames = Object.assign({}, cur.games || {});
+            if (inc.games && typeof inc.games === 'object') {
+                for (const gid of Object.keys(inc.games)) {
+                    mergedGames[gid] = Object.assign({}, mergedGames[gid] || {}, inc.games[gid] || {});
+                }
+            }
+            const merged = Object.assign({}, cur, inc, { games: mergedGames });
+            return await callApi({ path: '/api/games/config', method: 'POST', payload: { config: merged }, handler: async (r, e) => await saveGamesConfigHandler(r, e) });
+        }
+@@@@ END
+
+@@@@ SEARCH
+        case 'get_webapp_files': {
+            requireRead();
+            const raw = await getSetting(env.DB, 'webapp_files_json');
+            let files = Object.assign({}, PREMADE_WEBAPP_TEMPLATE);
+            if (raw) { try { const p = JSON.parse(raw); if (p && Object.keys(p).length) files = p; } catch (e) {} }
+            return { files };
+        }
+
+        case 'save_webapp_files':
+            requireWrite();
+            return await callApi({ path: '/api/bot_info/webapp_files', method: 'POST', payload: { files: args.files }, handler: async (r, e) => await saveWebAppFilesHandler(r, e) });
+@@@@ SPLIT
+        case 'get_webapp_files':
+            requireRead();
+            return await callApi({ path: '/api/webapp', method: 'GET', handler: async (r, e) => await getWebAppHostHandler(e) });
+
+        case 'save_webapp_files':
+            requireWrite();
+            return await callApi({ path: '/api/webapp', method: 'POST', payload: { files: args.files, enabled: args.enabled, spa_fallback: args.spa_fallback }, handler: async (r, e) => await saveWebAppFilesHandler(r, e) });
+@@@@ END

@@ -1,0 +1,1483 @@
+@@@@ SEARCH
+.wa-preview-frame.mobile { max-width: 375px; border-radius: 22px; border: 4px solid var(--surface-3); }
+</style>
+@@@@ SPLIT
+.wa-preview-frame.mobile { max-width: 375px; border-radius: 22px; border: 4px solid var(--surface-3); }
+#menu-rows.compact { gap: 4px !important; }
+#menu-rows.compact .menu-entry { padding: 5px 8px; margin-bottom: 0; border-radius: var(--r-sm); gap: 6px; align-items: center; }
+#menu-rows.compact .menu-inputs { gap: 6px; }
+#menu-rows.compact .menu-cmd { width: 132px; height: 30px; font-size: 13px; padding: 0 8px; }
+#menu-rows.compact .menu-desc { height: 30px; font-size: 13px; padding: 0 8px; }
+#menu-rows.compact .menu-actions .icon-btn { width: 28px; height: 28px; font-size: 12px; }
+#menu-rows.compact .menu-actions .badge { width: 28px !important; height: 28px !important; font-size: 11px; }
+.wa-ide { display: grid; grid-template-columns: 260px minmax(0, 1fr); border: 1px solid var(--hairline); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; box-shadow: var(--shadow-sm); }
+.wa-tree-pane { border-right: 1px solid var(--hairline); background: var(--surface-2); display: flex; flex-direction: column; min-width: 0; }
+.wa-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--hairline); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
+.wa-tree-add { padding: 8px 10px; border-bottom: 1px solid var(--hairline); display: flex; gap: 6px; }
+.wa-tree-add .input { height: 30px; font-size: 12px; padding: 0 8px; }
+.wa-tree-list { flex: 1; overflow-y: auto; padding: 6px; max-height: 460px; display: flex; flex-direction: column; gap: 2px; }
+.wa-tree-folder { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 12px; font-weight: 700; color: var(--text-3); margin-top: 4px; }
+.wa-tree-folder i { color: var(--orange); }
+.wa-tree-file { display: flex; align-items: center; gap: 8px; width: 100%; border: none; background: transparent; color: var(--text-2); padding: 7px 10px; border-radius: var(--r-xs); cursor: pointer; font-family: var(--mono); font-size: 12.5px; text-align: left; transition: background 0.12s, color 0.12s; }
+.wa-tree-file:hover { background: var(--fill-1); color: var(--text); }
+.wa-tree-file.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.wa-tree-file.indented { padding-left: 24px; }
+.wa-tree-file .wtf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wa-tree-file .wtf-size { font-size: 10.5px; color: var(--text-4); font-family: var(--font); flex-shrink: 0; }
+.wa-tree-foot { padding: 8px 12px; border-top: 1px solid var(--hairline); font-size: 11.5px; color: var(--text-4); display: flex; align-items: center; justify-content: space-between; }
+.wa-editor-pane { display: flex; flex-direction: column; min-width: 0; background: var(--surface); }
+.wa-editor-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 12px; border-bottom: 1px solid var(--hairline); background: var(--surface); }
+.wa-editor-path { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+.wa-snippet-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 7px 12px; border-bottom: 1px solid var(--hairline); background: var(--surface-2); }
+.wa-editor-body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+.wa-editor-body .textarea { flex: 1; min-height: 360px; font-size: 13px; line-height: 1.55; border-radius: var(--r-sm); }
+@media (max-width: 820px) {
+    .wa-ide { grid-template-columns: 1fr; }
+    .wa-tree-pane { border-right: none; border-bottom: 1px solid var(--hairline); }
+    .wa-tree-list { max-height: 200px; }
+}
+</style>
+@@@@ END
+
+@@@@ SEARCH
+            <section class="page" id="page-menu">
+                <div class="page-head">
+                    <div class="lead"><h1>Menu &amp; Featured</h1><p>The Telegram menu button, plus commands your users can trigger with their own arguments.</p></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-list"></i> Telegram menu commands</div>
+                        <span class="badge" id="menu-sync-badge">—</span>
+                        <div style="flex:1"></div>
+                        <button class="btn btn-gray btn-sm" onclick="loadMenu(true)" aria-label="Refresh menu"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+@@@@ SPLIT
+            <section class="page" id="page-menu">
+                <div class="page-head">
+                    <div class="lead"><h1>Menu &amp; Featured</h1><p>The Telegram menu button, plus commands your users can trigger with their own arguments.</p></div>
+                </div>
+
+                <div class="tabbar sub-tabbar" id="menu-page-tabs">
+                    <button type="button" class="active" data-tab="menus" onclick="switchSubTab('page-menu','menu-page-tabs','menu-pane-','menus')"><i class="fa-solid fa-list"></i> Menus</button>
+                    <button type="button" data-tab="featured" onclick="switchSubTab('page-menu','menu-page-tabs','menu-pane-','featured')"><i class="fa-solid fa-wand-magic-sparkles"></i> Featured Commands</button>
+                </div>
+
+                <div class="sub-tabpane active" id="menu-pane-menus">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-list"></i> Telegram menu commands</div>
+                        <span class="badge" id="menu-sync-badge">—</span>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" id="menu-compact-btn" onclick="toggleMenuCompactMode()" title="Toggle compact layout"><i class="fa-solid fa-compress"></i> <span class="hide-mobile">Compact mode</span></button>
+                        <button class="btn btn-gray btn-sm" onclick="loadMenu(true)" aria-label="Refresh menu"><i class="fa-solid fa-rotate"></i></button>
+                    </div>
+@@@@ END
+
+@@@@ SEARCH
+                    <div id="menu-result" class="small" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="card">
+                    <div class="fr-toolbar">
+@@@@ SPLIT
+                    <div id="menu-result" class="small" style="margin-top:10px;"></div>
+                </div>
+                </div>
+
+                <div class="sub-tabpane" id="menu-pane-featured">
+                <div class="card">
+                    <div class="fr-toolbar">
+@@@@ END
+
+@@@@ SEARCH
+                    <div id="featured-list"></div>
+                </div>
+            </section>
+@@@@ SPLIT
+                    <div id="featured-list"></div>
+                </div>
+                </div>
+            </section>
+@@@@ END
+
+@@@@ SEARCH
+                <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-bullhorn"></i> Score Announcements &amp; Delivery</div></div>
+@@@@ SPLIT
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-shield-halved"></i> Games Domain &amp; Access</div></div>
+                    <div class="switch-row">
+                        <div>
+                            <div class="sw-label">Games domain (<code>/games</code>)</div>
+                            <div class="sw-sub">Controls all access to the <code>/games</code> web domain, game launches, and public leaderboards. Off by default on fresh installs to prevent abuse.</div>
+                        </div>
+                        <button type="button" class="switch" id="games-domain-enabled" onclick="toggleSwitch('games-domain-enabled')"></button>
+                    </div>
+                    <div class="switch-row" style="margin-bottom:0;">
+                        <div>
+                            <div class="sw-label">Allow direct browser access (without Telegram)</div>
+                            <div class="sw-sub">Off by default. When off, <code>/games</code> can only be opened via signed links from the Telegram bot (or by a signed-in dashboard admin).</div>
+                        </div>
+                        <button type="button" class="switch" id="games-direct-access" onclick="toggleSwitch('games-direct-access')"></button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-bullhorn"></i> Score Announcements &amp; Delivery</div></div>
+@@@@ END
+
+@@@@ SEARCH
+                <div class="sub-tabpane" id="bi-pane-menu">
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-bars"></i> Scoped Chat Menu Button</div></div>
+                    <div class="hint-banner">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div>Choose the menu button behavior for <b>DMs</b>, <b>Groups</b>, and <b>Channels</b>. Telegram's native bottom-left menu button applies to private DMs; Group &amp; Channel preferences are also stored in Nyxx. Manage your hosted <code>/app</code> site under <a href="#" onclick="go('webapp');return false;"><b>System → Web App Host</b></a>.</div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label tiny">Menu button scope</label>
+                        <div class="segmented" id="bi-menu-scope-seg">
+                            <button type="button" class="active" data-v="dm" onclick="selectBiMenuScope('dm')">DM (Private)</button>
+                            <button type="button" data-v="groups" onclick="selectBiMenuScope('groups')">Groups</button>
+                            <button type="button" data-v="channels" onclick="selectBiMenuScope('channels')">Channels</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="field" style="margin-bottom:0;">
+                            <label class="field-label tiny">Button behavior</label>
+                            <select class="input" id="bi-menu-type" onchange="onBiMenuInputChanged();show($('bi-menu-webapp-wrap'),this.value==='web_app')">
+                                <option value="commands">Commands menu (default)</option>
+                                <option value="default">Standard / Default</option>
+                                <option value="web_app">Open Mini App (Web App)</option>
+                            </select>
+                        </div>
+                        <div class="field hidden" id="bi-menu-webapp-wrap" style="grid-column:span 2;margin-bottom:0;">
+                            <div class="grid grid-2" style="margin-bottom:10px;">
+                                <div><label class="field-label tiny">Web App button label</label><input class="input" id="bi-menu-text" placeholder="Open App" oninput="onBiMenuInputChanged()"></div>
+                                <div><label class="field-label tiny">HTTPS Web App URL</label><input class="input" id="bi-menu-url" placeholder="https://example.com/app" oninput="onBiMenuInputChanged()"></div>
+                            </div>
+@@@@ SPLIT
+                <div class="sub-tabpane" id="bi-pane-menu">
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-bars"></i> DM (Private Chat) Menu Button</div></div>
+                    <div class="hint-banner">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div>Controls the button next to the message box in <b>private DMs</b> with your bot (Telegram only supports a Chat Menu Button in private DMs; for Group &amp; Admin command menus, use <a href="#" onclick="go('menu');return false;"><b>Menu &amp; Featured → Menus</b></a>). Choose <b>Open Mini App</b> to launch a Web App hosted at <a href="#" onclick="go('webapp');return false;"><b>System → Web App Host</b></a>.</div>
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="field" style="margin-bottom:0;">
+                            <label class="field-label tiny">Button behavior (DMs)</label>
+                            <select class="input" id="bi-menu-type" onchange="show($('bi-menu-webapp-wrap'),this.value==='web_app')">
+                                <option value="commands">Commands menu (default)</option>
+                                <option value="default">Standard / Default</option>
+                                <option value="web_app">Open Mini App (Web App)</option>
+                            </select>
+                        </div>
+                        <div class="field hidden" id="bi-menu-webapp-wrap" style="grid-column:span 2;margin-bottom:0;">
+                            <div class="grid grid-2" style="margin-bottom:10px;">
+                                <div><label class="field-label tiny">Web App button label</label><input class="input" id="bi-menu-text" placeholder="Open App"></div>
+                                <div><label class="field-label tiny">HTTPS Web App URL</label><input class="input" id="bi-menu-url" placeholder="https://example.com/app"></div>
+                            </div>
+@@@@ END
+
+@@@@ SEARCH
+            <section class="page" id="page-webapp">
+                <div class="page-head">
+                    <div class="lead"><h1>Web App Host</h1><p>Build, preview, and publish a multi-page Telegram Mini App directly from your Worker at <code>/app</code>.</p></div>
+                    <div class="page-actions">
+                        <a class="btn btn-gray btn-sm" href="/app" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open /app</a>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyWebAppUrl()"><i class="fa-regular fa-copy"></i> Copy URL</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="wa-save-top" onclick="saveWebAppAll()"><i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish</button>
+                    </div>
+                </div>
+
+                <details class="help">
+                    <summary><i class="fa-solid fa-lightbulb"></i> Guide: Routing, Telegram Mini App SDK, and attaching to buttons</summary>
+                    <div>
+                        • <b>Multi-page &amp; folder routing:</b> <code>index.html</code> serves at <code>/app</code>; <code>about.html</code> serves at <code>/app/about.html</code>; folder paths like <code>pages/shop.html</code> or <code>assets/styles.css</code> work at <code>/app/pages/shop.html</code> and <code>/app/assets/styles.css</code>.<br>
+                        • <b>Telegram Mini App SDK:</b> Include <code>&lt;script src="https://telegram.org/js/telegram-web-app.js"&gt;&lt;/script&gt;</code> in your HTML <code>&lt;head&gt;</code> to access theme colors (<code>var(--tg-theme-bg-color)</code>), user info (<code>Telegram.WebApp.initDataUnsafe.user</code>), and <code>Telegram.WebApp.MainButton</code>.<br>
+                        • <b>Connect to your bot:</b> Use your <code>/app</code> URL as any inline button's URL, or set it as your bot's Menu Button in <a href="#" onclick="go('botinfo');return false;"><b>Bot Profile → Menu Button &amp; Mini App</b></a>.
+                    </div>
+                </details>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title c-purple"><i class="fa-solid fa-sliders"></i> Hosting &amp; Routing Settings</div>
+                        <div style="flex:1"></div>
+                        <span class="badge blue" id="wa-bundle-size">0 KB</span>
+                    </div>
+                    <div class="switch-row">
+                        <div><div class="sw-label">Enable /app Web App hosting</div><div class="sw-sub">Serves your hosted files at <code>/app/*</code>. Turn off to show a temporary maintenance page.</div></div>
+                        <button type="button" class="switch on" id="wa-enabled" onclick="toggleSwitch('wa-enabled')"></button>
+                    </div>
+                    <div class="switch-row" style="margin-bottom:12px;">
+                        <div><div class="sw-label">SPA fallback routing</div><div class="sw-sub">Serve <code>index.html</code> for unknown sub-paths without a file extension (for React/Vue/client routers).</div></div>
+                        <button type="button" class="switch" id="wa-spa" onclick="toggleSwitch('wa-spa')"></button>
+                    </div>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;">
+                        <select class="input" id="wa-template-pick" style="flex:1;min-width:210px;">
+                            <option value="">✨ Load a starter template (replaces current files)…</option>
+                            <option value="portal">🌟 Nyxx Portal (links &amp; Mini-Games)</option>
+                            <option value="tma">📱 Telegram Mini App Starter (SDK + Theme + MainButton)</option>
+                            <option value="store">🛍️ Digital Storefront / Link Hub</option>
+                        </select>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="applySelectedWebAppTemplate()"><i class="fa-solid fa-wand-magic-sparkles"></i> Apply template</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('wa-upload-input').click()"><i class="fa-solid fa-upload"></i> Upload file(s)</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportWebAppJson()"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('wa-import-json').click()"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+                        <input type="file" id="wa-upload-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.txt" class="hidden" onchange="uploadWebAppLocalFiles(this.files)">
+                        <input type="file" id="wa-import-json" accept=".json" class="hidden" onchange="importWebAppJson(event)">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title c-green"><i class="fa-solid fa-folder-tree"></i> Files &amp; Code Editor</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="toggleWebAppPreview()"><i class="fa-regular fa-eye"></i> <span id="wa-preview-btn-txt">Show Live Preview</span></button>
+                    </div>
+                    <div class="wa-file-pills" id="wa-file-pills"></div>
+                    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                        <input class="input mono" id="wa-new-path" placeholder="New path e.g. pages/about.html or styles.css" style="flex:1;min-width:190px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="addWebAppFile()"><i class="fa-solid fa-plus"></i> Add file</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="renameWebAppFile()"><i class="fa-regular fa-pen-to-square"></i> Rename</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="duplicateWebAppFile()"><i class="fa-regular fa-clone"></i> Duplicate</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteWebAppFile()"><i class="fa-regular fa-trash-can"></i> Delete</button>
+                    </div>
+                    <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                        <span class="tiny muted" style="font-weight:700;">Snippets:</span>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="insertWebAppSnippet('sdk')">+ Telegram SDK</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="insertWebAppSnippet('theme')">+ TG Theme CSS</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="insertWebAppSnippet('mainbtn')">+ MainButton JS</button>
+                        <div style="flex:1"></div>
+                        <span class="tiny mono muted" id="wa-file-meta">0 bytes</span>
+                    </div>
+                    <div class="field" style="margin-bottom:8px;">
+                        <textarea class="textarea mono" id="wa-file-content" rows="15" spellcheck="false" placeholder="<!DOCTYPE html>…" oninput="updateCurrentWebAppFile(this.value)"></textarea>
+                    </div>
+                    <div id="wa-status" class="small muted"></div>
+                </div>
+
+                <div class="card hidden" id="wa-preview-card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-mobile-screen"></i> Live Preview</div>
+                        <div style="flex:1"></div>
+                        <div class="segmented" id="wa-preview-size">
+                            <button type="button" class="active" data-v="mobile" onclick="setWebAppPreviewMode('mobile')">Mobile (375px)</button>
+                            <button type="button" data-v="desktop" onclick="setWebAppPreviewMode('desktop')">Desktop</button>
+                        </div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="refreshWebAppPreview()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                    <iframe id="wa-preview-frame" class="wa-preview-frame mobile" title="Web App Preview"></iframe>
+                </div>
+
+                <div class="sticky-actions">
+                    <button type="button" class="btn btn-primary" onclick="saveWebAppAll()"><i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish /app</button>
+                </div>
+            </section>
+@@@@ SPLIT
+            <section class="page" id="page-webapp">
+                <div class="page-head">
+                    <div class="lead"><h1>Web App Host</h1><p>File manager &amp; live code editor for your Telegram Mini App hosted at <code>/app</code>.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="toggleWebAppPreview()"><i class="fa-regular fa-eye"></i> <span id="wa-preview-btn-txt">Preview</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyWebAppUrl()"><i class="fa-regular fa-copy"></i> Copy /app URL</button>
+                        <a class="btn btn-gray btn-sm" href="/app" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open Live</a>
+                        <button type="button" class="btn btn-primary btn-sm" id="wa-save-top" onclick="saveWebAppAll()"><i class="fa-solid fa-cloud-arrow-up"></i> Publish</button>
+                    </div>
+                </div>
+
+                <div class="wa-ide" style="margin-bottom:16px;">
+                    <aside class="wa-tree-pane">
+                        <div class="wa-tree-head">
+                            <span><i class="fa-solid fa-folder-tree" style="color:var(--accent);margin-right:5px;"></i> Site Explorer (/app)</span>
+                            <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:12px;" onclick="document.getElementById('wa-upload-input').click()" title="Upload local files"><i class="fa-solid fa-upload"></i></button>
+                        </div>
+                        <div class="wa-tree-add">
+                            <input class="input mono" id="wa-new-path" placeholder="pages/about.html" onkeydown="if(event.key==='Enter'){event.preventDefault();addWebAppFile();}">
+                            <button type="button" class="btn btn-primary btn-sm" style="height:30px;padding:0 10px;" onclick="addWebAppFile()" title="Create file"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                        <div class="wa-tree-list" id="wa-file-pills"></div>
+                        <div class="wa-tree-foot">
+                            <span id="wa-bundle-size">0 files · 0 KB</span>
+                            <span>/app/*</span>
+                        </div>
+                    </aside>
+
+                    <div class="wa-editor-pane">
+                        <div class="wa-editor-bar">
+                            <span class="wa-editor-path"><i class="fa-regular fa-file-code" style="color:var(--accent);"></i> <span id="wa-active-path">index.html</span></span>
+                            <span class="badge" id="wa-file-meta">0 B</span>
+                            <div style="flex:1"></div>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="copyCurrentWebAppFileUrl()" title="Copy URL of this file"><i class="fa-solid fa-link"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="renameWebAppFile()" title="Rename file"><i class="fa-regular fa-pen-to-square"></i> <span class="hide-mobile">Rename</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="duplicateWebAppFile()" title="Duplicate file"><i class="fa-regular fa-clone"></i></button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteWebAppFile()" title="Delete file"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                        <div class="wa-snippet-bar">
+                            <span class="tiny muted" style="font-weight:700;">Snippets:</span>
+                            <button type="button" class="btn btn-gray btn-sm" style="height:26px;font-size:11.5px;padding:0 9px;" onclick="insertWebAppSnippet('sdk')">+ Telegram SDK</button>
+                            <button type="button" class="btn btn-gray btn-sm" style="height:26px;font-size:11.5px;padding:0 9px;" onclick="insertWebAppSnippet('theme')">+ TG Theme CSS</button>
+                            <button type="button" class="btn btn-gray btn-sm" style="height:26px;font-size:11.5px;padding:0 9px;" onclick="insertWebAppSnippet('mainbtn')">+ MainButton JS</button>
+                        </div>
+                        <div class="wa-editor-body">
+                            <textarea class="textarea mono" id="wa-file-content" rows="16" spellcheck="false" placeholder="<!DOCTYPE html>…" oninput="updateCurrentWebAppFile(this.value)"></textarea>
+                            <div id="wa-status" class="small muted" style="margin-top:8px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card hidden" id="wa-preview-card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-mobile-screen"></i> Live Preview</div>
+                        <div style="flex:1"></div>
+                        <div class="segmented" id="wa-preview-size">
+                            <button type="button" class="active" data-v="mobile" onclick="setWebAppPreviewMode('mobile')">Mobile (375px)</button>
+                            <button type="button" data-v="desktop" onclick="setWebAppPreviewMode('desktop')">Desktop</button>
+                        </div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="refreshWebAppPreview()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                    <iframe id="wa-preview-frame" class="wa-preview-frame mobile" title="Web App Preview"></iframe>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-sliders"></i> Hosting, Templates &amp; Backup</div></div>
+                    <div class="grid grid-2" style="margin-bottom:12px;">
+                        <div class="switch-row" style="margin-bottom:0;">
+                            <div><div class="sw-label">Enable /app Web App hosting</div><div class="sw-sub">Serves files at <code>/app/*</code>. Turn off for maintenance page.</div></div>
+                            <button type="button" class="switch on" id="wa-enabled" onclick="toggleSwitch('wa-enabled')"></button>
+                        </div>
+                        <div class="switch-row" style="margin-bottom:0;">
+                            <div><div class="sw-label">SPA fallback routing</div><div class="sw-sub">Serve <code>index.html</code> for unknown extensionless paths.</div></div>
+                            <button type="button" class="switch" id="wa-spa" onclick="toggleSwitch('wa-spa')"></button>
+                        </div>
+                    </div>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;">
+                        <select class="input" id="wa-template-pick" style="flex:1;min-width:210px;">
+                            <option value="">✨ Load a starter template (replaces current files)…</option>
+                            <option value="portal">🌟 Nyxx Portal (links &amp; Mini-Games)</option>
+                            <option value="tma">📱 Telegram Mini App Starter (SDK + Theme + MainButton)</option>
+                            <option value="store">🛍️ Digital Storefront / Link Hub</option>
+                        </select>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="applySelectedWebAppTemplate()"><i class="fa-solid fa-wand-magic-sparkles"></i> Apply template</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportWebAppJson()"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('wa-import-json').click()"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+                        <input type="file" id="wa-upload-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.txt" class="hidden" onchange="uploadWebAppLocalFiles(this.files)">
+                        <input type="file" id="wa-import-json" accept=".json" class="hidden" onchange="importWebAppJson(event)">
+                    </div>
+                </div>
+
+                <details class="help" style="margin-bottom:0;">
+                    <summary><i class="fa-solid fa-lightbulb"></i> Guide: Routing, Telegram Mini App SDK &amp; connecting to your bot</summary>
+                    <div>
+                        • <b>Folder routing:</b> <code>index.html</code> serves at <code>/app</code>; <code>pages/shop.html</code> serves at <code>/app/pages/shop.html</code>.<br>
+                        • <b>Telegram Mini App SDK:</b> Include <code>&lt;script src="https://telegram.org/js/telegram-web-app.js"&gt;&lt;/script&gt;</code> in <code>&lt;head&gt;</code> for theme colors and <code>Telegram.WebApp.MainButton</code>.<br>
+                        • <b>Connect:</b> Use your <code>/app</code> URL in any inline URL button or under <a href="#" onclick="go('botinfo');return false;"><b>Bot Profile → Menu Button &amp; Mini App</b></a>.
+                    </div>
+                </details>
+
+                <div class="sticky-actions">
+                    <button type="button" class="btn btn-primary" onclick="saveWebAppAll()"><i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish /app</button>
+                </div>
+            </section>
+@@@@ END
+
+@@@@ SEARCH
+function ensureModule(name) {
+    if (__loadedModules[name]) return __loadedModules[name];
+    _bumpNetLoader(1);
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r36').catch(function (err) {
+@@@@ SPLIT
+function ensureModule(name) {
+    if (__loadedModules[name]) return __loadedModules[name];
+    _bumpNetLoader(1);
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r37').catch(function (err) {
+@@@@ END
+
+@@@@ SEARCH
+var menuScope = 'default';
+var menuLang = '';
+var menuScopesMap = {};
+var menuEntries = [];
+var menuLoaded = false;
+var menuDeleteCounters = {};
+@@@@ SPLIT
+var menuScope = 'default';
+var menuLang = '';
+var menuScopesMap = {};
+var menuEntries = [];
+var menuLoaded = false;
+var menuDeleteCounters = {};
+var menuCompactMode = false;
+try { menuCompactMode = localStorage.getItem('nyxx-menu-compact') === '1'; } catch (e) {}
+function applyMenuCompactMode() {
+    var rows = $('menu-rows');
+    var btn = $('menu-compact-btn');
+    if (rows) rows.classList.toggle('compact', menuCompactMode);
+    if (btn) {
+        btn.classList.toggle('btn-primary', menuCompactMode);
+        btn.classList.toggle('btn-gray', !menuCompactMode);
+    }
+}
+function toggleMenuCompactMode() {
+    menuCompactMode = !menuCompactMode;
+    try { localStorage.setItem('nyxx-menu-compact', menuCompactMode ? '1' : '0'); } catch (e) {}
+    applyMenuCompactMode();
+}
+applyMenuCompactMode();
+@@@@ END
+
+@@@@ SEARCH
+var gamesCfg = { announce_mode: 'message', announce_cooldown_sec: 20, ready_text: '', edit_message: false, edit_triggers: 'inline,reply,command', games: {} };
+@@@@ SPLIT
+var gamesCfg = { domain_enabled: false, allow_direct_access: false, announce_mode: 'message', announce_cooldown_sec: 20, ready_text: '', edit_message: false, edit_triggers: 'inline,reply,command', games: {} };
+@@@@ END
+
+@@@@ SEARCH
+        var d = await api('GET', '/api/games/config');
+        gamesCfg = (d && d.config) || gamesCfg;
+        setSeg('games-announce-mode', gamesCfg.announce_mode || 'message');
+@@@@ SPLIT
+        var d = await api('GET', '/api/games/config');
+        gamesCfg = (d && d.config) || gamesCfg;
+        if ($('games-domain-enabled')) toggleSwitch('games-domain-enabled', !!gamesCfg.domain_enabled);
+        if ($('games-direct-access')) toggleSwitch('games-direct-access', !!gamesCfg.allow_direct_access);
+        setSeg('games-announce-mode', gamesCfg.announce_mode || 'message');
+@@@@ END
+
+@@@@ SEARCH
+    box.innerHTML = GAME_DEFS.map(function (g) {
+        var c = (gamesCfg.games && gamesCfg.games[g.id]) || { enabled: true, access: 'everyone', allowed: '', disallowed: '' };
+@@@@ SPLIT
+    box.innerHTML = GAME_DEFS.map(function (g) {
+        var c = (gamesCfg.games && gamesCfg.games[g.id]) || { enabled: false, access: 'everyone', allowed: '', disallowed: '' };
+@@@@ END
+
+@@@@ SEARCH
+function openGameEditModal(gid) {
+    editingGameId = gid;
+    var g = GAME_DEFS.find(function (x) { return x.id === gid; }) || { name: gid };
+    var c = (gamesCfg.games && gamesCfg.games[gid]) || { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
+@@@@ SPLIT
+function openGameEditModal(gid) {
+    editingGameId = gid;
+    var g = GAME_DEFS.find(function (x) { return x.id === gid; }) || { name: gid };
+    var c = (gamesCfg.games && gamesCfg.games[gid]) || { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
+@@@@ END
+
+@@@@ SEARCH
+function toggleGameEnabled(gid, btn) {
+    if (!gamesCfg.games) gamesCfg.games = {};
+    if (!gamesCfg.games[gid]) gamesCfg.games[gid] = { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' };
+    var next = !(gamesCfg.games[gid].enabled !== false);
+    gamesCfg.games[gid].enabled = next;
+    btn.classList.toggle('on', next);
+}
+async function saveGamesConfig() {
+    await withSelfBusy(async function () {
+        gamesCfg.announce_mode = getSeg('games-announce-mode') || 'message';
+@@@@ SPLIT
+function toggleGameEnabled(gid, btn) {
+    if (!gamesCfg.games) gamesCfg.games = {};
+    if (!gamesCfg.games[gid]) gamesCfg.games[gid] = { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' };
+    var next = !(gamesCfg.games[gid].enabled !== false);
+    gamesCfg.games[gid].enabled = next;
+    btn.classList.toggle('on', next);
+}
+async function saveGamesConfig() {
+    await withSelfBusy(async function () {
+        if ($('games-domain-enabled')) gamesCfg.domain_enabled = sw('games-domain-enabled');
+        if ($('games-direct-access')) gamesCfg.allow_direct_access = sw('games-direct-access');
+        gamesCfg.announce_mode = getSeg('games-announce-mode') || 'message';
+@@@@ END
+
+@@@@ SEARCH
+var biMenuScope = 'dm';
+var biMenuButtons = {
+    dm: { type: 'commands', text: '', web_app: { url: '' } },
+    groups: { type: 'commands', text: '', web_app: { url: '' } },
+    channels: { type: 'commands', text: '', web_app: { url: '' } }
+};
+function readCurrentBiMenuInputs() {
+    var mt = $('bi-menu-type') ? $('bi-menu-type').value : 'commands';
+    if (mt === 'web_app') {
+        return {
+            type: 'web_app',
+            text: ($('bi-menu-text') && $('bi-menu-text').value.trim()) || 'Open App',
+            web_app: { url: ($('bi-menu-url') && $('bi-menu-url').value.trim()) || '' }
+        };
+    }
+    return { type: mt, text: '', web_app: { url: '' } };
+}
+function applyBiMenuInputsFromScope(sc) {
+    var cfg = biMenuButtons[sc] || { type: 'commands', text: '', web_app: { url: '' } };
+    var mt = cfg.type || 'commands';
+    if ($('bi-menu-type')) $('bi-menu-type').value = mt;
+    show($('bi-menu-webapp-wrap'), mt === 'web_app');
+    if ($('bi-menu-text')) $('bi-menu-text').value = cfg.text || '';
+    if ($('bi-menu-url')) $('bi-menu-url').value = (cfg.web_app && cfg.web_app.url) || '';
+    if (window.setSeg) window.setSeg('bi-menu-scope-seg', sc);
+}
+function onBiMenuInputChanged() {
+    biMenuButtons[biMenuScope] = readCurrentBiMenuInputs();
+}
+function selectBiMenuScope(sc) {
+    biMenuButtons[biMenuScope] = readCurrentBiMenuInputs();
+    biMenuScope = ['dm', 'groups', 'channels'].indexOf(sc) >= 0 ? sc : 'dm';
+    applyBiMenuInputsFromScope(biMenuScope);
+}
+async function loadBotInfo(force) {
+    if (window.setSegLoading) window.setSegLoading('bi-menu-scope-seg', true);
+    try {
+        var d = await api('GET', '/api/bot_info');
+        $('bi-name').value = d.name || '';
+        $('bi-desc').value = d.description || '';
+        $('bi-short').value = d.short_description || '';
+        if ($('bi-live-name')) $('bi-live-name').textContent = d.name || (d.me && d.me.first_name) || 'Bot';
+        if ($('bi-live-user')) $('bi-live-user').textContent = (d.me && d.me.username) ? ('@' + d.me.username + ' · ID ' + d.me.id) : 'Not connected';
+        if ($('bi-avatar-box')) {
+            $('bi-avatar-box').innerHTML = d.photo_file_id
+                ? '<img src="/api/file/' + encodeURIComponent(d.photo_file_id) + '" alt="Bot Avatar">'
+                : '<i class="fa-solid fa-robot"></i>';
+        }
+        if ($('bi-live-caps') && d.me) {
+            var caps = [];
+            if (d.me.can_join_groups) caps.push('<span class="badge green">Groups OK</span>');
+            if (d.me.can_read_all_group_messages) caps.push('<span class="badge blue">Privacy OFF</span>');
+            if (d.me.supports_inline_queries) caps.push('<span class="badge purple">Inline Mode</span>');
+            if (d.me.has_main_web_app) caps.push('<span class="badge orange">Mini App</span>');
+            $('bi-live-caps').innerHTML = caps.join('');
+        }
+        if (d.menu_buttons) {
+            biMenuButtons = {
+                dm: d.menu_buttons.dm || d.menu_button || { type: 'commands' },
+                groups: d.menu_buttons.groups || { type: 'commands' },
+                channels: d.menu_buttons.channels || { type: 'commands' }
+            };
+        } else if (d.menu_button) {
+            biMenuButtons.dm = d.menu_button;
+        }
+        applyBiMenuInputsFromScope(biMenuScope);
+        applyRightsCheckboxes('bi-rights-group', d.default_admin_rights_groups);
+        applyRightsCheckboxes('bi-rights-channel', d.default_admin_rights_channels);
+        $('bi-result').innerHTML = '<span style="color:var(--green)">Loaded from Telegram.</span>';
+    } catch (e) { $('bi-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    finally { if (window.setSegLoading) window.setSegLoading('bi-menu-scope-seg', false); }
+}
+function applyWebAppPreset(val) {
+    if (!val) return;
+    if (val === 'custom') {
+        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Open App';
+        $('bi-menu-url').value = window.location.origin + '/app';
+    } else if (val.indexOf('game:') === 0) {
+        var gid = val.slice(5);
+        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Play Game';
+        $('bi-menu-url').value = window.location.origin + '/games?game=' + gid;
+    }
+    onBiMenuInputChanged();
+    $('bi-webapp-preset').value = '';
+}
+@@@@ SPLIT
+async function loadBotInfo(force) {
+    try {
+        var d = await api('GET', '/api/bot_info');
+        $('bi-name').value = d.name || '';
+        $('bi-desc').value = d.description || '';
+        $('bi-short').value = d.short_description || '';
+        if ($('bi-live-name')) $('bi-live-name').textContent = d.name || (d.me && d.me.first_name) || 'Bot';
+        if ($('bi-live-user')) $('bi-live-user').textContent = (d.me && d.me.username) ? ('@' + d.me.username + ' · ID ' + d.me.id) : 'Not connected';
+        if ($('bi-avatar-box')) {
+            $('bi-avatar-box').innerHTML = d.photo_file_id
+                ? '<img src="/api/file/' + encodeURIComponent(d.photo_file_id) + '" alt="Bot Avatar">'
+                : '<i class="fa-solid fa-robot"></i>';
+        }
+        if ($('bi-live-caps') && d.me) {
+            var caps = [];
+            if (d.me.can_join_groups) caps.push('<span class="badge green">Groups OK</span>');
+            if (d.me.can_read_all_group_messages) caps.push('<span class="badge blue">Privacy OFF</span>');
+            if (d.me.supports_inline_queries) caps.push('<span class="badge purple">Inline Mode</span>');
+            if (d.me.has_main_web_app) caps.push('<span class="badge orange">Mini App</span>');
+            $('bi-live-caps').innerHTML = caps.join('');
+        }
+        var btnCfg = d.menu_button || (d.menu_buttons && d.menu_buttons.dm) || { type: 'commands' };
+        if ($('bi-menu-type')) {
+            var mt = btnCfg.type || 'commands';
+            $('bi-menu-type').value = mt;
+            show($('bi-menu-webapp-wrap'), mt === 'web_app');
+            if ($('bi-menu-text')) $('bi-menu-text').value = btnCfg.text || '';
+            if ($('bi-menu-url')) $('bi-menu-url').value = (btnCfg.web_app && btnCfg.web_app.url) || '';
+        }
+        applyRightsCheckboxes('bi-rights-group', d.default_admin_rights_groups);
+        applyRightsCheckboxes('bi-rights-channel', d.default_admin_rights_channels);
+        $('bi-result').innerHTML = '<span style="color:var(--green)">Loaded from Telegram.</span>';
+    } catch (e) { $('bi-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+}
+function applyWebAppPreset(val) {
+    if (!val) return;
+    if (val === 'custom') {
+        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Open App';
+        $('bi-menu-url').value = window.location.origin + '/app';
+    } else if (val.indexOf('game:') === 0) {
+        var gid = val.slice(5);
+        $('bi-menu-text').value = $('bi-menu-text').value.trim() || 'Play Game';
+        $('bi-menu-url').value = window.location.origin + '/games?game=' + gid;
+    }
+    $('bi-webapp-preset').value = '';
+}
+@@@@ END
+
+@@@@ SEARCH
+function updateWebAppCounters() {
+    var cur = String(webappFiles[currentWebAppPath] || '');
+    var curBytes = new Blob([cur]).size;
+    var totalBytes = 0;
+    Object.keys(webappFiles).forEach(function (k) { totalBytes += new Blob([String(webappFiles[k] || '')]).size; });
+    if ($('wa-file-meta')) $('wa-file-meta').textContent = currentWebAppPath + ' · ' + (curBytes >= 1024 ? (curBytes / 1024).toFixed(1) + ' KB' : curBytes + ' B');
+    if ($('wa-bundle-size')) $('wa-bundle-size').textContent = Object.keys(webappFiles).length + ' file(s) · ' + (totalBytes >= 1024 ? (totalBytes / 1024).toFixed(1) + ' KB' : totalBytes + ' B');
+}
+function renderWebAppFiles() {
+    var pills = $('wa-file-pills');
+    var keys = Object.keys(webappFiles);
+    if (!keys.length) webappFiles['index.html'] = '<!DOCTYPE html>\\n<html><body><h1>Hello Nyxx WebApp</h1></body></html>';
+    keys = Object.keys(webappFiles);
+    if (webappFiles[currentWebAppPath] === undefined) currentWebAppPath = keys[0];
+    if (pills) {
+        pills.innerHTML = keys.map(function (k) {
+            var active = k === currentWebAppPath ? ' active' : '';
+            return '<button type="button" class="wa-file-pill' + active + '" data-path="' + esc(k) + '" onclick="selectWebAppFile(this.dataset.path)"><i class="' + webAppFileIcon(k) + '"></i> ' + esc(k) + '</button>';
+        }).join('');
+    }
+    if ($('wa-file-content')) $('wa-file-content').value = webappFiles[currentWebAppPath] || '';
+    updateWebAppCounters();
+}
+@@@@ SPLIT
+function fmtBytesCompact(n) {
+    return n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B';
+}
+function updateWebAppCounters() {
+    var cur = String(webappFiles[currentWebAppPath] || '');
+    var curBytes = new Blob([cur]).size;
+    var totalBytes = 0;
+    Object.keys(webappFiles).forEach(function (k) { totalBytes += new Blob([String(webappFiles[k] || '')]).size; });
+    if ($('wa-active-path')) $('wa-active-path').textContent = currentWebAppPath;
+    if ($('wa-file-meta')) $('wa-file-meta').textContent = fmtBytesCompact(curBytes);
+    if ($('wa-bundle-size')) $('wa-bundle-size').textContent = Object.keys(webappFiles).length + ' file(s) · ' + fmtBytesCompact(totalBytes);
+}
+function renderWebAppFiles() {
+    var pills = $('wa-file-pills');
+    var keys = Object.keys(webappFiles);
+    if (!keys.length) webappFiles['index.html'] = '<!DOCTYPE html>\\n<html><body><h1>Hello Nyxx WebApp</h1></body></html>';
+    keys = Object.keys(webappFiles).sort(function (a, b) {
+        var ad = a.indexOf('/') >= 0 ? 1 : 0, bd = b.indexOf('/') >= 0 ? 1 : 0;
+        if (ad !== bd) return ad - bd;
+        return a.localeCompare(b);
+    });
+    if (webappFiles[currentWebAppPath] === undefined) currentWebAppPath = keys[0];
+    if (pills) {
+        var folders = {};
+        var rootFiles = [];
+        keys.forEach(function (k) {
+            var slash = k.lastIndexOf('/');
+            if (slash < 0) rootFiles.push(k);
+            else {
+                var dir = k.slice(0, slash);
+                if (!folders[dir]) folders[dir] = [];
+                folders[dir].push(k);
+            }
+        });
+        var renderFileRow = function (k, indent) {
+            var active = k === currentWebAppPath ? ' active' : '';
+            var ind = indent ? ' indented' : '';
+            var name = indent ? k.slice(k.lastIndexOf('/') + 1) : k;
+            var sz = new Blob([String(webappFiles[k] || '')]).size;
+            return '<button type="button" class="wa-tree-file' + active + ind + '" data-path="' + esc(k) + '" onclick="selectWebAppFile(this.dataset.path)">' +
+                '<i class="' + webAppFileIcon(k) + '"></i>' +
+                '<span class="wtf-name">' + esc(name) + '</span>' +
+                '<span class="wtf-size">' + fmtBytesCompact(sz) + '</span>' +
+            '</button>';
+        };
+        var html = rootFiles.map(function (k) { return renderFileRow(k, false); }).join('');
+        Object.keys(folders).sort().forEach(function (dir) {
+            html += '<div class="wa-tree-folder"><i class="fa-solid fa-folder-open"></i> <span>' + esc(dir) + '/</span></div>';
+            html += folders[dir].map(function (k) { return renderFileRow(k, true); }).join('');
+        });
+        pills.innerHTML = html;
+    }
+    if ($('wa-file-content')) $('wa-file-content').value = webappFiles[currentWebAppPath] || '';
+    updateWebAppCounters();
+}
+function copyCurrentWebAppFileUrl() {
+    var rel = currentWebAppPath === 'index.html' ? '' : ('/' + currentWebAppPath);
+    var url = window.location.origin + '/app' + rel;
+    navigator.clipboard.writeText(url).then(function () { toast('Copied: ' + url); });
+}
+@@@@ END
+
+@@@@ SEARCH
+async function publishBotInfo() {
+    await withSelfBusy(async function () {
+        try {
+            biMenuButtons[biMenuScope] = readCurrentBiMenuInputs();
+            var scopes = ['dm', 'groups', 'channels'];
+            for (var i = 0; i < scopes.length; i++) {
+                var sc = scopes[i];
+                var cfg = biMenuButtons[sc];
+                if (cfg && cfg.type === 'web_app') {
+                    var u = (cfg.web_app && cfg.web_app.url) || '';
+                    if (!/^https:\\/\\//i.test(u)) {
+                        selectBiMenuScope(sc);
+                        toast('Enter a valid HTTPS Web App URL for ' + sc.toUpperCase() + ' menu button.', 'error');
+                        return;
+                    }
+                }
+            }
+            await api('POST', '/api/bot_info', {
+                name: $('bi-name').value,
+                description: $('bi-desc').value,
+                short_description: $('bi-short').value,
+                menu_button: biMenuButtons.dm,
+                menu_buttons: biMenuButtons,
+                default_admin_rights_groups: readRightsCheckboxes('bi-rights-group'),
+                default_admin_rights_channels: readRightsCheckboxes('bi-rights-channel')
+            });
+            $('bi-result').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Published to Telegram.</span>';
+            toast('Bot profile updated.');
+        } catch (e) { $('bi-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    });
+}
+@@@@ SPLIT
+async function publishBotInfo() {
+    await withSelfBusy(async function () {
+        try {
+            var mt = $('bi-menu-type') ? $('bi-menu-type').value : 'commands';
+            var menuUrl = $('bi-menu-url') ? $('bi-menu-url').value.trim() : '';
+            if (mt === 'web_app' && !/^https:\\/\\//i.test(menuUrl)) {
+                toast('Enter a valid HTTPS Web App URL for the menu button.', 'error');
+                return;
+            }
+            var menuButton = mt === 'web_app'
+                ? { type: 'web_app', text: ($('bi-menu-text') && $('bi-menu-text').value.trim()) || 'Open App', web_app: { url: menuUrl } }
+                : { type: mt };
+            await api('POST', '/api/bot_info', {
+                name: $('bi-name').value,
+                description: $('bi-desc').value,
+                short_description: $('bi-short').value,
+                menu_button: menuButton,
+                default_admin_rights_groups: readRightsCheckboxes('bi-rights-group'),
+                default_admin_rights_channels: readRightsCheckboxes('bi-rights-channel')
+            });
+            $('bi-result').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Published to Telegram.</span>';
+            toast('Bot profile updated.');
+        } catch (e) { $('bi-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    });
+}
+@@@@ END
+
+@@@@ SEARCH
+                if (checked.indexOf('system_settings') >= 0) {
+                    Object.keys(full.settings).forEach(function (k) {
+                        if (k.indexOf('ai_') === 0 || k.indexOf('mcp_ai') === 0 || k === 'menu_commands' || k === 'bot_name' || k === 'bot_username' || k === 'webhook_url' || k === 'admin_password' || k === 'password_version' || k === 'schema_version' || k === 'schema_ready_version' || k.indexOf('epoch:') === 0) return;
+                        custom.settings[k] = full.settings[k];
+                    });
+                }
+@@@@ SPLIT
+                if (checked.indexOf('game_scores') >= 0 && full.settings.games_config_json !== undefined) {
+                    custom.settings.games_config_json = full.settings.games_config_json;
+                }
+                if (checked.indexOf('system_settings') >= 0) {
+                    Object.keys(full.settings).forEach(function (k) {
+                        if (k.indexOf('ai_') === 0 || k.indexOf('mcp_ai') === 0 || k === 'menu_commands' || k === 'bot_name' || k === 'bot_username' || k === 'webhook_url' || k === 'admin_password' || k === 'password_version' || k === 'schema_version' || k === 'schema_ready_version' || k.indexOf('epoch:') === 0) return;
+                        custom.settings[k] = full.settings[k];
+                    });
+                }
+@@@@ END
+
+@@@@ SEARCH
+window.selectBiMenuScope     = selectBiMenuScope;
+window.onBiMenuInputChanged  = onBiMenuInputChanged;
+window.applyWebAppPreset     = applyWebAppPreset;
+@@@@ SPLIT
+window.applyWebAppPreset     = applyWebAppPreset;
+window.copyCurrentWebAppFileUrl = copyCurrentWebAppFileUrl;
+@@@@ END
+
+@@@@ SEARCH
+            if (request.method === 'GET' && url.pathname === '/games') return new Response(renderGamesHtml(url), { headers: HTML_HEADERS });
+@@@@ SPLIT
+            if (request.method === 'GET' && url.pathname === '/games') return await handleGamesPageRequest(request, env, url);
+@@@@ END
+
+@@@@ SEARCH
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 36;
+@@@@ SPLIT
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 37;
+@@@@ END
+
+@@@@ SEARCH
+    36: [
+        `CREATE TABLE IF NOT EXISTS menu_command_scopes (scope TEXT NOT NULL, language_code TEXT NOT NULL DEFAULT '', commands_json TEXT NOT NULL DEFAULT '[]', synced INTEGER NOT NULL DEFAULT 0, last_synced_at DATETIME, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (scope, language_code))`,
+        `INSERT OR IGNORE INTO menu_command_scopes (scope, language_code, commands_json, synced, last_synced_at) SELECT 'default', '', COALESCE(NULLIF(value, ''), '[]'), CASE WHEN COALESCE(value, '') != '' THEN 1 ELSE 0 END, CASE WHEN COALESCE(value, '') != '' THEN CURRENT_TIMESTAMP ELSE NULL END FROM settings WHERE key = 'menu_commands'`,
+    ],
+};
+@@@@ SPLIT
+    36: [
+        `CREATE TABLE IF NOT EXISTS menu_command_scopes (scope TEXT NOT NULL, language_code TEXT NOT NULL DEFAULT '', commands_json TEXT NOT NULL DEFAULT '[]', synced INTEGER NOT NULL DEFAULT 0, last_synced_at DATETIME, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (scope, language_code))`,
+        `INSERT OR IGNORE INTO menu_command_scopes (scope, language_code, commands_json, synced, last_synced_at) SELECT 'default', '', COALESCE(NULLIF(value, ''), '[]'), CASE WHEN COALESCE(value, '') != '' THEN 1 ELSE 0 END, CASE WHEN COALESCE(value, '') != '' THEN CURRENT_TIMESTAMP ELSE NULL END FROM settings WHERE key = 'menu_commands'`,
+    ],
+    37: [
+        `UPDATE settings SET value = json_set(value, '$.domain_enabled', CASE WHEN value LIKE '%"enabled":true%' THEN json('true') ELSE json('false') END, '$.allow_direct_access', json('false')) WHERE key = 'games_config_json' AND value NOT LIKE '%"domain_enabled"%' AND json_valid(value)`,
+    ],
+};
+@@@@ END
+
+@@@@ SEARCH
+    bot_menu_buttons_scoped: '{}',
+    group_defaults_json: '',
+@@@@ SPLIT
+    bot_menu_buttons_scoped: JSON.stringify({ dm: { type: 'commands' } }),
+    games_config_json: '',
+    group_defaults_json: '',
+@@@@ END
+
+@@@@ SEARCH
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('bot_menu_buttons_scoped', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ dm: { type: 'commands' }, groups: { type: 'commands' }, channels: { type: 'commands' } })),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('menu_commands', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(FRESH_MENU_DEFAULTS.default)),
+@@@@ SPLIT
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('bot_menu_buttons_scoped', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify({ dm: { type: 'commands' } })),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('games_config_json', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(DEFAULT_GAMES_CONFIG)),
+                    db.prepare("INSERT INTO settings (key, value) VALUES ('menu_commands', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(FRESH_MENU_DEFAULTS.default)),
+@@@@ END
+
+@@@@ SEARCH
+        const settings = Object.assign({}, data.settings || {}, decryptedSecrets || {});
+        if (settings.group_defaults_json) settings.group_defaults_json = upgradeAndNormalizeGroupSettingsJson(settings.group_defaults_json);
+        if (settings.bot_menu_buttons_scoped) settings.bot_menu_buttons_scoped = JSON.stringify(normalizeScopedMenuButtons(settings.bot_menu_buttons_scoped));
+@@@@ SPLIT
+        const settings = Object.assign({}, data.settings || {}, decryptedSecrets || {});
+        if (settings.group_defaults_json) settings.group_defaults_json = upgradeAndNormalizeGroupSettingsJson(settings.group_defaults_json);
+        if (settings.bot_menu_buttons_scoped) settings.bot_menu_buttons_scoped = JSON.stringify(normalizeScopedMenuButtons(settings.bot_menu_buttons_scoped));
+        if (settings.games_config_json) {
+            try {
+                const parsedG = JSON.parse(settings.games_config_json);
+                settings.games_config_json = JSON.stringify(normalizeGamesConfigObject(parsedG, { legacyRestore: true }));
+            } catch (e) {}
+        }
+@@@@ END
+
+@@@@ SEARCH
+function normalizeMenuButtonEntry(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const type = ['commands', 'default', 'web_app'].includes(src.type) ? src.type : 'commands';
+    if (type === 'web_app') {
+        const url = String((src.web_app && src.web_app.url) || src.url || '').trim();
+        const text = String(src.text || 'Open App').trim().slice(0, 64) || 'Open App';
+        return { type: 'web_app', text, web_app: { url } };
+    }
+    return { type };
+}
+function normalizeScopedMenuButtons(raw, fallbackDm) {
+    let src = raw;
+    if (typeof raw === 'string') { try { src = JSON.parse(raw); } catch (e) { src = {}; } }
+    src = src && typeof src === 'object' ? src : {};
+    return {
+        dm: normalizeMenuButtonEntry(src.dm || fallbackDm || { type: 'commands' }),
+        groups: normalizeMenuButtonEntry(src.groups || { type: 'commands' }),
+        channels: normalizeMenuButtonEntry(src.channels || { type: 'commands' }),
+    };
+}
+@@@@ SPLIT
+function normalizeMenuButtonEntry(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const type = ['commands', 'default', 'web_app'].includes(src.type) ? src.type : 'commands';
+    if (type === 'web_app') {
+        const url = String((src.web_app && src.web_app.url) || src.url || '').trim();
+        const text = String(src.text || 'Open App').trim().slice(0, 64) || 'Open App';
+        return { type: 'web_app', text, web_app: { url } };
+    }
+    return { type };
+}
+function normalizeScopedMenuButtons(raw, fallbackDm) {
+    let src = raw;
+    if (typeof raw === 'string') { try { src = JSON.parse(raw); } catch (e) { src = {}; } }
+    src = src && typeof src === 'object' ? src : {};
+    return {
+        dm: normalizeMenuButtonEntry(src.dm || fallbackDm || { type: 'commands' }),
+    };
+}
+@@@@ END
+
+@@@@ SEARCH
+    const sw = `// Nyxx Service Worker v${VERSION}-r36
+const CACHE = 'nyxx-shell-v${VERSION}-r36';
+const API_CACHE = 'nyxx-api-v${VERSION}-r36';
+@@@@ SPLIT
+    const sw = `// Nyxx Service Worker v${VERSION}-r37
+const CACHE = 'nyxx-shell-v${VERSION}-r37';
+const API_CACHE = 'nyxx-api-v${VERSION}-r37';
+@@@@ END
+
+@@@@ SEARCH
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r36') {
+@@@@ SPLIT
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r37') {
+@@@@ END
+
+@@@@ SEARCH
+const DEFAULT_GAMES_CONFIG = {
+    announce_mode: 'message',
+    announce_cooldown_sec: 20,
+    ready_text: '',
+    edit_message: false,
+    edit_triggers: 'inline,reply,command',
+    games: {
+        snake:    { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' },
+        corsairs: { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' },
+        breaker:  { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' },
+        flappy:   { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' },
+        tetris:   { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' },
+        mines:    { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' },
+        runner:   { enabled: true, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '' },
+    }
+};
+async function getGamesConfig(db) {
+    try {
+        const raw = await getSetting(db, 'games_config_json');
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+                return {
+                    announce_mode: ['message', 'silent', 'ephemeral', 'off'].includes(p.announce_mode) ? p.announce_mode : 'message',
+                    announce_cooldown_sec: Math.min(Math.max(parseInt(p.announce_cooldown_sec, 10) || 20, 5), 600),
+                    ready_text: String(p.ready_text || ''),
+                    edit_message: !!p.edit_message,
+                    edit_triggers: String(p.edit_triggers || 'inline,reply,command'),
+                    games: Object.assign({}, DEFAULT_GAMES_CONFIG.games, p.games || {})
+                };
+            }
+        }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_GAMES_CONFIG));
+}
+async function getGamesConfigHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    await initializeDatabase(env.DB);
+    return apiJson({ success: true, config: await getGamesConfig(env.DB) });
+}
+async function saveGamesConfigHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json();
+        const cfg = body.config || {};
+        await initializeDatabase(env.DB);
+        const cleanGames = {};
+        for (const gid of Object.keys(GAME_CATALOG)) {
+            const g = (cfg.games && cfg.games[gid]) || {};
+            cleanGames[gid] = {
+                enabled: g.enabled !== false,
+                inline_enabled: !!g.inline_enabled,
+                access: ['everyone', 'specific', 'moderator', 'admin'].includes(g.access) ? g.access : 'everyone',
+                allowed: normalizeAllowedUsersStr(g.allowed || ''),
+                disallowed: normalizeAllowedUsersStr(g.disallowed || ''),
+                chat_types: normalizeAllowedChatTypes(g.chat_types || ''),
+                chat_ids: normalizeAllowedChatIds(g.chat_ids || ''),
+            };
+        }
+        const clean = {
+            announce_mode: ['message', 'silent', 'ephemeral', 'off'].includes(cfg.announce_mode) ? cfg.announce_mode : 'message',
+            announce_cooldown_sec: Math.min(Math.max(parseInt(cfg.announce_cooldown_sec, 10) || 20, 5), 600),
+            ready_text: String(cfg.ready_text || '').slice(0, 500),
+            edit_message: !!cfg.edit_message,
+            edit_triggers: String(cfg.edit_triggers || 'inline,reply,command'),
+            games: cleanGames,
+        };
+        await setSetting(env.DB, 'games_config_json', JSON.stringify(clean));
+        await logAction(env.DB, null, 'Mini-games settings updated');
+        return apiJson({ success: true, config: clean });
+    } catch (err) { return internalError(err); }
+}
+async function canPlayGame(env, userId, gameId, chatType, chatId, chatUsername) {
+    const cfg = await getGamesConfig(env.DB);
+    const g = (cfg.games && cfg.games[gameId]) || { enabled: true, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
+    if (g.enabled === false) return { ok: false, reason: sysStr().games_disabled };
+    if (chatType && !checkChatGate(chatType, chatId, chatUsername || '', g.chat_types, g.chat_ids)) {
+        return { ok: false, reason: botStrings().unauthorized };
+    }
+    if (await isAdminUser(env, userId)) return { ok: true };
+    if (parseAllowedUserIds(g.disallowed).has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    const alw = parseAllowedUserIds(g.allowed);
+    if (g.access === 'specific') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (g.access === 'moderator') return (alw.has(Number(userId)) || await isModeratorOrAbove(env, userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (g.access === 'admin') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (alw.size > 0 && !alw.has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    return { ok: true };
+}
+@@@@ SPLIT
+const DEFAULT_GAMES_CONFIG = {
+    domain_enabled: false,
+    allow_direct_access: false,
+    announce_mode: 'message',
+    announce_cooldown_sec: 20,
+    ready_text: '',
+    edit_message: false,
+    edit_triggers: 'inline,reply,command',
+    games: {
+        snake:    { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' },
+        corsairs: { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' },
+        breaker:  { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' },
+        flappy:   { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' },
+        tetris:   { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' },
+        mines:    { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' },
+        runner:   { enabled: false, inline_enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' },
+    }
+};
+function normalizeGamesConfigObject(p, opts) {
+    p = p && typeof p === 'object' ? p : {};
+    const cleanGames = {};
+    let anyEnabled = false;
+    for (const gid of Object.keys(GAME_CATALOG)) {
+        const g = (p.games && p.games[gid]) || {};
+        const en = !!g.enabled;
+        if (en) anyEnabled = true;
+        cleanGames[gid] = {
+            enabled: en,
+            inline_enabled: !!g.inline_enabled,
+            access: ['everyone', 'specific', 'moderator', 'admin'].includes(g.access) ? g.access : 'everyone',
+            allowed: normalizeAllowedUsersStr(g.allowed || ''),
+            disallowed: normalizeAllowedUsersStr(g.disallowed || ''),
+            chat_types: normalizeAllowedChatTypes(g.chat_types || ''),
+            chat_ids: normalizeAllowedChatIds(g.chat_ids || ''),
+        };
+    }
+    const domainEnabled = p.domain_enabled !== undefined
+        ? !!p.domain_enabled
+        : ((opts && opts.legacyRestore && anyEnabled) ? true : false);
+    return {
+        domain_enabled: domainEnabled,
+        allow_direct_access: p.allow_direct_access !== undefined ? !!p.allow_direct_access : false,
+        announce_mode: ['message', 'silent', 'ephemeral', 'off'].includes(p.announce_mode) ? p.announce_mode : 'message',
+        announce_cooldown_sec: Math.min(Math.max(parseInt(p.announce_cooldown_sec, 10) || 20, 5), 600),
+        ready_text: String(p.ready_text || '').slice(0, 500),
+        edit_message: !!p.edit_message,
+        edit_triggers: String(p.edit_triggers || 'inline,reply,command'),
+        games: cleanGames,
+    };
+}
+async function getGamesConfig(db) {
+    try {
+        const raw = await getSetting(db, 'games_config_json');
+        if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object') return normalizeGamesConfigObject(p);
+        }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_GAMES_CONFIG));
+}
+async function getGamesConfigHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    await initializeDatabase(env.DB);
+    return apiJson({ success: true, config: await getGamesConfig(env.DB) });
+}
+async function saveGamesConfigHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json();
+        const cfg = body.config || {};
+        await initializeDatabase(env.DB);
+        const clean = normalizeGamesConfigObject(cfg);
+        await setSetting(env.DB, 'games_config_json', JSON.stringify(clean));
+        await logAction(env.DB, null, 'Mini-games settings updated');
+        return apiJson({ success: true, config: clean });
+    } catch (err) { return internalError(err); }
+}
+async function getChatContextForGameGate(db, chatId) {
+    const cid = parseInt(chatId, 10) || 0;
+    if (!cid) return { chatType: '', chatUsername: '' };
+    if (cid > 0) return { chatType: 'private', chatUsername: '' };
+    try {
+        const g = await db.prepare('SELECT type, username FROM groups WHERE id = ?').bind(cid).first();
+        if (g) return { chatType: g.type || 'group', chatUsername: g.username || '' };
+        const c = await db.prepare('SELECT username FROM channels WHERE id = ?').bind(cid).first();
+        if (c) return { chatType: 'channel', chatUsername: c.username || '' };
+    } catch (e) {}
+    return { chatType: 'supergroup', chatUsername: '' };
+}
+async function canPlayGame(env, userId, gameId, chatType, chatId, chatUsername) {
+    const cfg = await getGamesConfig(env.DB);
+    if (!cfg.domain_enabled) return { ok: false, reason: sysStr().games_disabled };
+    const g = (cfg.games && cfg.games[gameId]) || { enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
+    if (!g.enabled) return { ok: false, reason: sysStr().games_disabled };
+    if (g.chat_types || g.chat_ids) {
+        if (!chatType || !checkChatGate(chatType, chatId, chatUsername || '', g.chat_types, g.chat_ids)) {
+            return { ok: false, reason: botStrings().unauthorized };
+        }
+    }
+    if (!userId) {
+        if (g.access !== 'everyone' || parseAllowedUserIds(g.allowed).size > 0) {
+            return { ok: false, reason: botStrings().unauthorized };
+        }
+        return { ok: true };
+    }
+    if (await isAdminUser(env, userId)) return { ok: true };
+    if ((await isUserBlocked(env, userId)) === 'full') return { ok: false, reason: botStrings().unauthorized };
+    if (parseAllowedUserIds(g.disallowed).has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    const alw = parseAllowedUserIds(g.allowed);
+    if (g.access === 'specific') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (g.access === 'moderator') return (alw.has(Number(userId)) || await isModeratorOrAbove(env, userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (g.access === 'admin') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (alw.size > 0 && !alw.has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    return { ok: true };
+}
+@@@@ END
+
+@@@@ SEARCH
+async function handleGamesCommand(env, BOT_TOKEN, chatId, userId, userInfo, chatType, args, threadId, chatUsername, lang) {
+    const L = sysStr('games', lang);
+    const cfg = await getGamesConfig(env.DB);
+    const rows = [];
+    const argId = String(args || '').trim().toLowerCase();
+    const list = (argId && GAME_CATALOG[argId]) ? [GAME_CATALOG[argId]] : Object.values(GAME_CATALOG);
+    for (const g of list) {
+        const gc = (cfg.games && cfg.games[g.id]) || { enabled: true };
+        if (gc.enabled === false) continue;
+        if (!checkChatGate(chatType, chatId, chatUsername || '', gc.chat_types, gc.chat_ids)) continue;
+        rows.push([
+            { text: '🎮 ' + g.name, callback_data: 'GAME:' + g.id, style: 'primary' },
+            { text: L.games_leaderboard, callback_data: 'GAMELB:' + g.id }
+        ]);
+    }
+    if (!rows.length) {
+        await sendMessage(chatId, L.games_none, BOT_TOKEN, 'HTML', threadId);
+        return;
+    }
+    await sendRichText(BOT_TOKEN, chatId, L.games_hub_title, Object.assign({ reply_markup: { inline_keyboard: rows } }, threadId ? { message_thread_id: threadId } : {}));
+}
+async function handleGameCallback(env, BOT_TOKEN, chatId, cb, data, origin, lang) {
+    const L = sysStr('games', lang);
+    const userId = cb.from && cb.from.id;
+    const cfg = await getGamesConfig(env.DB);
+    const inlineMsgId = cb.inline_message_id || '';
+    const hasEditTarget = !!((cb.message && cb.message.message_id) || inlineMsgId);
+    const shouldEdit = !!(inlineMsgId || (cfg.edit_message && parseEditTriggers(cfg.edit_triggers).has('inline') && hasEditTarget));
+    const editTarget = inlineMsgId ? { inline_message_id: inlineMsgId } : { chat_id: chatId, message_id: cb.message && cb.message.message_id };
+    const backRow = shouldEdit ? [[{ text: L.games_back, callback_data: 'GAMEHUB:' }]] : [];
+    if (data.startsWith('GAMEHUB:')) {
+        const ct = cb.message && cb.message.chat;
+        const hubRows = [];
+        for (const g of Object.values(GAME_CATALOG)) {
+            const gc = (cfg.games && cfg.games[g.id]) || { enabled: true };
+            if (gc.enabled === false) continue;
+            if (ct && !checkChatGate(ct.type, chatId, ct.username || '', gc.chat_types, gc.chat_ids)) continue;
+            hubRows.push([{ text: '🎮 ' + g.name, callback_data: 'GAME:' + g.id, style: 'primary' }, { text: L.games_leaderboard, callback_data: 'GAMELB:' + g.id }]);
+        }
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        if (hasEditTarget) {
+            await tgCall(BOT_TOKEN, 'editMessageText', Object.assign({}, editTarget, { text: hubRows.length ? L.games_hub_title : L.games_none, parse_mode: 'HTML', reply_markup: { inline_keyboard: hubRows } }), { retry: false });
+        }
+        return;
+    }
+@@@@ SPLIT
+async function handleGamesCommand(env, BOT_TOKEN, chatId, userId, userInfo, chatType, args, threadId, chatUsername, lang) {
+    const L = sysStr('games', lang);
+    const cfg = await getGamesConfig(env.DB);
+    if (!cfg.domain_enabled) {
+        await sendMessage(chatId, L.games_none, BOT_TOKEN, 'HTML', threadId);
+        return;
+    }
+    const rows = [];
+    const argId = String(args || '').trim().toLowerCase();
+    const list = (argId && GAME_CATALOG[argId]) ? [GAME_CATALOG[argId]] : Object.values(GAME_CATALOG);
+    for (const g of list) {
+        const perm = await canPlayGame(env, userId, g.id, chatType, chatId, chatUsername || '');
+        if (!perm.ok) continue;
+        rows.push([
+            { text: '🎮 ' + g.name, callback_data: 'GAME:' + g.id, style: 'primary' },
+            { text: L.games_leaderboard, callback_data: 'GAMELB:' + g.id }
+        ]);
+    }
+    if (!rows.length) {
+        await sendMessage(chatId, L.games_none, BOT_TOKEN, 'HTML', threadId);
+        return;
+    }
+    await sendRichText(BOT_TOKEN, chatId, L.games_hub_title, Object.assign({ reply_markup: { inline_keyboard: rows } }, threadId ? { message_thread_id: threadId } : {}));
+}
+async function handleGameCallback(env, BOT_TOKEN, chatId, cb, data, origin, lang) {
+    const L = sysStr('games', lang);
+    const userId = cb.from && cb.from.id;
+    const cfg = await getGamesConfig(env.DB);
+    if (!cfg.domain_enabled) {
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: L.games_disabled, show_alert: true });
+        return;
+    }
+    const inlineMsgId = cb.inline_message_id || '';
+    const hasEditTarget = !!((cb.message && cb.message.message_id) || inlineMsgId);
+    const shouldEdit = !!(inlineMsgId || (cfg.edit_message && parseEditTriggers(cfg.edit_triggers).has('inline') && hasEditTarget));
+    const editTarget = inlineMsgId ? { inline_message_id: inlineMsgId } : { chat_id: chatId, message_id: cb.message && cb.message.message_id };
+    const backRow = shouldEdit ? [[{ text: L.games_back, callback_data: 'GAMEHUB:' }]] : [];
+    if (data.startsWith('GAMEHUB:')) {
+        const ct = cb.message && cb.message.chat;
+        const hubRows = [];
+        for (const g of Object.values(GAME_CATALOG)) {
+            const perm = await canPlayGame(env, userId, g.id, ct ? ct.type : '', chatId, ct ? ct.username : '');
+            if (!perm.ok) continue;
+            hubRows.push([{ text: '🎮 ' + g.name, callback_data: 'GAME:' + g.id, style: 'primary' }, { text: L.games_leaderboard, callback_data: 'GAMELB:' + g.id }]);
+        }
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        if (hasEditTarget) {
+            await tgCall(BOT_TOKEN, 'editMessageText', Object.assign({}, editTarget, { text: hubRows.length ? L.games_hub_title : L.games_none, parse_mode: 'HTML', reply_markup: { inline_keyboard: hubRows } }), { retry: false });
+        }
+        return;
+    }
+@@@@ END
+
+@@@@ SEARCH
+async function handleGameScoreSubmit(request, env, ctx) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const body = await request.json().catch(() => null);
+        if (!body) return apiJson({ error: 'Invalid request.' }, 400);
+        const gameId = String(body.game_id || '').trim();
+        const chatId = parseInt(body.chat_id, 10);
+        const userId = parseInt(body.user_id, 10);
+        const score = Math.max(0, parseInt(body.score, 10) || 0);
+        const userName = cleanUserDisplayName(body.user_name, 64) || 'Player';
+        const username = String(body.username || '').slice(0, 64);
+        if (!GAME_CATALOG[gameId] || !chatId || !userId) return apiJson({ error: 'Invalid game parameters.' }, 400);
+        const sigOk = await verifyGameSig(env, gameId, chatId, userId, body.ts, body.sig);
+        const sessOk = !sigOk ? !!(await getSession(request, env)) : false;
+        if (!sigOk && !sessOk) return apiJson({ error: 'Invalid or expired launch signature.' }, 403);
+        const perm = await canPlayGame(env, userId, gameId);
+        if (!perm.ok) return apiJson({ error: perm.reason }, 403);
+@@@@ SPLIT
+function renderGamesGateError(status, title, message) {
+    const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" type="image/webp">
+<title>${escapeTelegramHTML(title)} | Nyxx Arcade</title>
+<style>
+body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,#16233b 0%,#060911 65%);color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.card{max-width:420px;width:100%;background:rgba(19,25,38,.88);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.ic{font-size:40px;margin-bottom:12px}
+h1{font-size:20px;margin:0 0 8px}
+p{color:#94a3b8;font-size:14px;line-height:1.55;margin:0}
+</style></head><body><div class="card"><div class="ic">🔒</div><h1>${escapeTelegramHTML(title)}</h1><p>${escapeTelegramHTML(message)}</p></div></body></html>`;
+    return new Response(html, { status, headers: HTML_HEADERS });
+}
+async function handleGamesPageRequest(request, env, url) {
+    if (!env.DB) return renderGamesGateError(500, 'Database Unavailable', 'Database is not connected.');
+    await initializeDatabase(env.DB);
+    const cfg = await getGamesConfig(env.DB);
+    const isDashAdmin = !!(await getSession(request, env));
+    if (!cfg.domain_enabled && !isDashAdmin) {
+        return renderGamesGateError(403, 'Mini-Games Disabled', 'The Mini-Games domain is currently turned off by the administrator.');
+    }
+    const gParam = String(url.searchParams.get('game') || '').trim();
+    const cid = parseInt(url.searchParams.get('cid') || '0', 10) || 0;
+    const uid = parseInt(url.searchParams.get('uid') || '0', 10) || 0;
+    const ts = url.searchParams.get('ts') || '0';
+    const sig = url.searchParams.get('sig') || '';
+    const hasValidSig = !!(cid && uid && sig && await verifyGameSig(env, gParam || 'snake', cid, uid, ts, sig));
+
+    if (!cfg.allow_direct_access && !hasValidSig && !isDashAdmin) {
+        return renderGamesGateError(403, 'Telegram Launch Required', 'Direct browser access is disabled. Please open Mini-Games from the Telegram bot.');
+    }
+    if (hasValidSig && uid > 0 && !isDashAdmin && (await isUserBlocked(env, uid)) === 'full') {
+        return renderGamesGateError(403, 'Access Restricted', 'Your account is blocked from using this bot.');
+    }
+
+    let chatType = '', chatUsername = '';
+    if (hasValidSig && cid) {
+        const cCtx = await getChatContextForGameGate(env.DB, cid);
+        chatType = cCtx.chatType;
+        chatUsername = cCtx.chatUsername;
+    }
+
+    let allowedGames = [];
+    if (isDashAdmin && !hasValidSig) {
+        allowedGames = Object.keys(GAME_CATALOG);
+    } else {
+        const effUid = hasValidSig ? uid : 0;
+        for (const gid of Object.keys(GAME_CATALOG)) {
+            const perm = await canPlayGame(env, effUid, gid, chatType, cid, chatUsername);
+            if (perm.ok) allowedGames.push(gid);
+        }
+        if (!allowedGames.length) {
+            return renderGamesGateError(403, 'No Games Available', 'All games are currently disabled or restricted for your account or chat.');
+        }
+        if (gParam && GAME_CATALOG[gParam] && !allowedGames.includes(gParam)) {
+            return renderGamesGateError(403, 'Access Restricted', 'This game is currently disabled or restricted for your account or chat.');
+        }
+    }
+
+    const activeGame = (gParam && allowedGames.includes(gParam)) ? gParam : allowedGames[0];
+    const gInfo = GAME_CATALOG[activeGame] || { name: 'Mini-Games' };
+    const metaTitle = `${gInfo.name} | Nyxx Arcade`;
+    const metaDesc = `Play ${gInfo.name} and compete on your Telegram chat leaderboard in the Nyxx Mini-Games Arcade.`;
+    const html = GAMES_HTML
+        .replace('__GAMES_TITLE__', escapeTelegramHTML(metaTitle))
+        .replace('__GAMES_DESC__', escapeTelegramHTML(metaDesc))
+        .replace('__ALLOWED_GAMES_JSON__', JSON.stringify(allowedGames));
+    return new Response(html, { headers: HTML_HEADERS });
+}
+async function handleGameScoreSubmit(request, env, ctx) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const cfg = await getGamesConfig(env.DB);
+        const sessOk = !!(await getSession(request, env));
+        if (!cfg.domain_enabled && !sessOk) return apiJson({ error: 'Mini-Games are currently disabled.' }, 403);
+        const body = await request.json().catch(() => null);
+        if (!body) return apiJson({ error: 'Invalid request.' }, 400);
+        const gameId = String(body.game_id || '').trim();
+        const chatId = parseInt(body.chat_id, 10) || 0;
+        const userId = parseInt(body.user_id, 10) || 0;
+        const score = Math.max(0, parseInt(body.score, 10) || 0);
+        const userName = cleanUserDisplayName(body.user_name, 64) || 'Player';
+        const username = String(body.username || '').slice(0, 64);
+        if (!GAME_CATALOG[gameId]) return apiJson({ error: 'Invalid game.' }, 400);
+        const sigOk = !!(chatId && userId && body.sig && await verifyGameSig(env, gameId, chatId, userId, body.ts, body.sig));
+        if (!sigOk && !sessOk) {
+            return apiJson({ error: cfg.allow_direct_access ? 'Scores are only saved for signed Telegram sessions.' : 'Invalid or expired launch signature.' }, 403);
+        }
+        if (sigOk && !sessOk) {
+            const cCtx = await getChatContextForGameGate(env.DB, chatId);
+            const perm = await canPlayGame(env, userId, gameId, cCtx.chatType, chatId, cCtx.chatUsername);
+            if (!perm.ok) return apiJson({ error: perm.reason }, 403);
+        }
+        if (!chatId || !userId) return apiJson({ error: 'Invalid game parameters.' }, 400);
+@@@@ END
+
+@@@@ SEARCH
+async function handleGameLeaderboardGet(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const gid = String(url.searchParams.get('game') || 'snake');
+        const cid = url.searchParams.get('chat_id');
+        const uid = url.searchParams.get('uid');
+        let rows;
+        let myBest = 0;
+        if (cid !== null && cid !== '' && cid !== '0') {
+            const chatId = parseInt(cid, 10);
+            rows = await env.DB.prepare('SELECT chat_id, game_id, user_id, user_name, username, best_score, plays FROM game_scores WHERE game_id = ? AND chat_id = ? ORDER BY best_score DESC LIMIT 30').bind(gid, chatId).all();
+            if (uid && Number(uid)) {
+                const me = await env.DB.prepare('SELECT best_score FROM game_scores WHERE game_id = ? AND chat_id = ? AND user_id = ?').bind(gid, chatId, parseInt(uid, 10)).first();
+                if (me) myBest = me.best_score || 0;
+            }
+        } else {
+            rows = await env.DB.prepare('SELECT chat_id, game_id, user_id, user_name, username, best_score, plays FROM game_scores WHERE game_id = ? ORDER BY best_score DESC LIMIT 30').bind(gid).all();
+        }
+        return apiJson({ success: true, scores: rows.results || [], my_best: myBest });
+    } catch (err) { return internalError(err); }
+}
+
+function renderGamesHtml(url) {
+    const gParam = (url && url.searchParams && url.searchParams.get('game')) || 'snake';
+    const gInfo = GAME_CATALOG[gParam] || { name: 'Mini-Games' };
+    const metaTitle = `${gInfo.name} | Nyxx Arcade`;
+    const metaDesc = `Play ${gInfo.name} and compete on your Telegram chat leaderboard in the Nyxx Mini-Games Arcade.`;
+    return GAMES_HTML.replace('__GAMES_TITLE__', escapeTelegramHTML(metaTitle)).replace('__GAMES_DESC__', escapeTelegramHTML(metaDesc));
+}
+@@@@ SPLIT
+async function handleGameLeaderboardGet(env, url, request) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const gid = String(url.searchParams.get('game') || 'snake');
+        const cid = url.searchParams.get('chat_id');
+        const uid = url.searchParams.get('uid');
+        const ts = url.searchParams.get('ts') || '0';
+        const sig = url.searchParams.get('sig') || '';
+        const sessOk = request ? !!(await getSession(request, env)) : false;
+        if (!sessOk) {
+            const cfg = await getGamesConfig(env.DB);
+            if (!cfg.domain_enabled) return apiJson({ error: 'Mini-Games are currently disabled.' }, 403);
+            const sigOk = !!(cid && uid && sig && await verifyGameSig(env, gid, cid, uid, ts, sig));
+            if (!cfg.allow_direct_access && !sigOk) return apiJson({ error: 'Telegram launch required.' }, 403);
+            const cCtx = sigOk ? await getChatContextForGameGate(env.DB, cid) : { chatType: '', chatUsername: '' };
+            const perm = await canPlayGame(env, sigOk ? parseInt(uid, 10) : 0, gid, cCtx.chatType, parseInt(cid || '0', 10), cCtx.chatUsername);
+            if (!perm.ok) return apiJson({ error: perm.reason }, 403);
+        }
+        let rows;
+        let myBest = 0;
+        if (cid !== null && cid !== '' && cid !== '0') {
+            const chatId = parseInt(cid, 10);
+            rows = await env.DB.prepare('SELECT chat_id, game_id, user_id, user_name, username, best_score, plays FROM game_scores WHERE game_id = ? AND chat_id = ? ORDER BY best_score DESC LIMIT 30').bind(gid, chatId).all();
+            if (uid && Number(uid)) {
+                const me = await env.DB.prepare('SELECT best_score FROM game_scores WHERE game_id = ? AND chat_id = ? AND user_id = ?').bind(gid, chatId, parseInt(uid, 10)).first();
+                if (me) myBest = me.best_score || 0;
+            }
+        } else {
+            rows = await env.DB.prepare('SELECT chat_id, game_id, user_id, user_name, username, best_score, plays FROM game_scores WHERE game_id = ? ORDER BY best_score DESC LIMIT 30').bind(gid).all();
+        }
+        return apiJson({ success: true, scores: rows.results || [], my_best: myBest });
+    } catch (err) { return internalError(err); }
+}
+@@@@ END
+
+@@@@ SEARCH
+            if (request.method === 'GET' && url.pathname === '/api/games/leaderboard') return await handleGameLeaderboardGet(env, url);
+@@@@ SPLIT
+            if (request.method === 'GET' && url.pathname === '/api/games/leaderboard') return await handleGameLeaderboardGet(env, url, request);
+@@@@ END
+
+@@@@ SEARCH
+var Q = new URLSearchParams(location.search);
+var GAME = Q.get('game') || 'snake';
+var VALID_GAMES = ['snake','corsairs','breaker','flappy','tetris','mines','runner'];
+var GAME_TITLES = { snake:'🐍 Neon Snake', corsairs:'🏴‍☠️ Corsairs', breaker:'🧱 Brick Breaker', flappy:'🚀 Sky Dash', tetris:'🧩 Neon Blocks', mines:'💣 Minesweeper', runner:'⚡ Cyber Runner' };
+if (VALID_GAMES.indexOf(GAME) < 0) GAME = 'snake';
+@@@@ SPLIT
+var Q = new URLSearchParams(location.search);
+var ALLOWED_GAMES = __ALLOWED_GAMES_JSON__;
+var GAME = Q.get('game') || (ALLOWED_GAMES[0] || 'snake');
+var VALID_GAMES = ['snake','corsairs','breaker','flappy','tetris','mines','runner'];
+var GAME_TITLES = { snake:'🐍 Neon Snake', corsairs:'🏴‍☠️ Corsairs', breaker:'🧱 Brick Breaker', flappy:'🚀 Sky Dash', tetris:'🧩 Neon Blocks', mines:'💣 Minesweeper', runner:'⚡ Cyber Runner' };
+if (ALLOWED_GAMES.length && ALLOWED_GAMES.indexOf(GAME) < 0) GAME = ALLOWED_GAMES[0];
+else if (VALID_GAMES.indexOf(GAME) < 0) GAME = 'snake';
+document.querySelectorAll('#tabs .g-pick').forEach(function(b){
+  if (ALLOWED_GAMES.length && ALLOWED_GAMES.indexOf(b.dataset.g) < 0) b.style.display = 'none';
+});
+@@@@ END
+
+@@@@ SEARCH
+async function loadLb(){
+  try {
+    var qs = 'game=' + encodeURIComponent(GAME) + (Number(CID) ? '&chat_id=' + encodeURIComponent(CID) : '') + (Number(UID) ? '&uid=' + encodeURIComponent(UID) : '');
+    var r = await fetch('/api/games/leaderboard?' + qs);
+    var d = await r.json();
+    if (d && d.my_best) {
+      bestScore = Math.max(bestScore, Number(d.my_best || 0));
+      $('best').textContent = bestScore;
+    }
+    renderLb((d && d.scores) || []);
+  } catch (e) {}
+}
+function switchGame(g){
+  GAME = g;
+@@@@ SPLIT
+async function loadLb(){
+  try {
+    var qs = 'game=' + encodeURIComponent(GAME) + (Number(CID) ? '&chat_id=' + encodeURIComponent(CID) : '') + (Number(UID) ? '&uid=' + encodeURIComponent(UID) : '') + (TS ? '&ts=' + encodeURIComponent(TS) : '') + (SIG ? '&sig=' + encodeURIComponent(SIG) : '');
+    var r = await fetch('/api/games/leaderboard?' + qs);
+    if (!r.ok) return;
+    var d = await r.json();
+    if (d && d.my_best) {
+      bestScore = Math.max(bestScore, Number(d.my_best || 0));
+      $('best').textContent = bestScore;
+    }
+    renderLb((d && d.scores) || []);
+  } catch (e) {}
+}
+function switchGame(g){
+  if (ALLOWED_GAMES.length && ALLOWED_GAMES.indexOf(g) < 0) {
+    showToast('⛔ This game is disabled or restricted.');
+    return;
+  }
+  GAME = g;
+@@@@ END

@@ -1,52 +1,47 @@
-# Release v5.9.0
+## Nyxx v6.0.0
 
-## ✨ New Features
+Mini-Games access control, a redesigned Web App Host, finer-grained system language overrides, and a much more capable MCP toolset.
 
-### 👥 3-Level Per-Alias Access Control
-- Upgraded English and Persian moderation alias permissions from 2 levels to **3 levels**:
-  - **All users (`all`)**: Everyone in the group, including non-admins.
-  - **Mods & admins (`mods`)**: Moderators and admins *(new default)*.
-  - **Admins only (`admins`)**: Admins only.
-- Updated generated alias list commands (`/aliases`) and backend enforcement to reflect and enforce all three access levels accurately.
+### ⚠️ Breaking / behavior changes
+- **Mini-Games are now opt-in.** The `/games` domain, direct browser access, and all 7 games are **OFF** on fresh installs. Installs that never saved Mini-Games settings will also start with every game disabled.
+- **`/games` requires a signed Telegram launch** unless you enable *Allow direct browser access*. Signed-in dashboard admins can always open it.
+- **Leaderboard API is gated.** It now needs a valid signed launch (or an admin session). Scores are only saved for signed Telegram sessions.
+- **Bot Profile menu button is DM-only.** The Groups/Channels menu button scopes are removed, because Telegram only supports a chat menu button in private DMs. Use **Menu & Featured → Menus** for group and admin command lists.
+- **MCP `set_menu` no longer auto-adds `/start`.** It also takes `scope`, `language_code` and `sync` now.
 
-### 🗑️ Delete User's Message for Aliases
-- Added a **Delete user's message on aliases** toggle in **Groups → Moderation Commands & Aliases** (`mod_alias_delete_user_message`).
-- Added a per-alias **Delete msg** override (`Inherit` / `On` / `Off`) inside **Per-alias enable & access control** for each of the 21 English and 21 Persian aliases.
-- When active, the bot deletes the user's triggering message before sending its response (and skips deletion if an input doesn't match a valid alias/lock).
-- Updated group permission warnings to flag missing `Delete messages` rights when alias message deletion is enabled.
+### ✨ New
+- **Games Domain & Access card** (Mini-Games): master switch for `/games` plus an *Allow direct browser access* toggle.
+- **Menu & Featured sub-tabs:** *Menus* and *Featured Commands*, plus a persistent **Compact mode** for long menu lists.
+- **Web App Host redesign:**
+  - FileZilla-style **Site Explorer** with a folder tree and per-file sizes.
+  - Editor pane with the active file path and size.
+  - Copy-URL button for each file.
+  - Snippet bar, and a Preview toggle in the header.
+  - Hosting, templates and backup moved into a single card below the editor.
+- **Nyxx icon** on the favicon, Apple touch icon and Web Push notifications. It is served from `/logo.webp` on your worker and precached by the service worker.
+- **System language sections expanded from 8 to 14:** Core & Welcome, Commands, Featured Commands, Contact, Moderation, Captcha, Reputation, Flood, Force Join, Games, Media, Proxies, AI Prompts, MCP Prompts. Overrides are stored in the new `system_language_sections` setting.
+- **New MCP tools:** `get_ai_settings`, `delete_menu_scope`, `approve_user`, `approve_channel`, `validate_media`.
 
-### 🏷️ New `Tag All` (`تگ` / `tag`) & `Echo` (`اکو` / `echo`) Aliases
-- **`تگ` / `tag` (`/tag`)**: Reply to any message (including your own or the bot's) with `تگ` or `tag` to reply to that message and tag all known/tracked users in the group.
-  - Built for groups with hundreds of users by combining tracked group members, active buffers, and chat administrators.
-  - Sends all tags in a single reply whenever possible and continues cleanly in follow-up replies if Telegram's message length limit is exceeded.
-- **`اکو` / `echo` (`/echo`)**: Accepts any single-line or multiline text argument and echoes the user's message back without the command/keyword prefix.
-  - Has **Delete user's message** enabled (`On`) by default while other aliases default to `Inherit` (`Off`), and can be overridden per alias.
+### 🔧 Improved
+- **Games access is enforced everywhere:** per-game access levels, allowed/disallowed users, chat-type and chat-ID gates, and blocked users now apply in the Telegram hub, `/games`, score submission and leaderboards.
+- **`/games` lists only the games the user may play.** Users with none see a *No Games Available* page.
+- **MCP `get_menu` / `set_menu`** now work per scope and language.
+- **MCP `create_command` / `update_command`** now support all 9 reply types, `file_id`, media bundles, `protect_content`, `inline_enabled`, `specific` access, allowed users and chats, `expires_at`, and auto-back / reply-keyboard removal.
+- **MCP `set_bot_info`** can set the DM menu button and default admin rights.
+- **MCP `update_games_config`** now merges partial updates and covers `domain_enabled` and `allow_direct_access`.
+- **MCP WebApp tools:** `get_webapp_files` / `save_webapp_files` now use the real Web App Host API, including `enabled` and `spa_fallback`.
+- **MCP `list_groups`** returns `chat_subtype` and `approved`.
+- **Backup & Restore:** the Mini-Games selection now includes games settings, and restores from older backups are normalized.
+- **Nyxx AI support knowledge base** rewritten and condensed for v6.0.0.
 
-### 📋 Recommended Group Template (25+ Users)
-- Added a **Recommended template** button in **Group Settings** next to **Save as default** and **Apply to all groups**.
-- Opens a preview modal explaining the recommended configuration for groups with over 25 users (Flood Protection, Anti-Raid, Captcha, Probation, Warn System, Slow Mode, Welcome auto-delete, Link/Forward/Channel-forward/Inline-button filters, Anti-Bot, Service message cleanup, Member tracking, and Max message length).
-- Clicking **Set template** populates the form without auto-saving so you can review or tweak fields before saving.
+### 🐛 Fixes
+- **Per-section language overrides** now apply to the right strings. Reputation, captcha, moderation, commands, featured, media, proxies, contact, AI and MCP strings were reading from the wrong section.
+- **Per-group language** is now honored in group messages and callbacks.
+- **Saving section languages** now captures unsaved dropdown changes.
+- **AI Test and Playground** now load the system language first, and the Playground returns a proper error payload when the DB is missing.
+- **Service worker cache bust (`r38`):** the shell, API and module caches are refreshed.
 
----
-
-## 🛡️ Safer Fresh-Install Defaults
-- **Default per-alias access control** is now **Mods & admins** (`mods`) instead of everyone.
-- **Default channel access policy** on fresh installs is now **Require Approval** (`approval`) instead of open.
-- **Anti-raid join protection** is now **enabled by default** (`anti_raid_enabled: true`, limit `10` joins/min) for new groups on fresh installs.
-
----
-
-## 🎨 UI & Loading Improvements
-- Added shimmer loading states (`.skl-loading`) to all async-loaded segmented controls across **Users**, **Groups**, **Group Manage**, **Channels**, **Channel Manage**, **Mini-Games**, **Permissions**, and **Settings**.
-- Fixed the **Settings → DM Filters** loading skeleton so it matches the actual card, switch rows, and 2-column form layout instead of a list-style avatar skeleton.
-- Updated **Per-alias enable & access control** and the group alias cheat-sheet to include all **21 English + 21 Persian** aliases.
-
----
-
-## 🔧 Database, Backup, Restore & Service Worker Fixes
-- **Schema Migration (`v35`) & Auto-Heal**: Automatically upgrades legacy `mod_alias_config` entries (where `"access":"all"` pre-dated `delete_msg`) to `"mods"` in both `groups.settings_json` and `group_defaults_json`, while preserving explicit `"all"` choices made in v5.9.0+.
-- **Backup & Restore**:
-  - Full and custom backups normalize and preserve new group settings, `mod_alias_delete_user_message`, per-alias `delete_msg` overrides, and anti-raid defaults.
-  - Custom backups now include `dm_access_policy` when **Users** is selected and `channel_access_policy` when **Channels** is selected.
-  - Restoring older backups automatically upgrades legacy alias rules and clears stale in-memory role/member caches.
-- **Service Worker & Cache Busting**: Bumped Service Worker cache keys and client module asset versions (`-r35`) and ensured all in-memory group/user caches clear cleanly on restore and factory reset.
+### ⬆️ Upgrade notes
+- **Schema 36 → 37, automatic.** If any game was enabled in your saved Mini-Games settings, the `/games` domain stays **ON** after migration. Direct browser access stays **OFF**.
+- After updating, hard-refresh once so the new service worker takes over.
+- If the dashboard reports a schema mismatch, run **Settings → Schema health → Run auto-heal**.

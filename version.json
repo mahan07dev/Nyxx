@@ -1,8 +1,8 @@
 {
-  "version": "5.9.0",
-  "released": "2026-12-01",
-  "notes": "🔔 New Aliases, Menu commands overhaul, etc...",
-  "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-  "worker_sha256": "45a21a747231ac5e27620e3f17337ca2a6cbddeafefd599ecb72cae445446a6b",
-  "worker_urls": []
+    "version": "6.0.0",
+    "released": "2026-12-03",
+    "notes": "🔔 Better webapp UI, Improved MCP support, and more!",
+    "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
+    "worker_sha256": "6c7cc912f5c8a59a9691f956f47725ebb58d92e39d2e08d41c70e2eea06d813f",
+    "worker_urls": []
 }

@@ -1,0 +1,918 @@
+@@@@ SEARCH
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" type="image/webp">
+<link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" type="image/webp">
+@@@@ SPLIT
+<link rel="icon" href="/logo.webp" type="image/webp">
+<link rel="shortcut icon" href="/logo.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+@@@@ END
+
+@@@@ SEARCH
+function ensureModule(name) {
+    if (__loadedModules[name]) return __loadedModules[name];
+    _bumpNetLoader(1);
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r37').catch(function (err) {
+@@@@ SPLIT
+function ensureModule(name) {
+    if (__loadedModules[name]) return __loadedModules[name];
+    _bumpNetLoader(1);
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r38').catch(function (err) {
+@@@@ END
+
+@@@@ SEARCH
+var SYS_LANG_SECTIONS = [
+    ['core', 'Core & Commands (Errors, Back, Welcome)'],
+    ['contact', 'Contact & Inbox Notifications'],
+    ['moderation', 'Group Moderation (/warn, /mute, /ban, /lock)'],
+    ['flood', 'Flood Protection & Cooldowns'],
+    ['force_join', 'Force Join Prompts & Buttons'],
+    ['games', 'Mini-Games & Leaderboards'],
+    ['ai_prompts', 'AI System Prompts & Rules'],
+    ['mcp', 'MCP Agent Prompts']
+];
+@@@@ SPLIT
+var SYS_LANG_SECTIONS = [
+    ['core', 'Core & Welcome (/start, Errors, Approvals)'],
+    ['commands', 'Commands (Not Found, Expired, Passwords, Back)'],
+    ['featured', 'Featured Commands (/anon, /media, /contact)'],
+    ['contact', 'Contact & Inbox Notifications'],
+    ['moderation', 'Group Moderation (/warn, /mute, /ban, /lock, /tag)'],
+    ['captcha', 'Group Captcha & Verification'],
+    ['reputation', 'Group Reputation (+ / - / /top)'],
+    ['flood', 'Flood Protection & Cooldowns'],
+    ['force_join', 'Force Join Prompts & Buttons'],
+    ['games', 'Mini-Games & Leaderboards'],
+    ['media', 'Media Library Messages'],
+    ['proxies', 'Proxy Tester Popups & Messages'],
+    ['ai_prompts', 'AI System Prompts, Rules & Rate Limits'],
+    ['mcp', 'MCP Agent Prompts']
+];
+@@@@ END
+
+@@@@ SEARCH
+async function saveSystemLanguageSections() {
+    await withSelfBusy(async function () {
+        var out = $('sys-lang-result');
+        try {
+            await api('POST', '/api/settings/system_language', { sections: sysLangSectionsState });
+            if (out) out.innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Section language overrides saved.</span>';
+            toast('Section languages saved.');
+        } catch (e) { if (out) out.innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    });
+}
+@@@@ SPLIT
+async function saveSystemLanguageSections() {
+    await withSelfBusy(async function () {
+        var out = $('sys-lang-result');
+        try {
+            document.querySelectorAll('#sys-lang-sections select[data-lsec]').forEach(function (sel) {
+                sysLangSectionsState[sel.dataset.lsec] = sel.value || 'inherit';
+            });
+            await api('POST', '/api/settings/system_language', { sections: sysLangSectionsState });
+            if (out) out.innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Section language overrides saved.</span>';
+            toast('Section languages saved.');
+        } catch (e) { if (out) out.innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
+    });
+}
+@@@@ END
+
+@@@@ SEARCH
+        try {
+            if (request.method === 'GET' && url.pathname === '/') return new Response(DASHBOARD_HTML, { headers: HTML_HEADERS });
+            if (request.method === 'GET' && url.pathname === '/sw.js') return await handleServiceWorker(request, env);
+@@@@ SPLIT
+        try {
+            if (request.method === 'GET' && url.pathname === '/') return new Response(DASHBOARD_HTML, { headers: HTML_HEADERS });
+            if (request.method === 'GET' && url.pathname === '/logo.webp') return await serveLogoIcon();
+            if (request.method === 'GET' && url.pathname === '/sw.js') return await handleServiceWorker(request, env);
+@@@@ END
+
+@@@@ SEARCH
+const REQUIRED_SETTINGS = {
+    password_version: '',
+    system_language: 'en',
+    group_access_policy: 'approval',
+@@@@ SPLIT
+const REQUIRED_SETTINGS = {
+    password_version: '',
+    system_language: 'en',
+    system_language_sections: '{}',
+    group_access_policy: 'approval',
+@@@@ END
+
+@@@@ SEARCH
+// Keys that live in a specific domain. Anything else defaults to 'settings'.
+const DOMAIN_FOR_KEY = {
+    permissions_json: 'perms',
+    reply_actions: 'reply_actions',
+    system_language: 'sys_lang',
+};
+@@@@ SPLIT
+// Keys that live in a specific domain. Anything else defaults to 'settings'.
+const DOMAIN_FOR_KEY = {
+    permissions_json: 'perms',
+    reply_actions: 'reply_actions',
+    system_language: 'sys_lang',
+    system_language_sections: 'sys_lang',
+};
+@@@@ END
+
+@@@@ SEARCH
+async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, message, feat, ctx) {
+    try {
+        // 1. Rate limit
+        const rateLimit = parseInt(await getSetting(env.DB, 'contact_rate_limit')) || 0;
+        if (rateLimit > 0) {
+            const row = await env.DB.prepare(
+                "SELECT COUNT(*) as n FROM dm_messages WHERE chat_id = ? AND source = 'featured' AND direction = 'in' AND created_at > datetime('now', '-1 hour')"
+            ).bind(userId).first();
+            if (row && row.n >= rateLimit) {
+                await sendRichText(BOT_TOKEN, chatId, sysStr().contact_rate_limit);
+                return;
+            }
+        }
+@@@@ SPLIT
+async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, message, feat, ctx) {
+    try {
+        // 1. Rate limit
+        const rateLimit = parseInt(await getSetting(env.DB, 'contact_rate_limit')) || 0;
+        if (rateLimit > 0) {
+            const row = await env.DB.prepare(
+                "SELECT COUNT(*) as n FROM dm_messages WHERE chat_id = ? AND source = 'featured' AND direction = 'in' AND created_at > datetime('now', '-1 hour')"
+            ).bind(userId).first();
+            if (row && row.n >= rateLimit) {
+                await sendRichText(BOT_TOKEN, chatId, sysStr('contact').contact_rate_limit);
+                return;
+            }
+        }
+@@@@ END
+
+@@@@ SEARCH
+            const preview = message.length > 500 ? message.slice(0, 500) + '…' : message;
+            const L = sysStr();
+            let header = L.contact_new;
+@@@@ SPLIT
+            const preview = message.length > 500 ? message.slice(0, 500) + '…' : message;
+            const L = sysStr('contact');
+            let header = L.contact_new;
+@@@@ END
+
+@@@@ SEARCH
+    const L = sysStr();
+    let systemContent = settings.ai_system_prompt || '';
+@@@@ SPLIT
+    const L = sysStr('ai_prompts');
+    let systemContent = settings.ai_system_prompt || '';
+@@@@ END
+
+@@@@ SEARCH
+async function handleAiTest(request, env) {
+    try {
+        if (!env.DB) return apiJson({ success: false, error: 'Database is not connected.' }, 200);
+        const body = await request.json();
+        const settings = await resolveAiSettingsForApi(env, body.settings || {});
+@@@@ SPLIT
+async function handleAiTest(request, env) {
+    try {
+        if (!env.DB) return apiJson({ success: false, error: 'Database is not connected.' }, 200);
+        await getSystemLanguageFromDb(env);
+        const body = await request.json();
+        const settings = await resolveAiSettingsForApi(env, body.settings || {});
+@@@@ END
+
+@@@@ SEARCH
+async function handleAiPlayground(request, env) {
+    try {
+        if (!env.DB) return apiJson({ error: 'Database is not connected.' }, 200);
+        const body = await request.json();
+@@@@ SPLIT
+async function handleAiPlayground(request, env) {
+    try {
+        if (!env.DB) return apiJson({ success: false, error: 'Database is not connected.' }, 200);
+        await getSystemLanguageFromDb(env);
+        const body = await request.json();
+@@@@ END
+
+@@@@ SEARCH
+function mcpSystemPrompt() { return sysStr().mcp_system; }
+@@@@ SPLIT
+function mcpSystemPrompt() { return sysStr('mcp').mcp_system; }
+@@@@ END
+
+@@@@ SEARCH
+        const L = sysStr();
+        const reply = await callMcpAiCompletion(settings, L.mcp_test_prompt, [{ role: 'user', content: L.mcp_test_user }], null);
+@@@@ SPLIT
+        const L = sysStr('mcp');
+        const reply = await callMcpAiCompletion(settings, L.mcp_test_prompt, [{ role: 'user', content: L.mcp_test_user }], null);
+@@@@ END
+
+@@@@ SEARCH
+async function handleServiceWorker(request, env) {
+    const sw = `// Nyxx Service Worker v${VERSION}-r37
+const CACHE = 'nyxx-shell-v${VERSION}-r37';
+const API_CACHE = 'nyxx-api-v${VERSION}-r37';
+
+self.addEventListener('install', function(event) {
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE).then(function(cache) {
+            return fetch('/', { cache: 'reload' }).then(function(res) {
+                if (res && res.ok) return cache.put('/', res.clone()).catch(function() {});
+            }).catch(function() {});
+        })
+    );
+});
+@@@@ SPLIT
+async function serveLogoIcon() {
+    try {
+        const res = await fetch('https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp', {
+            cf: { cacheEverything: true, cacheTtl: 86400 }
+        });
+        if (res && res.ok) {
+            const headers = new Headers();
+            headers.set('Content-Type', res.headers.get('Content-Type') || 'image/webp');
+            headers.set('Cache-Control', 'public, max-age=86400');
+            headers.set('X-Content-Type-Options', 'nosniff');
+            return new Response(res.body, { status: 200, headers });
+        }
+    } catch (e) {}
+    return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
+}
+async function handleServiceWorker(request, env) {
+    const sw = `// Nyxx Service Worker v${VERSION}-r38
+const CACHE = 'nyxx-shell-v${VERSION}-r38';
+const API_CACHE = 'nyxx-api-v${VERSION}-r38';
+const NYXX_ICON = new URL('/logo.webp', self.location.origin).href;
+
+self.addEventListener('install', function(event) {
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE).then(function(cache) {
+            return Promise.all([
+                fetch('/', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/logo.webp', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/logo.webp', res.clone()).catch(function() {});
+                }).catch(function() {})
+            ]);
+        })
+    );
+});
+@@@@ END
+
+@@@@ SEARCH
+        const notification = self.registration.showNotification(title, {
+            body: body,
+            tag: tag || 'nyxx-notification',
+            renotify: false,
+            data: { url: '/?nyxx-notification=inbox' }
+        }).then(function() {
+@@@@ SPLIT
+        const notification = self.registration.showNotification(title, {
+            body: body,
+            icon: NYXX_ICON,
+            tag: tag || 'nyxx-notification',
+            renotify: false,
+            data: { url: '/?nyxx-notification=inbox' }
+        }).then(function() {
+@@@@ END
+
+@@@@ SEARCH
+    event.waitUntil(
+        self.registration.showNotification(String(data.title || 'Nyxx').slice(0, 100), {
+            body: String(data.body || '').slice(0, 240),
+            tag: String(data.tag || 'nyxx-push').slice(0, 100),
+            renotify: true,
+            data: { url: data.url || '/?nyxx-notification=inbox' }
+        })
+    );
+});
+@@@@ SPLIT
+    event.waitUntil(
+        self.registration.showNotification(String(data.title || 'Nyxx').slice(0, 100), {
+            body: String(data.body || '').slice(0, 240),
+            icon: NYXX_ICON,
+            tag: String(data.tag || 'nyxx-push').slice(0, 100),
+            renotify: true,
+            data: { url: data.url || '/?nyxx-notification=inbox' }
+        })
+    );
+});
+@@@@ END
+
+@@@@ SEARCH
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r37') {
+@@@@ SPLIT
+        if (url.pathname === '/logo.webp') {
+            event.respondWith(
+                caches.open(CACHE).then(function(cache) {
+                    return cache.match('/logo.webp').then(function(cached) {
+                        if (cached) return cached;
+                        return fetch(req).then(function(res) {
+                            if (res && res.ok) cache.put('/logo.webp', res.clone()).catch(function() {});
+                            return res;
+                        });
+                    });
+                })
+            );
+            return;
+        }
+
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r38') {
+@@@@ END
+
+@@@@ SEARCH
+                    } else if (dmCfg.blacklist_action === 'warn') {
+                        await sendRichText(BOT_TOKEN, chatId, sysStr().unauthorized);
+                    }
+@@@@ SPLIT
+                    } else if (dmCfg.blacklist_action === 'warn') {
+                        await sendRichText(BOT_TOKEN, chatId, sysStr('commands').unauthorized);
+                    }
+@@@@ END
+
+@@@@ SEARCH
+                await upsertGroup(env.DB, msg.chat, true, msg);
+                groupSettings = await getGroupSettings(env.DB, chatId);
+                chatLang = (groupSettings && (groupSettings.language === 'en' || groupSettings.language === 'fa')) ? groupSettings.language : null;
+@@@@ SPLIT
+                await upsertGroup(env.DB, msg.chat, true, msg);
+                groupSettings = await getGroupSettings(env.DB, chatId);
+                chatLang = (groupSettings && (groupSettings.language === 'en' || groupSettings.language === 'fa')) ? groupSettings.language : null;
+                if (chatLang) activeChatLanguage = chatLang;
+@@@@ END
+
+@@@@ SEARCH
+                        const Lrep = sysStr('games', chatLang);
+                        const repText = renderTopLeaderboard(Lrep.rep_top_title, Lrep.rep_top_empty, (topRows.results || []).map(r => ({ user_name: r.user_name, value: r.score })));
+@@@@ SPLIT
+                        const Lrep = sysStr('reputation', chatLang);
+                        const repText = renderTopLeaderboard(Lrep.rep_top_title, Lrep.rep_top_empty, (topRows.results || []).map(r => ({ user_name: r.user_name, value: r.score })));
+@@@@ END
+
+@@@@ SEARCH
+                                const Lrep = sysStr('games', chatLang);
+                                const tName = escapeTelegramHTML(cleanUserDisplayName(targetRep.first_name, 32) || 'User');
+@@@@ SPLIT
+                                const Lrep = sysStr('reputation', chatLang);
+                                const tName = escapeTelegramHTML(cleanUserDisplayName(targetRep.first_name, 32) || 'User');
+@@@@ END
+
+@@@@ SEARCH
+                if (msg.text && (msg.text.split('@')[0].trim() === '/rules' || isRulesAlias) && groupSettings && groupSettings.rules_text) {
+                    if (!await checkPermissionForChat(env, msg.from.id, 'rules_command', chatId, msg.chat.type)) {
+                        await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: escapeTelegramHTML(botStrings(null, chatLang).unauthorized), parse_mode: 'HTML' });
+                        return;
+                    }
+                    if (groupSettings.rules_in_private) {
+                        const botUser = await getBotUsername(env, BOT_TOKEN);
+                        if (botUser) {
+                            await tgCall(BOT_TOKEN, 'sendMessage', {
+                                chat_id: chatId,
+                                text: sysStr(null, chatLang).rules_pm_prompt,
+                                reply_markup: { inline_keyboard: [[{ text: sysStr(null, chatLang).rules_pm_btn, url: `https://t.me/${botUser}?start=rules_${chatId}` }]] }
+                            });
+                            return;
+                        }
+                    }
+@@@@ SPLIT
+                if (msg.text && (msg.text.split('@')[0].trim() === '/rules' || isRulesAlias) && groupSettings && groupSettings.rules_text) {
+                    if (!await checkPermissionForChat(env, msg.from.id, 'rules_command', chatId, msg.chat.type)) {
+                        await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: escapeTelegramHTML(botStrings('moderation', chatLang).unauthorized), parse_mode: 'HTML' });
+                        return;
+                    }
+                    if (groupSettings.rules_in_private) {
+                        const botUser = await getBotUsername(env, BOT_TOKEN);
+                        if (botUser) {
+                            await tgCall(BOT_TOKEN, 'sendMessage', {
+                                chat_id: chatId,
+                                text: sysStr('moderation', chatLang).rules_pm_prompt,
+                                reply_markup: { inline_keyboard: [[{ text: sysStr('moderation', chatLang).rules_pm_btn, url: `https://t.me/${botUser}?start=rules_${chatId}` }]] }
+                            });
+                            return;
+                        }
+                    }
+@@@@ END
+
+@@@@ SEARCH
+                if (isPrivate && !(await isModeratorOrAbove(env, userId))) {
+                    if (dmPolicy === 'owner_only') {
+                        await sendRichText(BOT_TOKEN, chatId, botStrings().unauthorized);
+                        return;
+                    }
+                    if (dmPolicy === 'approval') {
+                        const curUser = existingUserRow || await env.DB.prepare('SELECT approved FROM users WHERE id = ?').bind(userId).first();
+                        if (curUser && curUser.approved === 0) {
+                            if (isNewPrivateUser) {
+                                await sendRichText(BOT_TOKEN, chatId, sysStr().dm_pending_notice);
+                                const admins = await getContactNotifyAdmins(env);
+                                const uLabel = escapeTelegramHTML(cleanUserDisplayName(msg.from.first_name, 48) || 'User') + (msg.from.username ? ' (@' + escapeTelegramHTML(msg.from.username) + ')' : '');
+                                const kb = { inline_keyboard: [[
+                                    { text: sysStr().group_approve_btn, callback_data: 'USRAPP:APPROVE:' + userId, style: 'success' },
+                                    { text: '🚫 Block', callback_data: 'USRAPP:BLOCK:' + userId, style: 'danger' }
+                                ]] };
+                                for (const aid of admins) {
+                                    if (Number(aid) !== Number(userId)) await sendRichText(BOT_TOKEN, aid, sysStr().dm_approval_request(uLabel, userId), { reply_markup: kb });
+                                }
+                            }
+                            return;
+                        }
+                    }
+                }
+@@@@ SPLIT
+                if (isPrivate && !(await isModeratorOrAbove(env, userId))) {
+                    if (dmPolicy === 'owner_only') {
+                        await sendRichText(BOT_TOKEN, chatId, botStrings('core').unauthorized);
+                        return;
+                    }
+                    if (dmPolicy === 'approval') {
+                        const curUser = existingUserRow || await env.DB.prepare('SELECT approved FROM users WHERE id = ?').bind(userId).first();
+                        if (curUser && curUser.approved === 0) {
+                            if (isNewPrivateUser) {
+                                const Lcore = sysStr('core');
+                                await sendRichText(BOT_TOKEN, chatId, Lcore.dm_pending_notice);
+                                const admins = await getContactNotifyAdmins(env);
+                                const uLabel = escapeTelegramHTML(cleanUserDisplayName(msg.from.first_name, 48) || 'User') + (msg.from.username ? ' (@' + escapeTelegramHTML(msg.from.username) + ')' : '');
+                                const kb = { inline_keyboard: [[
+                                    { text: Lcore.group_approve_btn, callback_data: 'USRAPP:APPROVE:' + userId, style: 'success' },
+                                    { text: '🚫 Block', callback_data: 'USRAPP:BLOCK:' + userId, style: 'danger' }
+                                ]] };
+                                for (const aid of admins) {
+                                    if (Number(aid) !== Number(userId)) await sendRichText(BOT_TOKEN, aid, Lcore.dm_approval_request(uLabel, userId), { reply_markup: kb });
+                                }
+                            }
+                            return;
+                        }
+                    }
+                }
+@@@@ END
+
+@@@@ SEARCH
+                if (isPrivate) {
+                    const pending = await env.DB.prepare('SELECT target_user_id, source_message_id, contact_msg_id FROM contact_pending_reply WHERE admin_id = ?').bind(userId).first();
+                    if (pending && pending.target_user_id) {
+                        const L = sysStr();
+@@@@ SPLIT
+                if (isPrivate) {
+                    const pending = await env.DB.prepare('SELECT target_user_id, source_message_id, contact_msg_id FROM contact_pending_reply WHERE admin_id = ?').bind(userId).first();
+                    if (pending && pending.target_user_id) {
+                        const L = sysStr('contact');
+@@@@ END
+
+@@@@ SEARCH
+                                if (text === '/cancel' || text.startsWith('/cancel@')) {
+                                    await env.DB.prepare("UPDATE sessions SET pending_password = '' WHERE user_id = ?").bind(userId).run();
+                                    if (pending.promptMsgId) await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: pending.promptMsgId }, { retry: false });
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr().pw_cancelled);
+                                    return;
+                                }
+                                const cmdRow = await env.DB.prepare('SELECT * FROM commands WHERE command = ? AND enabled = 1').bind(pending.command).first();
+                                if (cmdRow && cmdRow.cmd_password) {
+                                    if (text === cmdRow.cmd_password) {
+                                        await env.DB.prepare("UPDATE sessions SET pending_password = '' WHERE user_id = ?").bind(userId).run();
+                                        await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: msg.message_id }, { retry: false });
+                                        if (pending.promptMsgId) await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: pending.promptMsgId }, { retry: false });
+                                        await executeCommand(chatId, userId, cmdRow, BOT_TOKEN, env, msg.chat.type, pending.args || '', { passwordVerified: true, triggerKind: pending.triggerKind || 'command', fromMessage: pending.triggerKind !== 'inline' });
+                                        return;
+                                    }
+                                    await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: msg.message_id }, { retry: false });
+                                    const retryKb = buildPasswordPromptKeyboard(cmdRow);
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr().pw_wrong, { reply_markup: retryKb });
+                                    return;
+@@@@ SPLIT
+                                if (text === '/cancel' || text.startsWith('/cancel@')) {
+                                    await env.DB.prepare("UPDATE sessions SET pending_password = '' WHERE user_id = ?").bind(userId).run();
+                                    if (pending.promptMsgId) await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: pending.promptMsgId }, { retry: false });
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr('commands').pw_cancelled);
+                                    return;
+                                }
+                                const cmdRow = await env.DB.prepare('SELECT * FROM commands WHERE command = ? AND enabled = 1').bind(pending.command).first();
+                                if (cmdRow && cmdRow.cmd_password) {
+                                    if (text === cmdRow.cmd_password) {
+                                        await env.DB.prepare("UPDATE sessions SET pending_password = '' WHERE user_id = ?").bind(userId).run();
+                                        await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: msg.message_id }, { retry: false });
+                                        if (pending.promptMsgId) await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: pending.promptMsgId }, { retry: false });
+                                        await executeCommand(chatId, userId, cmdRow, BOT_TOKEN, env, msg.chat.type, pending.args || '', { passwordVerified: true, triggerKind: pending.triggerKind || 'command', fromMessage: pending.triggerKind !== 'inline' });
+                                        return;
+                                    }
+                                    await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: msg.message_id }, { retry: false });
+                                    const retryKb = buildPasswordPromptKeyboard(cmdRow);
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr('commands').pw_wrong, { reply_markup: retryKb });
+                                    return;
+@@@@ END
+
+@@@@ SEARCH
+                            if (feat.kind === 'mcp') {
+                                const mcpOn = await getSetting(env.DB, 'mcp_enabled');
+                                if (mcpOn !== '1') {
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr().mcp_disabled_msg);
+                                    return;
+                                }
+@@@@ SPLIT
+                            if (feat.kind === 'mcp') {
+                                const mcpOn = await getSetting(env.DB, 'mcp_enabled');
+                                if (mcpOn !== '1') {
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr('mcp').mcp_disabled_msg);
+                                    return;
+                                }
+@@@@ END
+
+@@@@ SEARCH
+                if (bareSlashCmd === '/start') {
+                    if (!await checkPermission(env, userId, 'start_command')) {
+                        await sendMessage(chatId, botStrings(null, chatLang).unauthorized, BOT_TOKEN, 'HTML');
+                        return;
+                    }
+@@@@ SPLIT
+                if (bareSlashCmd === '/start') {
+                    if (!await checkPermission(env, userId, 'start_command')) {
+                        await sendMessage(chatId, botStrings('core', chatLang).unauthorized, BOT_TOKEN, 'HTML');
+                        return;
+                    }
+@@@@ END
+
+@@@@ SEARCH
+                if (isPrivate) await sendMessage(chatId, botStrings().not_found, BOT_TOKEN, 'HTML');
+                return;
+            }
+            if (!msg.text && isPrivate && msg.from && !msg.from.is_bot) {
+                const blockType = await isUserBlocked(env, msg.from.id);
+                if (blockType === 'full') return;
+                if (!(await isAdminUser(env, msg.from.id)) && await runDmFilters(env, BOT_TOKEN, msg, msg.from.id)) return;
+                await upsertUser(msg.from, { privateStarted: true });
+                if (await isAdminUser(env, msg.from.id)) {
+                    const extracted = extractMediaFromTgMsg(msg);
+                    if (extracted) {
+                        const inserted = await saveCapturedMedia(msg, extracted);
+                        const mb = extracted.fileSize ? (extracted.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : 'unknown size';
+                        await sendRichText(
+                            BOT_TOKEN,
+                            chatId,
+                            (inserted ? sysStr().media_saved : sysStr().media_exists) +
+                            '\n• Type: <code>' + escapeTelegramHTML(extracted.mediaType) + '</code>' +
+                            '\n• File: <code>' + escapeTelegramHTML(extracted.fileName) + '</code> (' + mb + ')' +
+                            '\n• <code>' + escapeTelegramHTML(extracted.fileId) + '</code>'
+                        );
+                        return;
+                    }
+                }
+                const aiSettings = await getAiSettingsFromDb(env);
+                const saveMode = (await getSetting(env.DB, 'dm_save_private')) || 'featured_only';
+                if (saveMode !== 'featured_only' && (saveMode === 'always' || aiSettings.ai_enabled !== '1')) {
+                    const p = logDm(env.DB, msg.from.id, 'in', 'user', 'text', '[media]', null, msg.message_id, null);
+                    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
+                    else await p;
+                }
+                await sendMessage(chatId, botStrings().not_found, BOT_TOKEN, 'HTML');
+@@@@ SPLIT
+                if (isPrivate) await sendMessage(chatId, botStrings('commands').not_found, BOT_TOKEN, 'HTML');
+                return;
+            }
+            if (!msg.text && isPrivate && msg.from && !msg.from.is_bot) {
+                const blockType = await isUserBlocked(env, msg.from.id);
+                if (blockType === 'full') return;
+                if (!(await isAdminUser(env, msg.from.id)) && await runDmFilters(env, BOT_TOKEN, msg, msg.from.id)) return;
+                await upsertUser(msg.from, { privateStarted: true });
+                if (await isAdminUser(env, msg.from.id)) {
+                    const extracted = extractMediaFromTgMsg(msg);
+                    if (extracted) {
+                        const inserted = await saveCapturedMedia(msg, extracted);
+                        const mb = extracted.fileSize ? (extracted.fileSize / (1024 * 1024)).toFixed(2) + ' MB' : 'unknown size';
+                        await sendRichText(
+                            BOT_TOKEN,
+                            chatId,
+                            (inserted ? sysStr('media').media_saved : sysStr('media').media_exists) +
+                            '\n• Type: <code>' + escapeTelegramHTML(extracted.mediaType) + '</code>' +
+                            '\n• File: <code>' + escapeTelegramHTML(extracted.fileName) + '</code> (' + mb + ')' +
+                            '\n• <code>' + escapeTelegramHTML(extracted.fileId) + '</code>'
+                        );
+                        return;
+                    }
+                }
+                const aiSettings = await getAiSettingsFromDb(env);
+                const saveMode = (await getSetting(env.DB, 'dm_save_private')) || 'featured_only';
+                if (saveMode !== 'featured_only' && (saveMode === 'always' || aiSettings.ai_enabled !== '1')) {
+                    const p = logDm(env.DB, msg.from.id, 'in', 'user', 'text', '[media]', null, msg.message_id, null);
+                    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
+                    else await p;
+                }
+                await sendMessage(chatId, botStrings('commands').not_found, BOT_TOKEN, 'HTML');
+@@@@ END
+
+@@@@ SEARCH
+            if (cb.message && cb.message.chat && (cb.message.chat.type === 'group' || cb.message.chat.type === 'supergroup')) {
+                if (!await isGroupApproved(env.DB, chatId)) return;
+                const cgs = await getGroupSettings(env.DB, chatId);
+                cbChatLang = (cgs && (cgs.language === 'en' || cgs.language === 'fa')) ? cgs.language : null;
+                await expireGroupCaptchas(env, BOT_TOKEN, chatId, cgs, cb.from && cb.from.id, cbChatLang);
+            }
+@@@@ SPLIT
+            if (cb.message && cb.message.chat && (cb.message.chat.type === 'group' || cb.message.chat.type === 'supergroup')) {
+                if (!await isGroupApproved(env.DB, chatId)) return;
+                const cgs = await getGroupSettings(env.DB, chatId);
+                cbChatLang = (cgs && (cgs.language === 'en' || cgs.language === 'fa')) ? cgs.language : null;
+                if (cbChatLang) activeChatLanguage = cbChatLang;
+                await expireGroupCaptchas(env, BOT_TOKEN, chatId, cgs, cb.from && cb.from.id, cbChatLang);
+            }
+@@@@ END
+
+@@@@ SEARCH
+            if (data && data.startsWith('CR:')) {
+                const parts = data.split(':');
+                const targetUserId = parseInt(parts[1]);
+                const action = parts[2];
+                const contactMsgId = parseInt(parts[3]) || 0;
+                const adminId = cb.from.id;
+                const L = sysStr();
+@@@@ SPLIT
+            if (data && data.startsWith('CR:')) {
+                const parts = data.split(':');
+                const targetUserId = parseInt(parts[1]);
+                const action = parts[2];
+                const contactMsgId = parseInt(parts[3]) || 0;
+                const adminId = cb.from.id;
+                const L = sysStr('contact');
+@@@@ END
+
+@@@@ SEARCH
+async function sendGroupCaptchaChallenge(env, ctx, BOT_TOKEN, chatId, chat, member, gs, lang) {
+    try {
+        await tgCall(BOT_TOKEN, 'restrictChatMember', {
+            chat_id: chatId, user_id: member.id, permissions: { can_send_messages: false }
+        }, { retry: false });
+        const timeout = gs.captcha_timeout_sec || 120;
+        let answer = 'ok';
+        let prompt = gs.captcha_text || `👋 Welcome {{first_name}}! Tap verify within ${timeout}s to start chatting.`;
+        let rows = [];
+        if (gs.captcha_mode === 'math') {
+            const a = Math.floor(Math.random() * 9) + 1;
+            const b = Math.floor(Math.random() * 9) + 1;
+            answer = String(a + b);
+            const wrong1 = a + b + 1 + Math.floor(Math.random() * 3);
+            const wrong2 = Math.max(1, a + b - 1 - Math.floor(Math.random() * 3));
+            const opts = [answer, String(wrong1), String(wrong2)].sort(() => Math.random() - 0.5);
+            prompt += sysStr(null, lang).capt_solve(a, b);
+            rows = [opts.map(v => ({ text: v, callback_data: `CAPT:${member.id}:${v}` }))];
+        } else {
+            rows = [[{ text: sysStr(null, lang).capt_btn, callback_data: `CAPT:${member.id}:ok`, style: 'success' }]];
+        }
+@@@@ SPLIT
+async function sendGroupCaptchaChallenge(env, ctx, BOT_TOKEN, chatId, chat, member, gs, lang) {
+    try {
+        await tgCall(BOT_TOKEN, 'restrictChatMember', {
+            chat_id: chatId, user_id: member.id, permissions: { can_send_messages: false }
+        }, { retry: false });
+        const timeout = gs.captcha_timeout_sec || 120;
+        let answer = 'ok';
+        let prompt = gs.captcha_text || `👋 Welcome {{first_name}}! Tap verify within ${timeout}s to start chatting.`;
+        let rows = [];
+        if (gs.captcha_mode === 'math') {
+            const a = Math.floor(Math.random() * 9) + 1;
+            const b = Math.floor(Math.random() * 9) + 1;
+            answer = String(a + b);
+            const wrong1 = a + b + 1 + Math.floor(Math.random() * 3);
+            const wrong2 = Math.max(1, a + b - 1 - Math.floor(Math.random() * 3));
+            const opts = [answer, String(wrong1), String(wrong2)].sort(() => Math.random() - 0.5);
+            prompt += sysStr('captcha', lang).capt_solve(a, b);
+            rows = [opts.map(v => ({ text: v, callback_data: `CAPT:${member.id}:${v}` }))];
+        } else {
+            rows = [[{ text: sysStr('captcha', lang).capt_btn, callback_data: `CAPT:${member.id}:ok`, style: 'success' }]];
+        }
+@@@@ END
+
+@@@@ SEARCH
+async function handleGroupCaptchaCallback(env, ctx, BOT_TOKEN, chatId, cb, data, lang) {
+    const L = sysStr(null, lang);
+@@@@ SPLIT
+async function handleGroupCaptchaCallback(env, ctx, BOT_TOKEN, chatId, cb, data, lang) {
+    const L = sysStr('captcha', lang);
+@@@@ END
+
+@@@@ SEARCH
+async function canPlayGame(env, userId, gameId, chatType, chatId, chatUsername) {
+    const cfg = await getGamesConfig(env.DB);
+    if (!cfg.domain_enabled) return { ok: false, reason: sysStr().games_disabled };
+    const g = (cfg.games && cfg.games[gameId]) || { enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
+    if (!g.enabled) return { ok: false, reason: sysStr().games_disabled };
+    if (g.chat_types || g.chat_ids) {
+        if (!chatType || !checkChatGate(chatType, chatId, chatUsername || '', g.chat_types, g.chat_ids)) {
+            return { ok: false, reason: botStrings().unauthorized };
+        }
+    }
+    if (!userId) {
+        if (g.access !== 'everyone' || parseAllowedUserIds(g.allowed).size > 0) {
+            return { ok: false, reason: botStrings().unauthorized };
+        }
+        return { ok: true };
+    }
+    if (await isAdminUser(env, userId)) return { ok: true };
+    if ((await isUserBlocked(env, userId)) === 'full') return { ok: false, reason: botStrings().unauthorized };
+    if (parseAllowedUserIds(g.disallowed).has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    const alw = parseAllowedUserIds(g.allowed);
+    if (g.access === 'specific') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (g.access === 'moderator') return (alw.has(Number(userId)) || await isModeratorOrAbove(env, userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (g.access === 'admin') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings().unauthorized };
+    if (alw.size > 0 && !alw.has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    return { ok: true };
+}
+@@@@ SPLIT
+async function canPlayGame(env, userId, gameId, chatType, chatId, chatUsername) {
+    const cfg = await getGamesConfig(env.DB);
+    if (!cfg.domain_enabled) return { ok: false, reason: sysStr('games').games_disabled };
+    const g = (cfg.games && cfg.games[gameId]) || { enabled: false, access: 'everyone', allowed: '', disallowed: '', chat_types: '', chat_ids: '' };
+    if (!g.enabled) return { ok: false, reason: sysStr('games').games_disabled };
+    if (g.chat_types || g.chat_ids) {
+        if (!chatType || !checkChatGate(chatType, chatId, chatUsername || '', g.chat_types, g.chat_ids)) {
+            return { ok: false, reason: botStrings('games').unauthorized };
+        }
+    }
+    if (!userId) {
+        if (g.access !== 'everyone' || parseAllowedUserIds(g.allowed).size > 0) {
+            return { ok: false, reason: botStrings('games').unauthorized };
+        }
+        return { ok: true };
+    }
+    if (await isAdminUser(env, userId)) return { ok: true };
+    if ((await isUserBlocked(env, userId)) === 'full') return { ok: false, reason: botStrings('games').unauthorized };
+    if (parseAllowedUserIds(g.disallowed).has(Number(userId))) return { ok: false, reason: botStrings('games').unauthorized };
+    const alw = parseAllowedUserIds(g.allowed);
+    if (g.access === 'specific') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings('games').unauthorized };
+    if (g.access === 'moderator') return (alw.has(Number(userId)) || await isModeratorOrAbove(env, userId)) ? { ok: true } : { ok: false, reason: botStrings('games').unauthorized };
+    if (g.access === 'admin') return alw.has(Number(userId)) ? { ok: true } : { ok: false, reason: botStrings('games').unauthorized };
+    if (alw.size > 0 && !alw.has(Number(userId))) return { ok: false, reason: botStrings('games').unauthorized };
+    return { ok: true };
+}
+@@@@ END
+
+@@@@ SEARCH
+async function sendDefaultStart(chatId, env, BOT_TOKEN) {
+    let botName = 'Nyxx Bot';
+    try {
+        let stored = await getSetting(env.DB, 'bot_name');
+        if (!stored) {
+            const nameRes = await tgFetchJson(`https://api.telegram.org/bot${BOT_TOKEN}/getMyName`);
+            if (nameRes.ok && nameRes.result.name) {
+                stored = nameRes.result.name;
+                try { await setSetting(env.DB, 'bot_name', stored); } catch (e) {}
+            }
+        }
+        if (stored) botName = stored;
+    } catch (e) {}
+    let dashboardUrl = 'https://dash.cloudflare.com';
+    try { const webhookSetting = await getSetting(env.DB, 'webhook_url'); if (webhookSetting) dashboardUrl = webhookSetting.replace(/\/webhook$/, ''); } catch (e) {}
+    const keyboard = { inline_keyboard: [[{ text: '🔗 GitHub', url: 'https://github.com/Mahan07dev' }, { text: '📊 Dashboard', url: dashboardUrl }]] };
+    await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: botStrings().welcome(botName), parse_mode: 'HTML', reply_markup: keyboard });
+}
+@@@@ SPLIT
+async function sendDefaultStart(chatId, env, BOT_TOKEN) {
+    let botName = 'Nyxx Bot';
+    try {
+        let stored = await getSetting(env.DB, 'bot_name');
+        if (!stored) {
+            const nameRes = await tgFetchJson(`https://api.telegram.org/bot${BOT_TOKEN}/getMyName`);
+            if (nameRes.ok && nameRes.result.name) {
+                stored = nameRes.result.name;
+                try { await setSetting(env.DB, 'bot_name', stored); } catch (e) {}
+            }
+        }
+        if (stored) botName = stored;
+    } catch (e) {}
+    let dashboardUrl = 'https://dash.cloudflare.com';
+    try { const webhookSetting = await getSetting(env.DB, 'webhook_url'); if (webhookSetting) dashboardUrl = webhookSetting.replace(/\/webhook$/, ''); } catch (e) {}
+    const keyboard = { inline_keyboard: [[{ text: '🔗 GitHub', url: 'https://github.com/Mahan07dev' }, { text: '📊 Dashboard', url: dashboardUrl }]] };
+    await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: botStrings('core').welcome(botName), parse_mode: 'HTML', reply_markup: keyboard });
+}
+@@@@ END
+
+@@@@ SEARCH
+async function handleProxyCallback(BOT_TOKEN, chatId, cb, data) {
+    const L = sysStr();
+@@@@ SPLIT
+async function handleProxyCallback(BOT_TOKEN, chatId, cb, data) {
+    const L = sysStr('proxies');
+@@@@ END
+
+@@@@ SEARCH
+async function canAccessMediaRow(env, userId, row) {
+    if (!row || row.is_valid === 0) return { ok: false, reason: botStrings().media_unavailable };
+    if (await isAdminUser(env, userId)) return { ok: true };
+    if (parseAllowedUserIds(row.disallowed_users).has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    if (row.expires_at) {
+        const expMs = parseDbTimestamp(row.expires_at);
+        if (expMs && Date.now() > expMs) return { ok: false, reason: botStrings().command_expired };
+    }
+    const allowed = parseAllowedUserIds(row.allowed_users);
+    if (allowed.size > 0 && !allowed.has(Number(userId))) return { ok: false, reason: botStrings().unauthorized };
+    return { ok: true };
+}
+@@@@ SPLIT
+async function canAccessMediaRow(env, userId, row) {
+    if (!row || row.is_valid === 0) return { ok: false, reason: botStrings('media').media_unavailable };
+    if (await isAdminUser(env, userId)) return { ok: true };
+    if (parseAllowedUserIds(row.disallowed_users).has(Number(userId))) return { ok: false, reason: botStrings('media').unauthorized };
+    if (row.expires_at) {
+        const expMs = parseDbTimestamp(row.expires_at);
+        if (expMs && Date.now() > expMs) return { ok: false, reason: botStrings('media').command_expired };
+    }
+    const allowed = parseAllowedUserIds(row.allowed_users);
+    if (allowed.size > 0 && !allowed.has(Number(userId))) return { ok: false, reason: botStrings('media').unauthorized };
+    return { ok: true };
+}
+@@@@ END
+
+@@@@ SEARCH
+        if (!accessible.length) {
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '🔍 No matching files found.', tExtra);
+            return;
+        }
+@@@@ SPLIT
+        if (!accessible.length) {
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || sysStr('featured').media_no_match, tExtra);
+            return;
+        }
+@@@@ END
+
+@@@@ SEARCH
+        if (limit > 0) {
+            const minute = Math.floor(Date.now() / 60000);
+            const hourBucket = Math.floor(minute / 60) * 60;
+            await env.DB.prepare('INSERT INTO ai_rate_limits (user_id, minute, count) VALUES (?, ?, 1) ON CONFLICT(user_id, minute) DO UPDATE SET count = count + 1').bind(-userId, minute).run();
+            const row = await env.DB.prepare('SELECT COALESCE(SUM(count), 0) as n FROM ai_rate_limits WHERE user_id = ? AND minute >= ?').bind(-userId, hourBucket).first();
+            if (row && row.n > limit) {
+                await sendRichText(BOT_TOKEN, chatId, botStrings().contact_rate_limit, tExtra);
+                return;
+            }
+        }
+        const target = String(extra.target_chat_id || '').trim();
+        const body = '🎭 <b>Anonymous Message</b>\n\n' + escapeTelegramHTML(args);
+        let delivered = 0;
+        if (target) {
+            const res = await sendRichText(BOT_TOKEN, target, body);
+            if (res && res.ok) delivered++;
+        } else {
+            const admins = await getContactNotifyAdmins(env);
+            for (const aid of admins) {
+                const res = await sendRichText(BOT_TOKEN, aid, body);
+                if (res && res.ok) delivered++;
+            }
+        }
+        if (delivered > 0) await sendRichText(BOT_TOKEN, chatId, feat.success_text || '✅ Sent anonymously.', tExtra);
+        else await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Could not deliver anonymous message.', tExtra);
+@@@@ SPLIT
+        if (limit > 0) {
+            const minute = Math.floor(Date.now() / 60000);
+            const hourBucket = Math.floor(minute / 60) * 60;
+            await env.DB.prepare('INSERT INTO ai_rate_limits (user_id, minute, count) VALUES (?, ?, 1) ON CONFLICT(user_id, minute) DO UPDATE SET count = count + 1').bind(-userId, minute).run();
+            const row = await env.DB.prepare('SELECT COALESCE(SUM(count), 0) as n FROM ai_rate_limits WHERE user_id = ? AND minute >= ?').bind(-userId, hourBucket).first();
+            if (row && row.n > limit) {
+                await sendRichText(BOT_TOKEN, chatId, botStrings('featured').contact_rate_limit, tExtra);
+                return;
+            }
+        }
+        const target = String(extra.target_chat_id || '').trim();
+        const body = '🎭 <b>Anonymous Message</b>\n\n' + escapeTelegramHTML(args);
+        let delivered = 0;
+        if (target) {
+            const res = await sendRichText(BOT_TOKEN, target, body);
+            if (res && res.ok) delivered++;
+        } else {
+            const admins = await getContactNotifyAdmins(env);
+            for (const aid of admins) {
+                const res = await sendRichText(BOT_TOKEN, aid, body);
+                if (res && res.ok) delivered++;
+            }
+        }
+        const Lfeat = sysStr('featured');
+        if (delivered > 0) await sendRichText(BOT_TOKEN, chatId, feat.success_text || Lfeat.anon_sent, tExtra);
+        else await sendRichText(BOT_TOKEN, chatId, feat.failure_text || Lfeat.anon_fail, tExtra);
+@@@@ END
+
+@@@@ SEARCH
+function buildPasswordPromptKeyboard(cmdRecord, lang) {
+    const strings = botStrings(null, lang);
+@@@@ SPLIT
+function buildPasswordPromptKeyboard(cmdRecord, lang) {
+    const strings = botStrings('commands', lang);
+@@@@ END
+
+@@@@ SEARCH
+async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatType, args, opts) {
+    opts = opts || {};
+    const strings = botStrings(null, opts.lang);
+@@@@ SPLIT
+async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatType, args, opts) {
+    opts = opts || {};
+    const strings = botStrings('commands', opts.lang);
+@@@@ END
+
+@@@@ SEARCH
+async function processAiReply(chatId, userId, text, aiSettings, env, BOT_TOKEN, chatType, messageThreadId, lang) {
+    const strings = botStrings(null, lang);
+@@@@ SPLIT
+async function processAiReply(chatId, userId, text, aiSettings, env, BOT_TOKEN, chatType, messageThreadId, lang) {
+    const strings = botStrings('ai_prompts', lang);
+@@@@ END

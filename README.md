@@ -54,6 +54,7 @@
   <li><b>Media upload</b> through the dashboard (stored on Telegram via <code>file_id</code>) or direct URLs</li>
   <li><b>Command arguments</b> — <code>{{args}}</code>, <code>{{arg1}}</code>, <code>{{arg2}}</code>, … insert the user's input into replies (HTML-escaped)</li>
   <li>Inline and reply keyboards built visually with <b>full row &amp; layout control</b> — add buttons to specific rows, move them left/right/up/down, and set <b>per-button colors</b> (blue / green / red) with live preview</li>
+  <li><b>Scoped &amp; localized Telegram menus</b> — <b>Menu &amp; Featured</b> is split into <b>Menus</b> and <b>Featured Commands</b> sub-tabs. Manage separate command lists per scope (Default, DMs, Groups, Group admins) and language (All, Persian, English), save locally or sync to Telegram, copy between scopes, and switch on a persistent <b>Compact mode</b> for long lists</li>
   <li>Telegram menu commands and <b>13 featured command types</b> (DM, Buttons, Anonymous Box, Native Poll, Media Library Search, Live Proxy Tester, AI Transform, Temp Self-Destruct Message, Quick Group Moderation, User Inspector, Chat Broadcast, Channel Post, and MCP Agent) — each with per-command <b>Allowed &amp; Disallowed user IDs</b></li>
   <li>Featured Buttons commands support <code>[blue]</code> / <code>[green]</code> / <code>[red]</code> label prefixes and a default button color</li>
   <li>Granular access control: per-command access levels (everyone, specific users, moderator+, admin), <b>allowed &amp; disallowed user IDs</b>, <b>chat-type gates</b> (multi-select Private DM / Group / Supergroup / Channel) &amp; <b>exact chat IDs / <code>@usernames</code></b>, expiry dates, plus <b>per-message inline button batch restrictions</b></li>
@@ -68,6 +69,8 @@
   <li><b>Sound effects &amp; Tap-to-Play</b> — built-in Web Audio API retro synth sounds with a mute toggle, plus a Tap-to-Play overlay so games never auto-start</li>
   <li><b>3-row Telegram game card &amp; Top 10 leaderboards</b> — Launch, My Score (personal best, chat rank &amp; plays), and Top 10 chat leaderboard, plus cooldown-limited personal-best announcements</li>
   <li><b>Granular controls</b> — per-game enable switch, inline query toggle, access level, Allowed/Disallowed user IDs, and chat-type / exact-chat gates</li>
+  <li><b>Games domain &amp; access gate</b> — a master switch for the <code>/games</code> web domain plus an <b>Allow direct browser access</b> toggle. Both are <b>OFF</b> by default, so <code>/games</code> opens only through signed links from the Telegram bot (or for a signed-in dashboard admin)</li>
+  <li><b>Gates enforced everywhere</b> — per-game access levels, user lists and chat gates apply in the Telegram game hub, <code>/games</code>, score submission, and leaderboards; <code>/games</code> only lists the games a user may play, and fully blocked users are denied</li>
 </ul>
 
 <h3>Channels &amp; media library</h3>
@@ -94,7 +97,7 @@
   <li>Block users entirely or only from the AI</li>
   <li>Per-user direct messages (send / edit / delete with full media) and AI memory (view / edit / delete)</li>
   <li><b>Contact inbox</b> — collects messages from DM featured commands, with topbar &amp; sidebar unread indicators, per-message read tracking, 3-button admin DM notifications (Reply / Dismiss / Mark as seen), search, and stats</li>
-  <li><b>Web Push notifications</b> — VAPID-authenticated push alerts delivered even when the dashboard is closed, with subscribe/unsubscribe, optional message-preview toggle, and a test button</li>
+  <li><b>Web Push notifications</b> — VAPID-authenticated push alerts delivered even when the dashboard is closed, with subscribe/unsubscribe, optional message-preview toggle, a test button, and the Nyxx icon on every notification</li>
   <li><b>Contact automation</b> — admin notifications, auto-reply, away mode, and per-user rate limits</li>
   <li><b>Group subtypes</b> — detects regular groups, supergroups, <b>Forums</b> (replies stay inside active topics via <code>message_thread_id</code>), <b>Comments / Discussion</b> (auto-comment on new channel posts &amp; exempt linked forwards), and <b>Direct Messages Groups</b> (admin alerts &amp; auto-reply)</li>
   <li><b>Group Access Policy</b> — control who can add your bot to groups (<b>Require Approval</b> by default on fresh installs, Open, or Admins Only) with instant DM Approve / Leave buttons</li>
@@ -121,8 +124,8 @@
 <ul>
   <li>Full JSON-RPC 2.0 server at <code>/mcp</code> (Streamable HTTP)</li>
   <li><b>80+ tools</b> across four categories: read / write / outbound / dangerous</li>
-  <li><b>Read:</b> stats, users, DMs, reachability, commands, featured commands, groups, group settings/memory/reputation/strikes/special users, channels, media library, proxies, mini-games, permissions, Force Join, Contact/Inbox, DM filters/auto-answers, logs, broadcasts, schema health, WebApp files</li>
-  <li><b>Write:</b> commands, featured commands, menu, AI settings, system settings, bot profile &amp; WebApp files, group &amp; channel settings, roles, blocks, proxies, mini-games, permissions, Force Join, retention &amp; schema auto-heal</li>
+  <li><b>Read:</b> stats, users, DMs, reachability, commands, featured commands, scoped menus, AI settings, groups, group settings/memory/reputation/strikes/special users, channels, media library, proxies, mini-games, permissions, Force Join, Contact/Inbox, DM filters/auto-answers, logs, broadcasts, schema health, WebApp files</li>
+  <li><b>Write:</b> commands (all nine reply types, media bundles, chat gates), featured commands, scoped menus (save / sync / reset), AI settings, system settings, bot profile &amp; WebApp files, group &amp; channel settings, user / channel approvals, media validation, roles, blocks, proxies, mini-games, permissions, Force Join, retention &amp; schema auto-heal</li>
   <li><b>Outbound:</b> send DM, broadcast, group message, channel post (with keyboards &amp; media)</li>
   <li><b>Dangerous:</b> delete user/unreachable users, clear AI/DM/inbox/log/group memory, leave/remove groups or channels, delete media, run cleanup — all require <code>confirm: true</code> and are off by default</li>
   <li>Bearer-token auth with hashed tokens, session memory, and rate limiting</li>
@@ -135,7 +138,7 @@
   <li>Responsive UI, light &amp; dark themes, mobile friendly</li>
   <li><b>Navigation style presets</b> — switch live between visual styles (Classic, Modern Pills, Frosted Glass, Compact) and structures (Top Bar default with category dropdowns, Grouped, Flat List)</li>
   <li><b>Unified bulk progress modals</b> — live item counts, progress bars, and cancellation across reachability checks, deleting unreachable users, media validation/bulk edits, storage reindexing, and multi-wave broadcasts</li>
-  <li><b>Safe &amp; privacy-first fresh-install defaults</b> — on fresh D1 setups, Retention is <b>ON</b> (with a <code>0 3 * * *</code> Cron Trigger provisioned by the installer), Group Access Policy is <b>Require Approval</b>, Global Flood Protection is <b>ON</b> (<code>30/min</code>, admins/moderators exempt), AI Global Rate Limit is <code>30/min</code>, and memory/DM-saving options (<code>ai_memory</code>, <code>ai_group_memory</code>, <code>mcp_memory_limit</code>, <code>dm_save_private</code>, <code>dm_save_featured</code>) default to <b>OFF</b></li>
+  <li><b>Safe &amp; privacy-first fresh-install defaults</b> — on fresh D1 setups, Retention is <b>ON</b> (with a <code>0 3 * * *</code> Cron Trigger provisioned by the installer), Group Access Policy is <b>Require Approval</b>, Global Flood Protection is <b>ON</b> (<code>30/min</code>, admins/moderators exempt), AI Global Rate Limit is <code>30/min</code>, and memory/DM-saving options (<code>ai_memory</code>, <code>ai_group_memory</code>, <code>mcp_memory_limit</code>, <code>dm_save_private</code>, <code>dm_save_featured</code>) default to <b>OFF</b>. The Mini-Games domain, direct browser access, and all 7 games also start <b>disabled</b></li>
   <li><b>Overview Getting Started checklist</b> — guides initial setup including connecting the bot token, adding an admin as bot owner, creating a command, and adding the bot to a group</li>
   <li><b>Searchable command combobox</b> — parent-folder and button-command pickers filter large command sets live and accept custom commands or argument variants</li>
   <li>Live status indicators and toast notifications, with errors surfaced as toasts above modals instead of inline boxes</li>
@@ -146,11 +149,12 @@
   <li><b>Schema health</b> — dry-run drift report and one-click auto-heal (tables, columns, indexes, settings, backfills, and safe cleanup of expired / orphaned rows)</li>
   <li><b>Webhook diagnostics</b> — Telegram API latency, registered URL, pending updates, last error</li>
   <li><b>Media storage</b> setting for upload hosting</li>
-  <li><b>Bot Profile &amp; WebApp Host</b> — live avatar preview, capability badges, Default Chat Menu Button (Commands / Default / Web App), Suggested Default Admin Rights for Groups &amp; Channels, and a built-in multi-page Mini App host at <code>/app/*</code></li>
+  <li><b>Bot Profile</b> — live avatar preview, capability badges, DM Menu Button (Commands / Default / Web App — Telegram supports the chat menu button only in private DMs), and Suggested Default Admin Rights for Groups &amp; Channels</li>
+  <li><b>Web App Host</b> — a built-in multi-page Mini App host at <code>/app/*</code> with a FileZilla-style <b>Site Explorer</b> (folder tree, file sizes, per-file URL copy), code editor with Telegram SDK / theme / MainButton snippets, live mobile &amp; desktop preview, starter templates, and JSON import/export</li>
   <li><b>Browser &amp; Recovery tools</b> — reset Service Workers, clear caches/localStorage, and test connectivity directly from Settings or the pre-login screen (no password required)</li>
   <li><b>Username + password login &amp; Accounts manager</b> — create tab-restricted accounts and rename accounts without resetting passwords</li>
   <li><b>Safe concurrent editing</b> — version-checked saves detect conflicts instead of silently overwriting concurrent edits</li>
-  <li><b>Full System Language support (English &amp; Farsi)</b> — global and per-section/per-group/per-channel English/فارسی overrides covering bot strings, moderation, flood protection, captcha, Force Join defaults, proxies, mini-games, and passwords</li>
+  <li><b>Full System Language support (English &amp; Farsi)</b> — a global language plus <b>14 per-section</b> and per-group/per-channel English/فارسی overrides covering core &amp; welcome, commands, featured commands, contact, moderation, captcha, reputation, flood protection, Force Join, mini-games, media, proxies, AI prompts, and MCP prompts</li>
   <li><b>Flexible Retention &amp; storage sync</b> — enabled by default on fresh installs, every cleanup option in <b>System → Retention</b> is optional (<code>0</code> = keep forever), includes mini-game leaderboard scores, and stays synced with Memory and Activity Log</li>
   <li>In-dashboard updates with automatic webhook secret rotation, 15s propagation lock timer, and automatic cache/SW refresh</li>
   <li>Factory reset</li>
@@ -209,6 +213,7 @@ database_id = "&lt;your-d1-database-id&gt;"
 <p><b>Upgrading to 5.0.2?</b> The schema moves to version <b>27</b> (adds <code>allowed_users</code>, <code>disallowed_users</code>, and <code>extra_config</code> on <code>featured_replies</code> via non-destructive migrations).</p>
 <p><b>Upgrading to 5.0.3?</b> No database migration is required. Browser notifications are optional and configured per browser in the new <b>Notifications</b> tab.</p>
 <p><b>Upgrading to 5.3.0?</b> The schema moves to version <b>29</b> (adds <code>allowed_chat_types</code>, <code>allowed_chat_ids</code>, and <code>inline_enabled</code> on <code>commands</code> and <code>featured_replies</code> via non-destructive migrations). To use inline queries, enable <code>/setinline</code> in <code>@BotFather</code>.</p>
+<p><b>Upgrading to 6.0.0?</b> The schema moves to version <b>37</b> (adds the Mini-Games domain gate and migrates your saved Mini-Games settings). Installs that already had a game enabled keep the <code>/games</code> domain ON; direct browser access stays OFF, so <code>/games</code> links must come from the bot. Installs that never saved Mini-Games settings now start with every game disabled. Group &amp; Channel chat menu buttons are removed from <b>Bot Profile</b> (Telegram only supports the DM button) — use <b>Menu &amp; Featured → Menus</b> for group and admin command lists. After updating, hard-refresh once so the new service worker takes over.</p>
 </blockquote>
 
 <p>If the dashboard ever shows <b>"Database schema is out of date"</b> after an update, open <b>Settings → Schema health → Run auto-heal</b> — it fixes missing tables, columns, indexes and settings without touching live data.</p>
