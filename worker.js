@@ -6769,7 +6769,7 @@ async function api(method, path, body) {
         if (typeof AbortController !== 'undefined') {
             ctrl = new AbortController();
             opts.signal = ctrl.signal;
-            timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 30000);
+            timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 60000);
         }
     } catch (e) {}
     var res;

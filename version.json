@@ -3,6 +3,6 @@
     "released": "2026-12-05",
     "notes": "🌐 Custom Domain support, refined WebGL visual layer, reorganized dashboard UX & more!",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "e81e8aa7943b5f8b2c0ad84043a6f9cea7a5d30b7171c0c838de37f66c256daf",
+    "worker_sha256": "599203040c4fa71caa5ef3177f2c2cebe50ce7b9909bc42b7f342c3e5dc74e21",
     "worker_urls": []
 }
