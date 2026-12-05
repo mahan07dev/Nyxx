@@ -1,8 +1,8 @@
 {
-    "version": "6.0.0",
-    "released": "2026-12-03",
-    "notes": "🔔 Better webapp UI, Improved MCP support, and more!",
+    "version": "6.1.0",
+    "released": "2026-12-05",
+    "notes": "🌐 Custom Domain support, refined WebGL visual layer, reorganized dashboard UX & more!",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "6e98379de6c425cf81f0d45466be2e2f37d9efbf3b54ce8bb82583f21f70a88e",
+    "worker_sha256": "e81e8aa7943b5f8b2c0ad84043a6f9cea7a5d30b7171c0c838de37f66c256daf",
     "worker_urls": []
 }

@@ -1,18 +1,18 @@
 // @ts-nocheck
 
-// NYXX — v6.0.0
+// NYXX — v6.1.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.0.0';
+const VERSION = '6.1.0';
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
-Help the user configure commands, keyboards, Force Join, proxies, AI, MCP, channels, groups, and media library.
+Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.0.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.1.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -28,40 +28,26 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
-- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Contact, Inbox, Notifications | People: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Memory | AI: AI Assistant, MCP Tools | System: Settings, Bot Profile, Web App Host, Permissions, Update, Backup, Activity Log, Retention.
-- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. 409 Conflict = concurrent edit.
+- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Update.
+- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
-COMMANDS & FEATURED
-- Commands: Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}. Tabs: Content, Keyboards, Behavior, Access.
-- Edit in place (edit_message) per trigger (Inline/Reply/Typed), Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder (Default/Blue/Green/Red; Command/Callback/URL/Alert/Toast).
-- Menu & Featured (2 sub-tabs: Menus | Featured Commands):
-  - Menus: Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English). Validation: 1-32 lowercase a-z0-9_, desc 1-256, max 100, no duplicates. Save locally (unsynced) vs Sync to Telegram (setMyCommands / deleteMyCommands when empty). Copy from…, Reset scope, Compact mode. Scopes only affect menu display; handlers enforce permissions.
-  - Featured (13 kinds): DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+COMMANDS, MENU & FEATURED
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder.
+- Menu & Featured (Menus | Featured Commands): Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English). Save locally vs Sync to Telegram. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
 
-USERS, GROUPS, CHANNELS & FORCE JOIN
-- Users: DM Access Policy (Open / Require Approval / Admins Only), roles (user/mod/admin), reachable check/bulk delete, DM & AI memory tabs.
-- Groups: Group Access Policy (Require Approval default on fresh install). Subtypes: Group/Supergroup/Forum/Discussion/DM Group. Recommended template button (fills >25-user settings without auto-saving). Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection (Inherit/Custom On/Off), Slow mode, Night mode, Anti-raid (ON by default on fresh install, 10 joins/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers.
-- Word Aliases: 21 EN + 21 FA aliases (incl. tag/تگ reply-to-tag-all with auto-split, echo/اکو multiline with delete-own-msg ON by default). Per-alias access: All users / Mods & admins (default on fresh install) / Admins only, plus Delete user's message toggle & per-alias override (Inherit/On/Off).
-- Channels: Channel Access Policy (Require Approval default on fresh install), Sync, auto-capture media, auto-pin, footer HTML, auto inline buttons, publish/edit/delete/pin posts.
-- Force Join: global or per-command required chats + Check button.
+COMMUNITY, CONTENT & INBOX
+- Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
+- Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template button, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers, 21 EN + 21 FA word aliases.
+- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, footer HTML, auto buttons, posts. Force Join global or per-command.
+- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (bulk paste & auto-test), Mini-Games (7 games, /games & direct access OFF default), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
 
-MEDIA, PROXIES, MINI-GAMES & WEB APP HOST
-- Media Library: storage chat (delete after upload OFF default), Reindex storage, ≤45 MB web upload (≤2 GB via channel/DM/Add file_id), Validate, user-ID ACL & expiry, bulk actions.
-- Proxies: MTProto/SOCKS5 store, bulk paste & auto-test, delete offline, publish commands.
-- Mini-Games: 7 games (Neon Snake, Corsairs, Brick Breaker, Sky Dash, Neon Blocks, Minesweeper, Cyber Runner). Fresh install defaults: Games domain (/games) OFF, Direct browser access (without Telegram) OFF, all 7 games OFF. Access gates & chat gates are enforced both in Telegram and inside /games.
-- Web App Host (System → Web App Host): FileZilla-style Site Explorer + code editor for /app/* multi-page Mini Apps, snippets, templates, live preview.
-- Bot Profile: Name, descriptions, DM Menu Button (Default/Commands/Web App — Telegram only supports Menu Button in DMs), Default Admin Rights.
-
-CONTACT, NOTIFICATIONS, AI & MCP
-- Contact & Inbox: Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON).
-- Notifications: Web Push (VAPID) with Nyxx icon; works when closed (HTTPS + permission required).
-- AI: 7 providers + 5 fallbacks, KBs, strict mode, RTL, triggers, rate limits, streaming, Playground, MCP tools in AI (Auto/Full/Minimal).
-- MCP: POST /mcp JSON-RPC 2.0, bearer token, session memory, rate limit, /chat modes (Nyxx support / Bot's AI / MCP), full toolset (read/write/outbound/dangerous with confirm:true) covering commands, scoped menus, users, groups, channels, media, proxies, games, webapp, settings, permissions, Force Join, inbox, cleanup, logs.
-
-SETTINGS, RETENTION, BACKUP & TROUBLESHOOTING
-- Settings: Global System language + 14 per-section overrides (en/fa), DM Filters tab, Nav style/structure, Webhook diagnostics, Global Flood Protection, Accounts manager (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
-- Retention: cron-driven or Run now (0 = keep forever). Update: OAuth or API token, 15s edge lock.
-- Troubleshooting: Update fails → reconnect OAuth / check token permissions. Forgot login → set ADMIN_USER & ADMIN_PASS secrets. Bot silent → Settings → Bot & Webhook → Health check. "unauthorised" → Permissions/group override. Free AI token limit → lower max tokens or start fresh /chat thread. Schema error → Run auto-heal. /games blocked → enable Games domain (+ Direct access or open via bot). Push icon missing/not arriving → re-enable Notifications (updates /sw.js).`;
+AI, MCP, SYSTEM & CUSTOM DOMAIN
+- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, /chat modes) | Memory & D1 (storage breakdown, auto-remove).
+- System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
+  - Custom Domain: attach CF domain via OAuth/API token (Workers Routes:Edit + Zone:Read) or Save Domain Only after manual CF setup; Test & Verify HTTPS before enabling Primary URL redirect (emergency bypass: *.workers.dev/?fallback=1); sync/restore Telegram webhook.
+  - System language + 14 per-section overrides, Global Flood Protection, Accounts (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
+- Troubleshooting: Custom domain redirect broken → open *.workers.dev/?fallback=1. Update/Domain API fails → reconnect OAuth or use token with Workers Routes:Edit + Zone:Read. Bot silent → Settings → Bot & Webhook → Health check. Schema error → Run auto-heal. /games blocked → enable Games domain.`;
 
 const RELAY_BASE = 'https://nyxx-proxy.nova-06272b19.workers.dev';
 // Forks: set the RELAY_BASE variable (or edit the line above) to point at your own relay.
@@ -1615,9 +1601,30 @@ details.help.danger > summary { color: var(--red); }
         display: none !important;
     }
 }
+#nyxx-gl-bg, #nyxx-gl-auth {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; display: block;
+    opacity: 0; transition: opacity 0.7s ease;
+}
+#nyxx-gl-bg.ready { opacity: 1; }
+#nyxx-gl-auth.active { opacity: 1; }
+.app { position: relative; z-index: 1; }
+.nyxx-orb-wrap {
+    position: relative; width: 26px; height: 26px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+}
+#nyxx-gl-orb { width: 26px; height: 26px; display: none; border-radius: 50%; }
+.nyxx-orb-wrap.gl-ready #nyxx-gl-orb { display: block; }
+.nyxx-orb-wrap.gl-ready .nyxx-orb-fallback { display: none; }
+.nyxx-orb-fallback { font-size: 13px; color: var(--green); transition: color 0.2s ease; }
+.nyxx-orb-wrap[data-state="busy"] .nyxx-orb-fallback { color: var(--accent); }
+.nyxx-orb-wrap[data-state="error"] .nyxx-orb-fallback { color: var(--red); }
 </style>
 </head>
 <body>
+<canvas id="nyxx-gl-bg" aria-hidden="true"></canvas>
+<canvas id="nyxx-gl-auth" aria-hidden="true"></canvas>
 <div class="app">
     <aside class="sidebar" id="sidebar">
         <div class="brand">
@@ -1640,20 +1647,18 @@ details.help.danger > summary { color: var(--red); }
         <nav class="nav-group" data-group="messaging">
             <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>Messaging</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
             <div class="nav-items">
-                <button class="nav-item" data-page="commands" data-label="commands cmd terminal bot replies" onclick="go('commands')"><i class="fa-solid fa-terminal"></i><span>Commands</span></button>
+                <button class="nav-item" data-page="commands" data-label="commands cmd terminal bot replies dm filters auto answers" onclick="go('commands')"><i class="fa-solid fa-terminal"></i><span>Commands</span></button>
                 <button class="nav-item" data-page="menu" data-label="menu featured commands telegram" onclick="go('menu')"><i class="fa-solid fa-list"></i><span>Menu &amp; Featured</span></button>
                 <button class="nav-item" data-page="broadcast" data-label="broadcast send message users announce" onclick="go('broadcast')"><i class="fa-solid fa-bullhorn"></i><span>Broadcast</span></button>
-                <button class="nav-item" data-page="contact" data-label="contact settings notifications auto-reply away mode rate limit" onclick="go('contact')"><i class="fa-solid fa-envelope"></i><span>Contact</span></button>
-                <button class="nav-item" data-page="inbox" data-label="inbox messages replies unread contact" onclick="go('inbox')"><i class="fa-solid fa-inbox"></i><span>Inbox</span><span class="nav-badge" id="contact-nav-badge" style="display:none;"></span></button>
-                <button class="nav-item" data-page="notifications" data-label="notifications browser desktop service worker alerts" onclick="go('notifications')"><i class="fa-solid fa-bell"></i><span>Notifications</span></button>
+                <button class="nav-item" data-page="inbox" data-label="inbox messages replies unread contact settings notifications alerts push" onclick="go('inbox')"><i class="fa-solid fa-inbox"></i><span>Inbox &amp; Contact</span><span class="nav-badge" id="contact-nav-badge" style="display:none;"></span></button>
             </div>
         </nav>
 
         <nav class="nav-group" data-group="people">
-            <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>People</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
+            <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>Community</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
             <div class="nav-items">
-                <button class="nav-item" data-page="users" data-label="users people members audience" onclick="go('users')"><i class="fa-solid fa-user-group"></i><span>Users</span></button>
-                <button class="nav-item" data-page="groups" data-label="groups chats communities" onclick="go('groups')"><i class="fa-solid fa-comments"></i><span>Groups</span></button>
+                <button class="nav-item" data-page="users" data-label="users people members audience dm access" onclick="go('users')"><i class="fa-solid fa-user-group"></i><span>Users</span></button>
+                <button class="nav-item" data-page="groups" data-label="groups chats communities moderation locks" onclick="go('groups')"><i class="fa-solid fa-comments"></i><span>Groups</span></button>
                 <button class="nav-item" data-page="channels" data-label="channels broadcast posts auto signature" onclick="go('channels')"><i class="fa-solid fa-tower-broadcast"></i><span>Channels</span></button>
                 <button class="nav-item" data-page="forcejoin" data-label="force join required channels groups subscribe check" onclick="go('forcejoin')"><i class="fa-solid fa-user-check"></i><span>Force Join</span></button>
             </div>
@@ -1662,32 +1667,32 @@ details.help.danger > summary { color: var(--red); }
         <nav class="nav-group" data-group="content">
             <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>Content</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
             <div class="nav-items">
-                <button class="nav-item" data-page="media" data-label="media library files photos videos audio" onclick="go('media')"><i class="fa-solid fa-photo-film"></i><span>Media Library</span></button>
+                <button class="nav-item" data-page="media" data-label="media library files photos videos audio storage" onclick="go('media')"><i class="fa-solid fa-photo-film"></i><span>Media Library</span></button>
                 <button class="nav-item" data-page="proxies" data-label="proxies mtproto socks5 sell test ping" onclick="go('proxies')"><i class="fa-solid fa-network-wired"></i><span>Proxies</span></button>
                 <button class="nav-item" data-page="games" data-label="games mini games arcade leaderboard snake 2048" onclick="go('games')"><i class="fa-solid fa-gamepad"></i><span>Mini-Games</span></button>
-                <button class="nav-item" data-page="memory" data-label="memory chat history conversations stored" onclick="go('memory')"><i class="fa-solid fa-database"></i><span>Memory</span></button>
+                <button class="nav-item" data-page="webapp" data-label="webapp mini app host html css js portal /app" onclick="go('webapp')"><i class="fa-solid fa-window-restore"></i><span>Web App Host</span></button>
             </div>
         </nav>
 
         <nav class="nav-group" data-group="ai">
-            <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>AI</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
+            <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>AI &amp; Data</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
             <div class="nav-items">
                 <button class="nav-item" data-page="ai" data-label="ai assistant prompt gpt openai gemini replies" onclick="go('ai')" title="Connect an AI provider and shape how the bot replies"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Assistant</span></button>
                 <button class="nav-item" data-page="mcp" data-label="mcp tools protocol claude context" onclick="go('mcp')" title="Model Context Protocol — let AI manage the bot with tools"><i class="fa-solid fa-plug"></i><span>MCP Tools</span></button>
+                <button class="nav-item" data-page="memory" data-label="memory chat history conversations stored d1 database" onclick="go('memory')"><i class="fa-solid fa-database"></i><span>Memory &amp; D1</span></button>
             </div>
         </nav>
 
         <nav class="nav-group" data-group="system">
             <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>System</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
             <div class="nav-items">
-                <button class="nav-item" data-page="settings" data-label="settings config token webhook password media storage" onclick="go('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
-                <button class="nav-item" data-page="botinfo" data-label="bot profile info name description" onclick="go('botinfo')"><i class="fa-solid fa-circle-info"></i><span>Bot Profile</span></button>
-                <button class="nav-item" data-page="webapp" data-label="webapp mini app host html css js portal /app" onclick="go('webapp')"><i class="fa-solid fa-window-restore"></i><span>Web App Host</span></button>
+                <button class="nav-item" data-page="botinfo" data-label="bot profile info name description menu button" onclick="go('botinfo')"><i class="fa-solid fa-circle-info"></i><span>Bot Profile</span></button>
                 <button class="nav-item" data-page="permissions" data-label="permissions access admin moderator roles" onclick="go('permissions')"><i class="fa-solid fa-shield-halved"></i><span>Permissions</span></button>
-                <button class="nav-item" data-page="update" data-label="update deploy version upgrade" onclick="go('update')"><i class="fa-solid fa-cloud-arrow-up"></i><span>Update</span></button>
+                <button class="nav-item" data-page="settings" data-label="settings config token webhook custom domain password flood accounts" onclick="go('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
                 <button class="nav-item" data-page="backup" data-label="backup restore export import" onclick="go('backup')"><i class="fa-solid fa-box-archive"></i><span>Backup</span></button>
-                <button class="nav-item" data-page="logs" data-label="logs activity audit history" onclick="go('logs')"><i class="fa-solid fa-clipboard-list"></i><span>Activity Log</span></button>
                 <button class="nav-item" data-page="cron" data-label="retention cleanup cron schedule delete" onclick="go('cron')"><i class="fa-solid fa-clock-rotate-left"></i><span>Retention</span></button>
+                <button class="nav-item" data-page="logs" data-label="logs activity audit history" onclick="go('logs')"><i class="fa-solid fa-clipboard-list"></i><span>Activity Log</span></button>
+                <button class="nav-item" data-page="update" data-label="update deploy version upgrade" onclick="go('update')"><i class="fa-solid fa-cloud-arrow-up"></i><span>Update</span></button>
             </div>
         </nav>
 
@@ -1714,6 +1719,7 @@ details.help.danger > summary { color: var(--red); }
             <div class="topbar-title" id="page-title">Overview</div>
             <div class="topbar-spacer"></div>
             <div class="status-pills" id="status-pills">
+                <span class="nyxx-orb-wrap" id="nyxx-orb-wrap" data-state="idle" title="System status: Idle"><canvas id="nyxx-gl-orb" width="38" height="38" aria-hidden="true"></canvas><i class="fa-solid fa-circle-dot nyxx-orb-fallback" aria-hidden="true"></i></span>
                 <span class="pill clickable warn hidden" id="pill-contact" onclick="go('inbox')" title="Unread contact messages — tap to open Inbox"><i class="fa-solid fa-inbox"></i><span class="txt" id="pill-contact-txt">0 new</span></span>
                 <span class="pill clickable" id="pill-d1" onclick="refreshStatusPill()" title="Database status — tap to recheck"><i class="fa-solid fa-database"></i><span class="txt">D1</span></span>
                 <span class="pill clickable" id="pill-bot" onclick="refreshStatusPill()" title="Bot status — tap to recheck"><i class="fa-brands fa-telegram"></i><span class="txt">Bot</span></span>
@@ -2040,7 +2046,8 @@ details.help.danger > summary { color: var(--red); }
                 </div>
                 <div class="tabbar sub-tabbar" id="cmd-page-tabs">
                     <button type="button" class="active" data-tab="cmds" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','cmds')"><i class="fa-solid fa-terminal"></i> Slash Commands</button>
-                    <button type="button" data-tab="dm-filters" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','dm-filters');loadDmAutoAnswers()"><i class="fa-solid fa-filter"></i> DM Auto-Answers &amp; Filters</button>
+                    <button type="button" data-tab="dm-answers" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','dm-answers');loadDmAutoAnswers()"><i class="fa-solid fa-comment-dots"></i> DM Auto-Answers</button>
+                    <button type="button" data-tab="dm-filters" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','dm-filters');ensureModule('settings').then(function(){if(window.loadGlobalDefaults)window.loadGlobalDefaults();})"><i class="fa-solid fa-filter"></i> DM Filters &amp; Rules</button>
                 </div>
                 <div class="sub-tabpane active" id="cmd-pane-cmds">
                     <details class="help">
@@ -2073,9 +2080,9 @@ details.help.danger > summary { color: var(--red); }
                     </div>
                     <div id="cmd-list"></div>
                 </div>
-                <div class="sub-tabpane" id="cmd-pane-dm-filters">
+                <div class="sub-tabpane" id="cmd-pane-dm-answers">
                     <div class="card">
-                        <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-filter"></i> DM Auto-Answers &amp; Filters</div></div>
+                        <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-comment-dots"></i> DM Auto-Answers</div></div>
                         <div class="hint-banner">
                             <i class="fa-solid fa-circle-info"></i>
                             <div>Applies to <b>private DM messages only</b> (never affects groups or channels). Runs when a user sends text that doesn't match a <code>/command</code> or reply keyboard button.</div>
@@ -2095,6 +2102,42 @@ details.help.danger > summary { color: var(--red); }
                     </div>
                     <div class="sticky-actions">
                         <button type="button" class="btn btn-primary" onclick="saveDmAutoAnswers()"><i class="fa-solid fa-check"></i> Save DM auto-answers</button>
+                    </div>
+                </div>
+                <div class="sub-tabpane" id="cmd-pane-dm-filters">
+                    <div id="set-global-loader"></div>
+                    <div id="set-global-content" class="hidden">
+                        <div class="card">
+                            <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters &amp; Rules (Private Chats Only)</div></div>
+                            <div class="hint-banner">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <div>Each toggle below is independent and defaults to <b>OFF</b>. Active DM filters run before AI replies and Contact/Inbox handling, and never affect groups or channels.</div>
+                            </div>
+                            <div class="switch-row"><div><div class="sw-label">DM Blacklist filter</div><div class="sw-sub">Block private messages containing blacklisted words.</div></div><button type="button" class="switch" id="dmf-blacklist-en" onclick="toggleSwitch('dmf-blacklist-en')"></button></div>
+                            <div class="grid grid-2">
+                                <div class="field"><label class="field-label tiny">DM blacklisted words</label><textarea class="textarea" id="dmf-blacklist-words" rows="2" placeholder="spam1, badword2"></textarea></div>
+                                <div class="field"><label class="field-label tiny">DM blacklist action</label><select class="input" id="dmf-blacklist-action"><option value="delete">Delete / ignore silently</option><option value="warn">Warn &amp; ignore</option><option value="mute">10-minute cooldown</option><option value="block">Block user</option></select></div>
+                            </div>
+                            <div class="switch-row"><div><div class="sw-label">DM Link filter</div><div class="sw-sub">Block links or domains sent by users in DMs.</div></div><button type="button" class="switch" id="dmf-link-en" onclick="toggleSwitch('dmf-link-en')"></button></div>
+                            <div class="grid grid-2">
+                                <div class="field"><label class="field-label tiny">DM allowed domains</label><input class="input mono" id="dmf-allowed-domains" placeholder="example.com, t.me"></div>
+                                <div class="field"><label class="field-label tiny">DM link scope</label><select class="input" id="dmf-link-scope"><option value="all">All links &amp; domains</option><option value="telegram_invites_only">Telegram invite links only</option></select></div>
+                            </div>
+                            <div class="grid grid-2">
+                                <div class="switch-row"><div><div class="sw-label">DM Max message length</div></div><button type="button" class="switch" id="dmf-maxlen-en" onclick="toggleSwitch('dmf-maxlen-en')"></button></div>
+                                <div class="field"><label class="field-label tiny">Max characters in DM</label><input type="number" class="input" id="dmf-maxlen" min="10" max="4096" value="1000"></div>
+                            </div>
+                            <div class="grid grid-2">
+                                <div class="switch-row"><div><div class="sw-label">DM Slow mode</div></div><button type="button" class="switch" id="dmf-slow-en" onclick="toggleSwitch('dmf-slow-en')"></button></div>
+                                <div class="field"><label class="field-label tiny">Min seconds between DMs</label><input type="number" class="input" id="dmf-slow-sec" min="2" max="3600" value="10"></div>
+                            </div>
+                            <div class="switch-row"><div><div class="sw-label">Enable /rules in private DM</div><div class="sw-sub">Allow users to run <code>/rules</code> in private chat (unless overridden by a custom /rules command).</div></div><button type="button" class="switch" id="dmf-rules-en" onclick="toggleSwitch('dmf-rules-en')"></button></div>
+                            <div class="field" style="margin-bottom:0;"><label class="field-label tiny">DM /rules text</label><textarea class="textarea" id="dmf-rules-text" rows="2" placeholder="1. No spam in DMs…"></textarea></div>
+                        </div>
+
+                        <div class="sticky-actions">
+                            <button type="button" class="btn btn-primary" id="gg-save-btn" onclick="saveGlobalDefaults()"><i class="fa-solid fa-check"></i> Save DM filters</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -2399,8 +2442,8 @@ details.help.danger > summary { color: var(--red); }
                     <button type="button" class="active" data-gmtab="general" onclick="switchSubTab('page-group-manage','gm-tabs','gm-pane-','general')"><i class="fa-solid fa-sliders"></i> General &amp; Welcome</button>
                     <button type="button" data-gmtab="moderation" onclick="switchSubTab('page-group-manage','gm-tabs','gm-pane-','moderation')"><i class="fa-solid fa-gavel"></i> Moderation &amp; Rules</button>
                     <button type="button" data-gmtab="locks" onclick="switchSubTab('page-group-manage','gm-tabs','gm-pane-','locks')"><i class="fa-solid fa-lock"></i> Content Locks</button>
-                    <button type="button" data-gmtab="ai" onclick="switchSubTab('page-group-manage','gm-tabs','gm-pane-','ai')"><i class="fa-solid fa-wand-magic-sparkles"></i> AI &amp; Memory</button>
                     <button type="button" data-gmtab="permissions" onclick="switchSubTab('page-group-manage','gm-tabs','gm-pane-','permissions')"><i class="fa-solid fa-shield-halved"></i> Permissions</button>
+                    <button type="button" data-gmtab="ai" onclick="switchSubTab('page-group-manage','gm-tabs','gm-pane-','ai')"><i class="fa-solid fa-wand-magic-sparkles"></i> AI &amp; Memory</button>
                     <button type="button" data-gmtab="chat" onclick="switchSubTab('page-group-manage','gm-tabs','gm-pane-','chat')"><i class="fa-solid fa-comments"></i> Group Chat</button>
                 </div>
 
@@ -3402,166 +3445,155 @@ details.help.danger > summary { color: var(--red); }
                 </div>
             </section>
 
-            <section class="page" id="page-contact">
-                <div class="page-head">
-                    <div class="lead"><h1>Contact</h1><p>How the bot handles messages sent through your <code>/contact</code> featured command.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-primary btn-sm" onclick="go('inbox')"><i class="fa-solid fa-inbox"></i> Open inbox</button>
-                    </div>
-                </div>
-
-                <div class="hint-banner">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <div>This page configures <b>how</b> incoming contact messages are handled. To <b>read or reply to</b> messages, open the <a href="#" onclick="go('inbox');return false;"><b>Inbox</b></a>.</div>
-                </div>
-
-                <div class="card">
-                    <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-bell"></i> Notifications</div></div>
-                    <div class="switch-row">
-                        <div><div class="sw-label">Notify admins of new messages</div><div class="sw-sub">Sends a Telegram DM to admins whenever a user contacts you.</div></div>
-                        <button class="switch" id="ct-notify-toggle" onclick="toggleSwitch('ct-notify-toggle')"></button>
-                    </div>
-                    <div class="switch-row">
-                        <div><div class="sw-label">Include sender details</div><div class="sw-sub">Add the sender's name, @username and ID to the notification.</div></div>
-                        <button class="switch" id="ct-notify-user-toggle" onclick="toggleSwitch('ct-notify-user-toggle')"></button>
-                    </div>
-                    <div class="field">
-                        <label class="field-label">Who should be notified?</label>
-                        <select class="input" id="ct-notify-admins">
-                            <option value="all">All admins (recommended)</option>
-                            <option value="custom">Custom list…</option>
-                        </select>
-                        <span class="field-hint">"All admins" sends to everyone with the admin role. Custom list uses numeric Telegram user IDs.</span>
-                    </div>
-                    <div class="field hidden" id="ct-notify-custom-wrap">
-                        <label class="field-label">Custom admin user IDs</label>
-                        <textarea class="textarea" id="ct-notify-custom-ids" rows="3" placeholder="123456789&#10;987654321" style="font-family:var(--mono);"></textarea>
-                        <span class="field-hint">One ID per line. Admins must have started the bot to receive DMs.</span>
-                    </div>
-                    <div class="row" style="margin-top:8px;">
-                        <button class="btn btn-gray btn-sm" onclick="testContactNotification()"><i class="fa-solid fa-paper-plane"></i> Send test notification</button>
-                    </div>
-                    <div id="ct-notify-result" class="small" style="margin-top:8px;"></div>
-                </div>
-
-                <div class="card">
-                    <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-reply"></i> Auto-reply</div></div>
-                    <div class="switch-row">
-                        <div><div class="sw-label">Send an auto-reply to the user</div><div class="sw-sub">Confirms you got their message without you having to type a response.</div></div>
-                        <button class="switch" id="ct-autoreply-toggle" onclick="toggleSwitch('ct-autoreply-toggle')"></button>
-                    </div>
-                    <div class="field">
-                        <label class="field-label">Auto-reply text</label>
-                        <textarea class="textarea" id="ct-autoreply-text" rows="3" placeholder="Thanks for your message — we will get back to you as soon as possible."></textarea>
-                        <span class="field-hint">HTML tags are allowed. Empty = no reply sent.</span>
-                        <details class="help" data-html-ref style="margin-top:8px;margin-bottom:0;"></details>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-moon"></i> Away mode</div></div>
-                    <div class="hint-banner warn">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <div>Away mode uses <b>UTC hours</b> (this worker runs on UTC). Set the range that represents your off-hours. Times wrap around midnight if start &gt; end.</div>
-                    </div>
-                    <div class="switch-row">
-                        <div><div class="sw-label">Enable away mode</div><div class="sw-sub">When a message arrives during away hours, send the away text instead of the normal auto-reply.</div></div>
-                        <button class="switch" id="ct-away-toggle" onclick="toggleSwitch('ct-away-toggle')"></button>
-                    </div>
-                    <div class="grid grid-2">
-                        <div class="field">
-                            <label class="field-label">Away starts at (UTC hour)</label>
-                            <input type="number" class="input" id="ct-away-start" min="0" max="23" value="22">
-                        </div>
-                        <div class="field">
-                            <label class="field-label">Away ends at (UTC hour)</label>
-                            <input type="number" class="input" id="ct-away-end" min="0" max="23" value="8">
-                        </div>
-                    </div>
-                    <div class="field">
-                        <label class="field-label">Away message</label>
-                        <textarea class="textarea" id="ct-away-text" rows="3" placeholder="Thanks for your message. We are currently away and will reply when we are back."></textarea>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-head"><div class="card-title c-red"><i class="fa-solid fa-gauge-high"></i> Rate limit</div></div>
-                    <div class="field" style="margin-bottom:0;">
-                        <label class="field-label">Maximum contact messages per user per hour</label>
-                        <input type="number" class="input" id="ct-rate-limit" min="0" max="1000" value="5" style="max-width:200px;">
-                        <span class="field-hint">0 = unlimited. Users who exceed the limit get a soft warning and their message is not stored. <b>Note:</b> rate limiting counts stored messages, so it requires "Save featured command messages" (Memory tab) to be on.</span>
-                    </div>
-                </div>
-
-                <div class="sticky-actions">
-                    <button class="btn btn-primary" onclick="saveContactSettings()"><i class="fa-solid fa-check"></i> Save settings</button>
-                </div>
-            </section>
-
             <section class="page" id="page-inbox">
                 <div class="page-head">
-                    <div class="lead"><h1>Inbox</h1><p>Messages people sent through your contact command.</p></div>
-                    <div class="page-actions">
+                    <div class="lead"><h1>Inbox &amp; Contact</h1><p>Read messages from <code>/contact</code>, configure auto-replies, and manage push alerts.</p></div>
+                    <div class="page-actions" id="inbox-msg-actions">
                         <button class="btn btn-gray btn-sm" onclick="loadInbox()"><i class="fa-solid fa-rotate"></i> Refresh</button>
                         <button class="btn btn-primary btn-sm" onclick="markAllContactRead()"><i class="fa-solid fa-check-double"></i> Mark all read</button>
                         <button class="btn btn-danger btn-sm" onclick="clearAllContactMessages()"><i class="fa-solid fa-trash-can"></i> Clear all</button>
                     </div>
                 </div>
 
-                <div class="hint-banner">
-                    <i class="fa-solid fa-lightbulb"></i>
-                    <div>Click <b>Open</b> to jump to a user's profile and reply directly. For notifications, auto-replies, and rate limits, see <a href="#" onclick="go('contact');return false;"><b>Contact settings</b></a>.</div>
+                <div class="tabbar sub-tabbar" id="inbox-tabs">
+                    <button type="button" class="active" data-itab="messages" onclick="inboxSetTab('messages')"><i class="fa-solid fa-inbox"></i> Messages</button>
+                    <button type="button" data-itab="contact" onclick="inboxSetTab('contact')"><i class="fa-solid fa-envelope"></i> Contact Settings</button>
+                    <button type="button" data-itab="notifications" onclick="inboxSetTab('notifications')"><i class="fa-solid fa-bell"></i> Push Alerts</button>
                 </div>
 
-                <div class="stats" id="contact-stats"></div>
+                <div class="sub-tabpane active" id="inbox-pane-messages">
+                    <div class="hint-banner">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <div>Click <b>Open</b> to jump to a user's profile and reply directly. Configure auto-replies and admin alerts under <a href="#" onclick="inboxSetTab('contact');return false;"><b>Contact Settings</b></a>.</div>
+                    </div>
 
-                <div class="card">
-                    <div class="card-head">
-                        <div class="card-title"><i class="fa-solid fa-inbox"></i> Messages</div>
-                        <div style="flex:1"></div>
-                        <div class="chips" style="margin:0;">
-                            <button class="chip active" data-cf="all" onclick="setContactFilter('all')">All</button>
-                            <button class="chip" data-cf="unread" onclick="setContactFilter('unread')">Unread only</button>
-                        </div>
-                    </div>
-                    <div class="toolbar">
-                        <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="ct-search" placeholder="Search messages…" oninput="debouncedContact()"></div>
-                    </div>
-                    <div id="ct-messages"></div>
-                </div>
-            </section>
+                    <div class="stats" id="contact-stats"></div>
 
-            <section class="page" id="page-notifications">
-                <div class="page-head">
-                    <div class="lead"><h1>Notifications</h1><p>Get browser notifications for new contact messages on this device.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="refreshNotificationStatus()"><i class="fa-solid fa-rotate"></i> Refresh status</button>
-                        <button class="btn btn-primary btn-sm" onclick="go('inbox')"><i class="fa-solid fa-inbox"></i> Open inbox</button>
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><i class="fa-solid fa-inbox"></i> Messages</div>
+                            <div style="flex:1"></div>
+                            <div class="chips" style="margin:0;">
+                                <button class="chip active" data-cf="all" onclick="setContactFilter('all')">All</button>
+                                <button class="chip" data-cf="unread" onclick="setContactFilter('unread')">Unread only</button>
+                            </div>
+                        </div>
+                        <div class="toolbar">
+                            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="ct-search" placeholder="Search messages…" oninput="debouncedContact()"></div>
+                        </div>
+                        <div id="ct-messages"></div>
                     </div>
                 </div>
-                <div class="hint-banner">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <div><b>Web Push (VAPID)</b> delivers encrypted push alerts straight to this device even when the dashboard is completely closed!</div>
-                </div>
-                <div class="card">
-                    <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-bell"></i> Browser notifications</div></div>
-                    <div class="switch-row">
-                        <div>
-                            <div class="sw-label">Notification status</div>
-                            <div class="sw-sub" id="notification-status" role="status" aria-live="polite">Checking browser support…</div>
+
+                <div class="sub-tabpane" id="inbox-pane-contact">
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-bell"></i> Telegram Admin Notifications</div></div>
+                        <div class="switch-row">
+                            <div><div class="sw-label">Notify admins of new messages</div><div class="sw-sub">Sends a Telegram DM to admins whenever a user contacts you.</div></div>
+                            <button class="switch" id="ct-notify-toggle" onclick="toggleSwitch('ct-notify-toggle')"></button>
                         </div>
-                        <div class="row">
-                            <button class="btn btn-primary btn-sm" id="notification-enable" onclick="enableBrowserNotifications()"><i class="fa-solid fa-bell"></i> Enable</button>
-                            <button class="btn btn-gray btn-sm" id="notification-disable" onclick="disableBrowserNotifications()">Turn off</button>
+                        <div class="switch-row">
+                            <div><div class="sw-label">Include sender details</div><div class="sw-sub">Add the sender's name, @username and ID to the notification.</div></div>
+                            <button class="switch" id="ct-notify-user-toggle" onclick="toggleSwitch('ct-notify-user-toggle')"></button>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Who should be notified?</label>
+                            <select class="input" id="ct-notify-admins">
+                                <option value="all">All admins (recommended)</option>
+                                <option value="custom">Custom list…</option>
+                            </select>
+                            <span class="field-hint">"All admins" sends to everyone with the admin role. Custom list uses numeric Telegram user IDs.</span>
+                        </div>
+                        <div class="field hidden" id="ct-notify-custom-wrap">
+                            <label class="field-label">Custom admin user IDs</label>
+                            <textarea class="textarea" id="ct-notify-custom-ids" rows="3" placeholder="123456789&#10;987654321" style="font-family:var(--mono);"></textarea>
+                            <span class="field-hint">One ID per line. Admins must have started the bot to receive DMs.</span>
+                        </div>
+                        <div class="row" style="margin-top:8px;">
+                            <button class="btn btn-gray btn-sm" onclick="testContactNotification()"><i class="fa-solid fa-paper-plane"></i> Send test notification</button>
+                        </div>
+                        <div id="ct-notify-result" class="small" style="margin-top:8px;"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-reply"></i> Auto-reply</div></div>
+                        <div class="switch-row">
+                            <div><div class="sw-label">Send an auto-reply to the user</div><div class="sw-sub">Confirms you got their message without you having to type a response.</div></div>
+                            <button class="switch" id="ct-autoreply-toggle" onclick="toggleSwitch('ct-autoreply-toggle')"></button>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Auto-reply text</label>
+                            <textarea class="textarea" id="ct-autoreply-text" rows="3" placeholder="Thanks for your message — we will get back to you as soon as possible."></textarea>
+                            <span class="field-hint">HTML tags are allowed. Empty = no reply sent.</span>
+                            <details class="help" data-html-ref style="margin-top:8px;margin-bottom:0;"></details>
                         </div>
                     </div>
-                    <label class="check" style="margin-top:12px;">
-                        <input type="checkbox" id="notification-preview" onchange="saveNotificationPreviewPreference()">
-                        <span>Include sender name and message preview in alerts</span>
-                    </label>
-                    <div class="field-hint" style="margin-top:6px;">Off by default to avoid exposing message contents on your lock screen. This preference is saved only in this browser.</div>
-                    <div class="row" style="margin-top:16px;">
-                        <button class="btn btn-gray btn-sm" onclick="testBrowserNotification()"><i class="fa-solid fa-paper-plane"></i> Send test notification</button>
+
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-moon"></i> Away mode</div></div>
+                        <div class="hint-banner warn">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <div>Away mode uses <b>UTC hours</b> (this worker runs on UTC). Set the range that represents your off-hours. Times wrap around midnight if start &gt; end.</div>
+                        </div>
+                        <div class="switch-row">
+                            <div><div class="sw-label">Enable away mode</div><div class="sw-sub">When a message arrives during away hours, send the away text instead of the normal auto-reply.</div></div>
+                            <button class="switch" id="ct-away-toggle" onclick="toggleSwitch('ct-away-toggle')"></button>
+                        </div>
+                        <div class="grid grid-2">
+                            <div class="field">
+                                <label class="field-label">Away starts at (UTC hour)</label>
+                                <input type="number" class="input" id="ct-away-start" min="0" max="23" value="22">
+                            </div>
+                            <div class="field">
+                                <label class="field-label">Away ends at (UTC hour)</label>
+                                <input type="number" class="input" id="ct-away-end" min="0" max="23" value="8">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Away message</label>
+                            <textarea class="textarea" id="ct-away-text" rows="3" placeholder="Thanks for your message. We are currently away and will reply when we are back."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-red"><i class="fa-solid fa-gauge-high"></i> Rate limit</div></div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label class="field-label">Maximum contact messages per user per hour</label>
+                            <input type="number" class="input" id="ct-rate-limit" min="0" max="1000" value="5" style="max-width:200px;">
+                            <span class="field-hint">0 = unlimited. Users who exceed the limit get a soft warning and their message is not stored. <b>Note:</b> rate limiting counts stored messages, so it requires "Save featured command messages" (Memory &amp; D1 tab) to be on.</span>
+                        </div>
+                    </div>
+
+                    <div class="sticky-actions">
+                        <button class="btn btn-primary" onclick="saveContactSettings()"><i class="fa-solid fa-check"></i> Save settings</button>
+                    </div>
+                </div>
+
+                <div class="sub-tabpane" id="inbox-pane-notifications">
+                    <div class="hint-banner">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div><b>Web Push (VAPID)</b> delivers encrypted push alerts straight to this device even when the dashboard is completely closed!</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-bell"></i> Browser notifications</div></div>
+                        <div class="switch-row">
+                            <div>
+                                <div class="sw-label">Notification status</div>
+                                <div class="sw-sub" id="notification-status" role="status" aria-live="polite">Checking browser support…</div>
+                            </div>
+                            <div class="row">
+                                <button class="btn btn-primary btn-sm" id="notification-enable" onclick="enableBrowserNotifications()"><i class="fa-solid fa-bell"></i> Enable</button>
+                                <button class="btn btn-gray btn-sm" id="notification-disable" onclick="disableBrowserNotifications()">Turn off</button>
+                            </div>
+                        </div>
+                        <label class="check" style="margin-top:12px;">
+                            <input type="checkbox" id="notification-preview" onchange="saveNotificationPreviewPreference()">
+                            <span>Include sender name and message preview in alerts</span>
+                        </label>
+                        <div class="field-hint" style="margin-top:6px;">Off by default to avoid exposing message contents on your lock screen. This preference is saved only in this browser.</div>
+                        <div class="row" style="margin-top:16px;">
+                            <button class="btn btn-gray btn-sm" onclick="testBrowserNotification()"><i class="fa-solid fa-paper-plane"></i> Send test notification</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -4082,8 +4114,8 @@ details.help.danger > summary { color: var(--red); }
                     <button type="button" class="active" data-aitab="provider" onclick="aiSetTab('provider')"><i class="fa-solid fa-key"></i> Provider</button>
                     <button type="button" data-aitab="prompt" onclick="aiSetTab('prompt')"><i class="fa-solid fa-brain"></i> Prompt &amp; KB</button>
                     <button type="button" data-aitab="triggers" onclick="aiSetTab('triggers')"><i class="fa-solid fa-filter"></i> Triggers &amp; Chats</button>
-                    <button type="button" data-aitab="mcp" onclick="aiSetTab('mcp')"><i class="fa-solid fa-plug"></i> MCP Tools</button>
                     <button type="button" data-aitab="perf" onclick="aiSetTab('perf')"><i class="fa-solid fa-gauge-high"></i> Performance</button>
+                    <button type="button" data-aitab="mcp" onclick="aiSetTab('mcp')"><i class="fa-solid fa-plug"></i> MCP Tools</button>
                     <button type="button" data-aitab="playground" onclick="aiSetTab('playground')"><i class="fa-solid fa-flask"></i> Playground</button>
                 </div>
 
@@ -4616,11 +4648,11 @@ details.help.danger > summary { color: var(--red); }
             </section>
 
             <section class="page" id="page-settings">
-                <div class="page-head"><div class="lead"><h1>Settings</h1><p>Bot connection, global flood protection, credentials, and browser recovery.</p></div></div>
+                <div class="page-head"><div class="lead"><h1>Settings</h1><p>Bot connection, custom domain, flood protection, credentials, and browser recovery.</p></div></div>
                 <div class="tabbar sub-tabbar" id="settings-tabs">
                     <button type="button" class="active" data-stab="general" onclick="settingsSetTab('general')"><i class="fa-solid fa-sliders"></i> General &amp; UI</button>
-                    <button type="button" data-stab="global" onclick="settingsSetTab('global')"><i class="fa-solid fa-user-shield"></i> DM Filters</button>
                     <button type="button" data-stab="bot" onclick="settingsSetTab('bot')"><i class="fa-solid fa-robot"></i> Bot &amp; Webhook</button>
+                    <button type="button" data-stab="domain" onclick="settingsSetTab('domain')"><i class="fa-solid fa-globe"></i> Custom Domain</button>
                     <button type="button" data-stab="flood" onclick="settingsSetTab('flood')"><i class="fa-solid fa-shield-halved"></i> Flood Protection</button>
                     <button type="button" data-stab="accounts" id="stab-accounts" onclick="settingsSetTab('accounts')"><i class="fa-solid fa-users-gear"></i> Accounts</button>
                     <button type="button" data-stab="security" onclick="settingsSetTab('security')"><i class="fa-solid fa-lock"></i> Security &amp; DB</button>
@@ -4826,40 +4858,73 @@ details.help.danger > summary { color: var(--red); }
                     <button class="btn btn-danger" onclick="factoryReset()"><i class="fa-solid fa-rotate-left"></i> Factory reset</button>
                 </div>
 
-                <div class="sub-tabpane" id="set-pane-global">
-                    <div id="set-global-loader"></div>
-                    <div id="set-global-content" class="hidden">
-                        <div class="card">
-                            <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters &amp; Rules (Private Chats Only)</div></div>
-                            <div class="hint-banner">
-                                <i class="fa-solid fa-circle-info"></i>
-                                <div>Each toggle below is independent and defaults to <b>OFF</b>. Active DM filters run before AI replies and Contact/Inbox handling, and never affect groups or channels.</div>
+                <div class="sub-tabpane" id="set-pane-domain">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title"><i class="fa-solid fa-globe"></i> Custom Domain (Primary Panel URL)</div>
+                            <div style="flex:1"></div>
+                            <span class="badge" id="cd-status-badge">Not configured</span>
+                        </div>
+                        <details class="help">
+                            <summary><i class="fa-solid fa-circle-question"></i> Beginner's Guide: How Cloudflare Custom Domains work</summary>
+                            <div style="line-height:1.65;">
+                                <b>What this does:</b> Lets you host this entire dashboard, <code>/app</code> Mini Apps, <code>/games</code>, and your Telegram webhook on your own domain (like <code>bot.yourdomain.com</code>) instead of <code>*.workers.dev</code>.<br><br>
+                                <b>Before you start (2 requirements):</b><br>
+                                1. You own a domain (e.g. <code>yourdomain.com</code>) and added it to your <b>Cloudflare account</b> (free plan works!).<br>
+                                2. Your domain's nameservers point to Cloudflare (status = <b>Active</b> in Cloudflare).<br><br>
+                                <b>Two ways to connect:</b><br>
+                                • <b>Option A — 1-Click Automatic (Recommended):</b> Enter your subdomain below and click <b>Attach in Cloudflare</b>. Cloudflare automatically creates the DNS record + free SSL certificate.<br>
+                                • <b>Option B — Manual in Cloudflare Dashboard:</b> Go to <i>Cloudflare Dashboard → Workers &amp; Pages → your Worker → Settings → Domains &amp; Routes → Add → Custom Domain</i>, type your domain, then click <b>Save Domain Only</b> below.<br><br>
+                                <b>Wait 1–3 minutes for SSL:</b> After attaching a new domain, Cloudflare issues an SSL certificate automatically. Click <b>Test &amp; Verify</b> below before turning on automatic redirect!
                             </div>
-                            <div class="switch-row"><div><div class="sw-label">DM Blacklist filter</div><div class="sw-sub">Block private messages containing blacklisted words.</div></div><button type="button" class="switch" id="dmf-blacklist-en" onclick="toggleSwitch('dmf-blacklist-en')"></button></div>
-                            <div class="grid grid-2">
-                                <div class="field"><label class="field-label tiny">DM blacklisted words</label><textarea class="textarea" id="dmf-blacklist-words" rows="2" placeholder="spam1, badword2"></textarea></div>
-                                <div class="field"><label class="field-label tiny">DM blacklist action</label><select class="input" id="dmf-blacklist-action"><option value="delete">Delete / ignore silently</option><option value="warn">Warn &amp; ignore</option><option value="mute">10-minute cooldown</option><option value="block">Block user</option></select></div>
-                            </div>
-                            <div class="switch-row"><div><div class="sw-label">DM Link filter</div><div class="sw-sub">Block links or domains sent by users in DMs.</div></div><button type="button" class="switch" id="dmf-link-en" onclick="toggleSwitch('dmf-link-en')"></button></div>
-                            <div class="grid grid-2">
-                                <div class="field"><label class="field-label tiny">DM allowed domains</label><input class="input mono" id="dmf-allowed-domains" placeholder="example.com, t.me"></div>
-                                <div class="field"><label class="field-label tiny">DM link scope</label><select class="input" id="dmf-link-scope"><option value="all">All links &amp; domains</option><option value="telegram_invites_only">Telegram invite links only</option></select></div>
-                            </div>
-                            <div class="grid grid-2">
-                                <div class="switch-row"><div><div class="sw-label">DM Max message length</div></div><button type="button" class="switch" id="dmf-maxlen-en" onclick="toggleSwitch('dmf-maxlen-en')"></button></div>
-                                <div class="field"><label class="field-label tiny">Max characters in DM</label><input type="number" class="input" id="dmf-maxlen" min="10" max="4096" value="1000"></div>
-                            </div>
-                            <div class="grid grid-2">
-                                <div class="switch-row"><div><div class="sw-label">DM Slow mode</div></div><button type="button" class="switch" id="dmf-slow-en" onclick="toggleSwitch('dmf-slow-en')"></button></div>
-                                <div class="field"><label class="field-label tiny">Min seconds between DMs</label><input type="number" class="input" id="dmf-slow-sec" min="2" max="3600" value="10"></div>
-                            </div>
-                            <div class="switch-row"><div><div class="sw-label">Enable /rules in private DM</div><div class="sw-sub">Allow users to run <code>/rules</code> in private chat (unless overridden by a custom /rules command).</div></div><button type="button" class="switch" id="dmf-rules-en" onclick="toggleSwitch('dmf-rules-en')"></button></div>
-                            <div class="field" style="margin-bottom:0;"><label class="field-label tiny">DM /rules text</label><textarea class="textarea" id="dmf-rules-text" rows="2" placeholder="1. No spam in DMs…"></textarea></div>
+                        </details>
+
+                        <div class="field">
+                            <label class="field-label">Custom Domain Hostname</label>
+                            <input class="input mono" id="cd-hostname" placeholder="bot.yourdomain.com">
+                            <span class="field-hint">Hostname only (no <code>https://</code> or trailing slash). Subdomains like <code>bot.example.com</code> and root domains like <code>example.com</code> both work.</span>
                         </div>
 
-                        <div class="sticky-actions">
-                            <button type="button" class="btn btn-primary" id="gg-save-btn" onclick="saveGlobalDefaults()"><i class="fa-solid fa-check"></i> Save DM filters</button>
+                        <div class="field">
+                            <label class="field-label">Cloudflare API Token <span class="muted small">(only needed for 1-click Attach/Detach)</span></label>
+                            <div class="pw-wrap" style="margin-bottom:8px;">
+                                <input type="password" class="input" id="cd-cf-token" placeholder="Uses saved CF connection if blank" autocomplete="off">
+                                <button type="button" class="pw-toggle" onclick="togglePw('cd-cf-token',this)" aria-label="Show or hide"><i class="fa-regular fa-eye"></i></button>
+                            </div>
+                            <div class="row" style="gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openCustomDomainTokenGen()"><i class="fa-solid fa-key"></i> Generate Token (with Domain permissions)</button>
+                                <span class="tiny muted">Needs <b>Workers Scripts:Edit</b> + <b>Workers Routes:Edit</b> + <b>Zone:Read</b>.</span>
+                            </div>
                         </div>
+
+                        <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                            <button type="button" class="btn btn-primary btn-sm" id="cd-attach-btn" onclick="attachCustomDomain()"><i class="fa-solid fa-bolt"></i> Attach in Cloudflare</button>
+                            <button type="button" class="btn btn-gray btn-sm" id="cd-save-manual-btn" onclick="saveCustomDomainManual()"><i class="fa-regular fa-floppy-disk"></i> Save Domain Only</button>
+                            <button type="button" class="btn btn-gray btn-sm" id="cd-verify-btn" onclick="verifyCustomDomain()"><i class="fa-solid fa-stethoscope"></i> Test &amp; Verify</button>
+                            <button type="button" class="btn btn-danger btn-sm hidden" id="cd-detach-btn" onclick="detachCustomDomain()"><i class="fa-solid fa-link-slash"></i> Remove</button>
+                        </div>
+                        <div id="cd-result" class="small" style="margin-bottom:12px;"></div>
+
+                        <div class="section-title">Primary URL, Fallback &amp; Telegram Webhook</div>
+                        <div class="field">
+                            <label class="field-label">Fallback <code>*.workers.dev</code> URL</label>
+                            <input class="input mono" id="cd-fallback-url" placeholder="https://your-worker.subdomain.workers.dev">
+                            <span class="field-hint"><i class="fa-solid fa-life-ring"></i> <b>Emergency Escape Hatch:</b> If your custom domain DNS or SSL ever breaks, open <code id="cd-escape-url">https://your-worker.workers.dev/?fallback=1</code> to bypass redirects and recover.</span>
+                        </div>
+
+                        <div class="switch-row">
+                            <div>
+                                <div class="sw-label">Use Custom Domain as Primary Panel URL (auto-redirect)</div>
+                                <div class="sw-sub">Redirects browser visits from <code>*.workers.dev</code> to your Custom Domain. Safe: never redirects <code>/webhook</code>, <code>/mcp</code>, <code>/api/*</code>, or <code>?fallback=1</code>.</div>
+                            </div>
+                            <button type="button" class="switch" id="cd-redirect-toggle" onclick="toggleCustomDomainRedirect()"></button>
+                        </div>
+
+                        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;">
+                            <button type="button" class="btn btn-primary btn-sm" id="cd-sync-hook-btn" onclick="syncCustomDomainWebhook('custom')"><i class="fa-brands fa-telegram"></i> Point Telegram Webhook to Custom Domain</button>
+                            <button type="button" class="btn btn-gray btn-sm" id="cd-restore-hook-btn" onclick="syncCustomDomainWebhook('fallback')"><i class="fa-solid fa-rotate-left"></i> Restore Webhook to Fallback URL</button>
+                        </div>
+                        <div id="cd-cf-list" style="margin-top:14px;"></div>
                     </div>
                 </div>
 
@@ -6569,7 +6634,7 @@ var __loadedModules = {};
 function ensureModule(name) {
     if (__loadedModules[name]) return __loadedModules[name];
     _bumpNetLoader(1);
-    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r38').catch(function (err) {
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r39').catch(function (err) {
         console.error('[nyxx] failed to load module ' + name, err);
         delete __loadedModules[name];
     }).finally(function () { _bumpNetLoader(-1); });
@@ -6994,11 +7059,17 @@ var PAGE_TITLES = {
     'user-manage': 'User', groups: 'Groups', 'group-manage': 'Group',
     channels: 'Channels', 'channel-manage': 'Channel',
     forcejoin: 'Force Join', proxies: 'Proxies',
-    broadcast: 'Broadcast', contact: 'Contact', inbox: 'Inbox', notifications: 'Notifications', memory: 'Memory', media: 'Media Library', ai: 'AI', settings: 'Settings', botinfo: 'Bot Info', webapp: 'Web App Host',
+    broadcast: 'Broadcast', contact: 'Inbox & Contact', inbox: 'Inbox & Contact', notifications: 'Inbox & Contact', memory: 'Memory & D1', media: 'Media Library', ai: 'AI', settings: 'Settings', botinfo: 'Bot Profile', webapp: 'Web App Host',
     cron: 'Retention', backup: 'Backup', logs: 'Activity Log', update: 'Update', mcp: 'MCP',
     permissions: 'Admin & Permissions', games: 'Mini-Games'
 };
 var currentPage = 'overview';
+function canUseAccountArea(area) {
+    var acc = window.__currentAccount;
+    if (!acc || acc.role === 'owner') return true;
+    var areas = acc.allowed_areas || [];
+    return areas.indexOf('*') >= 0 || areas.indexOf(area) >= 0;
+}
 function applyAccountPermissionsUi(acc) {
     window.__currentAccount = acc || null;
     if (acc && acc.username && $('acct-username')) $('acct-username').value = acc.username;
@@ -7006,20 +7077,46 @@ function applyAccountPermissionsUi(acc) {
     var allowed = isOwner ? null : new Set(acc.allowed_areas || []);
     document.querySelectorAll('.nav-item[data-page]').forEach(function (n) {
         var p = n.dataset.page;
-        var ok = isOwner || (allowed && allowed.has(p));
+        var ok = isOwner || (allowed && (allowed.has(p) || (p === 'inbox' && (allowed.has('contact') || allowed.has('notifications')))));
         n.classList.toggle('hidden', !ok);
     });
     document.querySelectorAll('.nav-group').forEach(function (g) {
         var hasVisible = !!g.querySelector('.nav-item:not(.hidden)');
         g.classList.toggle('hidden', !hasVisible);
     });
+    document.querySelectorAll('#inbox-tabs button[data-itab]').forEach(function (b) {
+        var tab = b.dataset.itab;
+        var area = tab === 'messages' ? 'inbox' : tab;
+        var ok = isOwner || (allowed && allowed.has(area));
+        b.classList.toggle('hidden', !ok);
+    });
     if (typeof filterNav === 'function') filterNav(($('nav-search-input') && $('nav-search-input').value) || '');
     if ($('stab-accounts')) show($('stab-accounts'), isOwner);
 }
+function inboxSetTab(tab) {
+    var area = tab === 'messages' ? 'inbox' : tab;
+    if (!canUseAccountArea(area)) {
+        if (canUseAccountArea('inbox')) tab = 'messages';
+        else if (canUseAccountArea('contact')) tab = 'contact';
+        else if (canUseAccountArea('notifications')) tab = 'notifications';
+    }
+    document.querySelectorAll('#inbox-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.itab === tab); });
+    document.querySelectorAll('#page-inbox .sub-tabpane').forEach(function (p) { p.classList.remove('active'); });
+    var pane = $('inbox-pane-' + tab);
+    if (pane) pane.classList.add('active');
+    if ($('inbox-msg-actions')) show($('inbox-msg-actions'), tab === 'messages' && canUseAccountArea('inbox'));
+    if (tab === 'messages' && canUseAccountArea('inbox')) loadInbox();
+    if (tab === 'contact' && canUseAccountArea('contact')) loadContact();
+    if (tab === 'notifications' && canUseAccountArea('notifications')) refreshNotificationStatus();
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('inbox-tabs')); });
+}
 function go(page) {
+    if (page === 'contact') { go('inbox'); inboxSetTab('contact'); return; }
+    if (page === 'notifications') { go('inbox'); inboxSetTab('notifications'); return; }
     if (window.__currentAccount && window.__currentAccount.role !== 'owner') {
         var areas = window.__currentAccount.allowed_areas || [];
-        if (areas.indexOf('*') < 0 && areas.indexOf(page) < 0) {
+        var hasInboxSub = page === 'inbox' && (areas.indexOf('contact') >= 0 || areas.indexOf('notifications') >= 0);
+        if (areas.indexOf('*') < 0 && areas.indexOf(page) < 0 && !hasInboxSub) {
             var basePage = page === 'user-manage' ? 'users' : page === 'group-manage' ? 'groups' : page === 'channel-manage' ? 'channels' : page;
             if (areas.indexOf(basePage) < 0) {
                 if (areas.length && page !== areas[0]) return go(areas[0]);
@@ -7052,9 +7149,11 @@ function go(page) {
     if (page === 'proxies') loadProxies();
     if (page === 'games') loadGamesPage();
     if (page === 'broadcast') loadBroadcast();
-    if (page === 'contact') loadContact();
-    if (page === 'inbox') loadInbox();
-    if (page === 'notifications') refreshNotificationStatus();
+    if (page === 'inbox') {
+        var curItab = document.querySelector('#inbox-tabs button.active');
+        var wantedTab = (curItab && !curItab.classList.contains('hidden')) ? curItab.dataset.itab : 'messages';
+        inboxSetTab(wantedTab);
+    }
     if (page === 'memory') loadMemory();
     if (page === 'ai') {
         initSubTabMoves();
@@ -15050,13 +15149,20 @@ function aiSetTab(tab) {
     if (pane) pane.classList.add('active');
 }
 function settingsSetTab(tab) {
+    if (tab === 'global') {
+        go('commands');
+        switchSubTab('page-commands', 'cmd-page-tabs', 'cmd-pane-', 'dm-filters');
+        ensureModule('settings').then(function () { if (window.loadGlobalDefaults) window.loadGlobalDefaults(); });
+        return;
+    }
     document.querySelectorAll('#settings-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.stab === tab); });
     document.querySelectorAll('#page-settings .sub-tabpane').forEach(function (p) { p.classList.remove('active'); });
     var pane = $('set-pane-' + tab);
     if (pane) pane.classList.add('active');
-    if (tab === 'global') ensureModule('settings').then(function () { if (window.loadGlobalDefaults) window.loadGlobalDefaults(); });
+    if (tab === 'domain') ensureModule('settings').then(function () { if (window.loadCustomDomainSettings) window.loadCustomDomainSettings(); });
     if (tab === 'browser') renderBrowserRecoveryTools('settings-browser-tools');
     if (tab === 'accounts') ensureModule('settings').then(function () { if (window.loadAccounts) window.loadAccounts(); });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('settings-tabs')); });
 }
 
 async function deleteInvalidMedia() {
@@ -15396,6 +15502,587 @@ async function createGameCommand(gid) {
 }
 
 checkStatus();
+
+(function () {
+    function bootWebGLVisualLayer() {
+        if (window.__nyxxGlInit) return;
+        window.__nyxxGlInit = true;
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var cores = navigator.hardwareConcurrency;
+        if (reduced || (typeof cores === 'number' && cores <= 4)) return;
+
+        var isMobile = function () {
+            return window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        };
+        var isDarkTheme = function () {
+            var attr = document.documentElement.getAttribute('data-theme') || 'auto';
+            if (attr === 'dark') return true;
+            if (attr === 'light') return false;
+            return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        };
+
+        var VS = [
+            'attribute vec2 a_pos;',
+            'varying vec2 v_uv;',
+            'void main(){',
+            '  v_uv = a_pos * 0.5 + 0.5;',
+            '  gl_Position = vec4(a_pos, 0.0, 1.0);',
+            '}'
+        ].join(' ');
+
+        var FS_BG = [
+            'precision mediump float;',
+            'varying vec2 v_uv;',
+            'uniform vec2 u_res;',
+            'uniform float u_time;',
+            'uniform float u_dark;',
+            'uniform vec2 u_mouse;',
+            'uniform float u_mouse_a;',
+            'uniform float u_pulse;',
+            'uniform vec2 u_pulse_pos;',
+            'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }',
+            'float noise(vec2 p){',
+            '  vec2 i = floor(p); vec2 f = fract(p);',
+            '  vec2 u = f * f * (3.0 - 2.0 * f);',
+            '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);',
+            '}',
+            'float fbm(vec2 p){',
+            '  float v = 0.0; float a = 0.5;',
+            '  for(int i = 0; i < 3; i++){ v += a * noise(p); p *= 2.02; a *= 0.5; }',
+            '  return v;',
+            '}',
+            'void main(){',
+            '  vec2 uv = v_uv;',
+            '  float asp = u_res.x / max(u_res.y, 1.0);',
+            '  vec2 p = vec2((uv.x - 0.5) * asp, uv.y - 0.5);',
+            '  float t = u_time * 0.04;',
+            '  float n = fbm(p * 2.1 + vec2(t, -t * 0.65));',
+            '  float contour = smoothstep(0.032, 0.0, abs(fract(n * 6.0) - 0.5));',
+            '  vec2 cell = fract(p * 18.0) - 0.5;',
+            '  float dotGrid = smoothstep(0.075, 0.025, length(cell));',
+            '  vec3 baseDark = vec3(0.02, 0.024, 0.032);',
+            '  vec3 baseLight = vec3(0.957, 0.962, 0.97);',
+            '  vec3 col = mix(baseLight, baseDark, u_dark);',
+            '  vec3 tone = mix(vec3(0.74, 0.78, 0.84), vec3(0.14, 0.19, 0.28), u_dark);',
+            '  vec3 acc = mix(vec3(0.0, 0.44, 0.89), vec3(0.12, 0.56, 1.0), u_dark);',
+            '  col += mix(-0.015, 0.02, u_dark) * (n - 0.45);',
+            '  col = mix(col, tone, dotGrid * mix(0.16, 0.22, u_dark));',
+            '  col = mix(col, tone, contour * mix(0.14, 0.18, u_dark));',
+            '  vec2 mp = vec2((u_mouse.x - 0.5) * asp, u_mouse.y - 0.5);',
+            '  float md = length(p - mp);',
+            '  float mglow = exp(-md * 4.2) * u_mouse_a;',
+            '  col += acc * mglow * (dotGrid * 0.25 + contour * 0.25 + 0.035);',
+            '  if(u_pulse > 0.001){',
+            '    vec2 pp = vec2((u_pulse_pos.x - 0.5) * asp, u_pulse_pos.y - 0.5);',
+            '    float pd = length(p - pp);',
+            '    float radius = (1.0 - u_pulse) * 1.4;',
+            '    float ring = exp(-abs(pd - radius) * 34.0) * u_pulse;',
+            '    col += acc * ring * (0.09 + 0.22 * dotGrid);',
+            '  }',
+            '  float vig = smoothstep(1.35, 0.25, length(p));',
+            '  col *= mix(0.97, 1.0, vig);',
+            '  float grain = (hash(gl_FragCoord.xy + fract(u_time) * 37.0) - 0.5) * 0.012;',
+            '  col += grain;',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '}'
+        ].join(' ');
+
+        var FS_ORB = [
+            'precision mediump float;',
+            'varying vec2 v_uv;',
+            'uniform float u_time;',
+            'uniform float u_state;',
+            'uniform float u_dark;',
+            'void main(){',
+            '  vec2 p = v_uv * 2.0 - 1.0;',
+            '  float r = length(p);',
+            '  float ang = atan(p.y, p.x);',
+            '  vec3 cIdle = vec3(0.20, 0.80, 0.36);',
+            '  vec3 cBusy = vec3(0.04, 0.52, 1.0);',
+            '  vec3 cErr = vec3(1.0, 0.27, 0.23);',
+            '  vec3 col = u_state < 0.5 ? cIdle : (u_state < 1.5 ? cBusy : cErr);',
+            '  float speed = u_state < 0.5 ? 1.2 : (u_state < 1.5 ? 5.0 : 6.4);',
+            '  float breath = 0.5 + 0.5 * sin(u_time * speed);',
+            '  float outer = smoothstep(0.09, 0.015, abs(r - 0.74));',
+            '  float sweep = 0.5 + 0.5 * sin(ang - u_time * speed);',
+            '  float arc = u_state < 0.5 ? (0.65 + 0.35 * sweep) : (0.18 + 0.82 * pow(sweep, 2.8));',
+            '  float inner = smoothstep(0.07, 0.015, abs(r - 0.44)) * (0.35 + 0.35 * breath);',
+            '  float core = smoothstep(0.24, 0.0, r) * (0.55 + 0.45 * breath);',
+            '  float alpha = clamp(outer * arc + inner + core, 0.0, 1.0);',
+            '  if(alpha < 0.01) discard;',
+            '  vec3 outCol = mix(col * 0.88, col, u_dark);',
+            '  gl_FragColor = vec4(outCol * alpha, alpha);',
+            '}'
+        ].join(' ');
+
+        var FS_AUTH = [
+            'precision mediump float;',
+            'varying vec2 v_uv;',
+            'uniform vec2 u_res;',
+            'uniform float u_time;',
+            'uniform float u_dark;',
+            'void main(){',
+            '  vec2 uv = v_uv;',
+            '  float asp = u_res.x / max(u_res.y, 1.0);',
+            '  vec2 p = vec2((uv.x - 0.5) * asp, uv.y - 0.5);',
+            '  float d = length(p);',
+            '  vec3 acc = mix(vec3(0.08, 0.38, 0.75), vec3(0.18, 0.58, 0.98), u_dark);',
+            '  vec3 mut = mix(vec3(0.45, 0.50, 0.58), vec3(0.32, 0.38, 0.48), u_dark);',
+            '  float alpha = 0.0;',
+            '  vec3 col = mut;',
+            '  float horizonMask = smoothstep(0.42, -0.05, p.y);',
+            '  if(p.y < 0.32){',
+            '    float z = 1.0 / max(0.36 - p.y, 0.055);',
+            '    vec2 gp = vec2(p.x * z * 0.52, z * 0.55 - u_time * 0.42);',
+            '    float wave = sin(gp.x * 1.4 + u_time * 0.6) * cos(gp.y * 1.1) * 0.04;',
+            '    vec2 gv = abs(fract(gp + wave) - 0.5);',
+            '    float line = smoothstep(0.032, 0.0, min(gv.x, gv.y));',
+            '    float distFade = exp(-z * 0.16) * horizonMask;',
+            '    float aGrid = line * distFade * mix(0.22, 0.34, u_dark);',
+            '    col = mix(col, acc, 0.35);',
+            '    alpha += aGrid;',
+            '  }',
+            '  float ring1 = smoothstep(0.008, 0.0, abs(d - 0.36));',
+            '  float ring2 = smoothstep(0.006, 0.0, abs(d - 0.52));',
+            '  float ang = atan(p.y, p.x);',
+            '  float sweep1 = pow(0.5 + 0.5 * sin(ang - u_time * 0.7), 6.0);',
+            '  float sweep2 = pow(0.5 + 0.5 * sin(ang + u_time * 0.45 + 2.0), 8.0);',
+            '  float aRings = ring1 * (0.06 + 0.22 * sweep1) + ring2 * (0.04 + 0.16 * sweep2);',
+            '  col = mix(col, acc, clamp(aRings * 2.5, 0.0, 1.0));',
+            '  alpha = clamp(alpha + aRings * mix(0.7, 1.0, u_dark), 0.0, 0.55);',
+            '  float cardMask = smoothstep(0.14, 0.48, d);',
+            '  alpha *= mix(0.35, 1.0, cardMask);',
+            '  if(alpha < 0.002) discard;',
+            '  gl_FragColor = vec4(col * alpha, alpha);',
+            '}'
+        ].join(' ');
+
+        function createGlLayer(canvas, fsSrc, opts) {
+            if (!canvas) return null;
+            var gl = null;
+            try {
+                gl = canvas.getContext('webgl', {
+                    alpha: true,
+                    antialias: !!opts.antialias,
+                    depth: false,
+                    stencil: false,
+                    powerPreference: 'low-power',
+                    preserveDrawingBuffer: false
+                });
+            } catch (e) { gl = null; }
+            if (!gl) return null;
+
+            var ctxObj = { canvas: canvas, gl: gl, lost: false, prog: null, buf: null, uniforms: {} };
+
+            function compile(type, src) {
+                var s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                    gl.deleteShader(s);
+                    return null;
+                }
+                return s;
+            }
+            function setup() {
+                var vs = compile(gl.VERTEX_SHADER, VS);
+                var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+                if (!vs || !fs) return false;
+                var p = gl.createProgram();
+                gl.attachShader(p, vs);
+                gl.attachShader(p, fs);
+                gl.linkProgram(p);
+                gl.deleteShader(vs);
+                gl.deleteShader(fs);
+                if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+                    gl.deleteProgram(p);
+                    return false;
+                }
+                var b = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, b);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+                var loc = gl.getAttribLocation(p, 'a_pos');
+                gl.enableVertexAttribArray(loc);
+                gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+                ctxObj.prog = p;
+                ctxObj.buf = b;
+                ctxObj.uniforms = {
+                    res: gl.getUniformLocation(p, 'u_res'),
+                    time: gl.getUniformLocation(p, 'u_time'),
+                    dark: gl.getUniformLocation(p, 'u_dark'),
+                    mouse: gl.getUniformLocation(p, 'u_mouse'),
+                    mouseA: gl.getUniformLocation(p, 'u_mouse_a'),
+                    pulse: gl.getUniformLocation(p, 'u_pulse'),
+                    pulsePos: gl.getUniformLocation(p, 'u_pulse_pos'),
+                    state: gl.getUniformLocation(p, 'u_state')
+                };
+                return true;
+            }
+            if (!setup()) return null;
+            ctxObj.reinit = setup;
+            return ctxObj;
+        }
+
+        var bgC = document.getElementById('nyxx-gl-bg');
+        var authC = document.getElementById('nyxx-gl-auth');
+        var orbC = document.getElementById('nyxx-gl-orb');
+        var orbWrap = document.getElementById('nyxx-orb-wrap');
+
+        var mobileInit = isMobile();
+        var bgL = mobileInit ? null : createGlLayer(bgC, FS_BG, { antialias: false });
+        var authL = mobileInit ? null : createGlLayer(authC, FS_AUTH, { antialias: false });
+        var orbL = createGlLayer(orbC, FS_ORB, { antialias: true });
+
+        if (!bgL && !authL && !orbL) return;
+
+        var visible = !document.hidden;
+        var focused = document.hasFocus ? document.hasFocus() : true;
+        var mouseX = 0.5, mouseY = 0.5, mouseActive = 0;
+        var targetMouseX = 0.5, targetMouseY = 0.5, targetMouseA = 0;
+        var pulseVal = 0, pulseX = 0.5, pulseY = 0.2;
+        var orbState = 0;
+        var errorUntil = 0;
+        var startTs = performance.now();
+        var lastBgFrame = 0;
+        var lastAuthFrame = 0;
+        var lastOrbFrame = 0;
+        var rafId = 0;
+        var authHideTimer = 0;
+        var authFadeDone = false;
+
+        function sizeLayer(layer, scaleFactor, fixedSize) {
+            if (!layer || layer.lost) return;
+            var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            var w, h;
+            if (fixedSize) {
+                w = Math.round(fixedSize * dpr);
+                h = Math.round(fixedSize * dpr);
+            } else {
+                var s = dpr * (scaleFactor || 0.45);
+                w = Math.max(240, Math.min(960, Math.round(window.innerWidth * s)));
+                h = Math.max(240, Math.min(960, Math.round(window.innerHeight * s)));
+            }
+            if (layer.canvas.width !== w || layer.canvas.height !== h) {
+                layer.canvas.width = w;
+                layer.canvas.height = h;
+            }
+            layer.gl.viewport(0, 0, w, h);
+        }
+
+        function resizeAll() {
+            sizeLayer(bgL, 0.45, 0);
+            sizeLayer(authL, 0.5, 0);
+            sizeLayer(orbL, 1.0, 26);
+        }
+
+        function isAuthScreenVisible() {
+            var dash = document.getElementById('step-dashboard');
+            return !dash || dash.classList.contains('hidden');
+        }
+
+        function computeOrbState() {
+            var net = document.getElementById('global-net-loader');
+            var d1 = document.getElementById('pill-d1');
+            var bot = document.getElementById('pill-bot');
+            var isErr = (d1 && d1.classList.contains('err')) || (bot && bot.classList.contains('err')) || Date.now() < errorUntil;
+            var isBusy = !!(net && net.classList.contains('active'));
+            if (!isBusy) {
+                var loadingBtn = document.querySelector('.btn.loading');
+                if (loadingBtn) isBusy = true;
+            }
+            orbState = isErr ? 2 : (isBusy ? 1 : 0);
+            if (orbWrap) {
+                var lbl = orbState === 2 ? 'error' : (orbState === 1 ? 'busy' : 'idle');
+                orbWrap.setAttribute('data-state', lbl);
+                orbWrap.title = orbState === 2 ? 'System status: Attention needed' : (orbState === 1 ? 'System status: Busy' : 'System status: Idle');
+            }
+        }
+
+        function drawBg(now, dark) {
+            if (!bgL || bgL.lost || !bgL.prog) return;
+            var gl = bgL.gl, u = bgL.uniforms;
+            gl.useProgram(bgL.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, bgL.buf);
+            if (u.res) gl.uniform2f(u.res, bgL.canvas.width, bgL.canvas.height);
+            if (u.time) gl.uniform1f(u.time, (now - startTs) * 0.001);
+            if (u.dark) gl.uniform1f(u.dark, dark ? 1.0 : 0.0);
+            if (u.mouse) gl.uniform2f(u.mouse, mouseX, mouseY);
+            if (u.mouseA) gl.uniform1f(u.mouseA, mouseActive);
+            if (u.pulse) gl.uniform1f(u.pulse, pulseVal);
+            if (u.pulsePos) gl.uniform2f(u.pulsePos, pulseX, pulseY);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        function drawAuth(now, dark) {
+            if (!authL || authL.lost || !authL.prog || authFadeDone) return;
+            var gl = authL.gl, u = authL.uniforms;
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.useProgram(authL.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, authL.buf);
+            if (u.res) gl.uniform2f(u.res, authL.canvas.width, authL.canvas.height);
+            if (u.time) gl.uniform1f(u.time, (now - startTs) * 0.001);
+            if (u.dark) gl.uniform1f(u.dark, dark ? 1.0 : 0.0);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        function drawOrb(now, dark) {
+            if (!orbL || orbL.lost || !orbL.prog) return;
+            var gl = orbL.gl, u = orbL.uniforms;
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.useProgram(orbL.prog);
+            gl.bindBuffer(gl.ARRAY_BUFFER, orbL.buf);
+            if (u.time) gl.uniform1f(u.time, (now - startTs) * 0.001);
+            if (u.state) gl.uniform1f(u.state, orbState);
+            if (u.dark) gl.uniform1f(u.dark, dark ? 1.0 : 0.0);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+
+        function syncAuthVisibility() {
+            if (!authC) return;
+            var showAuth = isAuthScreenVisible();
+            if (showAuth) {
+                if (authHideTimer) { clearTimeout(authHideTimer); authHideTimer = 0; }
+                authFadeDone = false;
+                authC.style.display = 'block';
+                requestAnimationFrame(function () { authC.classList.add('active'); });
+            } else {
+                authC.classList.remove('active');
+                if (!authFadeDone && !authHideTimer) {
+                    authHideTimer = setTimeout(function () {
+                        authHideTimer = 0;
+                        if (!isAuthScreenVisible()) {
+                            authFadeDone = true;
+                            authC.style.display = 'none';
+                        }
+                    }, 700);
+                }
+            }
+        }
+
+        function triggerPulse(strength, nx, ny) {
+            pulseVal = Math.max(pulseVal, strength || 0.75);
+            if (typeof nx === 'number') pulseX = nx;
+            if (typeof ny === 'number') pulseY = ny;
+            if (isMobile() || !bgL || bgL.lost) {
+                pulseVal = 0;
+            } else {
+                scheduleLoop();
+            }
+        }
+
+        function tick(now) {
+            rafId = 0;
+            if (!visible || !focused) return;
+            var dark = isDarkTheme();
+            var mob = isMobile();
+
+            mouseX += (targetMouseX - mouseX) * 0.12;
+            mouseY += (targetMouseY - mouseY) * 0.12;
+            mouseActive += (targetMouseA - mouseActive) * 0.08;
+            if (pulseVal > 0.001) {
+                pulseVal = Math.max(0, pulseVal - 0.028);
+            }
+
+            if (!mob && (now - lastBgFrame) >= 33) {
+                lastBgFrame = now;
+                drawBg(now, dark);
+            }
+
+            var authOn = isAuthScreenVisible() && !authFadeDone;
+            if (authOn && !mob && (now - lastAuthFrame) >= 33) {
+                lastAuthFrame = now;
+                drawAuth(now, dark);
+            }
+
+            var orbInterval = orbState === 0 ? 110 : 33;
+            if ((!mob || orbState > 0) && (now - lastOrbFrame) >= orbInterval) {
+                lastOrbFrame = now;
+                drawOrb(now, dark);
+            }
+
+            if (!mob || orbState > 0) {
+                rafId = requestAnimationFrame(tick);
+            }
+        }
+
+        function scheduleLoop() {
+            if (!visible || !focused || rafId) return;
+            if (isMobile() && orbState === 0) return;
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function renderStaticFrame() {
+            var now = performance.now();
+            var dark = isDarkTheme();
+            resizeAll();
+            drawBg(now, dark);
+            if (isAuthScreenVisible()) drawAuth(now, dark);
+            drawOrb(now, dark);
+        }
+
+        function onVisibility() {
+            visible = !document.hidden;
+            if (!visible) {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            } else {
+                renderStaticFrame();
+                scheduleLoop();
+            }
+        }
+        function onFocus() {
+            focused = true;
+            renderStaticFrame();
+            scheduleLoop();
+        }
+        function onBlur() {
+            focused = false;
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        }
+        function onPointerMove(e) {
+            if (isMobile()) return;
+            targetMouseX = Math.max(0, Math.min(1, e.clientX / Math.max(window.innerWidth, 1)));
+            targetMouseY = Math.max(0, Math.min(1, 1.0 - (e.clientY / Math.max(window.innerHeight, 1))));
+            targetMouseA = 1.0;
+        }
+        function onPointerLeave() { targetMouseA = 0; }
+        function onResize() {
+            resizeAll();
+            renderStaticFrame();
+            scheduleLoop();
+        }
+
+        function attachContextHandlers(layer, onRestore) {
+            if (!layer) return;
+            layer._lostFn = function (e) {
+                e.preventDefault();
+                layer.lost = true;
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            };
+            layer._restFn = function () {
+                layer.lost = false;
+                if (layer.reinit()) onRestore();
+            };
+            layer.canvas.addEventListener('webglcontextlost', layer._lostFn);
+            layer.canvas.addEventListener('webglcontextrestored', layer._restFn);
+        }
+
+        attachContextHandlers(bgL, function () { renderStaticFrame(); scheduleLoop(); });
+        attachContextHandlers(authL, function () { renderStaticFrame(); scheduleLoop(); });
+        attachContextHandlers(orbL, function () {
+            if (orbWrap) orbWrap.classList.add('gl-ready');
+            renderStaticFrame();
+            scheduleLoop();
+        });
+
+        resizeAll();
+        if (bgL && bgC) bgC.classList.add('ready');
+        if (orbL && orbWrap) orbWrap.classList.add('gl-ready');
+        syncAuthVisibility();
+        computeOrbState();
+        renderStaticFrame();
+        scheduleLoop();
+
+        window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        document.addEventListener('mouseleave', onPointerLeave, { passive: true });
+        document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener('focus', onFocus);
+        window.addEventListener('blur', onBlur);
+
+        var darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        var onSchemeChange = function () { renderStaticFrame(); };
+        if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', onSchemeChange);
+
+        var obsList = [];
+        function observeEl(el, cfg, fn) {
+            if (!el || typeof MutationObserver === 'undefined') return;
+            var o = new MutationObserver(fn);
+            o.observe(el, cfg);
+            obsList.push(o);
+        }
+
+        observeEl(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }, function () {
+            renderStaticFrame();
+        });
+        observeEl(document.getElementById('step-dashboard'), { attributes: true, attributeFilter: ['class'] }, function () {
+            syncAuthVisibility();
+            if (!isAuthScreenVisible()) triggerPulse(0.7, 0.5, 0.5);
+        });
+
+        var wasNetActive = false;
+        observeEl(document.getElementById('global-net-loader'), { attributes: true, attributeFilter: ['class'] }, function () {
+            var el = document.getElementById('global-net-loader');
+            var active = !!(el && el.classList.contains('active'));
+            computeOrbState();
+            if (wasNetActive && !active) triggerPulse(0.42, 0.92, 0.12);
+            wasNetActive = active;
+            if (isMobile() && orbL) drawOrb(performance.now(), isDarkTheme());
+            else scheduleLoop();
+        });
+        observeEl(document.getElementById('pill-d1'), { attributes: true, attributeFilter: ['class'] }, computeOrbState);
+        observeEl(document.getElementById('pill-bot'), { attributes: true, attributeFilter: ['class'] }, computeOrbState);
+        observeEl(document.getElementById('pill-contact-txt'), { childList: true, characterData: true, subtree: true }, function () {
+            triggerPulse(0.8, 0.85, 0.9);
+        });
+        observeEl(document.getElementById('ov-recent'), { childList: true }, function () {
+            triggerPulse(0.6, 0.65, 0.4);
+        });
+        observeEl(document.getElementById('toasts'), { childList: true }, function (muts) {
+            for (var i = 0; i < muts.length; i++) {
+                var added = muts[i].addedNodes;
+                for (var j = 0; j < added.length; j++) {
+                    var node = added[j];
+                    if (node && node.classList && node.classList.contains('toast')) {
+                        if (node.classList.contains('error')) {
+                            errorUntil = Date.now() + 4000;
+                            computeOrbState();
+                            setTimeout(function () { computeOrbState(); if (isMobile() && orbL) drawOrb(performance.now(), isDarkTheme()); }, 4100);
+                        }
+                        triggerPulse(0.85, 0.88, 0.88);
+                    }
+                }
+            }
+        });
+
+        function cleanup() {
+            if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+            if (authHideTimer) { clearTimeout(authHideTimer); authHideTimer = 0; }
+            window.removeEventListener('resize', onResize);
+            window.removeEventListener('pointermove', onPointerMove);
+            document.removeEventListener('mouseleave', onPointerLeave);
+            document.removeEventListener('visibilitychange', onVisibility);
+            window.removeEventListener('focus', onFocus);
+            window.removeEventListener('blur', onBlur);
+            if (darkMq && darkMq.removeEventListener) darkMq.removeEventListener('change', onSchemeChange);
+            obsList.forEach(function (o) { try { o.disconnect(); } catch (e) {} });
+            [bgL, authL, orbL].forEach(function (l) {
+                if (!l) return;
+                if (l._lostFn) l.canvas.removeEventListener('webglcontextlost', l._lostFn);
+                if (l._restFn) l.canvas.removeEventListener('webglcontextrestored', l._restFn);
+                try {
+                    if (l.gl && !l.lost) {
+                        if (l.prog) l.gl.deleteProgram(l.prog);
+                        if (l.buf) l.gl.deleteBuffer(l.buf);
+                    }
+                } catch (e) {}
+            });
+        }
+        window.addEventListener('pagehide', cleanup);
+        window.addEventListener('beforeunload', cleanup);
+    }
+
+    function scheduleWebGLBoot() {
+        if (typeof requestIdleCallback === 'function') {
+            requestIdleCallback(bootWebGLVisualLayer, { timeout: 1200 });
+        } else {
+            setTimeout(bootWebGLVisualLayer, 120);
+        }
+    }
+    if (document.readyState === 'complete') scheduleWebGLBoot();
+    else window.addEventListener('load', scheduleWebGLBoot, { once: true });
+})();
 </script>
 </body>
 </html>`;
@@ -16338,8 +17025,186 @@ async function clearLogs() {
     });
 }
 
-// ---- Expose to inline callers ----
-window.loadSettings          = loadSettings;
+    // Custom Domain
+    async function loadCustomDomainSettings() {
+        var resEl = $('cd-result');
+        var listEl = $('cd-cf-list');
+        try {
+            var d = await api('GET', '/api/settings/custom_domain');
+            if ($('cd-hostname')) $('cd-hostname').value = d.custom_domain || '';
+            if ($('cd-fallback-url')) $('cd-fallback-url').value = d.fallback_workers_url || '';
+            if ($('cd-escape-url')) {
+                var fb = (d.fallback_workers_url || window.location.origin).replace(/\\/+$/, '');
+                $('cd-escape-url').textContent = fb + '/?fallback=1';
+            }
+            if ($('cd-cf-token')) {
+                $('cd-cf-token').placeholder = d.cf_connected_method === 'oauth'
+                    ? 'Connected via Cloudflare OAuth (leave blank)'
+                    : (d.cf_connected_method === 'token' ? 'Using saved Cloudflare API token (leave blank)' : 'Paste CF token or connect OAuth in Update tab');
+            }
+            toggleSwitch('cd-redirect-toggle', d.custom_domain_redirect === '1');
+            show($('cd-detach-btn'), !!(d.custom_domain || d.custom_domain_id));
+            var badge = $('cd-status-badge');
+            if (badge) {
+                if (d.custom_domain) {
+                    badge.className = 'badge green';
+                    badge.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + esc(d.custom_domain);
+                } else {
+                    badge.className = 'badge';
+                    badge.textContent = 'Not configured';
+                }
+            }
+            if (listEl) {
+                var domains = Array.isArray(d.cf_domains) ? d.cf_domains : [];
+                if (domains.length) {
+                    listEl.innerHTML = '<div class="section-title" style="margin-top:0;">Cloudflare Domains Attached to This Worker</div><div class="list">' +
+                        domains.map(function (dom) {
+                            return '<div class="list-row"><i class="fa-solid fa-globe" style="color:var(--accent);"></i>' +
+                                '<div class="lr-main"><div class="lr-title mono">' + esc(dom.hostname) + '</div><div class="lr-sub">Zone: ' + esc(dom.zone_name || dom.zone_id || '') + ' · Env: ' + esc(dom.environment || 'production') + '</div></div>' +
+                                '<span class="badge green">Cloudflare</span></div>';
+                        }).join('') + '</div>';
+                } else {
+                    listEl.innerHTML = '';
+                }
+            }
+            if (resEl && d.cf_domains_error) {
+                resEl.innerHTML = '<span class="tiny muted"><i class="fa-solid fa-circle-info"></i> ' + esc(d.cf_domains_error) + '</span>';
+            }
+        } catch (e) {
+            if (resEl) resEl.innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>';
+        }
+    }
+    function openCustomDomainTokenGen() {
+        window.open('https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=Nyxx%20Custom%20Domain', '_blank');
+    }
+    async function attachCustomDomain() {
+        var hostname = ($('cd-hostname') && $('cd-hostname').value || '').trim();
+        var token = ($('cd-cf-token') && $('cd-cf-token').value || '').trim();
+        var resEl = $('cd-result');
+        if (!hostname) { toast('Enter a hostname like bot.yourdomain.com first.', 'error'); return; }
+        await withBusy($('cd-attach-btn'), async function () {
+            if (resEl) resEl.innerHTML = '<span class="mini-spinner"></span> Attaching domain in Cloudflare…';
+            try {
+                var d = await api('POST', '/api/settings/custom_domain', {
+                    action: 'attach',
+                    hostname: hostname,
+                    token: token,
+                    fallback_workers_url: ($('cd-fallback-url') && $('cd-fallback-url').value || '').trim()
+                });
+                if ($('cd-cf-token') && token) $('cd-cf-token').value = '';
+                if (resEl) resEl.innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Attached <code>' + esc(d.custom_domain) + '</code> in Cloudflare! Wait 1–3 minutes for SSL, then click <b>Test &amp; Verify</b>.</span>';
+                toast('Custom domain attached in Cloudflare!');
+                await loadCustomDomainSettings();
+            } catch (e) {
+                if (resEl) resEl.innerHTML = '<span style="color:var(--red)"><i class="fa-solid fa-circle-xmark"></i> ' + esc(e.message) + '</span>';
+            }
+        });
+    }
+    async function saveCustomDomainManual() {
+        var hostname = ($('cd-hostname') && $('cd-hostname').value || '').trim();
+        var fallbackUrl = ($('cd-fallback-url') && $('cd-fallback-url').value || '').trim();
+        var resEl = $('cd-result');
+        await withBusy($('cd-save-manual-btn'), async function () {
+            try {
+                var d = await api('POST', '/api/settings/custom_domain', {
+                    action: 'save_manual',
+                    hostname: hostname,
+                    fallback_workers_url: fallbackUrl,
+                    redirect: sw('cd-redirect-toggle')
+                });
+                if (resEl) resEl.innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Saved domain settings.</span>';
+                toast('Custom domain settings saved.');
+                await loadCustomDomainSettings();
+            } catch (e) {
+                if (resEl) resEl.innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>';
+            }
+        });
+    }
+    async function verifyCustomDomain() {
+        var hostname = ($('cd-hostname') && $('cd-hostname').value || '').trim();
+        var resEl = $('cd-result');
+        if (!hostname) { toast('Enter a domain hostname first.', 'error'); return; }
+        await withBusy($('cd-verify-btn'), async function () {
+            if (resEl) resEl.innerHTML = '<span class="mini-spinner"></span> Testing HTTPS &amp; D1 reachability on ' + esc(hostname) + '…';
+            try {
+                var d = await api('POST', '/api/settings/custom_domain', { action: 'verify', hostname: hostname });
+                if (d.reachable) {
+                    if (resEl) resEl.innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Verified! <code>https://' + esc(d.hostname) + '</code> responded in ' + d.latency_ms + 'ms with D1 active. Safe to enable primary redirect &amp; webhook.</span>';
+                    toast('Custom domain is live and healthy!');
+                } else {
+                    if (resEl) resEl.innerHTML = '<span style="color:var(--orange)"><i class="fa-solid fa-triangle-exclamation"></i> Not reachable yet: ' + esc(d.error || 'Wait 1–3 minutes for Cloudflare DNS/SSL propagation and retry.') + '</span>';
+                }
+            } catch (e) {
+                if (resEl) resEl.innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>';
+            }
+        });
+    }
+    async function toggleCustomDomainRedirect() {
+        var next = !sw('cd-redirect-toggle');
+        var hostname = ($('cd-hostname') && $('cd-hostname').value || '').trim();
+        if (next && !hostname) { toast('Save a custom domain first before enabling auto-redirect.', 'error'); return; }
+        if (next) {
+            var ok = await confirmDialog(
+                'Enable automatic redirect to https://' + hostname + '? Make sure "Test & Verify" succeeded first. If anything breaks, you can always recover via your fallback URL with ?fallback=1.',
+                'Enable primary domain redirect',
+                false
+            );
+            if (!ok) return;
+        }
+        toggleSwitch('cd-redirect-toggle', next);
+        await saveCustomDomainManual();
+    }
+    async function syncCustomDomainWebhook(target) {
+        var hostname = ($('cd-hostname') && $('cd-hostname').value || '').trim();
+        var fallbackUrl = ($('cd-fallback-url') && $('cd-fallback-url').value || '').trim();
+        var resEl = $('cd-result');
+        var btn = target === 'fallback' ? $('cd-restore-hook-btn') : $('cd-sync-hook-btn');
+        await withBusy(btn, async function () {
+            if (resEl) resEl.innerHTML = '<span class="mini-spinner"></span> Updating Telegram webhook…';
+            try {
+                var d = await api('POST', '/api/settings/custom_domain', {
+                    action: 'sync_webhook',
+                    target: target,
+                    hostname: hostname,
+                    fallback_workers_url: fallbackUrl
+                });
+                if (resEl) resEl.innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Telegram webhook updated to <code>' + esc(d.webhook_url) + '</code></span>';
+                toast('Telegram webhook updated!');
+                loadSettings(true);
+            } catch (e) {
+                if (resEl) resEl.innerHTML = '<span style="color:var(--red)"><i class="fa-solid fa-circle-xmark"></i> ' + esc(e.message) + '</span>';
+            }
+        });
+    }
+    async function detachCustomDomain() {
+        var hostname = ($('cd-hostname') && $('cd-hostname').value || '').trim();
+        var ok = await confirmDialog(
+            'Remove custom domain "' + (hostname || 'configured domain') + '"? Auto-redirect will be turned off immediately.',
+            'Remove custom domain',
+            true,
+            '<label class="check" style="margin-top:10px;"><input type="checkbox" id="cd-del-cf" checked> <span>Also detach from Cloudflare Workers Domains (if attached via API)</span></label>'
+        );
+        if (!ok) return;
+        var delCf = !!($('cd-del-cf') && $('cd-del-cf').checked);
+        var token = ($('cd-cf-token') && $('cd-cf-token').value || '').trim();
+        await withBusy($('cd-detach-btn'), async function () {
+            try {
+                await api('POST', '/api/settings/custom_domain', { action: 'detach', remove_from_cf: delCf, token: token });
+                toast('Custom domain removed.');
+                await loadCustomDomainSettings();
+            } catch (e) { toast(e.message, 'error'); }
+        });
+    }
+
+    window.loadCustomDomainSettings    = loadCustomDomainSettings;
+    window.openCustomDomainTokenGen    = openCustomDomainTokenGen;
+    window.attachCustomDomain          = attachCustomDomain;
+    window.saveCustomDomainManual      = saveCustomDomainManual;
+    window.verifyCustomDomain          = verifyCustomDomain;
+    window.toggleCustomDomainRedirect  = toggleCustomDomainRedirect;
+    window.syncCustomDomainWebhook     = syncCustomDomainWebhook;
+    window.detachCustomDomain          = detachCustomDomain;
+    window.loadSettings          = loadSettings;
 window.saveGlobalAntiFlood   = saveGlobalAntiFlood;
 window.setSystemLanguage     = setSystemLanguage;
 window.revealToken           = revealToken;
@@ -16388,15 +17253,14 @@ window.restoreBackup         = restoreBackup;
 window.loadLogs              = loadLogs;
 window.loadLogClean          = loadLogClean;
 const ACCOUNT_AREAS = [
-    ['overview', 'Overview'], ['commands', 'Commands'], ['menu', 'Menu & Featured'],
-    ['broadcast', 'Broadcast'], ['contact', 'Contact Settings'], ['inbox', 'Inbox'],
-    ['notifications', 'Notifications'], ['users', 'Users'], ['groups', 'Groups'],
+    ['overview', 'Overview'], ['commands', 'Commands & DM Filters'], ['menu', 'Menu & Featured'],
+    ['broadcast', 'Broadcast'], ['inbox', 'Inbox Messages'], ['contact', 'Contact Settings'],
+    ['notifications', 'Push Alerts'], ['users', 'Users'], ['groups', 'Groups'],
     ['channels', 'Channels'], ['forcejoin', 'Force Join'], ['media', 'Media Library'],
-    ['proxies', 'Proxies'], ['games', 'Mini-Games'], ['memory', 'Memory'],
-    ['ai', 'AI Assistant'], ['mcp', 'MCP Tools'], ['botinfo', 'Bot Profile'],
-    ['webapp', 'Web App Host'],
-    ['permissions', 'Permissions'], ['settings', 'Settings'], ['backup', 'Backup'],
-    ['logs', 'Activity Log'], ['cron', 'Retention'], ['update', 'Update']
+    ['proxies', 'Proxies'], ['games', 'Mini-Games'], ['webapp', 'Web App Host'],
+    ['ai', 'AI Assistant'], ['mcp', 'MCP Tools'], ['memory', 'Memory & D1'],
+    ['botinfo', 'Bot Profile'], ['permissions', 'Permissions'], ['settings', 'Settings & Domain'],
+    ['backup', 'Backup'], ['cron', 'Retention'], ['logs', 'Activity Log'], ['update', 'Update']
 ];
 var accountsCache = [];
 var editingAccount = null;
@@ -17365,7 +18229,16 @@ export default {
     async fetch(request, env, ctx) {
         const url = new URL(request.url);
         try {
-            if (request.method === 'GET' && url.pathname === '/') return new Response(DASHBOARD_HTML, { headers: HTML_HEADERS });
+            if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/chat')) {
+                const redir = await maybeRedirectToCustomDomain(request, env, url);
+                if (redir && redir.response) return redir.response;
+                if (url.pathname === '/') {
+                    const hdrs = redir && redir.bypassCookie
+                        ? Object.assign({}, HTML_HEADERS, { 'Set-Cookie': redir.bypassCookie })
+                        : HTML_HEADERS;
+                    return new Response(DASHBOARD_HTML, { headers: hdrs });
+                }
+            }
             if (request.method === 'GET' && url.pathname === '/logo.webp') return await serveLogoIcon();
             if (request.method === 'GET' && url.pathname === '/sw.js') return await handleServiceWorker(request, env);
             if (request.method === 'GET' && url.pathname.startsWith('/js/')) return await serveClientModule(url.pathname);
@@ -17573,6 +18446,8 @@ export default {
             if (request.method === 'POST' && url.pathname === '/api/settings/system_language') return await saveSystemLanguage(request, env);
             if (request.method === 'POST' && url.pathname === '/api/settings/nav_layout') return await saveNavLayoutSetting(request, env);
             if (request.method === 'POST' && url.pathname === '/api/settings/global_antiflood') return await saveGlobalAntiFlood(request, env);
+            if (request.method === 'GET'  && url.pathname === '/api/settings/custom_domain') return await getCustomDomainHandler(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/settings/custom_domain') return await handleCustomDomainAction(request, env);
             if (request.method === 'GET'  && url.pathname === '/api/settings/global_defaults') return await getGlobalDefaultsHandler(env);
             if (request.method === 'POST' && url.pathname === '/api/settings/global_defaults') return await saveGlobalDefaultsHandler(request, env);
             if (request.method === 'POST' && url.pathname === '/api/settings/webhook-fix') return await handleWebhookFix(env, url.origin);
@@ -18178,7 +19053,7 @@ async function demoteAdminHandler(request, env) {
 // DATABASE
 // ============================================================================
 const dbInitCache = new WeakMap();
-const SCHEMA_VERSION = 37;
+const SCHEMA_VERSION = 38;
 
 const MIGRATIONS = {
     2: [
@@ -18443,6 +19318,15 @@ const MIGRATIONS = {
     ],
     37: [
         `UPDATE settings SET value = json_set(value, '$.domain_enabled', CASE WHEN value LIKE '%"enabled":true%' THEN json('true') ELSE json('false') END, '$.allow_direct_access', json('false')) WHERE key = 'games_config_json' AND value NOT LIKE '%"domain_enabled"%' AND json_valid(value)`,
+    ],
+    38: [
+        `INSERT INTO settings (key, value) VALUES ('custom_domain', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_id', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_zone_id', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_redirect', '0') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_use_webhook', '0') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('fallback_workers_url', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('cf_domain_token', '') ON CONFLICT(key) DO NOTHING`,
     ],
 };
 
@@ -18980,6 +19864,13 @@ const REQUIRED_SETTINGS = {
     webapp_enabled: '1',
     webapp_spa_fallback: '0',
     bot_menu_buttons_scoped: JSON.stringify({ dm: { type: 'commands' } }),
+    custom_domain: '',
+    custom_domain_id: '',
+    custom_domain_zone_id: '',
+    custom_domain_redirect: '0',
+    custom_domain_use_webhook: '0',
+    fallback_workers_url: '',
+    cf_domain_token: '',
     games_config_json: '',
     group_defaults_json: '',
     global_dm_settings_json: '{}',
@@ -19904,7 +20795,7 @@ async function getSessionAccount(env, sessionToken) {
 const PATH_AREA_PREFIXES = [
     ['/api/accounts', 'accounts'],
     ['/api/overview', 'overview'], ['/api/stats', 'overview'],
-    ['/api/commands', 'commands'],
+    ['/api/commands', 'commands'], ['/api/dm/', 'commands'],
     ['/api/menu_commands', 'menu'], ['/api/featured', 'menu'],
     ['/api/broadcast', 'broadcast'],
     ['/api/contact/messages', 'inbox'], ['/api/contact/stats', 'inbox'], ['/api/contact/mark_', 'inbox'], ['/api/contact/delete', 'inbox'], ['/api/contact/clear_all', 'inbox'],
@@ -19927,6 +20818,7 @@ const PATH_AREA_PREFIXES = [
     ['/api/logs', 'logs'],
     ['/api/cron', 'cron'],
     ['/api/update', 'update'], ['/api/oauth', 'update'],
+    ['/api/settings/global_defaults', 'commands|settings'],
     ['/api/settings', 'settings'], ['/api/schema', 'settings'], ['/api/change_password', 'settings'], ['/api/reset', 'settings'],
 ];
 async function checkAccountAreaAccess(account, pathname) {
@@ -19938,6 +20830,7 @@ async function checkAccountAreaAccess(account, pathname) {
     for (const [prefix, area] of PATH_AREA_PREFIXES) {
         if (pathname.startsWith(prefix)) {
             if (area === 'accounts') return false;
+            if (area.includes('|')) return area.split('|').some(a => areas.includes(a));
             return areas.includes(area);
         }
     }
@@ -24667,6 +25560,332 @@ async function saveGlobalAntiFlood(request, env) {
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
 }
+function normalizeCustomHostname(raw) {
+    let s = String(raw || '').trim().toLowerCase();
+    s = s.replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, '').trim();
+    if (!s || s.length > 253) return '';
+    if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(s)) return '';
+    return s;
+}
+async function maybeRedirectToCustomDomain(request, env, url) {
+    if (!env.DB) return null;
+    if (url.searchParams.get('fallback') === '1' || url.searchParams.get('noredirect') === '1') {
+        const secure = url.protocol === 'https:' ? '; Secure' : '';
+        return { response: null, bypassCookie: `nyxx_no_redirect=1; Path=/; SameSite=Lax; Max-Age=3600${secure}` };
+    }
+    if (url.searchParams.has('oauth') || url.searchParams.has('nyxx-notification')) return null;
+    const cookie = request.headers.get('Cookie') || '';
+    if (cookie.split(';').some(c => c.trim() === 'nyxx_no_redirect=1')) return null;
+    if (url.protocol !== 'https:') return null;
+    try {
+        await initializeDatabase(env.DB);
+        const redirectOn = (await getSetting(env.DB, 'custom_domain_redirect')) === '1';
+        if (!redirectOn) return null;
+        const customDomain = normalizeCustomHostname(await getSetting(env.DB, 'custom_domain'));
+        if (!customDomain || url.hostname.toLowerCase() === customDomain) return null;
+        return { response: Response.redirect(`https://${customDomain}${url.pathname}${url.search}`, 302) };
+    } catch (e) { return null; }
+}
+async function resolveCfCredsForDomain(env, explicitToken, currentHostname) {
+    let token = String(explicitToken || '').trim();
+    let method = token ? 'explicit' : 'none';
+    let oauthToken = '';
+    if (!token) {
+        const oauth = await getValidCfOAuthToken(env).catch(() => null);
+        if (oauth && oauth.access_token) {
+            oauthToken = oauth.access_token;
+            token = oauthToken;
+            method = 'oauth';
+        }
+    }
+    const domainTok = (await getSetting(env.DB, 'cf_domain_token')) || '';
+    const apiTok = (await getSetting(env.DB, 'cf_api_token')) || '';
+    if (!token && domainTok) { token = domainTok; method = 'token'; }
+    if (!token && apiTok) { token = apiTok; method = 'token'; }
+    const o = await getStoredCfOAuth(env.DB).catch(() => ({}));
+    let accountId = o.account_id || (await getSetting(env.DB, 'cf_account_id')) || '';
+    let scriptName = o.script_name || (await getSetting(env.DB, 'cf_script_name')) || '';
+    if (!scriptName && currentHostname && currentHostname.endsWith('.workers.dev')) {
+        const parts = currentHostname.split('.');
+        if (parts.length >= 3) scriptName = parts[0];
+    }
+    if (token && (!accountId || !scriptName)) {
+        try {
+            let accRes = await fetch('https://api.cloudflare.com/client/v4/accounts', { headers: { 'Authorization': 'Bearer ' + token } });
+            if (accRes.status === 401 && method === 'oauth') {
+                const ref = await getValidCfOAuthToken(env, true).catch(() => null);
+                if (ref && ref.access_token) {
+                    token = ref.access_token;
+                    accRes = await fetch('https://api.cloudflare.com/client/v4/accounts', { headers: { 'Authorization': 'Bearer ' + token } });
+                }
+            }
+            const accData = await accRes.json().catch(() => null);
+            if (accData && accData.success && Array.isArray(accData.result) && accData.result.length) {
+                if (!accountId) accountId = accData.result[0].id;
+            }
+            if (accountId && !scriptName) {
+                const scRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts`, { headers: { 'Authorization': 'Bearer ' + token } });
+                const scData = await scRes.json().catch(() => null);
+                if (scData && scData.success && Array.isArray(scData.result) && scData.result.length === 1) {
+                    scriptName = scData.result[0].id;
+                }
+            }
+        } catch (e) {}
+    }
+    return { token, accountId, scriptName, method, fallbackToken: domainTok || apiTok };
+}
+async function findCloudflareZoneForHost(token, accountId, hostname) {
+    const labels = hostname.split('.');
+    for (let i = 0; i <= labels.length - 2; i++) {
+        const candidate = labels.slice(i).join('.');
+        try {
+            const res = await fetch(`https://api.cloudflare.com/client/v4/zones?name=${encodeURIComponent(candidate)}&account.id=${encodeURIComponent(accountId)}`, {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json().catch(() => null);
+            if (res.status === 401 || res.status === 403) {
+                return { error: 'Cloudflare token lacks Zone:Read permission. Generate a token with Workers Scripts:Edit + Workers Routes:Edit + Zone:Read, or attach the domain manually in Cloudflare Dashboard.' };
+            }
+            if (data && data.success && Array.isArray(data.result) && data.result.length) {
+                return { zone: data.result[0] };
+            }
+        } catch (e) {}
+    }
+    return { error: `No active Cloudflare zone found on your account for "${hostname}". Add the root domain to Cloudflare DNS first.` };
+}
+async function getCustomDomainHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const url = new URL(request.url);
+        const [customDomain, domainId, zoneId, redirectOn, useWebhook, fallbackStored, webhookUrl] = await Promise.all([
+            getSetting(env.DB, 'custom_domain'),
+            getSetting(env.DB, 'custom_domain_id'),
+            getSetting(env.DB, 'custom_domain_zone_id'),
+            getSetting(env.DB, 'custom_domain_redirect'),
+            getSetting(env.DB, 'custom_domain_use_webhook'),
+            getSetting(env.DB, 'fallback_workers_url'),
+            getSetting(env.DB, 'webhook_url'),
+        ]);
+        let fallbackUrl = fallbackStored || '';
+        if (!fallbackUrl && url.hostname.endsWith('.workers.dev')) {
+            fallbackUrl = url.origin;
+            await setSetting(env.DB, 'fallback_workers_url', fallbackUrl);
+        }
+        let cfDomains = [];
+        let cfDomainsError = '';
+        const creds = await resolveCfCredsForDomain(env, '', url.hostname);
+        if (creds.token && creds.accountId) {
+            try {
+                const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${creds.accountId}/workers/domains`, {
+                    headers: { 'Authorization': 'Bearer ' + creds.token },
+                    signal: AbortSignal.timeout(5000)
+                });
+                const data = await res.json().catch(() => null);
+                if (data && data.success && Array.isArray(data.result)) {
+                    cfDomains = creds.scriptName
+                        ? data.result.filter(d => d.service === creds.scriptName)
+                        : data.result;
+                } else if (res.status === 403 || res.status === 401) {
+                    cfDomainsError = 'Saved Cloudflare connection does not have Workers Routes read permission (fine if you attach domains manually).';
+                }
+            } catch (e) {}
+        }
+        return apiJson({
+            success: true,
+            custom_domain: customDomain || '',
+            custom_domain_id: domainId || '',
+            custom_domain_zone_id: zoneId || '',
+            custom_domain_redirect: redirectOn === '1' ? '1' : '0',
+            custom_domain_use_webhook: useWebhook === '1' ? '1' : '0',
+            fallback_workers_url: fallbackUrl,
+            webhook_url: webhookUrl || `${url.origin}/webhook`,
+            request_origin: url.origin,
+            cf_connected_method: creds.method || 'none',
+            cf_domains: cfDomains,
+            cf_domains_error: cfDomainsError
+        });
+    } catch (err) { return internalError(err); }
+}
+async function handleCustomDomainAction(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const body = await request.json().catch(() => ({}));
+        const action = String(body.action || 'save_manual');
+        const url = new URL(request.url);
+
+        if (action === 'verify') {
+            const hostname = normalizeCustomHostname(body.hostname || (await getSetting(env.DB, 'custom_domain')));
+            if (!hostname) return apiJson({ error: 'Enter a valid domain hostname (e.g. bot.example.com).' }, 400);
+            const t0 = Date.now();
+            try {
+                const res = await fetch(`https://${hostname}/api/status`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' },
+                    signal: AbortSignal.timeout(8000)
+                });
+                const latency = Date.now() - t0;
+                const data = await res.json().catch(() => null);
+                if (res.ok && data && data.d1_bound) {
+                    return apiJson({ success: true, reachable: true, hostname, latency_ms: latency });
+                }
+                return apiJson({ success: true, reachable: false, hostname, error: `HTTP ${res.status} — did not return a valid Nyxx status response.` });
+            } catch (e) {
+                return apiJson({ success: true, reachable: false, hostname, error: 'Could not connect via HTTPS yet. If you just attached the domain, wait 1–3 minutes for Cloudflare SSL provisioning.' });
+            }
+        }
+
+        if (action === 'sync_webhook') {
+            const botToken = await getSetting(env.DB, 'bot_token');
+            if (!botToken) return apiJson({ error: 'Bot token is not configured yet.' }, 400);
+            const target = body.target === 'fallback' ? 'fallback' : 'custom';
+            let targetOrigin = '';
+            if (target === 'fallback') {
+                const fb = String(body.fallback_workers_url || (await getSetting(env.DB, 'fallback_workers_url')) || '').trim().replace(/\/+$/, '');
+                if (!/^https:\/\/[a-z0-9.-]+$/i.test(fb)) return apiJson({ error: 'Enter a valid https:// fallback URL first.' }, 400);
+                targetOrigin = fb;
+            } else {
+                const hostname = normalizeCustomHostname(body.hostname || (await getSetting(env.DB, 'custom_domain')));
+                if (!hostname) return apiJson({ error: 'Enter and save a custom domain first.' }, 400);
+                try {
+                    const check = await fetch(`https://${hostname}/api/status`, { signal: AbortSignal.timeout(6000) });
+                    if (!check.ok) return apiJson({ error: `https://${hostname} returned HTTP ${check.status}. Verify the domain is live before pointing Telegram's webhook to it.` }, 400);
+                } catch (e) {
+                    return apiJson({ error: `https://${hostname} is not reachable yet. Wait for DNS/SSL and click Test & Verify first so your bot never goes offline.` }, 400);
+                }
+                targetOrigin = `https://${hostname}`;
+            }
+            const nextWebhookUrl = `${targetOrigin}/webhook`;
+            let secret = await getSetting(env.DB, 'webhook_secret');
+            if (!secret) { secret = crypto.randomUUID(); await setSetting(env.DB, 'webhook_secret', secret); }
+            try {
+                await registerWebhook(botToken, nextWebhookUrl, secret);
+            } catch (e) {
+                return apiJson({ error: 'Telegram rejected webhook: ' + e.message }, 502);
+            }
+            await setSettingsBatch(env.DB, [
+                ['webhook_url', nextWebhookUrl],
+                ['custom_domain_use_webhook', target === 'custom' ? '1' : '0']
+            ]);
+            await logAction(env.DB, null, `Webhook switched to ${nextWebhookUrl}`);
+            return apiJson({ success: true, webhook_url: nextWebhookUrl });
+        }
+
+        if (action === 'detach') {
+            const curDomainId = (await getSetting(env.DB, 'custom_domain_id')) || '';
+            const curDomain = (await getSetting(env.DB, 'custom_domain')) || '';
+            if (body.remove_from_cf && curDomainId) {
+                const creds = await resolveCfCredsForDomain(env, body.token, url.hostname);
+                if (creds.token && creds.accountId) {
+                    try {
+                        await fetch(`https://api.cloudflare.com/client/v4/accounts/${creds.accountId}/workers/domains/${encodeURIComponent(curDomainId)}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': 'Bearer ' + creds.token }
+                        });
+                    } catch (e) {}
+                }
+            }
+            await setSettingsBatch(env.DB, [
+                ['custom_domain', ''],
+                ['custom_domain_id', ''],
+                ['custom_domain_zone_id', ''],
+                ['custom_domain_redirect', '0'],
+                ['custom_domain_use_webhook', '0'],
+            ]);
+            await logAction(env.DB, null, `Custom domain removed (${curDomain || 'none'})`);
+            return apiJson({ success: true });
+        }
+
+        if (action === 'attach') {
+            const hostname = normalizeCustomHostname(body.hostname);
+            if (!hostname) return apiJson({ error: 'Enter a valid domain hostname (e.g. bot.yourdomain.com, without https://).' }, 400);
+            if (hostname.endsWith('.workers.dev')) return apiJson({ error: 'Use your own domain name, not a *.workers.dev address.' }, 400);
+            const creds = await resolveCfCredsForDomain(env, body.token, url.hostname);
+            if (!creds.token) return apiJson({ error: 'No Cloudflare API token or OAuth connection found. Connect Cloudflare OAuth in the Update tab, paste a token with Workers Routes:Edit + Zone:Read above, or attach the domain manually in Cloudflare Dashboard.' }, 400);
+            if (!creds.accountId || !creds.scriptName) return apiJson({ error: 'Could not detect your Cloudflare account ID or Worker script name. Open the dashboard from your *.workers.dev URL or run Update → Validate first.' }, 400);
+
+            let activeToken = creds.token;
+            let zoneLookup = await findCloudflareZoneForHost(activeToken, creds.accountId, hostname);
+            if (zoneLookup.error && creds.method === 'oauth' && creds.fallbackToken) {
+                const retryLookup = await findCloudflareZoneForHost(creds.fallbackToken, creds.accountId, hostname);
+                if (!retryLookup.error) { zoneLookup = retryLookup; activeToken = creds.fallbackToken; }
+            }
+            if (zoneLookup.error) return apiJson({ error: zoneLookup.error }, 400);
+            const zone = zoneLookup.zone;
+
+            let putRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${creds.accountId}/workers/domains`, {
+                method: 'PUT',
+                headers: { 'Authorization': 'Bearer ' + activeToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    environment: 'production',
+                    hostname,
+                    service: creds.scriptName,
+                    zone_id: zone.id
+                })
+            });
+            if ((putRes.status === 401 || putRes.status === 403) && creds.method === 'oauth' && creds.fallbackToken && activeToken !== creds.fallbackToken) {
+                activeToken = creds.fallbackToken;
+                putRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${creds.accountId}/workers/domains`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + activeToken, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        environment: 'production',
+                        hostname,
+                        service: creds.scriptName,
+                        zone_id: zone.id
+                    })
+                });
+            }
+            const putData = await putRes.json().catch(() => null);
+            if (!putRes.ok || !putData || !putData.success) {
+                const msg = (putData && putData.errors && putData.errors[0] && putData.errors[0].message) || `Cloudflare returned HTTP ${putRes.status}`;
+                if (putRes.status === 401 || putRes.status === 403) {
+                    return apiJson({ error: `${msg} — Your token needs "Workers Routes:Edit" and "Zone:Read". Click "Generate Token" above, or attach it manually in Cloudflare Dashboard and click "Save Domain Only".` }, 400);
+                }
+                if (/already has|dns record|conflict/i.test(msg)) {
+                    return apiJson({ error: `${msg} — Remove any existing A/AAAA/CNAME record for "${hostname}" in Cloudflare DNS so Workers Custom Domains can manage it.` }, 400);
+                }
+                return apiJson({ error: msg }, 400);
+            }
+            const resObj = putData.result || {};
+            const writes = [
+                ['custom_domain', hostname],
+                ['custom_domain_id', String(resObj.id || '')],
+                ['custom_domain_zone_id', String(resObj.zone_id || zone.id || '')],
+                ['cf_account_id', creds.accountId],
+                ['cf_script_name', creds.scriptName]
+            ];
+            if (body.token) writes.push(['cf_domain_token', String(body.token).trim()]);
+            const fbIn = String(body.fallback_workers_url || '').trim().replace(/\/+$/, '');
+            if (/^https:\/\/[a-z0-9.-]+$/i.test(fbIn)) writes.push(['fallback_workers_url', fbIn]);
+            else if (url.hostname.endsWith('.workers.dev')) writes.push(['fallback_workers_url', url.origin]);
+            await setSettingsBatch(env.DB, writes);
+            await logAction(env.DB, null, `Custom domain attached in Cloudflare: ${hostname}`);
+            return apiJson({ success: true, custom_domain: hostname, domain_id: resObj.id || '', zone_id: zone.id });
+        }
+
+        // save_manual
+        const rawHost = String(body.hostname || '').trim();
+        const hostname = rawHost ? normalizeCustomHostname(rawHost) : '';
+        if (rawHost && !hostname) return apiJson({ error: 'Enter a valid domain hostname (e.g. bot.yourdomain.com, without https://).' }, 400);
+        const redirectOn = !!(hostname && body.redirect);
+        const writes = [
+            ['custom_domain', hostname],
+            ['custom_domain_redirect', redirectOn ? '1' : '0']
+        ];
+        const fbIn = String(body.fallback_workers_url || '').trim().replace(/\/+$/, '');
+        if (fbIn) {
+            if (!/^https:\/\/[a-z0-9.-]+$/i.test(fbIn)) return apiJson({ error: 'Fallback URL must start with https://' }, 400);
+            writes.push(['fallback_workers_url', fbIn]);
+        } else if (url.hostname.endsWith('.workers.dev')) {
+            writes.push(['fallback_workers_url', url.origin]);
+        }
+        await setSettingsBatch(env.DB, writes);
+        await logAction(env.DB, null, `Custom domain saved (${hostname || 'cleared'}, redirect=${redirectOn ? 'on' : 'off'})`);
+        return apiJson({ success: true, custom_domain: hostname, custom_domain_redirect: redirectOn ? '1' : '0' });
+    } catch (err) { return internalError(err); }
+}
 async function saveNavLayoutSetting(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
@@ -24760,7 +25979,9 @@ async function updateBotToken(request, env, originUrl) {
             botInfo = check;
         }
         await setSetting(env.DB, 'bot_token', botToken);
-        const webhookUrl = `${originUrl}/webhook`;
+        const useCustomHook = (await getSetting(env.DB, 'custom_domain_use_webhook')) === '1';
+        const customDom = normalizeCustomHostname(await getSetting(env.DB, 'custom_domain'));
+        const webhookUrl = (useCustomHook && customDom) ? `https://${customDom}/webhook` : `${originUrl}/webhook`;
         await setSetting(env.DB, 'webhook_url', webhookUrl);
         let secret = await getSetting(env.DB, 'webhook_secret');
         if (!secret || !unchanged) { secret = crypto.randomUUID(); await setSetting(env.DB, 'webhook_secret', secret); }
@@ -25360,7 +26581,7 @@ async function buildGenericRestoreStmts(db, table, rows, opts) {
     }
     return stmts;
 }
-const SECRET_SETTING_KEYS = ['bot_token', 'webhook_secret', 'cf_api_token',
+const SECRET_SETTING_KEYS = ['bot_token', 'webhook_secret', 'cf_api_token', 'cf_domain_token',
     'cf_oauth_access_token', 'cf_oauth_refresh_token', 'cf_oauth_expires_at', 'cf_oauth_scope', 'cf_oauth_relay_verifier', 'game_hmac_secret', 'vapid_private_jwk'];
 const AI_SECRET_KEYS = ['ai_api_key', 'ai_alt_providers', 'mcp_ai_api_key'];
 async function encryptBackupSecrets(obj, passphrase) {
@@ -25683,6 +26904,18 @@ async function factoryReset(request, env) {
         userUpsertThrottle.clear();
         userTouchThrottle.clear();
         groupUpsertThrottle.clear();
+        tgChatBackoff.clear();
+        tgChatWindow.clear();
+        tgAdminRefusalNotified.clear();
+        groupApprovedCache.clear();
+        channelApprovedCache.clear();
+        groupExemptCache.clear();
+        fjGroupPromptMap.clear();
+        forcedAddPromptMap.clear();
+        repCooldownMap.clear();
+        autoAnswerCooldownMap.clear();
+        groupSlowModeMap.clear();
+        gameAnnounceCooldownMap.clear();
         await logAction(env.DB, null, 'FACTORY RESET performed');
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
@@ -30153,9 +31386,9 @@ async function serveLogoIcon() {
     return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
 }
 async function handleServiceWorker(request, env) {
-    const sw = `// Nyxx Service Worker v${VERSION}-r38
-const CACHE = 'nyxx-shell-v${VERSION}-r38';
-const API_CACHE = 'nyxx-api-v${VERSION}-r38';
+    const sw = `// Nyxx Service Worker v${VERSION}-r39
+const CACHE = 'nyxx-shell-v${VERSION}-r39';
+const API_CACHE = 'nyxx-api-v${VERSION}-r39';
 const NYXX_ICON = new URL('/logo.webp', self.location.origin).href;
 
 self.addEventListener('install', function(event) {
@@ -30294,7 +31527,7 @@ self.addEventListener('fetch', function(event) {
         }
 
         // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
-        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r38') {
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r39') {
             event.respondWith(
                 caches.open(CACHE).then(function(cache) {
                     return cache.match(req).then(function(cached) {

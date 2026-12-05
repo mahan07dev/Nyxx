@@ -1,4 +1,4 @@
-Nyxx KB v6.0.0
+Nyxx KB v6.1.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -14,37 +14,23 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
-- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Contact, Inbox, Notifications | People: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Memory | AI: AI Assistant, MCP Tools | System: Settings, Bot Profile, Web App Host, Permissions, Update, Backup, Activity Log, Retention.
-- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. 409 Conflict = concurrent edit.
+- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Update.
+- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
-COMMANDS & FEATURED
-- Commands: Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}. Tabs: Content, Keyboards, Behavior, Access.
-- Edit in place (edit_message) per trigger (Inline/Reply/Typed), Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder (Default/Blue/Green/Red; Command/Callback/URL/Alert/Toast).
-- Menu & Featured (2 sub-tabs: Menus | Featured Commands):
-  - Menus: Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English). Validation: 1-32 lowercase a-z0-9_, desc 1-256, max 100, no duplicates. Save locally (unsynced) vs Sync to Telegram (setMyCommands / deleteMyCommands when empty). Copy from…, Reset scope, Compact mode. Scopes only affect menu display; handlers enforce permissions.
-  - Featured (13 kinds): DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+COMMANDS, MENU & FEATURED
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder.
+- Menu & Featured (Menus | Featured Commands): Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English). Save locally vs Sync to Telegram. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
 
-USERS, GROUPS, CHANNELS & FORCE JOIN
-- Users: DM Access Policy (Open / Require Approval / Admins Only), roles (user/mod/admin), reachable check/bulk delete, DM & AI memory tabs.
-- Groups: Group Access Policy (Require Approval default on fresh install). Subtypes: Group/Supergroup/Forum/Discussion/DM Group. Recommended template button (fills >25-user settings without auto-saving). Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection (Inherit/Custom On/Off), Slow mode, Night mode, Anti-raid (ON by default on fresh install, 10 joins/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers.
-- Word Aliases: 21 EN + 21 FA aliases (incl. tag/تگ reply-to-tag-all with auto-split, echo/اکو multiline with delete-own-msg ON by default). Per-alias access: All users / Mods & admins (default on fresh install) / Admins only, plus Delete user's message toggle & per-alias override (Inherit/On/Off).
-- Channels: Channel Access Policy (Require Approval default on fresh install), Sync, auto-capture media, auto-pin, footer HTML, auto inline buttons, publish/edit/delete/pin posts.
-- Force Join: global or per-command required chats + Check button.
+COMMUNITY, CONTENT & INBOX
+- Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
+- Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template button, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers, 21 EN + 21 FA word aliases.
+- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, footer HTML, auto buttons, posts. Force Join global or per-command.
+- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (bulk paste & auto-test), Mini-Games (7 games, /games & direct access OFF default), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
 
-MEDIA, PROXIES, MINI-GAMES & WEB APP HOST
-- Media Library: storage chat (delete after upload OFF default), Reindex storage, ≤45 MB web upload (≤2 GB via channel/DM/Add file_id), Validate, user-ID ACL & expiry, bulk actions.
-- Proxies: MTProto/SOCKS5 store, bulk paste & auto-test, delete offline, publish commands.
-- Mini-Games: 7 games (Neon Snake, Corsairs, Brick Breaker, Sky Dash, Neon Blocks, Minesweeper, Cyber Runner). Fresh install defaults: Games domain (/games) OFF, Direct browser access (without Telegram) OFF, all 7 games OFF. Access gates & chat gates are enforced both in Telegram and inside /games.
-- Web App Host (System → Web App Host): FileZilla-style Site Explorer + code editor for /app/* multi-page Mini Apps, snippets, templates, live preview.
-- Bot Profile: Name, descriptions, DM Menu Button (Default/Commands/Web App — Telegram only supports Menu Button in DMs), Default Admin Rights.
-
-CONTACT, NOTIFICATIONS, AI & MCP
-- Contact & Inbox: Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON).
-- Notifications: Web Push (VAPID) with Nyxx icon; works when closed (HTTPS + permission required).
-- AI: 7 providers + 5 fallbacks, KBs, strict mode, RTL, triggers, rate limits, streaming, Playground, MCP tools in AI (Auto/Full/Minimal).
-- MCP: POST /mcp JSON-RPC 2.0, bearer token, session memory, rate limit, /chat modes (Nyxx support / Bot's AI / MCP), full toolset (read/write/outbound/dangerous with confirm:true) covering commands, scoped menus, users, groups, channels, media, proxies, games, webapp, settings, permissions, Force Join, inbox, cleanup, logs.
-
-SETTINGS, RETENTION, BACKUP & TROUBLESHOOTING
-- Settings: Global System language + 14 per-section overrides (en/fa), DM Filters tab, Nav style/structure, Webhook diagnostics, Global Flood Protection, Accounts manager (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
-- Retention: cron-driven or Run now (0 = keep forever). Update: OAuth or API token, 15s edge lock.
-- Troubleshooting: Update fails → reconnect OAuth / check token permissions. Forgot login → set ADMIN_USER & ADMIN_PASS secrets. Bot silent → Settings → Bot & Webhook → Health check. "unauthorised" → Permissions/group override. Free AI token limit → lower max tokens or start fresh /chat thread. Schema error → Run auto-heal. /games blocked → enable Games domain (+ Direct access or open via bot). Push icon missing/not arriving → re-enable Notifications (updates /sw.js).`;
+AI, MCP, SYSTEM & CUSTOM DOMAIN
+- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, /chat modes) | Memory & D1 (storage breakdown, auto-remove).
+- System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
+  - Custom Domain: attach CF domain via OAuth/API token (Workers Routes:Edit + Zone:Read) or Save Domain Only after manual CF setup; Test & Verify HTTPS before enabling Primary URL redirect (emergency bypass: *.workers.dev/?fallback=1); sync/restore Telegram webhook.
+  - System language + 14 per-section overrides, Global Flood Protection, Accounts (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
+- Troubleshooting: Custom domain redirect broken → open *.workers.dev/?fallback=1. Update/Domain API fails → reconnect OAuth or use token with Workers Routes:Edit + Zone:Read. Bot silent → Settings → Bot & Webhook → Health check. Schema error → Run auto-heal. /games blocked → enable Games domain.

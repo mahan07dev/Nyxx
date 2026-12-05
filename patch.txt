@@ -1,0 +1,42 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 37;
+@@@@ SPLIT
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 38;
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+    37: [
+        `UPDATE settings SET value = json_set(value, '$.domain_enabled', CASE WHEN value LIKE '%"enabled":true%' THEN json('true') ELSE json('false') END, '$.allow_direct_access', json('false')) WHERE key = 'games_config_json' AND value NOT LIKE '%"domain_enabled"%' AND json_valid(value)`,
+    ],
+};
+@@@@ SPLIT
+    37: [
+        `UPDATE settings SET value = json_set(value, '$.domain_enabled', CASE WHEN value LIKE '%"enabled":true%' THEN json('true') ELSE json('false') END, '$.allow_direct_access', json('false')) WHERE key = 'games_config_json' AND value NOT LIKE '%"domain_enabled"%' AND json_valid(value)`,
+    ],
+    38: [
+        `INSERT INTO settings (key, value) VALUES ('custom_domain', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_id', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_zone_id', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_redirect', '0') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('custom_domain_use_webhook', '0') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('fallback_workers_url', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('cf_domain_token', '') ON CONFLICT(key) DO NOTHING`,
+    ],
+};
+@@@@ END
+@@@@ FILE README.md
+@@@@ SEARCH
+<p><b>Upgrading to 6.1.0?</b> Adds <b>Settings → Custom Domain</b>, reorganizes Inbox/Contact/Notifications and DM Filters into cleaner parent/child tabs, fixes WebGL premultiplied-alpha rendering, and bumps the service worker cache to <code>r39</code>. If you want 1-click Custom Domain attachment via Cloudflare OAuth, make sure your OAuth client includes <code>Workers Routes:Edit</code> and <code>Zone:Read</code> (or use an API token / manual setup).</p>
+@@@@ SPLIT
+<p><b>Upgrading to 6.1.0?</b> The schema moves to version <b>38</b> (seeds the new Custom Domain settings via a non-destructive migration). Adds <b>Settings → Custom Domain</b>, reorganizes Inbox/Contact/Notifications and DM Filters into cleaner parent/child tabs, fixes WebGL premultiplied-alpha rendering, and bumps the service worker cache to <code>r39</code>. If you want 1-click Custom Domain attachment via Cloudflare OAuth, make sure your OAuth client includes <code>Workers Routes:Edit</code> and <code>Zone:Read</code> (or use an API token / manual setup).</p>
+@@@@ END
+@@@@ FILE release_notes.txt
+@@@@ SEARCH
+- **Service Worker cache bust (`r39`):** Refreshes shell, API, and module caches cleanly on update.
+@@@@ SPLIT
+- **Schema 37 → 38 (automatic, non-destructive):** Seeds the Custom Domain configuration keys in D1 on first load after upgrade.
+- **Service Worker cache bust (`r39`):** Refreshes shell, API, and module caches cleanly on update.
+@@@@ END
