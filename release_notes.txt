@@ -1,33 +1,28 @@
-## Nyxx v6.1.0
+## Nyxx v6.2.0
 
-Custom Domain management, a refined WebGL visual layer, and a cleaner, more logical dashboard layout across Messaging, Community, Content, AI & Data, and System.
+Telegram Business (Chat Automation) support and shared multi-file Media Library attachments across DM, Group, and Business auto-answer rules.
 
 ### ✨ New
-- **Custom Domain support (System → Settings → Custom Domain):**
-  - **1-Click Cloudflare Attach & Detach:** Uses your connected Cloudflare OAuth session (with `Workers Routes:Edit` + `Zone:Read`) or an API token to automatically find the matching Zone and attach a Custom Domain to your Worker.
-  - **Manual Fallback Option:** Add a domain manually in the Cloudflare Dashboard and use **Save Domain Only** + **Test & Verify** (live HTTPS & D1 health check).
-  - **Primary Panel URL Redirect + Escape Hatch:** Optionally redirect browser visits from `*.workers.dev` to your Custom Domain. Never redirects `/webhook`, `/mcp`, `/api/*`, or `?fallback=1` (`*.workers.dev/?fallback=1` sets a bypass cookie so you can always recover if DNS/SSL breaks).
-  - **Telegram Webhook Sync & Restore:** One-click button to point your Telegram webhook to your Custom Domain (verified reachable before switching) or restore it to your fallback URL, plus beginner-friendly instructions.
-- **Refined WebGL visual layer:**
-  - **Ambient background canvas:** Subtle topographic contours, micro-dot grid, faint cursor spotlight, and fine grain (capped at 30fps, DPR ≤ 1.5, disabled on mobile).
-  - **Activity pulse:** Subtle expanding ripple triggered automatically by existing dashboard updates (new inbox alerts, overview refreshes, toasts, completed network calls) with zero extra requests.
-  - **Header Status Orb:** Compact WebGL dual-ring indicator in the top bar reflecting live **Idle / Busy / Error** state (with automatic Font Awesome icon fallback when WebGL is disabled or unsupported).
-  - **Login & Loading Screen Shader:** 3D perspective horizon lattice and orbital rings behind the auth cards, fading out cleanly once signed in.
-  - **Zero-impact guards:** Automatically skipped on `prefers-reduced-motion: reduce`, `hardwareConcurrency <= 4`, mobile/touch devices (background/auth), or unsupported WebGL contexts; pauses on tab hide / window blur; handles context loss and restore.
+- **Telegram Business (Messaging → Business):**
+  - **Connection & Update Handling:** Handles `business_connection`, `business_message`, `edited_business_message`, and `deleted_business_messages` updates (automatically registered via `setWebhook`), with cross-isolate `update_id` deduplication in D1 (`business_seen_updates`) so webhook retries never cause duplicate replies.
+  - **Inbox & Drafts:** Conversation list and chronological message history with `(edited)` edit history and `(deleted)` markers, quick reply as owner via `business_connection_id`, Mark as Read (`readBusinessMessage`), Delete messages (`deleteBusinessMessages`) with per-right checks, pending AI Drafts with one-click Send / Edit & Send / Discard, and automatic 10-second polling while the tab is visible.
+  - **Away & Rules:** Global automation kill switch, per-chat allow/deny lists, scheduled Away message (time window + IANA timezone + owner recent-reply cooldown + multi-file media attachments), Business auto-answer rules (pattern/exact/regex + per-chat cooldown + multi-file attachments), and quick text filters (`keyword => reply`). Strict loop protection ensures the bot never replies to the owner's own messages, other bots, or service messages.
+  - **Business AI Auto-Reply:** Priority fallback after auto-answer rules. Supports **Inherit Main AI** (default, live read-only summary) or **Custom Config** (provider, model, masked server-side API key, optional custom headers, up to 5 fallback models, system prompt, and knowledge base). Includes **Draft & Approve** (default) or **Auto-send**, per-chat AI overrides, daily reply cap, minimum send delay, pause-on-manual-owner-reply, optional disclosure line, prompt-injection boundaries + secret scrubbing, and **Test reply**.
+  - **Status & Business Profile:** Live connection status, granted rights badges, setup instructions (*Telegram Settings → Chat Automation*, no Premium required to connect), Business profile Name & Bio editor (checks `can_edit_name` / `can_edit_bio` and reports Premium requirements clearly), privacy notice, Business stats, and activity logs.
+- **Shared Multi-File Media Attachments for Auto-Answer Rules:**
+  - **Commands → DM Auto-Answers**, **Groups → Auto-Answers**, and **Business → Away & Rules** now use the same Media Picker modal as command creation.
+  - Attach multiple files of any supported type with ordered preview chips, reordering, and per-file removal; zero attachments means text only.
+  - Compatible attachments are sent as albums via `sendMediaGroup` using the shared command sending pipeline; failed attachments are logged and never block the text reply.
+  - Legacy single-`media_id` rules continue working seamlessly and upgrade non-destructively when edited and saved.
 
-### 🎨 Dashboard IA & UX Reorganization
-- **Messaging:** Consolidated `Inbox`, `Contact`, and `Notifications` into **Inbox & Contact** with 3 sub-tabs (**Messages** | **Contact Settings** | **Push Alerts**). Moved **DM Filters & Rules** out of Settings into **Commands** (**Slash Commands** | **DM Auto-Answers** | **DM Filters & Rules**).
-- **Community** *(formerly People)*: **Users**, **Groups** (sub-tabs reordered logically: *General & Welcome → Moderation & Rules → Content Locks → Permissions → AI & Memory → Group Chat*), **Channels**, **Force Join**.
-- **Content:** **Media Library**, **Proxies**, **Mini-Games**, and **Web App Host** (moved here from System).
-- **AI & Data:** **AI Assistant** (reordered workflow: *Provider → Prompt & KB → Triggers & Chats → Performance → MCP Tools → Playground*), **MCP Tools**, and **Memory & D1** (moved here from Content).
-- **System:** Ordered logically as **Bot Profile**, **Permissions**, **Settings** (*General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery*), **Backup**, **Retention**, **Activity Log**, **Update**.
-- Backward-compatible `go('contact')`, `go('notifications')`, and `settingsSetTab('global')` routing preserved.
+- **MCP Tool Scopes, Business Tools & Lite Mode (AI & Data → MCP Tools):**
+  - **9 Feature Scopes + 4 Action Categories:** Visually inspect active tools per domain (*Overview & Bot Profile*, *Commands, Menus & DM Rules*, *Users, Broadcast & Permissions*, *Groups, Channels & Force Join*, *Telegram Business*, *Media, Proxies, Games & WebApp*, *Contact & Inbox*, *AI & Memory*, *System, Retention & Logs*), toggle scopes individually or use **Enable all / Minimal** presets.
+  - **10 Telegram Business MCP Tools:** Read Business overview/inbox/chat, update Business rules/away/AI/kill-switch, send Business replies, act on AI drafts, mark read, update Business profile, delete messages, and purge Business logs.
+  - **Lite Mode (Low-context / Small models):** Toggle **Lite Mode** to expose only essential core tools (~16 max), strip verbose parameter prose from schemas, and compact prompts & history (~80% fewer tokens) for weak or 4k–8k context models.
 
-### 🔧 Bulletproofing & Fixes
-- **Premultiplied alpha WebGL fix:** Fixed shader alpha compositing on the login/loading shader and status orb so colors stay crisp and never wash out into a solid tint.
-- **Sub-admin permission fixes:** `/api/settings/global_defaults` now permits accounts with `commands` or `settings` access; `/api/dm/` routes map to `commands`; **Inbox & Contact** sub-tabs respect per-area account permissions (`inbox`, `contact`, `notifications`).
-- **Bot token update safety:** Updating the bot token now preserves custom-domain webhook URLs when `custom_domain_use_webhook` is enabled.
-- **Factory reset cache hygiene:** Clears all remaining in-memory rate-limit, approval, slow-mode, and game-announcement maps on reset.
-- **Nyxx AI Support KB** updated to v6.1.0 while staying compact for free-tier models.
-- **Schema 37 → 38 (automatic, non-destructive):** Seeds the Custom Domain configuration keys in D1 on first load after upgrade.
-- **Service Worker cache bust (`r39`):** Refreshes shell, API, and module caches cleanly on update.
+### 🗄️ Memory, Retention, Backup & Maintenance
+- **Memory & D1 Integration:** Business AI conversation memory is stored in `ai_messages` under a separate `business` namespace, shown distinctly in **AI & Data → Memory & D1** (with a new **Business AI** filter, inspect modal, and per-chat / bulk clear) and linked from **Business → Status & Profile**.
+- **Retention Integration:** Added 4 Business retention entries to **System → Retention** (7-day default for Business inbox messages, edited/deleted history, activity logs, and AI drafts) plus a read-only summary and **Purge Business logs now** action in **Business → Status & Profile**.
+- **Backup, Restore & Factory Reset:** Full and selective backups include Business connections, inbox/history, drafts, logs, rules, and custom AI config (with `biz_ai_api_key` and `biz_ai_alt_providers` encrypted alongside main AI secrets when an AES-256-GCM passphrase is set). Older backups restore cleanly with sensible defaults, and Factory Reset wipes all Business tables and keys.
+- **Schema 38 → 40 & Auto-Heal:** Non-destructive migrations and `autoHealSchema` support for `ai_messages.namespace`, `ai_messages.biz_connection_id`, `business_connections`, `business_messages`, `business_drafts`, `business_logs`, `business_seen_updates`, Business settings, `mcp_scopes`, and `mcp_lite_mode`.
+- **Service Worker (`r40`) & Bug Fixes:** Fixed Business sub-tab active highlight (`data-btab` in `switchSubTab`), updated `NYXX_SUPPORT_KB` and `KB.txt` to v6.2.0, and bumped the Service Worker cache to `v6.2.0-r40`.
