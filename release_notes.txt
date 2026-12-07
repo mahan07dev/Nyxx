@@ -1,30 +1,18 @@
-## Nyxx v6.3.0
+## Nyxx v6.4.0
 
-Upgraded chat previews with message forwarding, channel HTML post parsing, Telegram Business access & inbox controls, per-button visibility, scoped menu permission gates, and modal JSON import/export/copy/paste.
+Mobile chat preview polish, black & origin-isolated installable PWA support, per-language "All" menu scope, and dedicated JSON tabs in Command and Message modals.
 
 ### ✨ New
-- **Upgraded Chat Previews & Forward / Copy Action:**
-  - Unified chat message renderer (`renderChatMessages` / `renderSingleChatBubbleHtml`) across DMs, AI memory, Group chat, Group AI memory, Channel posts, Broadcast history, Business inbox, and Business AI memory — featuring Telegram HTML formatting previews, media thumbnails, album grids, lightbox viewer, audio/document cards, inline/reply button previews, edit history, and `Load older` pagination.
-  - **Forward** action on every chat bubble opens a searchable multi-target picker covering connected Users, Groups, and Channels with **Forward (keeps attribution)** and **Copy (no attribution)** modes, plus an optional **Save forwarded message in target chat history** toggle under Delivery mode.
-  - Uses Telegram `forwardMessage` / `copyMessage` where valid, automatically falls back to re-sending by `file_id` / text (or disables with a clear explanation where Telegram disallows it, such as Business messages, deleted messages, or memory entries), verifies bot permissions per target, handles rate limits, and reports per-target results.
-- **Scoped Menu Permission Gates, Compact Default & Featured Card Cleanup (`Messaging → Menu & Featured`):**
-  - Added **per-scope** and **per-menu-command** permission gates (`Inherit` / `Everyone` / `Admins only` / `Admins + Moderators` / `Specific users` + Allowed/Disallowed IDs) to **Menus**, with per-scope gates taking priority over per-menu-command gates and clear language-scope behavior documentation.
-  - **Compact mode** in Menus is now **ON by default**, and **Featured Commands** cards no longer show the inline `Hint:` block on each card.
-- **Channel HTML Parsing & Media URL Safety:**
-  - Added **Parse HTML in new channel posts** (`parse_html_posts`, default OFF) under **Channels → Automation** to format plain-text Telegram channel posts containing valid HTML tags before attaching footers or inline buttons, while safely skipping and logging malformed HTML.
-  - Improved channel post handling for album posts (`media_group_id`), existing Telegram entities, self-post deduplication, and unified in-place media/text editing across DM, Group, Channel, and Broadcast editors.
-  - Added `/logo.png` and internal `/manifest.webmanifest` PWA support alongside `/logo.webp` / `/favicon.ico` with upstream + inline SVG fallback, and fixed media preview resolution (`resolveMediaSrc`) so raw Telegram `file_id` values always route through `/api/file/...`.
-- **Telegram Business Access Controls & Inbox Switch (`Messaging → Business`):**
-  - **Allowed Users:** Control who may connect this bot for Telegram Business automation (`Everyone` / `Admins only` / `Admins + Moderators` / `Specific users` + editable user ID allow-list). Non-allowed connections stay inert (stores nothing, replies nothing, logs a short entry in Activity Log), with a UI note explaining that Telegram requires the account owner to remove the bot in Telegram settings.
-  - **Business Inbox Switch:** Reversible toggle in the Business header to pause storing and displaying Business inbox messages and edit/delete history at any time without deleting existing data, while automation rules, away messages, and AI replies continue running independently (using only the current message as context when stored history is unavailable).
-- **Per-Button Visibility:**
-  - Added optional per-button visibility controls (`Everyone` / `Admins only` / `Admins + Moderators` / `Specific users` + allow/deny user ID lists where deny wins over allow) to inline and reply keyboard builders (`kbCmd`, `kbMe`, `kbCh`).
-  - Hides restricted buttons when building per-user markups (private DMs, DM broadcasts, private reply keyboards) and keeps shared buttons visible in groups/channels while enforcing visibility on press with a refusal alert/message.
-- **Command & Message Modal JSON Import / Export / Copy / Paste:**
-  - Added **Import JSON**, **Paste JSON**, **Copy JSON**, and **Export JSON** buttons to Command (create/edit) and Message (send/edit) modals using a shared `nyxx-item` v1 schema.
-  - Validates JSON syntax, size/type limits, unknown fields, cross-modal ignored fields, and Media Library `file_id` existence before showing a preview/confirmation, and never exports API keys, tokens, or secrets.
+- **All Scope in Telegram Menu Commands (`Messaging → Menu & Featured → Menus`):**
+  - Added an **All** scope next to **Default** for each language tab (`All`, `Persian`, `English`).
+  - Commands defined in the **All** scope for a language are automatically prepended to the top of every other scope (`Default`, `DMs`, `Groups`, `Group admins`) for that language when syncing to Telegram (deduplicating command names and preserving per-scope & per-command permission gates).
+- **Mobile Chat Preview & Action Button Polish:**
+  - Compact, mobile-friendly `.chat` containers, `.bubble` sizing, and wrapped `.b-actions` buttons (`Edit`, `Pin`, `Delete`, `Forward`) so action bars and media previews fit cleanly on small screens without overflowing or cramping.
+- **Black Theme & Multi-Panel PWA Isolation:**
+  - Updated `<meta name="theme-color">` and `/manifest.webmanifest` `theme_color` / `background_color` to `#000000` for an all-black home-screen Web App experience.
+  - Per-origin PWA isolation: dynamic `/manifest.webmanifest` includes unique origin-scoped `id`, distinguishable `name` / `short_name` (using `@bot_username`, `bot_name`, or worker subdomain), and origin-scoped Service Worker caches & notification tags so multiple Nyxx panels installed on the same phone never conflict or overwrite each other.
+- **Dedicated JSON Tab in Command & Message Modals:**
+  - Moved **Import JSON**, **Paste JSON**, **Copy JSON**, and **Export JSON** into a dedicated **JSON** tab inside both the Command (create/edit) and Message (send/edit) modals.
 
-### 🗄️ Schema, MCP, Backup & Maintenance
-- **Schema 40 → 42 & Auto-Heal:** Non-destructive migrations and `autoHealSchema` support for `inline_acl.buttons_acl_json`, `menu_command_scopes.access_level`/`allowed_users`/`disallowed_users`, `biz_inbox_enabled`, `biz_connect_access`, and `biz_connect_allowed_users`.
-- **Backup, Restore & Factory Reset:** Full and selective backups include all new Business settings, menu scope & per-command permission gates, button visibility fields, channel HTML setting, and `inline_acl.buttons_acl_json`; older backups restore cleanly with sensible defaults, and Factory Reset wipes all new keys cleanly.
-- **MCP & Support KB:** Extended `update_business_config` (`inbox_switch`, `access`) and `set_menu` / `get_menu` with the new fields, updated `NYXX_SUPPORT_KB` and `KB.txt` to v6.3.0, and bumped the Service Worker cache to `v6.3.0-r44`.
+### 🗄️ Maintenance
+- **Version & Service Worker:** Bumped version to `v6.4.0`, updated `NYXX_SUPPORT_KB`, `KB.txt`, `README.md`, and `release_notes.txt`, and bumped the Service Worker cache to origin-isolated `v6.4.0-r45`.

@@ -1,18 +1,18 @@
 // @ts-nocheck
 
-// NYXX — v6.3.0
+// NYXX — v6.4.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.3.0';
+const VERSION = '6.4.0';
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.3.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.4.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -32,8 +32,8 @@ INSTALL & PAGES
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
-- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. Both Command and Message modals support Export JSON / Import JSON and Copy JSON / Paste JSON (with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Specific users + allow/deny lists where deny wins) hides buttons in DMs/reply keyboards and enforces on tap in shared groups/channels. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
-- Menu & Featured (Menus | Featured Commands): Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — Telegram matches user app language or falls back to All. Compact mode is ON by default. Per-scope and per-menu-command permission gates (Inherit / Everyone / Admins only / Admins + Moderators / Specific users + allow/deny IDs; per-scope gates take priority over per-menu-command gates). Save locally vs Sync to Telegram. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. Both Command and Message modals have a dedicated JSON tab with Import / Paste / Copy / Export JSON (with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Specific users + allow/deny lists where deny wins) hides buttons in DMs/reply keyboards and enforces on tap in shared groups/channels. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. Compact mode is ON by default. Per-scope and per-menu-command permission gates (Inherit / Everyone / Admins only / Admins + Moderators / Specific users + allow/deny IDs; per-scope gates take priority over per-menu-command gates). Save locally vs Sync to Telegram. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and a Forward action on every bubble to forward (with attribution) or copy (no attribution, with file_id/text fallback) to multiple users, groups, and channels, optionally saving the forwarded message into each target's chat history.
@@ -85,11 +85,11 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Nyxx self-hosted Telegram bot builder, automation suite, and management dashboard for Cloudflare Workers and D1.">
-<meta name="theme-color" content="#0a84ff">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Nyxx">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" id="pwa-app-title" content="Nyxx">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.webp">
 <link rel="alternate icon" href="/logo.png">
@@ -504,8 +504,8 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .bubble.out a { color: #fff; text-decoration: underline; }
 .bubble .b-meta { font-size: var(--fs-caption2); opacity: 0.65; margin-top: 5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .bubble.out .b-meta { color: rgba(255,255,255,0.85); }
-.bubble .b-actions { display: flex; gap: 6px; margin-top: 7px; justify-content: flex-end; }
-.bubble .b-actions button { border: none; background: rgba(255,255,255,0.2); color: inherit; font-size: var(--fs-caption2); font-weight: 600; padding: 3px 9px; border-radius: var(--r-pill); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.bubble .b-actions { display: flex; gap: 5px; margin-top: 7px; justify-content: flex-end; flex-wrap: wrap; }
+.bubble .b-actions button { border: none; background: rgba(255,255,255,0.2); color: inherit; font-size: var(--fs-caption2); font-weight: 600; padding: 4px 9px; border-radius: var(--r-pill); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0; }
 .bubble.in .b-actions button { background: var(--fill-1); }
 .bubble .b-actions button:hover { filter: brightness(0.95); }
 .bubble .photo-tag { font-size: var(--fs-caption2); background: black; padding: 2px 7px; border-radius: var(--r-pill); display: inline-block; margin-bottom: 5px; }
@@ -1729,6 +1729,20 @@ details.help.danger > summary { color: var(--red); }
 .fwd-results-box { margin-top: 12px; max-height: 180px; overflow-y: auto; border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: 8px 10px; background: var(--surface-2); font-size: 12.5px; }
 .fwd-result-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--hairline); }
 .fwd-result-item:last-child { border-bottom: none; }
+@media (max-width: 640px) {
+    .chat { padding: 10px; gap: 8px; max-height: 340px !important; min-height: 150px !important; border-radius: var(--r-md); }
+    .bubble { max-width: 94%; padding: 8px 11px; border-radius: 14px; font-size: 13px; line-height: 1.42; }
+    .bubble .b-sender { font-size: 11px; margin-bottom: 3px; }
+    .bubble .b-meta { font-size: 10px; gap: 6px; margin-top: 4px; }
+    .bubble .b-actions { gap: 4px; margin-top: 6px; justify-content: flex-start; }
+    .bubble .b-actions button { padding: 4px 8px; font-size: 10.5px; border-radius: 8px; min-height: 26px; }
+    .pv-media-thumb-box img { max-height: 175px; }
+    .pv-album-grid { max-width: 100%; }
+    .pv-audio-card { max-width: 100%; }
+    .pv-doc-card { padding: 6px 9px; gap: 8px; }
+    .pv-kb-btn { padding: 5px 6px; font-size: 11px; }
+    .chat-compose .textarea { min-height: 38px; font-size: 14px; }
+}
 </style>
 </head>
 <body>
@@ -2286,6 +2300,7 @@ details.help.danger > summary { color: var(--red); }
                         <div>
                             <label class="field-label tiny">Scope</label>
                             <div class="segmented segmented_mobile" id="menu-scope-seg">
+                                <button type="button" data-v="all" onclick="selectMenuScope('all')">All</button>
                                 <button type="button" class="active" data-v="default" onclick="selectMenuScope('default')">Default</button>
                                 <button type="button" data-v="all_private_chats" onclick="selectMenuScope('all_private_chats')">DMs</button>
                                 <button type="button" data-v="all_group_chats" onclick="selectMenuScope('all_group_chats')">Groups</button>
@@ -2325,6 +2340,7 @@ details.help.danger > summary { color: var(--red); }
                         <button type="button" class="btn btn-gray btn-sm" onclick="copyMenuFromScope()"><i class="fa-regular fa-copy"></i> Copy from…</button>
                         <button type="button" class="btn btn-danger btn-sm" onclick="resetCurrentMenuScope()"><i class="fa-solid fa-eraser"></i> Reset scope</button>
                     </div>
+                    <div id="menu-all-prepend-note" class="hint-banner hidden" style="margin-bottom:10px;padding:9px 12px;"></div>
                     <div id="menu-rows" class="grid" style="margin-bottom:16px;"></div>
                     <div class="row" style="gap:8px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-gray btn-sm" onclick="addMenuRow()"><i class="fa-solid fa-plus"></i> Add entry</button>
@@ -6003,6 +6019,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <button type="button" data-ctab="keyboards" onclick="cmdModalSetTab('keyboards')"><i class="fa-regular fa-keyboard"></i> Keyboards</button>
                 <button type="button" data-ctab="behavior" onclick="cmdModalSetTab('behavior')"><i class="fa-solid fa-sliders"></i> Behavior</button>
                 <button type="button" data-ctab="access" onclick="cmdModalSetTab('access')"><i class="fa-solid fa-shield-halved"></i> Access</button>
+                <button type="button" data-ctab="json" onclick="cmdModalSetTab('json')"><i class="fa-solid fa-code"></i> JSON</button>
             </div>
 
             <div class="cmd-tabpane active" id="cmd-pane-content">
@@ -6316,13 +6333,20 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 </div>
             </div>
 
+            <div class="cmd-tabpane" id="cmd-pane-json">
+                <div class="hint-banner">
+                    <i class="fa-solid fa-code"></i>
+                    <div>Import, paste, copy, or export this command's full configuration as <code>nyxx-item</code> JSON (attachments, buttons, visibility, permissions &amp; options; secrets excluded).</div>
+                </div>
+                <div class="grid grid-2" style="gap:10px;">
+                    <button type="button" class="btn btn-gray" onclick="openModalJsonImport('cmd')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+                    <button type="button" class="btn btn-gray" onclick="pasteModalJson('cmd')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
+                    <button type="button" class="btn btn-gray" onclick="copyModalJson('cmd')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
+                    <button type="button" class="btn btn-primary" onclick="exportModalJson('cmd')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+                </div>
+            </div>
+
             <div class="err-box" id="cmd-error"></div>
-        </div>
-        <div class="sheet-foot" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-gray btn-sm" onclick="openModalJsonImport('cmd')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
-            <button type="button" class="btn btn-gray btn-sm" onclick="pasteModalJson('cmd')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
-            <button type="button" class="btn btn-gray btn-sm" onclick="copyModalJson('cmd')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
-            <button type="button" class="btn btn-gray btn-sm" onclick="exportModalJson('cmd')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
         </div>
     </div>
 </div>
@@ -6340,6 +6364,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <button type="button" class="active" data-mtab="content" onclick="msgModalSetTab('content')"><i class="fa-regular fa-file-lines"></i> Content &amp; Media</button>
                 <button type="button" data-mtab="keyboards" onclick="msgModalSetTab('keyboards')"><i class="fa-regular fa-keyboard"></i> Keyboards</button>
                 <button type="button" data-mtab="options" onclick="msgModalSetTab('options')"><i class="fa-solid fa-sliders"></i> Options</button>
+                <button type="button" data-mtab="json" onclick="msgModalSetTab('json')"><i class="fa-solid fa-code"></i> JSON</button>
             </div>
             <div class="cmd-tabpane active" id="msg-pane-content">
             <div class="field">
@@ -6503,13 +6528,19 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             <div class="cmd-tabpane" id="msg-pane-options">
                 <div class="switch-row" id="msg-protect-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent recipients from forwarding or saving this message/media.</div></div><button class="switch" id="msg-protect" onclick="toggleSwitch('msg-protect')"></button></div>
             </div>
+            <div class="cmd-tabpane" id="msg-pane-json">
+                <div class="hint-banner">
+                    <i class="fa-solid fa-code"></i>
+                    <div>Import, paste, copy, or export this message's full configuration as <code>nyxx-item</code> JSON (attachments, buttons, visibility &amp; options). Command-only fields are safely ignored when importing into a message.</div>
+                </div>
+                <div class="grid grid-2" style="gap:10px;">
+                    <button type="button" class="btn btn-gray" onclick="openModalJsonImport('msg')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+                    <button type="button" class="btn btn-gray" onclick="pasteModalJson('msg')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
+                    <button type="button" class="btn btn-gray" onclick="copyModalJson('msg')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
+                    <button type="button" class="btn btn-primary" onclick="exportModalJson('msg')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+                </div>
+            </div>
             <div class="err-box" id="msg-error"></div>
-        </div>
-        <div class="sheet-foot" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-gray btn-sm" onclick="openModalJsonImport('msg')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
-            <button type="button" class="btn btn-gray btn-sm" onclick="pasteModalJson('msg')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
-            <button type="button" class="btn btn-gray btn-sm" onclick="copyModalJson('msg')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
-            <button type="button" class="btn btn-gray btn-sm" onclick="exportModalJson('msg')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
         </div>
     </div>
 </div>
@@ -7294,7 +7325,7 @@ var __loadedModules = {};
 function ensureModule(name) {
     if (__loadedModules[name]) return __loadedModules[name];
     _bumpNetLoader(1);
-    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r44').catch(function (err) {
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r45').catch(function (err) {
         console.error('[nyxx] failed to load module ' + name, err);
         delete __loadedModules[name];
     }).finally(function () { _bumpNetLoader(-1); });
@@ -7978,6 +8009,12 @@ function updateStatusPills(data) {
         var t2 = bot.querySelector('.txt');
         if (t2) t2.textContent = data.tg_configured ? (data.bot_username ? '@' + data.bot_username : 'Bot') : 'No bot';
         bot.title = data.tg_configured ? ('Bot connected' + (data.bot_username ? ' (@' + data.bot_username + ')' : '') + ' — tap to recheck') : 'No bot token — tap to recheck';
+    }
+    var appSuffix = data.bot_username ? ('@' + data.bot_username) : (window.location.hostname || '').split('.')[0];
+    if (appSuffix) {
+        document.title = 'Nyxx | ' + appSuffix;
+        var pwaTitle = $('pwa-app-title');
+        if (pwaTitle) pwaTitle.setAttribute('content', 'Nyxx · ' + appSuffix);
     }
 }
 
@@ -9044,9 +9081,10 @@ function parseStoredMediaItems(obj) {
 }
 function cmdModalSetTab(tab) {
     document.querySelectorAll('#cmd-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.ctab === tab); });
-    document.querySelectorAll('.cmd-tabpane').forEach(function (p) { p.classList.remove('active'); });
+    document.querySelectorAll('#cmd-modal .cmd-tabpane').forEach(function (p) { p.classList.remove('active'); });
     var pane = $('cmd-pane-' + tab);
     if (pane) pane.classList.add('active');
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('cmd-tabs')); });
 }
 function applyEditTriggersUi(raw) {
     var set = {};
@@ -9160,6 +9198,7 @@ async function openCommandModal(cmd, parent, cloneMode) {
     renderAttachmentList('cmd-att-list', cmdAttachments, 'cmd');
     $('cmd-modal').classList.remove('hidden');
     trackModal('cmd-modal');
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('cmd-tabs')); });
 }
 function closeCommandModal() { $('cmd-modal').classList.add('hidden'); untrackModal('cmd-modal'); }
 async function editCommand(name) {
@@ -9347,6 +9386,7 @@ function downloadJson(name, obj) {
    MENU + FEATURED
    ============================================================ */
 var MENU_SCOPE_META = [
+    { scope: 'all', label: 'All (Top of every scope)' },
     { scope: 'default', label: 'Default' },
     { scope: 'all_private_chats', label: 'DMs' },
     { scope: 'all_group_chats', label: 'Groups' },
@@ -9474,6 +9514,24 @@ function onMenuScopePermInput(field, val) {
     scObj[field] = val || '';
     updateMenuScopePermUi();
 }
+function updateMenuAllPrependBanner() {
+    var box = $('menu-all-prepend-note');
+    if (!box) return;
+    if (menuScope === 'all') {
+        box.innerHTML = '<i class="fa-solid fa-layer-group"></i><div><b>All scope:</b> Commands here are automatically prepended to the top of <b>Default</b>, <b>DMs</b>, <b>Groups</b>, and <b>Group admins</b> for the <b>' + esc(menuLang ? menuLang.toUpperCase() : 'All') + '</b> language tab when synced.</div>';
+        box.classList.remove('hidden');
+        return;
+    }
+    var allObj = menuScopesMap[menuScopeKey('all', menuLang)];
+    var allCmds = (allObj && Array.isArray(allObj.commands)) ? allObj.commands : [];
+    if (allCmds.length) {
+        box.innerHTML = '<i class="fa-solid fa-layer-group"></i><div><b>Prepended from "All" scope (' + esc(menuLang ? menuLang.toUpperCase() : 'All') + '):</b> ' +
+            allCmds.map(function (c) { return '<code>/' + esc(c.command) + '</code>'; }).join(' ') + '</div>';
+        box.classList.remove('hidden');
+    } else {
+        box.classList.add('hidden');
+    }
+}
 function loadActiveMenuEntriesIntoEditor() {
     var k = menuScopeKey(menuScope, menuLang);
     var entry = menuScopesMap[k];
@@ -9490,6 +9548,7 @@ function loadActiveMenuEntriesIntoEditor() {
     setSeg('menu-scope-seg', menuScope);
     setSeg('menu-lang-seg', menuLang);
     updateMenuScopePermUi();
+    updateMenuAllPrependBanner();
     updateMenuSyncBadge();
     populateMenuCopyOptions();
     renderMenu();
@@ -9782,10 +9841,13 @@ async function syncMenuScope() {
             updateMenuSyncBadge();
             populateMenuCopyOptions();
             renderMenu();
+            updateMenuAllPrependBanner();
             if (d.warning) {
                 $('menu-result').innerHTML = '<span style="color:var(--orange)"><i class="fa-solid fa-triangle-exclamation"></i> ' + esc(d.warning) + '</span>';
             } else {
-                var msg = v.clean.length ? 'Synced to Telegram (setMyCommands).' : 'Cleared scope on Telegram (deleteMyCommands).';
+                var msg = menuScope === 'all'
+                    ? ('Synced "All" scope across ' + (d.synced_scopes || 1) + ' Telegram scope(s).')
+                    : (v.clean.length ? 'Synced to Telegram (setMyCommands).' : 'Cleared scope on Telegram (deleteMyCommands).');
                 $('menu-result').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-check"></i> ' + esc(msg) + '</span>';
                 toast(msg);
             }
@@ -14475,10 +14537,11 @@ async function uploadMsgMedia() {
 }
 function msgModalSetTab(tab) {
     document.querySelectorAll('#msg-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.mtab === tab); });
-    ['content', 'keyboards', 'options'].forEach(function (t) {
+    ['content', 'keyboards', 'options', 'json'].forEach(function (t) {
         var p = $('msg-pane-' + t);
         if (p) p.classList.toggle('active', t === tab);
     });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('msg-tabs')); });
 }
 function openMsgEditor(mode, id) {
     msgModalSetTab('content');
@@ -14601,6 +14664,7 @@ function openMsgEditor(mode, id) {
     renderMediaPreview('msg');
     var _modal = _g('msg-modal'); if (_modal) _modal.classList.remove('hidden');
     trackModal('msg-modal');
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('msg-tabs')); });
 }
 function normalizeClientMediaType(t) {
     var s = String(t || 'text').toLowerCase();
@@ -20878,7 +20942,7 @@ export default {
                     return new Response(DASHBOARD_HTML, { headers: hdrs });
                 }
             }
-            if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') return serveWebAppManifest();
+            if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') return await serveWebAppManifest(request, env);
             if (request.method === 'GET' && (url.pathname === '/logo.webp' || url.pathname === '/favicon.ico')) return await serveLogoIcon('webp');
             if (request.method === 'GET' && url.pathname === '/logo.png') return await serveLogoIcon('png');
             if (request.method === 'GET' && url.pathname === '/sw.js') return await handleServiceWorker(request, env);
@@ -25499,7 +25563,8 @@ async function importCommandPack(request, env) {
 // ============================================================================
 // MENU COMMANDS (SCOPED + PER-LANGUAGE)
 // ============================================================================
-const MENU_SCOPES = ['default', 'all_private_chats', 'all_group_chats', 'all_chat_administrators'];
+const MENU_REAL_SCOPES = ['default', 'all_private_chats', 'all_group_chats', 'all_chat_administrators'];
+const MENU_SCOPES = ['all', 'default', 'all_private_chats', 'all_group_chats', 'all_chat_administrators'];
 const MENU_LANGUAGES = ['', 'fa', 'en'];
 const FRESH_MENU_DEFAULTS = {
     default: [
@@ -25549,6 +25614,27 @@ function normalizeMenuLanguage(l) {
 const MENU_PERM_LEVELS = ['inherit', 'everyone', 'admin', 'moderator', 'specific'];
 function normalizeMenuPermLevel(val) {
     return MENU_PERM_LEVELS.includes(val) ? val : 'inherit';
+}
+function mergeMenuWithAllScope(allList, scopeList) {
+    const out = [];
+    const seen = new Set();
+    for (const e of (Array.isArray(allList) ? allList : [])) {
+        const cmd = String((e && e.command) || '').replace(/^\//, '').trim().toLowerCase();
+        const desc = String((e && e.description) || '').trim();
+        if (!cmd || !desc || seen.has(cmd)) continue;
+        seen.add(cmd);
+        out.push({ command: cmd, description: desc });
+        if (out.length >= 100) return out;
+    }
+    for (const e of (Array.isArray(scopeList) ? scopeList : [])) {
+        const cmd = String((e && e.command) || '').replace(/^\//, '').trim().toLowerCase();
+        const desc = String((e && e.description) || '').trim();
+        if (!cmd || !desc || seen.has(cmd)) continue;
+        seen.add(cmd);
+        out.push({ command: cmd, description: desc });
+        if (out.length >= 100) return out;
+    }
+    return out;
 }
 function validateMenuList(menu, scope) {
     if (!Array.isArray(menu)) return { ok: false, error: 'Menu data must be an array.' };
@@ -25619,15 +25705,24 @@ async function ensureAndPublishStartMenu(db, token) {
             await setSetting(db, 'menu_commands', JSON.stringify(menu));
             rows = [{ scope: 'default', language_code: '', commands_json: JSON.stringify(menu) }];
         }
+        const allByLang = {};
         for (const r of rows) {
+            if (r.scope === 'all') {
+                try { allByLang[r.language_code || ''] = JSON.parse(r.commands_json || '[]') || []; } catch (e) {}
+            }
+        }
+        for (const r of rows) {
+            if (r.scope === 'all') continue;
             let list = [];
             try { list = JSON.parse(r.commands_json || '[]'); } catch (e) {}
-            if (!Array.isArray(list) || !list.length) continue;
+            const lg = r.language_code || '';
+            const merged = mergeMenuWithAllScope(allByLang[lg] || [], Array.isArray(list) ? list : []);
+            if (!merged.length) continue;
             try {
-                const resp = await syncMenuCommandsToTelegram(token, r.scope, r.language_code || '', list);
+                const resp = await syncMenuCommandsToTelegram(token, r.scope, lg, merged);
                 if (resp && resp.ok) {
                     await db.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?')
-                        .bind(r.scope, r.language_code || '').run();
+                        .bind(r.scope, lg).run();
                 }
             } catch (e) {}
         }
@@ -25713,16 +25808,47 @@ async function setMenuCommands(request, env) {
             return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
         }
         try {
-            const resp = await syncMenuCommandsToTelegram(token, scope, lang, v.clean);
-            if (!resp || !resp.ok) {
-                return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally, but Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
+            const syncRes = await syncScopeWithAllPrepend(env.DB, token, scope, lang, v.clean);
+            if (!syncRes.ok) {
+                return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally, but Telegram rejected sync: ' + (syncRes.error || 'unknown error') });
             }
-            await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, synced_scopes: syncRes.count });
         } catch (e) {
             return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally, but could not reach Telegram: ' + e.message });
         }
-        return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true });
     } catch (err) { return internalError(err); }
+}
+async function syncScopeWithAllPrepend(db, token, scope, lang, directList) {
+    if (scope === 'all') {
+        const rows = (await db.prepare('SELECT scope, commands_json, synced FROM menu_command_scopes WHERE language_code = ?').bind(lang).all()).results || [];
+        const byScope = {};
+        for (const r of rows) byScope[r.scope] = r;
+        let syncedCount = 0;
+        for (const sc of MENU_REAL_SCOPES) {
+            const r = byScope[sc];
+            let cmds = [];
+            if (r && r.commands_json) { try { cmds = JSON.parse(r.commands_json) || []; } catch (e) {} }
+            const shouldSyncThis = (sc === 'default') || cmds.length > 0 || (r && r.synced === 1);
+            if (!shouldSyncThis) continue;
+            const merged = mergeMenuWithAllScope(directList, cmds);
+            const resp = await syncMenuCommandsToTelegram(token, sc, lang, merged);
+            if (!resp || !resp.ok) return { ok: false, error: (resp && resp.description) || 'unknown error' };
+            await db.prepare(
+                "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, last_synced_at, updated_at) VALUES (?, ?, ?, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET synced = 1, last_synced_at = CURRENT_TIMESTAMP"
+            ).bind(sc, lang, JSON.stringify(cmds)).run();
+            syncedCount++;
+        }
+        await db.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind('all', lang).run();
+        return { ok: true, count: syncedCount };
+    }
+    const allRow = await db.prepare("SELECT commands_json FROM menu_command_scopes WHERE scope = 'all' AND language_code = ?").bind(lang).first();
+    let allList = [];
+    if (allRow && allRow.commands_json) { try { allList = JSON.parse(allRow.commands_json) || []; } catch (e) {} }
+    const merged = mergeMenuWithAllScope(allList, directList);
+    const resp = await syncMenuCommandsToTelegram(token, scope, lang, merged);
+    if (!resp || !resp.ok) return { ok: false, error: (resp && resp.description) || 'unknown error' };
+    await db.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
+    return { ok: true, count: 1 };
 }
 async function syncMenuCommandsHandler(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
@@ -25754,16 +25880,15 @@ async function syncMenuCommandsHandler(request, env) {
             return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
         }
         try {
-            const resp = await syncMenuCommandsToTelegram(token, scope, lang, list);
-            if (!resp || !resp.ok) {
-                return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
+            const syncRes = await syncScopeWithAllPrepend(env.DB, token, scope, lang, list);
+            if (!syncRes.ok) {
+                return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Telegram rejected sync: ' + (syncRes.error || 'unknown error') });
             }
-            await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
             await logAction(env.DB, null, `Menu synced (${scope}${lang ? '/' + lang : ''}, ${list.length} cmds)`);
+            return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, count: list.length, synced_scopes: syncRes.count });
         } catch (e) {
             return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Could not reach Telegram: ' + e.message });
         }
-        return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, count: list.length });
     } catch (err) { return internalError(err); }
 }
 async function deleteMenuCommandsScope(request, env, url) {
@@ -25782,10 +25907,9 @@ async function deleteMenuCommandsScope(request, env, url) {
         if (body.sync === true || (url && url.searchParams.get('sync') === '1')) {
             const token = await getSetting(env.DB, 'bot_token');
             if (token) {
-                const resp = await syncMenuCommandsToTelegram(token, scope, lang, []);
-                if (resp && resp.ok) {
-                    await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
-                    return apiJson({ success: true, scope, language_code: lang, synced: true });
+                const syncRes = await syncScopeWithAllPrepend(env.DB, token, scope, lang, []);
+                if (syncRes.ok) {
+                    return apiJson({ success: true, scope, language_code: lang, synced: true, synced_scopes: syncRes.count });
                 }
             }
         }
@@ -32179,16 +32303,16 @@ function getMcpToolCatalog() {
         name: 'get_menu',
         description: 'Return Telegram menu command entries for a scope and language_code.',
         parameters: { type: 'object', properties: {
-            scope: { type: 'string', enum: ['default','all_private_chats','all_group_chats','all_chat_administrators'] },
+            scope: { type: 'string', enum: ['all','default','all_private_chats','all_group_chats','all_chat_administrators'] },
             language_code: { type: 'string', enum: ['','fa','en'] }
         } }
     }}, 'read', 'commands', false);
 
     push({ type: 'function', function: {
         name: 'set_menu',
-        description: 'Save and optionally sync a Telegram menu command list and optional per-scope/per-command permission gates for a scope + language_code.',
+        description: 'Save and optionally sync a Telegram menu command list and optional per-scope/per-command permission gates for a scope + language_code (all scope prepends to top of every other scope for that language).',
         parameters: { type: 'object', properties: {
-            scope: { type: 'string', enum: ['default','all_private_chats','all_group_chats','all_chat_administrators'] },
+            scope: { type: 'string', enum: ['all','default','all_private_chats','all_group_chats','all_chat_administrators'] },
             language_code: { type: 'string', enum: ['','fa','en'] },
             access_level: { type: 'string', enum: ['inherit','everyone','admin','moderator','specific'] },
             allowed_users: { type: 'string' },
@@ -32206,7 +32330,7 @@ function getMcpToolCatalog() {
         name: 'delete_menu_scope',
         description: 'Reset/clear a scoped Telegram menu command list.',
         parameters: { type: 'object', properties: {
-            scope: { type: 'string', enum: ['default','all_private_chats','all_group_chats','all_chat_administrators'] },
+            scope: { type: 'string', enum: ['all','default','all_private_chats','all_group_chats','all_chat_administrators'] },
             language_code: { type: 'string', enum: ['','fa','en'] },
             sync: { type: 'boolean' }
         } }
@@ -34473,7 +34597,7 @@ async function getMcpCalls(env) {
 // DEDICATED CHAT ROUTE (ChatGPT-like)
 // ============================================================================
 const CHAT_HTML = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="description" content="Nyxx AI Support, Bot AI Playground, and MCP Bot Manager chat interface."><title>Nyxx | Chat</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="description" content="Nyxx AI Support, Bot AI Playground, and MCP Bot Manager chat interface."><title>Nyxx | Chat</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/logo.webp">
 <link rel="alternate icon" href="/logo.png">
@@ -34958,17 +35082,33 @@ async function send(){
 
 
 const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M18 46V18h7l14 18V18h7v28h-7L25 28v18h-7z" fill="#fff"/></svg>`;
-function serveWebAppManifest() {
+async function serveWebAppManifest(request, env) {
+    const url = new URL(request.url);
+    let label = '';
+    if (env && env.DB) {
+        try {
+            await initializeDatabase(env.DB);
+            const [botUsername, botName] = await Promise.all([
+                getSetting(env.DB, 'bot_username'),
+                getSetting(env.DB, 'bot_name')
+            ]);
+            if (botUsername) label = '@' + botUsername;
+            else if (botName) label = botName;
+        } catch (e) {}
+    }
+    if (!label) label = (url.hostname || '').split('.')[0] || 'Panel';
+    const cleanLabel = String(label).slice(0, 28);
     const manifest = {
-        name: 'Nyxx Dashboard',
-        short_name: 'Nyxx',
+        id: url.origin + '/',
+        name: 'Nyxx · ' + cleanLabel,
+        short_name: cleanLabel,
         description: 'Self-hosted Telegram bot builder and management dashboard for Cloudflare Workers and D1.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'any',
         background_color: '#000000',
-        theme_color: '#0a84ff',
+        theme_color: '#000000',
         icons: [
             { src: '/logo.webp', sizes: '512x512', type: 'image/webp', purpose: 'any' },
             { src: '/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
@@ -34979,7 +35119,7 @@ function serveWebAppManifest() {
         headers: {
             ...SECURITY_HEADERS,
             'Content-Type': 'application/manifest+json; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600',
+            'Cache-Control': 'public, max-age=300',
         },
     });
 }
@@ -35020,9 +35160,11 @@ async function serveLogoIcon(prefer) {
     });
 }
 async function handleServiceWorker(request, env) {
-    const sw = `// Nyxx Service Worker v${VERSION}-r44
-const CACHE = 'nyxx-shell-v${VERSION}-r44';
-const API_CACHE = 'nyxx-api-v${VERSION}-r44';
+    const originTag = simpleHashStr(new URL(request.url).origin);
+    const sw = `// Nyxx Service Worker v${VERSION}-r45 (${originTag})
+const ORIGIN_TAG = '${originTag}';
+const CACHE = 'nyxx-shell-' + ORIGIN_TAG + '-v${VERSION}-r45';
+const API_CACHE = 'nyxx-api-' + ORIGIN_TAG + '-v${VERSION}-r45';
 const NYXX_ICON = new URL('/logo.png', self.location.origin).href;
 
 self.addEventListener('install', function(event) {
@@ -35070,7 +35212,7 @@ self.addEventListener('message', function(event) {
         const reply = event.ports && event.ports[0];
         const title = String(event.data.title || 'Nyxx').slice(0, 100);
         const body = String(event.data.body || '').slice(0, 240);
-        const tag = String(event.data.tag || 'nyxx-notification').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100);
+        const tag = (ORIGIN_TAG + '-' + String(event.data.tag || 'nyxx-notification').replace(/[^a-zA-Z0-9_-]/g, '')).slice(0, 100);
         const notification = self.registration.showNotification(title, {
             body: body,
             icon: NYXX_ICON,
@@ -35097,7 +35239,7 @@ self.addEventListener('push', function(event) {
         self.registration.showNotification(String(data.title || 'Nyxx').slice(0, 100), {
             body: String(data.body || '').slice(0, 240),
             icon: NYXX_ICON,
-            tag: String(data.tag || 'nyxx-push').slice(0, 100),
+            tag: (ORIGIN_TAG + '-' + String(data.tag || 'nyxx-push')).slice(0, 100),
             renotify: true,
             data: { url: data.url || '/?nyxx-notification=inbox' }
         })
@@ -35167,7 +35309,7 @@ self.addEventListener('fetch', function(event) {
         }
 
         // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
-        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r44') {
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r45') {
             event.respondWith(
                 caches.open(CACHE).then(function(cache) {
                     return cache.match(req).then(function(cached) {
@@ -36357,11 +36499,15 @@ async function checkMenuScopePermission(env, BOT_TOKEN, userId, bareCmd, chatId,
         return null;
     };
 
+    const allRow = pickRowForScope('all');
+    let activeScopeGate = null;
+
     for (const sc of scopesOrder) {
         const row = pickRowForScope(sc);
         if (!row) continue;
         const inMenu = row.cmdSet.has(cmdName);
         const scopeGateSet = row.gate.access !== 'inherit' || !!row.gate.allowed || !!row.gate.disallowed;
+        if (!activeScopeGate && scopeGateSet) activeScopeGate = row.gate;
         const cmdGate = row.cmdGates[cmdName] || null;
         if (inMenu) {
             if (scopeGateSet) {
@@ -36374,6 +36520,20 @@ async function checkMenuScopePermission(env, BOT_TOKEN, userId, bareCmd, chatId,
         }
         if (!row.hasCommands && scopeGateSet) {
             return await evaluatePermissionWithAcl(env, userId, row.gate.access === 'inherit' ? 'everyone' : row.gate.access, row.gate.allowed, row.gate.disallowed);
+        }
+    }
+
+    if (allRow && allRow.cmdSet.has(cmdName)) {
+        const allScopeGateSet = allRow.gate.access !== 'inherit' || !!allRow.gate.allowed || !!allRow.gate.disallowed;
+        if (allScopeGateSet) {
+            return await evaluatePermissionWithAcl(env, userId, allRow.gate.access === 'inherit' ? 'everyone' : allRow.gate.access, allRow.gate.allowed, allRow.gate.disallowed);
+        }
+        const allCmdGate = allRow.cmdGates[cmdName] || null;
+        if (allCmdGate) {
+            return await evaluatePermissionWithAcl(env, userId, allCmdGate.access === 'inherit' ? 'everyone' : allCmdGate.access, allCmdGate.allowed, allCmdGate.disallowed);
+        }
+        if (activeScopeGate) {
+            return await evaluatePermissionWithAcl(env, userId, activeScopeGate.access === 'inherit' ? 'everyone' : activeScopeGate.access, activeScopeGate.allowed, activeScopeGate.disallowed);
         }
     }
     return true;

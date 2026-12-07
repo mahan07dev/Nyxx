@@ -1,8 +1,8 @@
 {
-    "version": "6.3.0",
+    "version": "6.4.0",
     "released": "2026-12-07",
-    "notes": "💼 Upgraded chat previews with message forwarding, channel HTML post parsing, permission gates and more!",
+    "notes": "💼 Mobile chat preview polish, black & origin-isolated installable PWA support and more!",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "3c10123a1d9aea3cd4f2df7ba9b9351a5ef3a1e49eaa0841b4b68b6e060f21b7",
+    "worker_sha256": "f3f25d6f6c34a59e760ad30f65b0127350ef970f40cf94db8cc4d1648a0b66db",
     "worker_urls": []
 }
