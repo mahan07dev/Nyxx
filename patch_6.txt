@@ -1,0 +1,97 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+<link rel="icon" href="/logo.webp" type="image/webp">
+<link rel="shortcut icon" href="/logo.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<title>Nyxx | Dashboard</title>
+@@@@ SPLIT
+<link rel="icon" href="/logo.webp">
+<link rel="shortcut icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<title>Nyxx | Dashboard</title>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            if (request.method === 'GET' && url.pathname === '/logo.webp') return await serveLogoIcon();
+@@@@ SPLIT
+            if (request.method === 'GET' && (url.pathname === '/logo.webp' || url.pathname === '/favicon.ico')) return await serveLogoIcon();
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+<link rel="icon" href="/logo.webp" type="image/webp">
+<link rel="shortcut icon" href="/logo.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+@@@@ SPLIT
+<link rel="icon" href="/logo.webp">
+<link rel="shortcut icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function serveLogoIcon() {
+    try {
+        const res = await fetch('https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp', {
+            cf: { cacheEverything: true, cacheTtl: 86400 }
+        });
+        if (res && res.ok) {
+            const headers = new Headers();
+            headers.set('Content-Type', res.headers.get('Content-Type') || 'image/webp');
+            headers.set('Cache-Control', 'public, max-age=86400');
+            headers.set('X-Content-Type-Options', 'nosniff');
+            return new Response(res.body, { status: 200, headers });
+        }
+    } catch (e) {}
+    return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
+}
+@@@@ SPLIT
+const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M18 46V18h7l14 18V18h7v28h-7L25 28v18h-7z" fill="#fff"/></svg>`;
+async function serveLogoIcon() {
+    const urls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.webp',
+    ];
+    for (const u of urls) {
+        try {
+            const res = await fetch(u, {
+                headers: { 'User-Agent': 'Nyxx-Worker/' + VERSION, 'Accept': 'image/webp,image/*,*/*;q=0.8' },
+                cf: { cacheEverything: true, cacheTtl: 86400 },
+                signal: AbortSignal.timeout(5000),
+            });
+            const ct = (res && res.headers && res.headers.get('Content-Type')) || '';
+            if (res && res.ok && ct.startsWith('image/')) {
+                const headers = new Headers();
+                headers.set('Content-Type', ct);
+                headers.set('Cache-Control', 'public, max-age=86400');
+                headers.set('X-Content-Type-Options', 'nosniff');
+                return new Response(res.body, { status: 200, headers });
+            }
+        } catch (e) {}
+    }
+    return new Response(FALLBACK_LOGO_SVG, {
+        status: 200,
+        headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    });
+}
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+<link rel="icon" href="/logo.webp" type="image/webp">
+<link rel="shortcut icon" href="/logo.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<title>__GAMES_TITLE__</title>
+@@@@ SPLIT
+<link rel="icon" href="/logo.webp">
+<link rel="shortcut icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<title>__GAMES_TITLE__</title>
+@@@@ END

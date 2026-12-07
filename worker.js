@@ -1,18 +1,18 @@
 // @ts-nocheck
 
-// NYXX — v6.2.0
+// NYXX — v6.3.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.2.0';
+const VERSION = '6.3.0';
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.2.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.3.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -32,15 +32,16 @@ INSTALL & PAGES
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
-- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
-- Menu & Featured (Menus | Featured Commands): Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English). Save locally vs Sync to Telegram. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. Both Command and Message modals support Export JSON / Import JSON and Copy JSON / Paste JSON (with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Specific users + allow/deny lists where deny wins) hides buttons in DMs/reply keyboards and enforces on tap in shared groups/channels. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Scopes (Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — Telegram matches user app language or falls back to All. Compact mode is ON by default. Per-scope and per-menu-command permission gates (Inherit / Everyone / Admins only / Admins + Moderators / Specific users + allow/deny IDs; per-scope gates take priority over per-menu-command gates). Save locally vs Sync to Telegram. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
+- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and a Forward action on every bubble to forward (with attribution) or copy (no attribution, with file_id/text fallback) to multiple users, groups, and channels, optionally saving the forwarded message into each target's chat history.
 - Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
-- Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
+- Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs list; non-allowed connections stay inert & log a short entry), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
 - Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
 - Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template button, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases.
-- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, footer HTML, auto buttons, posts. Force Join global or per-command.
+- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command.
 - Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (bulk paste & auto-test), Mini-Games (7 games, /games & direct access OFF default), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
 
 AI, MCP, SYSTEM & CUSTOM DOMAIN
@@ -84,9 +85,16 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Nyxx self-hosted Telegram bot builder, automation suite, and management dashboard for Cloudflare Workers and D1.">
-<link rel="icon" href="/logo.webp" type="image/webp">
-<link rel="shortcut icon" href="/logo.webp" type="image/webp">
-<link rel="apple-touch-icon" href="/logo.webp">
+<meta name="theme-color" content="#0a84ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nyxx">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
 <title>Nyxx | Dashboard</title>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
@@ -885,13 +893,15 @@ details.help > div { padding: 0 16px 14px; font-size: var(--fs-footnote); line-h
 .user-circle.yellow { background: var(--orange-soft); color: var(--orange); }
 
 /* ===== NEW: MENU ENTRY ===== */
-.menu-entry { display: flex; gap: 8px; align-items: stretch; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); margin-bottom: 8px; background: var(--surface); }
+.menu-entry { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); margin-bottom: 8px; background: var(--surface); }
+.menu-entry-top { display: flex; gap: 8px; align-items: stretch; width: 100%; }
 .menu-entry .menu-inputs { flex: 1 1 0; min-width: 0; display: flex; gap: 8px; }
 .menu-entry .menu-cmd { width: 160px; flex-shrink: 0; }
 .menu-entry .menu-desc { min-width: 0; }
 .menu-entry .menu-actions { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+.menu-entry-perm { padding-top: 8px; border-top: 1px dashed var(--hairline); width: 100%; }
 @media (max-width: 640px) {
-    .menu-entry { flex-direction: column; }
+    .menu-entry-top { flex-direction: column; }
     .menu-entry .menu-inputs { flex-direction: column; width: 100%; }
     .menu-entry .menu-cmd { width: 100%; }
     .menu-entry .menu-desc { width: 100%; }
@@ -1565,7 +1575,8 @@ details.help.danger > summary { color: var(--red); }
 }
 .wa-preview-frame.mobile { max-width: 375px; border-radius: 22px; border: 4px solid var(--surface-3); }
 #menu-rows.compact { gap: 4px !important; }
-#menu-rows.compact .menu-entry { padding: 5px 8px; margin-bottom: 0; border-radius: var(--r-sm); gap: 6px; align-items: center; }
+#menu-rows.compact .menu-entry { padding: 5px 8px; margin-bottom: 0; border-radius: var(--r-sm); gap: 6px; }
+#menu-rows.compact .menu-entry-top { gap: 6px; align-items: center; }
 #menu-rows.compact .menu-inputs { gap: 6px; }
 #menu-rows.compact .menu-cmd { width: 132px; height: 30px; font-size: 13px; padding: 0 8px; }
 #menu-rows.compact .menu-desc { height: 30px; font-size: 13px; padding: 0 8px; }
@@ -1652,6 +1663,72 @@ details.help.danger > summary { color: var(--red); }
 .mcp-scope-head { display: flex; align-items: center; gap: 10px; }
 .mcp-scope-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; }
 .mcp-scope-tools { font-family: var(--mono); font-size: 11px; color: var(--text-3); line-height: 1.55; margin-top: 4px; word-break: break-word; }
+
+/* ===== Chat previews, formatting, albums, buttons & lightbox ===== */
+.bubble .b-sender { font-size: 11.5px; font-weight: 700; opacity: 0.85; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bubble.deleted { opacity: 0.65; border-style: dashed; }
+.bubble .b-text { white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+.bubble .b-text pre { background: rgba(0,0,0,0.22); padding: 8px 10px; border-radius: 8px; overflow-x: auto; font-family: var(--mono); font-size: 12px; margin: 6px 0; }
+.bubble.in .b-text pre { background: var(--surface-2); }
+.bubble .b-text code { background: rgba(0,0,0,0.2); padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 0.88em; }
+.bubble.in .b-text code { background: var(--fill-1); }
+.pv-quote { border-inline-start: 3px solid currentColor; padding-inline-start: 10px; margin: 6px 0; opacity: 0.9; font-size: 0.94em; }
+.pv-quote.expandable { max-height: 4.5em; overflow: hidden; position: relative; cursor: pointer; }
+.pv-quote.expandable::after { content: '…'; position: absolute; bottom: 0; right: 4px; font-weight: 700; }
+.pv-quote.expandable.open { max-height: none; }
+.pv-quote.expandable.open::after { display: none; }
+.pv-spoiler { background: currentColor; color: transparent; border-radius: 4px; padding: 0 4px; cursor: pointer; transition: background 0.15s, color 0.15s; user-select: none; }
+.pv-spoiler.revealed { background: rgba(128,128,128,0.22); color: inherit; user-select: text; }
+.pv-reply-ref { border-inline-start: 3px solid rgba(255,255,255,0.5); background: rgba(0,0,0,0.14); padding: 4px 8px; border-radius: 6px; font-size: 11.5px; margin-bottom: 6px; opacity: 0.9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bubble.in .pv-reply-ref { border-inline-start-color: var(--accent); background: var(--fill-1); }
+.pv-media-wrap { margin-bottom: 6px; display: flex; flex-direction: column; gap: 6px; }
+.pv-album-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; border-radius: 10px; overflow: hidden; max-width: 340px; }
+.pv-album-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pv-album-cell { position: relative; aspect-ratio: 1; background: rgba(0,0,0,0.22); overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+.pv-album-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pv-media-thumb-box { position: relative; display: inline-block; max-width: 100%; border-radius: 10px; overflow: hidden; cursor: pointer; background: rgba(0,0,0,0.18); }
+.pv-media-thumb-box img { max-width: 100%; max-height: 240px; border-radius: 10px; object-fit: cover; display: block; }
+.pv-media-thumb-box.round { border-radius: 50%; width: 160px; height: 160px; }
+.pv-media-thumb-box.round img, .pv-media-thumb-box.round video { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; }
+.pv-play-badge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); color: #fff; font-size: 26px; pointer-events: none; }
+.pv-dur-tag { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.72); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; pointer-events: none; }
+.pv-media-fallback { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.18); border: 1px dashed rgba(255,255,255,0.25); font-size: 12px; color: inherit; min-height: 44px; }
+.bubble.in .pv-media-fallback { background: var(--surface-2); border-color: var(--hairline); color: var(--text-3); }
+.pv-doc-card { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-radius: 10px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.15); color: inherit; text-decoration: none; max-width: 100%; }
+.bubble.in .pv-doc-card { background: var(--surface-2); border-color: var(--hairline); color: var(--text); }
+.pv-doc-card:hover { filter: brightness(1.08); text-decoration: none; }
+.pv-doc-ic { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+.bubble.in .pv-doc-ic { background: var(--accent-soft); color: var(--accent); }
+.pv-doc-info { flex: 1; min-width: 0; }
+.pv-doc-name { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-doc-meta { font-size: 10.5px; opacity: 0.78; margin-top: 1px; }
+.pv-audio-card { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,0.2); max-width: 300px; }
+.bubble.in .pv-audio-card { background: var(--surface-2); }
+.pv-audio-card audio { width: 100%; height: 32px; }
+.pv-kb-grid { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; width: 100%; }
+.pv-kb-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.72; margin-top: 2px; }
+.pv-kb-row { display: flex; gap: 4px; flex-wrap: nowrap; }
+.pv-kb-btn { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,0.18); color: inherit; border: 1px solid rgba(255,255,255,0.18); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: default; text-decoration: none; }
+.bubble.in .pv-kb-btn { background: var(--surface-2); border-color: var(--hairline); color: var(--text); }
+.pv-kb-btn.pv-primary { background: rgba(10,132,255,0.38); border-color: rgba(10,132,255,0.65); color: #fff; }
+.pv-kb-btn.pv-success { background: rgba(48,209,88,0.34); border-color: rgba(48,209,88,0.65); color: #fff; }
+.pv-kb-btn.pv-danger { background: rgba(255,69,58,0.36); border-color: rgba(255,69,58,0.65); color: #fff; }
+.pv-kb-btn i { font-size: 10px; opacity: 0.82; flex-shrink: 0; }
+.pv-edit-hist { margin-top: 6px; font-size: 11px; opacity: 0.85; }
+.pv-edit-hist summary { cursor: pointer; user-select: none; font-weight: 600; }
+.pv-edit-hist-item { margin-top: 4px; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,0.16); font-size: 11px; }
+.chat-load-more { align-self: center; margin: 4px 0; }
+#media-lightbox-modal .sheet { max-width: 820px; width: min(94vw, 820px); background: #0b0e14; color: #f5f5f7; border-color: rgba(255,255,255,0.14); }
+#media-lightbox-body { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--s4); min-height: 240px; text-align: center; }
+#media-lightbox-body img, #media-lightbox-body video { max-width: 100%; max-height: 74vh; border-radius: 10px; display: block; }
+.fwd-target-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface); }
+.fwd-target-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--hairline); cursor: pointer; transition: background 0.12s; }
+.fwd-target-row:last-child { border-bottom: none; }
+.fwd-target-row:hover { background: var(--surface-2); }
+.fwd-target-row.selected { background: var(--accent-soft); }
+.fwd-results-box { margin-top: 12px; max-height: 180px; overflow-y: auto; border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: 8px 10px; background: var(--surface-2); font-size: 12.5px; }
+.fwd-result-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--hairline); }
+.fwd-result-item:last-child { border-bottom: none; }
 </style>
 </head>
 <body>
@@ -2200,7 +2277,10 @@ details.help.danger > summary { color: var(--red); }
                     </details>
                     <div class="hint-banner" style="margin-bottom:14px;">
                         <i class="fa-solid fa-circle-info"></i>
-                        <div><b>Scope note:</b> Menu scopes only change what appears in the Telegram menu button. Your command handlers and permissions still enforce chat type and access rules.</div>
+                        <div>
+                            <b>Scope &amp; language note:</b> Telegram shows the menu list matching the user's app language (<code>fa</code> / <code>en</code>) for their chat context (Group admins → Groups / DMs → Default), falling back to <b>All</b> when no language override is set.<br>
+                            <b>Permission gates:</b> Configure access gates <b>per-scope</b> below or <b>per-menu-command</b> on each entry. Per-scope gates take priority over per-menu-command gates (leave on <b>Inherit</b> to let each entry's gate decide).
+                        </div>
                     </div>
                     <div class="row" style="gap:12px;margin-bottom:14px;flex-wrap:wrap;align-items:flex-end;">
                         <div>
@@ -2221,6 +2301,25 @@ details.help.danger > summary { color: var(--red); }
                             </div>
                         </div>
                     </div>
+                    <details class="perm-acl-details" id="menu-scope-perm-details" style="margin-top:0;margin-bottom:14px;border-top:none;padding-top:0;">
+                        <summary><i class="fa-solid fa-shield-halved"></i> Scope permission gate <span class="badge blue hidden" id="menu-scope-perm-badge">Custom</span></summary>
+                        <div class="card compact" style="margin-top:8px;margin-bottom:0;background:var(--surface-2);">
+                            <div class="field" style="margin-bottom:10px;">
+                                <label class="field-label tiny">Who can run commands from this scope? <span class="muted">(prioritizes per-menu-command gates)</span></label>
+                                <div class="segmented segmented_mobile" id="menu-scope-access">
+                                    <button type="button" class="active" data-v="inherit" onclick="onMenuScopePermChange('inherit')">Inherit</button>
+                                    <button type="button" data-v="everyone" onclick="onMenuScopePermChange('everyone')">Everyone</button>
+                                    <button type="button" data-v="admin" onclick="onMenuScopePermChange('admin')">Admins only</button>
+                                    <button type="button" data-v="moderator" onclick="onMenuScopePermChange('moderator')">Admins + Mods</button>
+                                    <button type="button" data-v="specific" onclick="onMenuScopePermChange('specific')">Specific users</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-2">
+                                <div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" id="menu-scope-allowed" rows="2" placeholder="123456, 789012" oninput="onMenuScopePermInput('allowed_users', this.value)"></textarea></div>
+                                <div><label class="field-label tiny">Disallowed user IDs</label><textarea class="textarea mono" id="menu-scope-disallowed" rows="2" placeholder="555666" oninput="onMenuScopePermInput('disallowed_users', this.value)"></textarea></div>
+                            </div>
+                        </div>
+                    </details>
                     <div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
                         <select class="input" id="menu-copy-from" style="max-width:250px;height:32px;font-size:13px;"><option value="">Copy from another scope…</option></select>
                         <button type="button" class="btn btn-gray btn-sm" onclick="copyMenuFromScope()"><i class="fa-regular fa-copy"></i> Copy from…</button>
@@ -3300,6 +3399,10 @@ details.help.danger > summary { color: var(--red); }
                         <button class="switch" id="chm-pin-toggle" onclick="toggleSwitch('chm-pin-toggle')"></button>
                     </div>
                     <div class="switch-row">
+                        <div><div class="sw-label">Parse HTML in new channel posts</div><div class="sw-sub">When ON, new posts posted from Telegram containing valid HTML tags are formatted with HTML parse mode before attaching footer or buttons.</div></div>
+                        <button class="switch" id="chm-parse-html-toggle" onclick="toggleSwitch('chm-parse-html-toggle')"></button>
+                    </div>
+                    <div class="switch-row">
                         <div><div class="sw-label">Auto-signature / footer on posts</div><div class="sw-sub">Automatically appends your footer HTML to new channel posts (requires Edit Messages permission).</div></div>
                         <button class="switch" id="chm-sig-toggle" onclick="toggleSwitch('chm-sig-toggle');show($('chm-sig-wrap'),sw('chm-sig-toggle'))"></button>
                     </div>
@@ -3329,6 +3432,22 @@ details.help.danger > summary { color: var(--red); }
                             <button type="button" class="btn btn-primary btn-sm" id="kbCh-inline-add-btn" onclick="kbCh.inlineAdd()"><i class="fa-solid fa-plus"></i></button>
                             <button type="button" class="btn btn-gray btn-sm" onclick="kbCh.addRow('inline')"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                         </div>
+                        <details class="perm-acl-details" id="kbCh-inline-vis-details" style="margin:0 0 8px 0;">
+                            <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
+                            <div class="field" style="margin-bottom:8px;">
+                                <label class="field-label tiny">Who can see / tap this button?</label>
+                                <div class="segmented segmented_mobile" id="kbCh-inline-vis">
+                                    <button type="button" class="active" data-v="everyone" onclick="setSeg('kbCh-inline-vis','everyone')">Everyone</button>
+                                    <button type="button" data-v="admin" onclick="setSeg('kbCh-inline-vis','admin')">Admins only</button>
+                                    <button type="button" data-v="moderator" onclick="setSeg('kbCh-inline-vis','moderator')">Admins + Moderators</button>
+                                    <button type="button" data-v="specific" onclick="setSeg('kbCh-inline-vis','specific')">Specific users</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-2">
+                                <div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" id="kbCh-inline-vis-allowed" rows="2" placeholder="123456, 789012"></textarea></div>
+                                <div><label class="field-label tiny">Deny user IDs (wins over allow)</label><textarea class="textarea mono" id="kbCh-inline-vis-disallowed" rows="2" placeholder="555666"></textarea></div>
+                            </div>
+                        </details>
                         <div id="kbCh-inline-list"></div>
                     </div>
                     <div class="switch-row">
@@ -3645,9 +3764,15 @@ details.help.danger > summary { color: var(--red); }
                             <span class="badge" id="biz-conn-pill"><i class="fa-solid fa-circle-notch fa-spin"></i> Checking connection…</span>
                             <span class="small muted" id="biz-conn-summary"></span>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <span class="small" style="font-weight:600;">Automation Kill Switch</span>
-                            <button type="button" class="switch" id="biz-kill-switch" onclick="toggleBizKillSwitch()"></button>
+                        <div class="row" style="gap:16px;flex-wrap:wrap;">
+                            <div style="display:flex;align-items:center;gap:8px;" title="Disable to stop storing and showing Business inbox messages &amp; history; automation rules, away &amp; AI keep working.">
+                                <span class="small" style="font-weight:600;">Business Inbox</span>
+                                <button type="button" class="switch on" id="biz-inbox-switch" onclick="toggleBizInboxSwitch()"></button>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="small" style="font-weight:600;">Automation Kill Switch</span>
+                                <button type="button" class="switch" id="biz-kill-switch" onclick="toggleBizKillSwitch()"></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3660,6 +3785,10 @@ details.help.danger > summary { color: var(--red); }
                 </div>
 
                 <div class="sub-tabpane active" id="biz-pane-inbox">
+                    <div class="hint-banner warn hidden" id="biz-inbox-off-banner">
+                        <i class="fa-solid fa-inbox"></i>
+                        <div><b>Business Inbox is currently disabled.</b> New inbox messages and edit/delete history are not stored or displayed (existing data is preserved and not deleted). Automation rules, away messages, and AI replies continue working independently using only the current message as context when stored history is unavailable.</div>
+                    </div>
                     <div class="card" id="biz-drafts-card">
                         <div class="card-head">
                             <div class="card-title c-purple"><i class="fa-solid fa-wand-magic-sparkles"></i> Pending AI Drafts <span class="badge" id="biz-drafts-count">0</span></div>
@@ -3873,6 +4002,29 @@ details.help.danger > summary { color: var(--red); }
                                 4. Grant desired permissions (Reply, Read, Delete, Edit Name/Bio). <b>No Telegram Premium required</b> for basic chatbot connection where Telegram enables Chat Automation.
                             </div>
                         </details>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-user-shield"></i> Allowed Users (Business Connection Access)</div></div>
+                        <div class="hint-banner">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <div>Control who may connect this bot as their Telegram Business automation. Updates from non-allowed users are ignored (nothing stored, no replies sent, short entry logged). <b>Note:</b> Telegram does not let a bot remove itself from a user's account, so the account owner must remove it in Telegram while the bot stays inert.</div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Who may connect this bot?</label>
+                            <div class="segmented segmented_mobile" id="biz-connect-access">
+                                <button type="button" class="active" data-v="everyone" onclick="setSeg('biz-connect-access','everyone');onBizConnectAccessChange()">Everyone</button>
+                                <button type="button" data-v="admin" onclick="setSeg('biz-connect-access','admin');onBizConnectAccessChange()">Admins only</button>
+                                <button type="button" data-v="moderator" onclick="setSeg('biz-connect-access','moderator');onBizConnectAccessChange()">Admins + Moderators</button>
+                                <button type="button" data-v="specific" onclick="setSeg('biz-connect-access','specific');onBizConnectAccessChange()">Specific users</button>
+                            </div>
+                        </div>
+                        <div class="field" id="biz-connect-allowed-wrap">
+                            <label class="field-label tiny">Allowed Telegram user IDs <span class="muted">(one per line or comma-separated)</span></label>
+                            <textarea class="textarea mono" id="biz-connect-allowed-users" rows="2" placeholder="123456789&#10;987654321"></textarea>
+                            <span class="field-hint">Required for <b>Specific users</b>. Also whitelists extra user IDs when restricted to Admins or Moderators.</span>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" id="biz-connect-access-save-btn" onclick="saveBizConnectAccess()"><i class="fa-solid fa-check"></i> Save access policy</button>
                     </div>
 
                     <div class="card">
@@ -5957,6 +6109,22 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         </select>
                         <button type="button" class="btn btn-gray btn-sm" onclick="quickAttachGameBtn('kbCmd')"><i class="fa-solid fa-gamepad"></i> Attach Game</button>
                     </div>
+                    <details class="perm-acl-details" id="kbCmd-inline-vis-details" style="margin:0 0 8px 0;">
+                        <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
+                        <div class="field" style="margin-bottom:8px;">
+                            <label class="field-label tiny">Who can see / use this button?</label>
+                            <div class="segmented segmented_mobile" id="kbCmd-inline-vis">
+                                <button type="button" class="active" data-v="everyone" onclick="setSeg('kbCmd-inline-vis','everyone')">Everyone</button>
+                                <button type="button" data-v="admin" onclick="setSeg('kbCmd-inline-vis','admin')">Admins only</button>
+                                <button type="button" data-v="moderator" onclick="setSeg('kbCmd-inline-vis','moderator')">Admins + Moderators</button>
+                                <button type="button" data-v="specific" onclick="setSeg('kbCmd-inline-vis','specific')">Specific users</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-2">
+                            <div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" id="kbCmd-inline-vis-allowed" rows="2" placeholder="123456, 789012"></textarea></div>
+                            <div><label class="field-label tiny">Deny user IDs (wins over allow)</label><textarea class="textarea mono" id="kbCmd-inline-vis-disallowed" rows="2" placeholder="555666"></textarea></div>
+                        </div>
+                    </details>
                     <div id="kbCmd-inline-list"></div>
                     <details class="help" style="margin-top:10px;margin-bottom:10px;">
                         <summary><i class="fa-solid fa-shield-halved"></i> Tip: Sharing proxies, testing proxies &amp; custom popups</summary>
@@ -6012,6 +6180,22 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         <button type="button" class="btn btn-primary btn-sm" id="kbCmd-reply-add-btn" onclick="kbCmd.replyAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbCmd.addRow('reply')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
+                    <details class="perm-acl-details" id="kbCmd-reply-vis-details" style="margin:0 0 8px 0;">
+                        <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
+                        <div class="field" style="margin-bottom:8px;">
+                            <label class="field-label tiny">Who can see / use this button?</label>
+                            <div class="segmented segmented_mobile" id="kbCmd-reply-vis">
+                                <button type="button" class="active" data-v="everyone" onclick="setSeg('kbCmd-reply-vis','everyone')">Everyone</button>
+                                <button type="button" data-v="admin" onclick="setSeg('kbCmd-reply-vis','admin')">Admins only</button>
+                                <button type="button" data-v="moderator" onclick="setSeg('kbCmd-reply-vis','moderator')">Admins + Moderators</button>
+                                <button type="button" data-v="specific" onclick="setSeg('kbCmd-reply-vis','specific')">Specific users</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-2">
+                            <div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" id="kbCmd-reply-vis-allowed" rows="2" placeholder="123456, 789012"></textarea></div>
+                            <div><label class="field-label tiny">Deny user IDs (wins over allow)</label><textarea class="textarea mono" id="kbCmd-reply-vis-disallowed" rows="2" placeholder="555666"></textarea></div>
+                        </div>
+                    </details>
                     <div id="kbCmd-reply-list"></div>
                     <div id="kbCmd-reply-preview" class="kb-preview"></div>
                     <div class="row" style="margin-top:8px;font-size:13px;color:var(--text-3);flex-wrap:wrap;gap:8px;">
@@ -6134,6 +6318,12 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
 
             <div class="err-box" id="cmd-error"></div>
         </div>
+        <div class="sheet-foot" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-gray btn-sm" onclick="openModalJsonImport('cmd')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+            <button type="button" class="btn btn-gray btn-sm" onclick="pasteModalJson('cmd')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
+            <button type="button" class="btn btn-gray btn-sm" onclick="copyModalJson('cmd')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
+            <button type="button" class="btn btn-gray btn-sm" onclick="exportModalJson('cmd')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
+        </div>
     </div>
 </div>
 
@@ -6220,6 +6410,22 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         <button type="button" class="btn btn-primary btn-sm" id="kbMe-inline-add-btn" onclick="kbMe.inlineAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbMe.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
+                    <details class="perm-acl-details" id="kbMe-inline-vis-details" style="margin:0 0 8px 0;">
+                        <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
+                        <div class="field" style="margin-bottom:8px;">
+                            <label class="field-label tiny">Who can see / use this button?</label>
+                            <div class="segmented segmented_mobile" id="kbMe-inline-vis">
+                                <button type="button" class="active" data-v="everyone" onclick="setSeg('kbMe-inline-vis','everyone')">Everyone</button>
+                                <button type="button" data-v="admin" onclick="setSeg('kbMe-inline-vis','admin')">Admins only</button>
+                                <button type="button" data-v="moderator" onclick="setSeg('kbMe-inline-vis','moderator')">Admins + Moderators</button>
+                                <button type="button" data-v="specific" onclick="setSeg('kbMe-inline-vis','specific')">Specific users</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-2">
+                            <div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" id="kbMe-inline-vis-allowed" rows="2" placeholder="123456, 789012"></textarea></div>
+                            <div><label class="field-label tiny">Deny user IDs (wins over allow)</label><textarea class="textarea mono" id="kbMe-inline-vis-disallowed" rows="2" placeholder="555666"></textarea></div>
+                        </div>
+                    </details>
                     <div id="kbMe-inline-list"></div>
                     <details class="help" style="margin-top:8px;margin-bottom:0;">
                         <summary><i class="fa-solid fa-user-lock"></i> Inline buttons access restriction (optional)</summary>
@@ -6255,6 +6461,22 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         <button type="button" class="btn btn-primary btn-sm" id="kbMe-reply-add-btn" onclick="kbMe.replyAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbMe.addRow('reply')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
+                    <details class="perm-acl-details" id="kbMe-reply-vis-details" style="margin:0 0 8px 0;">
+                        <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
+                        <div class="field" style="margin-bottom:8px;">
+                            <label class="field-label tiny">Who can see / use this button?</label>
+                            <div class="segmented segmented_mobile" id="kbMe-reply-vis">
+                                <button type="button" class="active" data-v="everyone" onclick="setSeg('kbMe-reply-vis','everyone')">Everyone</button>
+                                <button type="button" data-v="admin" onclick="setSeg('kbMe-reply-vis','admin')">Admins only</button>
+                                <button type="button" data-v="moderator" onclick="setSeg('kbMe-reply-vis','moderator')">Admins + Moderators</button>
+                                <button type="button" data-v="specific" onclick="setSeg('kbMe-reply-vis','specific')">Specific users</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-2">
+                            <div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" id="kbMe-reply-vis-allowed" rows="2" placeholder="123456, 789012"></textarea></div>
+                            <div><label class="field-label tiny">Deny user IDs (wins over allow)</label><textarea class="textarea mono" id="kbMe-reply-vis-disallowed" rows="2" placeholder="555666"></textarea></div>
+                        </div>
+                    </details>
                     <div id="kbMe-reply-list"></div>
                     <div id="kbMe-reply-preview" class="kb-preview"></div>
                     <div class="row" style="margin-top:8px;font-size:13px;color:var(--text-3);flex-wrap:wrap;gap:8px;">
@@ -6282,6 +6504,12 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div class="switch-row" id="msg-protect-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent recipients from forwarding or saving this message/media.</div></div><button class="switch" id="msg-protect" onclick="toggleSwitch('msg-protect')"></button></div>
             </div>
             <div class="err-box" id="msg-error"></div>
+        </div>
+        <div class="sheet-foot" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-gray btn-sm" onclick="openModalJsonImport('msg')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+            <button type="button" class="btn btn-gray btn-sm" onclick="pasteModalJson('msg')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
+            <button type="button" class="btn btn-gray btn-sm" onclick="copyModalJson('msg')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
+            <button type="button" class="btn btn-gray btn-sm" onclick="exportModalJson('msg')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
         </div>
     </div>
 </div>
@@ -6939,6 +7167,95 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
+<div class="modal hidden" id="media-lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="media-lightbox-title">
+    <div class="modal-bg" onclick="closeMediaLightbox()"></div>
+    <div class="sheet">
+        <div class="sheet-head" style="background:rgba(15,18,26,0.9);color:#f5f5f7;border-bottom-color:rgba(255,255,255,0.12);">
+            <button type="button" class="btn btn-plain" onclick="closeMediaLightbox()">Close</button>
+            <div class="sheet-title" id="media-lightbox-title">Media viewer</div>
+            <a id="media-lightbox-open" class="btn btn-plain hidden" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i></a>
+        </div>
+        <div class="sheet-body" id="media-lightbox-body"></div>
+    </div>
+</div>
+
+<div class="modal hidden" id="forward-modal" role="dialog" aria-modal="true" aria-labelledby="fwd-modal-title">
+    <div class="modal-bg" onclick="closeForwardModal()"></div>
+    <div class="sheet">
+        <div class="sheet-head">
+            <button type="button" class="btn btn-plain" onclick="closeForwardModal()">Close</button>
+            <div class="sheet-title" id="fwd-modal-title">Forward Message</div>
+            <button type="button" class="btn btn-plain" id="fwd-send-btn" onclick="submitForwardMessages()">Send</button>
+        </div>
+        <div class="sheet-body">
+            <div class="field" style="margin-bottom:10px;">
+                <label class="field-label tiny">Delivery mode</label>
+                <div class="segmented segmented_mobile" id="fwd-mode-seg">
+                    <button type="button" class="active" data-v="forward" onclick="setForwardMode('forward')"><i class="fa-solid fa-share"></i> Forward (keeps attribution)</button>
+                    <button type="button" data-v="copy" onclick="setForwardMode('copy')"><i class="fa-regular fa-copy"></i> Copy (no attribution)</button>
+                </div>
+            </div>
+            <label class="check" style="margin-bottom:12px;">
+                <input type="checkbox" id="fwd-save-history" checked>
+                <span>Save forwarded message in target chat history</span>
+            </label>
+            <div class="hint-banner warn hidden" id="fwd-mode-note" style="margin-bottom:12px;"></div>
+            <div class="toolbar" style="margin-bottom:8px;">
+                <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="fwd-search" placeholder="Search users, groups, channels…" oninput="renderForwardTargets()"></div>
+                <span class="badge blue" id="fwd-sel-count">0 selected</span>
+            </div>
+            <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+                <div class="chips" id="fwd-type-chips" style="margin-bottom:0;">
+                    <button type="button" class="chip active" data-ft="all" onclick="setForwardTypeFilter('all')">All</button>
+                    <button type="button" class="chip" data-ft="user" onclick="setForwardTypeFilter('user')">Users</button>
+                    <button type="button" class="chip" data-ft="group" onclick="setForwardTypeFilter('group')">Groups</button>
+                    <button type="button" class="chip" data-ft="channel" onclick="setForwardTypeFilter('channel')">Channels</button>
+                </div>
+                <div class="row" style="gap:6px;">
+                    <button type="button" class="btn btn-gray btn-sm" onclick="selectAllVisibleForwardTargets()">Select visible</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="clearForwardTargetSelection()">Clear</button>
+                </div>
+            </div>
+            <div class="fwd-target-list" id="fwd-targets-list"></div>
+            <div class="fwd-results-box hidden" id="fwd-results"></div>
+            <div class="err-box" id="fwd-error"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal hidden" id="json-io-modal" role="dialog" aria-modal="true" aria-labelledby="jio-title">
+    <div class="modal-bg" onclick="closeModalJsonImport()"></div>
+    <div class="sheet">
+        <div class="sheet-head">
+            <button type="button" class="btn btn-plain" onclick="closeModalJsonImport()">Cancel</button>
+            <div class="sheet-title" id="jio-title">Import JSON</div>
+            <button type="button" class="btn btn-plain" id="jio-action-btn" onclick="validateModalJsonImport()">Preview</button>
+        </div>
+        <div class="sheet-body">
+            <div class="hint-banner">
+                <i class="fa-solid fa-code"></i>
+                <div>Paste exported JSON below or upload a <code>.json</code> file. Compatible across Command and Message modals (unsupported fields are safely ignored and listed).</div>
+            </div>
+            <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+                <input type="file" id="jio-file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(event)">
+                <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('jio-file').click()"><i class="fa-solid fa-upload"></i> Upload .json file</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="pasteIntoJsonImportModal()"><i class="fa-regular fa-paste"></i> Paste from clipboard</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="$('jio-textarea').value='';resetJsonImportPreview()"><i class="fa-solid fa-eraser"></i> Clear</button>
+            </div>
+            <div class="field">
+                <label class="field-label tiny">JSON payload</label>
+                <textarea class="textarea mono" id="jio-textarea" rows="8" placeholder='{"app":"nyxx-item","version":1,"kind":"command","data":{...}}' oninput="resetJsonImportPreview()"></textarea>
+            </div>
+            <div id="jio-preview-box" class="hidden" style="margin-top:12px;"></div>
+            <div class="err-box" id="jio-error"></div>
+        </div>
+        <div class="sheet-foot hidden" id="jio-apply-foot">
+            <button type="button" class="btn btn-gray" onclick="resetJsonImportPreview()">Back</button>
+            <button type="button" class="btn btn-primary" onclick="applyValidatedJsonImport()"><i class="fa-solid fa-check"></i> Overwrite &amp; Apply</button>
+        </div>
+    </div>
+</div>
+
 <div class="toasts" id="toasts"></div>
 <div id="global-net-loader" class="global-net-loader" aria-hidden="true"><span class="gnl-ring"></span></div>
 
@@ -6977,7 +7294,7 @@ var __loadedModules = {};
 function ensureModule(name) {
     if (__loadedModules[name]) return __loadedModules[name];
     _bumpNetLoader(1);
-    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r40').catch(function (err) {
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r44').catch(function (err) {
         console.error('[nyxx] failed to load module ' + name, err);
         delete __loadedModules[name];
     }).finally(function () { _bumpNetLoader(-1); });
@@ -7479,6 +7796,7 @@ function go(page) {
     if (typeof expandNavGroupFor === 'function') expandNavGroupFor(page);
     var __navSearch = document.getElementById('nav-search-input');
     if (__navSearch && __navSearch.value) { __navSearch.value = ''; if (typeof filterNav === 'function') filterNav(''); }
+    if (typeof clearAllComposeDrafts === 'function') clearAllComposeDrafts();
     $('page-title').textContent = PAGE_TITLES[page] || 'Nyxx';
     if (window.innerWidth <= 900) toggleSidebar(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -7909,8 +8227,6 @@ renderFeatured = function () {
         var aclBadge = (alwCnt || disCnt) ? '<span class="badge">' + (alwCnt ? ('+' + alwCnt + 'u ') : '') + (disCnt ? ('-' + disCnt + 'u') : '') + '</span>' : '';
         var delBadge = (f.delete_user_message === undefined || f.delete_user_message === null || f.delete_user_message == 1)
             ? '<span class="badge featured-delete-badge"><i class="fa-solid fa-eraser"></i> auto-del</span>' : '';
-        var blocks = '';
-        if (f.content) blocks += '<div class="fr-block hint" title="' + esc(f.content) + '"><div class="fr-block-clamp"><b>Hint:</b> ' + esc(f.content) + '</div></div>';
         return '<div class="featured-reply ' + (f.enabled ? '' : 'disabled') + '">' +
             '<div class="fr-head">' +
                 '<div class="fr-icon ' + meta.icls + '"><i class="' + meta.icon + '"></i></div>' +
@@ -7920,7 +8236,6 @@ renderFeatured = function () {
                 '</div>' +
                 '<button class="switch ' + (f.enabled ? 'on' : '') + '" onclick="toggleFeatured(' + f.id + ')" title="Enable or disable" aria-label="Toggle"></button>' +
             '</div>' +
-            (blocks ? '<div class="fr-blocks">' + blocks + '</div>' : '') +
             '<div class="fr-actions">' +
                 '<button class="btn btn-gray btn-sm" onclick="editFeatured(' + f.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
                 '<button class="btn btn-danger btn-sm" onclick="deleteFeatured(' + f.id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
@@ -8426,13 +8741,29 @@ function syncCmdPrimaryFromAttachments() {
     var badge = $('cmd-att-count-badge');
     if (badge) badge.textContent = cmdAttachments.length ? ('(' + cmdAttachments.length + ' attached)') : '';
 }
+function isLikelyHttpOrLocalUrl(s) {
+    return /^(?:https?:\\/\\/|\\/|data:|blob:)/i.test(String(s || '').trim());
+}
+function isLikelyTgFileId(s) {
+    var v = String(s || '').trim();
+    return /^[A-Za-z0-9_-]{20,}$/.test(v) && v.indexOf('.') < 0 && v.indexOf('/') < 0;
+}
+function resolveMediaSrc(url, fileId) {
+    var u = String(url || '').trim();
+    var f = String(fileId || '').trim();
+    if (f) return '/api/file/' + encodeURIComponent(f);
+    if (!u) return '';
+    if (isLikelyHttpOrLocalUrl(u)) return u;
+    if (isLikelyTgFileId(u)) return '/api/file/' + encodeURIComponent(u);
+    return '';
+}
 function renderAttachmentList(boxId, arr, prefix) {
     var box = $(boxId);
     if (!box) return;
     if (!arr.length) { box.innerHTML = ''; return; }
     var html = arr.map(function (a, i) {
-        var isFile = !!a.file_id;
-        var src = isFile ? ('/api/file/' + encodeURIComponent(a.file_id)) : (a.media_url || '');
+        var isFile = !!(a.file_id || isLikelyTgFileId(a.media_url));
+        var src = resolveMediaSrc(a.media_url, a.file_id);
         var kind = a.media_type || 'document';
         var thumb = (kind === 'photo' || kind === 'sticker') && src
             ? '<img src="' + esc(src) + '" alt="" loading="lazy">'
@@ -8558,8 +8889,8 @@ function renderMediaPreview(prefix) {
 
     var useFile = source === 'file';
     var mediaRef = useFile
-        ? (fileId ? ('/api/file/' + encodeURIComponent(fileId)) : '')
-        : url;
+        ? resolveMediaSrc('', fileId)
+        : resolveMediaSrc(url, '');
 
     if (!mediaRef) { r.box.classList.remove('show'); r.box.innerHTML = ''; return; }
 
@@ -9032,8 +9363,11 @@ var menuScopesMap = {};
 var menuEntries = [];
 var menuLoaded = false;
 var menuDeleteCounters = {};
-var menuCompactMode = false;
-try { menuCompactMode = localStorage.getItem('nyxx-menu-compact') === '1'; } catch (e) {}
+var menuCompactMode = true;
+try {
+    var savedMenuCompact = localStorage.getItem('nyxx-menu-compact');
+    menuCompactMode = savedMenuCompact === null ? true : (savedMenuCompact === '1');
+} catch (e) {}
 function applyMenuCompactMode() {
     var rows = $('menu-rows');
     var btn = $('menu-compact-btn');
@@ -9099,24 +9433,63 @@ function populateMenuCopyOptions() {
     });
     sel.innerHTML = opts;
 }
-function markCurrentMenuUnsynced() {
+function ensureCurrentScopeObj() {
     var k = menuScopeKey(menuScope, menuLang);
-    if (!menuScopesMap[k]) menuScopesMap[k] = { scope: menuScope, language_code: menuLang, commands: [], synced: false };
-    menuScopesMap[k].commands = menuEntries;
-    menuScopesMap[k].synced = false;
+    if (!menuScopesMap[k]) {
+        menuScopesMap[k] = { scope: menuScope, language_code: menuLang, commands: [], access_level: 'inherit', allowed_users: '', disallowed_users: '', synced: false };
+    }
+    return menuScopesMap[k];
+}
+function markCurrentMenuUnsynced() {
+    var scObj = ensureCurrentScopeObj();
+    scObj.commands = menuEntries;
+    scObj.synced = false;
     updateMenuSyncBadge();
     populateMenuCopyOptions();
+}
+function updateMenuScopePermUi() {
+    var scObj = ensureCurrentScopeObj();
+    var acc = scObj.access_level || 'inherit';
+    var alw = scObj.allowed_users || '';
+    var dis = scObj.disallowed_users || '';
+    setSeg('menu-scope-access', acc);
+    if ($('menu-scope-allowed')) $('menu-scope-allowed').value = alw;
+    if ($('menu-scope-disallowed')) $('menu-scope-disallowed').value = dis;
+    var isCustom = (acc !== 'inherit') || !!alw.trim() || !!dis.trim();
+    var badge = $('menu-scope-perm-badge');
+    if (badge) {
+        show(badge, isCustom);
+        badge.textContent = acc === 'admin' ? 'Admins only' : (acc === 'moderator' ? 'Admins + Mods' : (acc === 'specific' ? 'Specific' : (acc === 'everyone' ? 'Everyone' : 'Custom')));
+    }
+    var det = $('menu-scope-perm-details');
+    if (det && isCustom) det.open = true;
+}
+function onMenuScopePermChange(val) {
+    var scObj = ensureCurrentScopeObj();
+    scObj.access_level = val || 'inherit';
+    updateMenuScopePermUi();
+}
+function onMenuScopePermInput(field, val) {
+    var scObj = ensureCurrentScopeObj();
+    scObj[field] = val || '';
+    updateMenuScopePermUi();
 }
 function loadActiveMenuEntriesIntoEditor() {
     var k = menuScopeKey(menuScope, menuLang);
     var entry = menuScopesMap[k];
     menuEntries = entry && Array.isArray(entry.commands)
         ? entry.commands.map(function (e) {
-            return Object.assign({}, e, { locked: !!(e.locked || (String(e.command || '').trim().toLowerCase() === 'start' && (menuScope === 'default' || menuScope === 'all_private_chats'))) });
+            return Object.assign({}, e, {
+                access_level: e.access_level || 'inherit',
+                allowed_users: e.allowed_users || '',
+                disallowed_users: e.disallowed_users || '',
+                locked: !!(e.locked || (String(e.command || '').trim().toLowerCase() === 'start' && (menuScope === 'default' || menuScope === 'all_private_chats')))
+            });
         })
         : [];
     setSeg('menu-scope-seg', menuScope);
     setSeg('menu-lang-seg', menuLang);
+    updateMenuScopePermUi();
     updateMenuSyncBadge();
     populateMenuCopyOptions();
     renderMenu();
@@ -9149,13 +9522,16 @@ async function loadMenu(force) {
                 scope: s.scope,
                 language_code: s.language_code || '',
                 commands: Array.isArray(s.commands) ? s.commands : [],
+                access_level: s.access_level || 'inherit',
+                allowed_users: s.allowed_users || '',
+                disallowed_users: s.disallowed_users || '',
                 synced: !!s.synced,
                 last_synced_at: s.last_synced_at || null
             };
         });
         if (!menuScopesMap[menuScopeKey('default', '')] && Array.isArray(d.menu)) {
             menuScopesMap[menuScopeKey('default', '')] = {
-                scope: 'default', language_code: '', commands: d.menu, synced: !!d.configured, last_synced_at: null
+                scope: 'default', language_code: '', commands: d.menu, access_level: 'inherit', allowed_users: '', disallowed_users: '', synced: !!d.configured, last_synced_at: null
             };
         }
         menuLoaded = true;
@@ -9166,6 +9542,22 @@ async function loadMenu(force) {
         setSegLoading(['menu-scope-seg', 'menu-lang-seg'], false);
         updateMenuSyncBadge();
     }
+}
+function toggleMenuEntryPerm(i) {
+    if (!menuEntries[i]) return;
+    menuEntries[i]._permOpen = !menuEntries[i]._permOpen;
+    renderMenu();
+}
+function setMenuEntryPerm(i, val) {
+    if (!menuEntries[i]) return;
+    menuEntries[i].access_level = val || 'inherit';
+    ensureCurrentScopeObj().commands = menuEntries;
+    renderMenu();
+}
+function setMenuEntryPermIds(i, field, val) {
+    if (!menuEntries[i]) return;
+    menuEntries[i][field] = val || '';
+    ensureCurrentScopeObj().commands = menuEntries;
 }
 function renderMenu() {
     var box = $('menu-rows');
@@ -9178,19 +9570,47 @@ function renderMenu() {
         var isStart = String(e.command || '').trim().toLowerCase() === 'start';
         var isLocked = !!(e.locked || (isStart && lockStartHere));
         if (isStart && lockStartHere && !e.locked) e.locked = true;
+        var acc = e.access_level || 'inherit';
+        var alw = e.allowed_users || '';
+        var dis = e.disallowed_users || '';
+        var hasPerm = (acc !== 'inherit') || !!alw.trim() || !!dis.trim();
+        var permTitle = hasPerm ? ('Permission gate: ' + acc) : 'Permission gate (Inherit)';
+        var permStyle = hasPerm ? 'color:var(--accent);background:var(--accent-soft);' : '';
+        var permPanel = e._permOpen
+            ? '<div class="menu-entry-perm">' +
+                '<div class="field" style="margin-bottom:8px;">' +
+                    '<label class="field-label tiny">Permission gate for <code>/' + esc(e.command || 'command') + '</code></label>' +
+                    '<div class="segmented segmented_mobile">' +
+                        '<button type="button" class="' + (acc === 'inherit' ? 'active' : '') + '" onclick="setMenuEntryPerm(' + i + ',\\'inherit\\')">Inherit</button>' +
+                        '<button type="button" class="' + (acc === 'everyone' ? 'active' : '') + '" onclick="setMenuEntryPerm(' + i + ',\\'everyone\\')">Everyone</button>' +
+                        '<button type="button" class="' + (acc === 'admin' ? 'active' : '') + '" onclick="setMenuEntryPerm(' + i + ',\\'admin\\')">Admins only</button>' +
+                        '<button type="button" class="' + (acc === 'moderator' ? 'active' : '') + '" onclick="setMenuEntryPerm(' + i + ',\\'moderator\\')">Admins + Mods</button>' +
+                        '<button type="button" class="' + (acc === 'specific' ? 'active' : '') + '" onclick="setMenuEntryPerm(' + i + ',\\'specific\\')">Specific users</button>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="grid grid-2">' +
+                    '<div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" rows="2" placeholder="123456, 789012" oninput="setMenuEntryPermIds(' + i + ',\\'allowed_users\\',this.value)">' + esc(alw) + '</textarea></div>' +
+                    '<div><label class="field-label tiny">Disallowed user IDs</label><textarea class="textarea mono" rows="2" placeholder="555666" oninput="setMenuEntryPermIds(' + i + ',\\'disallowed_users\\',this.value)">' + esc(dis) + '</textarea></div>' +
+                '</div>' +
+            '</div>'
+            : '';
         return '<div class="menu-entry">' +
-            '<div class="menu-inputs">' +
-                '<input class="input mono menu-cmd" value="' + esc(e.command) + '" ' + (isLocked ? 'readonly' : '') +
-                    ' oninput="onMenuCmdEdit(' + i + ', this.value)" placeholder="command (a-z, 0-9, _)">' +
-                '<input class="input menu-desc" value="' + esc(e.description) + '"' +
-                    ' placeholder="Description (1-256 chars)" oninput="onMenuDescEdit(' + i + ', this.value)">' +
+            '<div class="menu-entry-top">' +
+                '<div class="menu-inputs">' +
+                    '<input class="input mono menu-cmd" value="' + esc(e.command) + '" ' + (isLocked ? 'readonly' : '') +
+                        ' oninput="onMenuCmdEdit(' + i + ', this.value)" placeholder="command (a-z, 0-9, _)">' +
+                    '<input class="input menu-desc" value="' + esc(e.description) + '"' +
+                        ' placeholder="Description (1-256 chars)" oninput="onMenuDescEdit(' + i + ', this.value)">' +
+                '</div>' +
+                '<div class="menu-actions">' +
+                    '<button type="button" class="icon-btn" style="' + permStyle + '" onclick="toggleMenuEntryPerm(' + i + ')" aria-label="Permission gate" title="' + esc(permTitle) + '"><i class="fa-solid fa-shield-halved"></i></button>' +
+                    '<button class="icon-btn" onclick="moveMenu(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>' +
+                    '<button class="icon-btn" onclick="moveMenu(' + i + ',1)" ' + (i === menuEntries.length - 1 ? 'disabled' : '') + ' aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>' +
+                    (isLocked ? '<span class="badge" title="Locked item (requires 9+ clicks to delete)" style="height:28px;width:28px;justify-content:center;align-items:center;"><i class="fa-solid fa-lock"></i></span>' : '') +
+                    '<button class="icon-btn danger" onclick="removeMenu(' + i + ')" aria-label="Remove" title="' + (isLocked ? 'Locked — click repeatedly to delete' : 'Remove') + '"><i class="fa-regular fa-trash-can"></i></button>' +
+                '</div>' +
             '</div>' +
-            '<div class="menu-actions">' +
-                '<button class="icon-btn" onclick="moveMenu(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>' +
-                '<button class="icon-btn" onclick="moveMenu(' + i + ',1)" ' + (i === menuEntries.length - 1 ? 'disabled' : '') + ' aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>' +
-                (isLocked ? '<span class="badge" title="Locked item (requires 9+ clicks to delete)" style="height:36px;width:36px;justify-content:center;align-items:center;"><i class="fa-solid fa-lock"></i></span>' : '') +
-                '<button class="icon-btn danger" onclick="removeMenu(' + i + ')" aria-label="Remove" title="' + (isLocked ? 'Locked — click repeatedly to delete' : 'Remove') + '"><i class="fa-regular fa-trash-can"></i></button>' +
-            '</div>' +
+            permPanel +
         '</div>';
     }).join('');
 }
@@ -9211,7 +9631,7 @@ function onMenuDescEdit(i, val) {
 }
 function addMenuRow() {
     if (menuEntries.length >= 100) { toast('Maximum 100 commands allowed per list.', 'error'); return; }
-    menuEntries.push({ command: '', description: '', locked: false });
+    menuEntries.push({ command: '', description: '', access_level: 'inherit', allowed_users: '', disallowed_users: '', locked: false });
     markCurrentMenuUnsynced();
     renderMenu();
 }
@@ -9246,20 +9666,38 @@ function copyMenuFromScope() {
     var sel = $('menu-copy-from');
     var srcKey = sel ? sel.value : '';
     if (!srcKey || !menuScopesMap[srcKey]) { toast('Choose a source scope first.', 'info'); return; }
-    var srcList = menuScopesMap[srcKey].commands || [];
+    var srcObj = menuScopesMap[srcKey];
+    var srcList = srcObj.commands || [];
     menuEntries = srcList.map(function (e) {
         var isStart = String(e.command || '').trim().toLowerCase() === 'start';
         var lockStartHere = (menuScope === 'default' || menuScope === 'all_private_chats');
-        return { command: e.command, description: e.description, locked: !!(isStart && lockStartHere) };
+        return {
+            command: e.command,
+            description: e.description,
+            access_level: e.access_level || 'inherit',
+            allowed_users: e.allowed_users || '',
+            disallowed_users: e.disallowed_users || '',
+            locked: !!(isStart && lockStartHere)
+        };
     });
+    var cur = ensureCurrentScopeObj();
+    cur.access_level = srcObj.access_level || 'inherit';
+    cur.allowed_users = srcObj.allowed_users || '';
+    cur.disallowed_users = srcObj.disallowed_users || '';
     sel.value = '';
+    updateMenuScopePermUi();
     markCurrentMenuUnsynced();
     renderMenu();
     toast('Copied into current scope — save locally or sync to Telegram.', 'info');
 }
 async function resetCurrentMenuScope() {
-    if (menuEntries.length && !await confirmDialog('Clear all commands in this scope + language?', 'Reset scope')) return;
+    if (menuEntries.length && !await confirmDialog('Clear all commands and gates in this scope + language?', 'Reset scope')) return;
     menuEntries = [];
+    var cur = ensureCurrentScopeObj();
+    cur.access_level = 'inherit';
+    cur.allowed_users = '';
+    cur.disallowed_users = '';
+    updateMenuScopePermUi();
     markCurrentMenuUnsynced();
     renderMenu();
     $('menu-result').innerHTML = '<span class="muted">Scope cleared in editor — click <b>Save locally</b> or <b>Sync to Telegram</b> to apply.</span>';
@@ -9277,20 +9715,40 @@ function validateMenuEntriesClient() {
         if (desc.length < 1 || desc.length > 256) return { error: 'Description for "' + cmd + '" must be 1–256 chars.' };
         if (seen.has(cmd)) return { error: 'Duplicate command "' + cmd + '" in this list.' };
         seen.add(cmd);
-        clean.push({ command: cmd, description: desc, locked: !!(e.locked || (cmd === 'start' && (menuScope === 'default' || menuScope === 'all_private_chats'))) });
+        var item = {
+            command: cmd,
+            description: desc,
+            locked: !!(e.locked || (cmd === 'start' && (menuScope === 'default' || menuScope === 'all_private_chats')))
+        };
+        if (e.access_level && e.access_level !== 'inherit') item.access_level = e.access_level;
+        if (e.allowed_users && String(e.allowed_users).trim()) item.allowed_users = String(e.allowed_users).trim();
+        if (e.disallowed_users && String(e.disallowed_users).trim()) item.disallowed_users = String(e.disallowed_users).trim();
+        clean.push(item);
     }
     return { clean: clean };
 }
 async function saveMenuLocal() {
     var v = validateMenuEntriesClient();
     if (v.error) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(v.error) + '</span>'; toast(v.error, 'error'); return; }
+    var scObj = ensureCurrentScopeObj();
     await withBusy($('menu-save-btn'), async function () {
         try {
-            var d = await api('PUT', '/api/menu_commands', { scope: menuScope, language_code: menuLang, menu: v.clean, sync: false });
+            var d = await api('PUT', '/api/menu_commands', {
+                scope: menuScope, language_code: menuLang, menu: v.clean,
+                access_level: scObj.access_level || 'inherit',
+                allowed_users: scObj.allowed_users || '',
+                disallowed_users: scObj.disallowed_users || '',
+                sync: false
+            });
             menuEntries = v.clean;
             menuScopesMap[menuScopeKey(menuScope, menuLang)] = {
-                scope: menuScope, language_code: menuLang, commands: v.clean, synced: false, last_synced_at: null
+                scope: menuScope, language_code: menuLang, commands: v.clean,
+                access_level: d.access_level || scObj.access_level || 'inherit',
+                allowed_users: d.allowed_users !== undefined ? d.allowed_users : (scObj.allowed_users || ''),
+                disallowed_users: d.disallowed_users !== undefined ? d.disallowed_users : (scObj.disallowed_users || ''),
+                synced: false, last_synced_at: null
             };
+            updateMenuScopePermUi();
             updateMenuSyncBadge();
             populateMenuCopyOptions();
             renderMenu();
@@ -9302,14 +9760,25 @@ async function saveMenuLocal() {
 async function syncMenuScope() {
     var v = validateMenuEntriesClient();
     if (v.error) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(v.error) + '</span>'; toast(v.error, 'error'); return; }
+    var scObj = ensureCurrentScopeObj();
     await withBusy($('menu-sync-btn'), async function () {
         try {
-            var d = await api('POST', '/api/menu_commands/sync', { scope: menuScope, language_code: menuLang, menu: v.clean });
+            var d = await api('POST', '/api/menu_commands/sync', {
+                scope: menuScope, language_code: menuLang, menu: v.clean,
+                access_level: scObj.access_level || 'inherit',
+                allowed_users: scObj.allowed_users || '',
+                disallowed_users: scObj.disallowed_users || ''
+            });
             menuEntries = v.clean;
             var isSynced = !d.warning;
             menuScopesMap[menuScopeKey(menuScope, menuLang)] = {
-                scope: menuScope, language_code: menuLang, commands: v.clean, synced: isSynced, last_synced_at: isSynced ? new Date().toISOString() : null
+                scope: menuScope, language_code: menuLang, commands: v.clean,
+                access_level: d.access_level || scObj.access_level || 'inherit',
+                allowed_users: d.allowed_users !== undefined ? d.allowed_users : (scObj.allowed_users || ''),
+                disallowed_users: d.disallowed_users !== undefined ? d.disallowed_users : (scObj.disallowed_users || ''),
+                synced: isSynced, last_synced_at: isSynced ? new Date().toISOString() : null
             };
+            updateMenuScopePermUi();
             updateMenuSyncBadge();
             populateMenuCopyOptions();
             renderMenu();
@@ -10231,6 +10700,7 @@ async function openUser(idOrUser) {
         '<button class="btn btn-gray btn-sm" onclick="toggleBlock(\\'ai_only\\')"><i class="fa-solid fa-robot"></i> ' + (manageUser.block_type === 'ai_only' ? 'Unblock AI' : 'Block AI') + '</button>' +
         '<button class="btn btn-danger btn-sm" onclick="toggleBlock(\\'full\\')"><i class="fa-solid fa-ban"></i> ' + (manageUser.block_type === 'full' ? 'Unblock' : 'Block all') + '</button>';
     $('um-input').value = ''; $('um-photo').value = '';
+    clearComposeStatus('um');
     loadDmMessages(manageUser.id); loadAiMemory();
 }
 async function markContactMessageRead(messageId, btn) {
@@ -10289,74 +10759,1005 @@ async function loadDmMessages(id) {
         renderDm(window.__dmCache);
     } catch (e) { box.innerHTML = errorState(e.message, 'loadDmMessages(' + id + ')'); }
 }
-function renderMediaAttachment(m) {
-    var kind = (m.kind || m.media_type || (m.photo_url ? 'photo' : 'text')).toLowerCase();
-    if (kind === 'text') return '';
-    var fileId = m.file_id || '';
-    var url = m.photo_url || '';
-    var src = url || (fileId ? '/api/file/' + encodeURIComponent(fileId) : '');
-    if (!src) return '<div class="muted small">(media missing)</div>';
-    var meta = {};
-    try { meta = m.media_meta ? (typeof m.media_meta === 'string' ? JSON.parse(m.media_meta) : m.media_meta) : {}; } catch (e) {}
-    if (kind === 'photo') return '<div class="m-media"><img src="' + esc(src) + '" alt="" style="max-width:100%;border-radius:12px;max-height:260px;object-fit:cover;"></div>';
-    if (kind === 'video') return '<div class="m-media"><video src="' + esc(src) + '" controls preload="metadata" style="max-width:100%;border-radius:12px;max-height:260px;"></video></div>';
-    if (kind === 'animation') return '<div class="m-media"><video src="' + esc(src) + '" autoplay loop muted playsinline style="max-width:100%;border-radius:12px;max-height:260px;"></video></div>';
-    if (kind === 'video_note') return '<div class="m-media"><video src="' + esc(src) + '" controls playsinline style="width:200px;height:200px;border-radius:50%;object-fit:cover;display:block;"></video></div>';
-    if (kind === 'voice') return '<div class="m-media"><audio src="' + esc(src) + '" controls preload="metadata" style="width:100%;max-width:280px;"></audio></div>';
-    if (kind === 'audio') {
-        var t = meta.title || meta.file_name || 'Audio';
-        var p = meta.performer ? ' · ' + esc(meta.performer) : '';
-        return '<div class="m-media"><div class="small" style="font-weight:600;margin-bottom:4px;">' + esc(t) + p + '</div><audio src="' + esc(src) + '" controls preload="metadata" style="width:100%;max-width:320px;"></audio></div>';
-    }
-    if (kind === 'document') {
-        var fn = meta.file_name || 'Document';
-        return '<div class="m-media"><a class="btn btn-gray btn-sm" href="' + esc(src) + '" target="_blank" rel="noopener" style="background: #00000069;"><i class="fa-regular fa-file"></i> ' + esc(fn) + '</a></div>';
-    }
-    if (kind === 'sticker') return '<div class="m-media"><img src="' + esc(src) + '" alt="sticker" style="max-width:160px;max-height:160px;"></div>';
-    return '<div class="muted small">(' + esc(kind) + ')</div>';
+function clearAllComposeDrafts() {
+    ['um', 'gm', 'bc', 'ch'].forEach(function (p) {
+        var el = $(p + '-compose-status');
+        if (el) { el.classList.remove('show'); el.innerHTML = ''; }
+    });
+    draftButtonsJson = null;
+    draftMedia = null;
 }
+function fmtMediaDuration(sec) {
+    var s = parseInt(sec, 10) || 0;
+    if (s <= 0) return '';
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+}
+function fmtBytesPretty(bytes) {
+    var n = parseInt(bytes, 10) || 0;
+    if (n <= 0) return '';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+}
+function unescapeBasicEntities(s) {
+    return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+}
+function renderTelegramHtmlPreview(raw) {
+    if (!raw) return '';
+    var str = String(raw).replace(/\\r\\n/g, '\\n');
+    var re = /<(\\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\\s+[^>]*)?)>/g;
+    var out = '', last = 0, m;
+    var stack = [];
+    var safeSimple = { b: 'b', strong: 'strong', i: 'i', em: 'em', u: 'u', ins: 'ins', s: 's', strike: 'strike', del: 'del', code: 'code', pre: 'pre' };
+    while ((m = re.exec(str))) {
+        if (m.index > last) out += esc(unescapeBasicEntities(str.slice(last, m.index)));
+        last = re.lastIndex;
+        var closing = m[1] === '/';
+        var tag = m[2].toLowerCase();
+        var attrs = m[3] || '';
+        if (!closing) {
+            if (safeSimple[tag]) {
+                out += '<' + safeSimple[tag] + '>';
+                stack.push(safeSimple[tag]);
+            } else if (tag === 'tg-spoiler' || (tag === 'span' && /\\bclass\\s*=\\s*(['"])tg-spoiler\\1/i.test(attrs))) {
+                out += '<span class="pv-spoiler" onclick="this.classList.toggle(\\'revealed\\')" title="Tap to reveal spoiler">';
+                stack.push('span');
+            } else if (tag === 'blockquote') {
+                var exp = /\\bexpandable\\b/i.test(attrs);
+                out += exp ? '<blockquote class="pv-quote expandable" onclick="this.classList.toggle(\\'open\\')">' : '<blockquote class="pv-quote">';
+                stack.push('blockquote');
+            } else if (tag === 'a') {
+                var hm = attrs.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i);
+                var href = hm ? (hm[1] !== undefined ? hm[1] : hm[2]) : '';
+                if (/^(?:https?:\\/\\/|tg:\\/\\/)/i.test(href)) {
+                    out += '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">';
+                    stack.push('a');
+                } else {
+                    out += esc(m[0]);
+                }
+            } else if (tag === 'tg-emoji') {
+                out += '<span>';
+                stack.push('span');
+            } else {
+                out += esc(m[0]);
+            }
+        } else {
+            var mappedClose = safeSimple[tag] || (tag === 'tg-spoiler' || tag === 'tg-emoji' || tag === 'span' ? 'span' : (tag === 'blockquote' || tag === 'a' ? tag : ''));
+            var idx = mappedClose ? stack.lastIndexOf(mappedClose) : -1;
+            if (idx < 0) {
+                if (!mappedClose) out += esc(m[0]);
+                continue;
+            }
+            for (var k = stack.length - 1; k >= idx; k--) out += '</' + stack.pop() + '>';
+        }
+    }
+    if (last < str.length) out += esc(unescapeBasicEntities(str.slice(last)));
+    while (stack.length) out += '</' + stack.pop() + '>';
+    return out;
+}
+function openMediaLightbox(kind, src, title) {
+    if (!src) return;
+    var modal = $('media-lightbox-modal'), body = $('media-lightbox-body'), titleEl = $('media-lightbox-title'), openLink = $('media-lightbox-open');
+    if (!modal || !body) return;
+    titleEl.textContent = title || 'Media viewer';
+    if (openLink) { openLink.href = src; openLink.classList.remove('hidden'); }
+    if (kind === 'video' || kind === 'video_note') {
+        body.innerHTML = '<video src="' + esc(src) + '" controls autoplay playsinline></video>';
+    } else if (kind === 'animation') {
+        body.innerHTML = '<video src="' + esc(src) + '" controls autoplay loop muted playsinline></video>';
+    } else {
+        body.innerHTML = '<img src="' + esc(src) + '" alt="" onerror="this.outerHTML=\\'<div class=pv-media-fallback><i class=\\\\\\'fa-regular fa-image\\\\\\'></i><span>Could not load full media</span></div>\\'">';
+    }
+    modal.classList.remove('hidden');
+    trackModal('media-lightbox-modal');
+}
+function closeMediaLightbox() {
+    var modal = $('media-lightbox-modal'), body = $('media-lightbox-body');
+    if (body) body.innerHTML = '';
+    if (modal) modal.classList.add('hidden');
+    untrackModal('media-lightbox-modal');
+}
+function onPvMediaError(el, label) {
+    if (!el || !el.parentNode) return;
+    var fb = document.createElement('div');
+    fb.className = 'pv-media-fallback';
+    fb.innerHTML = '<i class="fa-regular fa-image"></i><span>' + esc(label || 'Media unavailable') + '</span>';
+    el.parentNode.replaceChild(fb, el);
+}
+function buildChatMediaItems(m) {
+    var out = [];
+    if (m.media_items_json) {
+        try {
+            var arr = typeof m.media_items_json === 'string' ? JSON.parse(m.media_items_json) : m.media_items_json;
+            if (Array.isArray(arr)) {
+                arr.forEach(function (it) {
+                    if (!it) return;
+                    var mm = {};
+                    try { mm = it.media_meta ? (typeof it.media_meta === 'string' ? JSON.parse(it.media_meta) : it.media_meta) : {}; } catch (e) {}
+                    var fid = it.file_id || mm.file_id || '';
+                    var u = it.media_url || '';
+                    if (!fid && isLikelyTgFileId(u)) { fid = u; u = ''; }
+                    var k = (it.media_type || 'document').toLowerCase();
+                    if (k !== 'text' && (fid || u)) out.push({ kind: k, fileId: fid, thumbFileId: mm.thumb_file_id || '', url: u, meta: mm, label: it.label || mm.file_name || '' });
+                });
+            }
+        } catch (e) {}
+    }
+    if (!out.length) {
+        var meta = {};
+        try { meta = m.media_meta ? (typeof m.media_meta === 'string' ? JSON.parse(m.media_meta) : m.media_meta) : {}; } catch (e) {}
+        var kind = (m.kind || m.media_type || (m.photo_url ? 'photo' : 'text')).toLowerCase();
+        var fileId = m.file_id || meta.file_id || '';
+        var url = m.photo_url || '';
+        if (!fileId && isLikelyTgFileId(url)) { fileId = url; url = ''; }
+        if (kind !== 'text' || fileId || url) {
+            if (kind === 'text') kind = 'photo';
+            out.push({ kind: kind, fileId: fileId, thumbFileId: meta.thumb_file_id || '', url: url, meta: meta, label: meta.file_name || '' });
+        }
+    }
+    return out;
+}
+function renderSingleMediaItem(it) {
+    var kind = it.kind || 'document';
+    var meta = it.meta || {};
+    var fullSrc = resolveMediaSrc(it.url, it.fileId);
+    var thumbSrc = it.url ? resolveMediaSrc(it.url, '') : (it.thumbFileId ? resolveMediaSrc('', it.thumbFileId) : fullSrc);
+    var sizeVal = meta.file_size || 0;
+    var tooBig = !it.url && sizeVal > 20 * 1024 * 1024;
+    var sizeStr = fmtBytesPretty(sizeVal);
+    var durStr = fmtMediaDuration(meta.duration);
+    var titleEsc = esc(it.label || meta.file_name || meta.title || kind).replace(/&#39;/g, "\\'");
+
+    if (kind === 'sticker') {
+        if (!thumbSrc || tooBig) return '<div class="pv-media-fallback"><i class="fa-regular fa-note-sticky"></i><span>Sticker</span></div>';
+        return '<div class="pv-media-thumb-box" style="background:transparent;" onclick="openMediaLightbox(\\'sticker\\',\\'' + esc(fullSrc).replace(/&#39;/g, "\\'") + '\\',\\'Sticker\\')">' +
+            '<img src="' + esc(thumbSrc) + '" alt="Sticker" loading="lazy" decoding="async" style="max-width:130px;max-height:130px;" onerror="onPvMediaError(this,\\'Sticker unavailable\\')"></div>';
+    }
+    if (kind === 'photo') {
+        if ((!thumbSrc || (tooBig && !it.thumbFileId))) return '<div class="pv-media-fallback"><i class="fa-regular fa-image"></i><span>Photo' + (sizeStr ? ' (' + esc(sizeStr) + ')' : '') + '</span></div>';
+        return '<div class="pv-media-thumb-box" onclick="openMediaLightbox(\\'photo\\',\\'' + esc(tooBig ? thumbSrc : fullSrc).replace(/&#39;/g, "\\'") + '\\',\\'' + titleEsc + '\\')">' +
+            '<img src="' + esc(thumbSrc) + '" alt="Photo" loading="lazy" decoding="async" onerror="onPvMediaError(this,\\'Photo unavailable\\')">' +
+            (sizeStr ? '<span class="pv-dur-tag">' + esc(sizeStr) + '</span>' : '') + '</div>';
+    }
+    if (kind === 'video' || kind === 'animation' || kind === 'video_note') {
+        var roundCls = kind === 'video_note' ? ' round' : '';
+        if (!fullSrc || (tooBig && !it.thumbFileId)) {
+            return '<div class="pv-media-fallback"><i class="fa-solid fa-video"></i><span>' + esc(kind.replace('_', ' ')) + (durStr ? ' · ' + durStr : '') + (sizeStr ? ' · ' + sizeStr : '') + ' (preview >20 MB unavailable)</span></div>';
+        }
+        var lbSrc = tooBig ? thumbSrc : fullSrc;
+        var lbKind = tooBig ? 'photo' : kind;
+        var inner = it.thumbFileId
+            ? '<img src="' + esc(thumbSrc) + '" alt="' + esc(kind) + '" loading="lazy" decoding="async" onerror="onPvMediaError(this,\\'Video preview unavailable\\')">'
+            : (kind === 'animation'
+                ? '<video src="' + esc(fullSrc) + '" autoplay loop muted playsinline preload="metadata" style="max-width:100%;max-height:220px;display:block;" onerror="onPvMediaError(this,\\'GIF unavailable\\')"></video>'
+                : '<video src="' + esc(fullSrc) + '#t=0.1" muted playsinline preload="metadata" style="max-width:100%;max-height:220px;display:block;" onerror="onPvMediaError(this,\\'Video unavailable\\')"></video>');
+        return '<div class="pv-media-thumb-box' + roundCls + '" onclick="openMediaLightbox(\\'' + lbKind + '\\',\\'' + esc(lbSrc).replace(/&#39;/g, "\\'") + '\\',\\'' + titleEsc + '\\')">' +
+            inner +
+            '<span class="pv-play-badge"><i class="fa-solid ' + (kind === 'animation' ? 'fa-film' : 'fa-circle-play') + '"></i></span>' +
+            (durStr ? '<span class="pv-dur-tag">' + esc(durStr) + '</span>' : '') + '</div>';
+    }
+    if (kind === 'voice' || kind === 'audio') {
+        var aTitle = meta.title || meta.file_name || (kind === 'voice' ? 'Voice message' : 'Audio');
+        var aSub = [meta.performer || '', durStr, sizeStr].filter(Boolean).join(' · ');
+        if (!fullSrc || tooBig) {
+            return '<div class="pv-audio-card"><div class="small" style="font-weight:600;"><i class="fa-solid ' + (kind === 'voice' ? 'fa-microphone' : 'fa-music') + '"></i> ' + esc(aTitle) + '</div>' +
+                (aSub ? '<div class="tiny" style="opacity:.8;">' + esc(aSub) + '</div>' : '') +
+                '<div class="tiny" style="opacity:.75;">Audio preview unavailable</div></div>';
+        }
+        return '<div class="pv-audio-card"><div class="small" style="font-weight:600;"><i class="fa-solid ' + (kind === 'voice' ? 'fa-microphone' : 'fa-music') + '"></i> ' + esc(aTitle) + '</div>' +
+            (aSub ? '<div class="tiny" style="opacity:.8;">' + esc(aSub) + '</div>' : '') +
+            '<audio src="' + esc(fullSrc) + '" controls preload="none" onerror="onPvMediaError(this,\\'Audio unavailable\\')"></audio></div>';
+    }
+    var docName = meta.file_name || it.label || 'Document';
+    var docMeta = [sizeStr, meta.mime_type || 'document'].filter(Boolean).join(' · ');
+    if (!fullSrc || tooBig) {
+        return '<div class="pv-doc-card"><div class="pv-doc-ic"><i class="fa-regular fa-file-lines"></i></div><div class="pv-doc-info"><div class="pv-doc-name">' + esc(docName) + '</div><div class="pv-doc-meta">' + esc(docMeta + (tooBig ? ' · >20 MB' : '')) + '</div></div></div>';
+    }
+    return '<a class="pv-doc-card" href="' + esc(fullSrc) + '" target="_blank" rel="noopener"><div class="pv-doc-ic"><i class="fa-regular fa-file-lines"></i></div><div class="pv-doc-info"><div class="pv-doc-name">' + esc(docName) + '</div><div class="pv-doc-meta">' + esc(docMeta) + '</div></div><i class="fa-solid fa-download" style="font-size:12px;opacity:.75;"></i></a>';
+}
+function renderChatMediaBlock(m) {
+    var items = buildChatMediaItems(m);
+    if (!items.length) return '';
+    if (items.length === 1) return '<div class="pv-media-wrap">' + renderSingleMediaItem(items[0]) + '</div>';
+    var visual = items.filter(function (it) { return it.kind === 'photo' || it.kind === 'video' || it.kind === 'animation'; });
+    var others = items.filter(function (it) { return it.kind !== 'photo' && it.kind !== 'video' && it.kind !== 'animation'; });
+    var html = '';
+    if (visual.length > 1) {
+        html += '<div class="pv-album-grid' + (visual.length >= 5 ? ' cols-3' : '') + '">';
+        visual.forEach(function (it) {
+            var meta = it.meta || {};
+            var fullSrc = resolveMediaSrc(it.url, it.fileId);
+            var thumbSrc = it.url ? resolveMediaSrc(it.url, '') : (it.thumbFileId ? resolveMediaSrc('', it.thumbFileId) : fullSrc);
+            var tooBig = !it.url && (meta.file_size || 0) > 20 * 1024 * 1024;
+            var durStr = fmtMediaDuration(meta.duration);
+            var titleEsc = esc(it.label || meta.file_name || it.kind).replace(/&#39;/g, "\\'");
+            if (!thumbSrc || (tooBig && !it.thumbFileId)) {
+                html += '<div class="pv-album-cell"><i class="fa-regular fa-image" style="opacity:.6;"></i></div>';
+            } else {
+                var lbSrc = tooBig ? thumbSrc : fullSrc;
+                var lbKind = tooBig ? 'photo' : it.kind;
+                var mediaEl = (it.kind === 'video' || it.kind === 'animation') && !it.thumbFileId
+                    ? '<video src="' + esc(fullSrc) + '#t=0.1" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;"></video>'
+                    : '<img src="' + esc(thumbSrc) + '" alt="" loading="lazy" decoding="async" onerror="onPvMediaError(this,\\'Unavailable\\')">';
+                html += '<div class="pv-album-cell" onclick="openMediaLightbox(\\'' + lbKind + '\\',\\'' + esc(lbSrc).replace(/&#39;/g, "\\'") + '\\',\\'' + titleEsc + '\\')">' +
+                    mediaEl +
+                    (it.kind !== 'photo' ? '<span class="pv-play-badge"><i class="fa-solid fa-circle-play" style="font-size:20px;"></i></span>' : '') +
+                    (durStr ? '<span class="pv-dur-tag">' + esc(durStr) + '</span>' : '') + '</div>';
+            }
+        });
+        html += '</div>';
+    } else if (visual.length === 1) {
+        html += '<div class="pv-media-wrap">' + renderSingleMediaItem(visual[0]) + '</div>';
+    }
+    if (others.length) {
+        html += '<div class="pv-media-wrap">' + others.map(renderSingleMediaItem).join('') + '</div>';
+    }
+    return html;
+}
+function renderChatButtonsGrid(buttonsJson) {
+    if (!buttonsJson) return '';
+    var obj = buttonsJson;
+    if (typeof buttonsJson === 'string') {
+        try { obj = JSON.parse(buttonsJson); } catch (e) { return ''; }
+    }
+    if (!obj || typeof obj !== 'object') return '';
+    var inlineRows = null;
+    if (obj.v === 2 && Array.isArray(obj.inline)) inlineRows = obj.inline;
+    else if (Array.isArray(obj.inline_keyboard)) inlineRows = obj.inline_keyboard;
+    var replyRows = null;
+    if (obj.v === 2 && obj.reply && Array.isArray(obj.reply.rows)) replyRows = obj.reply.rows;
+    else if (Array.isArray(obj.keyboard)) replyRows = obj.keyboard;
+
+    var html = '';
+    if (inlineRows && inlineRows.length) {
+        html += '<div class="pv-kb-grid">';
+        inlineRows.forEach(function (row) {
+            if (!Array.isArray(row) || !row.length) return;
+            html += '<div class="pv-kb-row">';
+            row.forEach(function (b) {
+                if (!b) return;
+                var txt = b.text || b.label || '';
+                if (!txt) return;
+                var stCls = b.style ? (' pv-' + esc(b.style)) : '';
+                var type = b.type || (b.url ? 'url' : 'callback');
+                var val = b.value || b.url || b.callback_data || '';
+                var ic = type === 'url' ? 'fa-arrow-up-right-from-square' : (type === 'command' ? 'fa-terminal' : (type === 'alert' || type === 'toast' ? 'fa-comment' : 'fa-bolt'));
+                if (type === 'url' && /^https?:\\/\\//i.test(val)) {
+                    html += '<a class="pv-kb-btn' + stCls + '" href="' + esc(val) + '" target="_blank" rel="noopener noreferrer" title="' + esc(val) + '"><i class="fa-solid ' + ic + '"></i><span>' + esc(txt) + '</span></a>';
+                } else {
+                    html += '<span class="pv-kb-btn' + stCls + '" title="' + esc(type + (val ? ': ' + val : '')) + '"><i class="fa-solid ' + ic + '"></i><span>' + esc(txt) + '</span></span>';
+                }
+            });
+            html += '</div>';
+        });
+        html += '</div>';
+    }
+    if (replyRows && replyRows.length) {
+        html += '<div class="pv-kb-grid"><div class="pv-kb-label">Reply keyboard</div>';
+        replyRows.forEach(function (row) {
+            if (!Array.isArray(row) || !row.length) return;
+            html += '<div class="pv-kb-row">';
+            row.forEach(function (b) {
+                var txt = typeof b === 'string' ? b : ((b && b.text) || '');
+                if (!txt) return;
+                var stCls = (b && typeof b === 'object' && b.style) ? (' pv-' + esc(b.style)) : '';
+                html += '<span class="pv-kb-btn' + stCls + '">' + esc(txt) + '</span>';
+            });
+            html += '</div>';
+        });
+        html += '</div>';
+    }
+    return html;
+}
+function renderSingleChatBubbleHtml(m, idx, opts) {
+    var out = opts.getDirection ? opts.getDirection(m, idx) : (m.direction === 'out');
+    var senderHtml = opts.getSender ? opts.getSender(m, idx) : '';
+    var replyHtml = m.reply_to_text ? '<div class="pv-reply-ref">' + esc(String(m.reply_to_text).slice(0, 100)) + '</div>' : '';
+    var mediaHtml = renderChatMediaBlock(m);
+    var rawText = m.text !== undefined ? m.text : (m.message !== undefined ? m.message : (m.content !== undefined ? m.content : ''));
+    var textHtml = rawText ? '<div class="b-text">' + renderTelegramHtmlPreview(rawText) + '</div>' : '';
+    var kbHtml = renderChatButtonsGrid(m.buttons_json);
+    var histHtml = '';
+    if (m.edit_history_json) {
+        try {
+            var h = typeof m.edit_history_json === 'string' ? JSON.parse(m.edit_history_json) : m.edit_history_json;
+            if (Array.isArray(h) && h.length) {
+                histHtml = '<details class="pv-edit-hist"><summary>Edit history (' + h.length + ')</summary>' +
+                    h.map(function (it) { return '<div class="pv-edit-hist-item">' + esc(it.text || '') + '</div>'; }).join('') +
+                    '</details>';
+            }
+        } catch (e) {}
+    }
+    var metaHtml = opts.getMeta ? opts.getMeta(m, idx) : (fmtTime(m.created_at || m.timestamp || m.sent_at) + ((m.edited_at || m.is_edited) ? ' · edited' : ''));
+    var actionsInner = opts.getActions ? opts.getActions(m, idx) : '';
+    var fwdBtnHtml = '';
+    if (opts.allowForward !== false) {
+        var fInfo = opts.getForwardInfo ? opts.getForwardInfo(m, idx) : null;
+        if (fInfo && fInfo.disabledReason) {
+            fwdBtnHtml = '<button type="button" disabled style="opacity:0.45;cursor:not-allowed;" title="' + esc(fInfo.disabledReason) + '"><i class="fa-solid fa-share"></i> Forward</button>';
+        } else if (m.is_deleted) {
+            fwdBtnHtml = '<button type="button" disabled style="opacity:0.45;cursor:not-allowed;" title="Deleted message cannot be forwarded."><i class="fa-solid fa-share"></i> Forward</button>';
+        } else {
+            var hasPayload = !!(rawText || buildChatMediaItems(m).length || (m.message_id && m.message_id > 0));
+            if (!hasPayload) {
+                fwdBtnHtml = '<button type="button" disabled style="opacity:0.45;cursor:not-allowed;" title="No forwardable text or media."><i class="fa-solid fa-share"></i> Forward</button>';
+            } else {
+                fwdBtnHtml = '<button type="button" onclick="openForwardModalFromChat(this,' + idx + ')" title="Forward or Copy to users, groups, or channels"><i class="fa-solid fa-share"></i> Forward</button>';
+            }
+        }
+    }
+    var combinedActions = (actionsInner || '') + fwdBtnHtml;
+    var actionsHtml = '<div class="b-actions" data-msg-idx="' + idx + '"' + (combinedActions ? '' : ' style="display:none;"') + '>' + combinedActions + '</div>';
+    var deletedCls = m.is_deleted ? ' deleted' : '';
+    return '<div class="bubble ' + (out ? 'out' : 'in') + deletedCls + '" dir="auto">' +
+        senderHtml + replyHtml + mediaHtml + textHtml + kbHtml + histHtml +
+        '<div class="b-meta">' + metaHtml + '</div>' +
+        actionsHtml + '</div>';
+}
+function renderChatMessages(containerOrId, msgs, opts) {
+    var box = typeof containerOrId === 'string' ? $(containerOrId) : containerOrId;
+    if (!box) return;
+    opts = opts || {};
+    msgs = Array.isArray(msgs) ? msgs : [];
+    if (!msgs.length) {
+        box._chatState = null;
+        box.innerHTML = emptyState(opts.emptyIcon || 'fa-regular fa-comment', opts.emptyText || 'No messages yet.', opts.emptyHint || '');
+        return;
+    }
+    var pageSize = opts.pageSize || 40;
+    var shown = Math.min(msgs.length, pageSize);
+    box._chatState = { msgs: msgs, opts: opts, shown: shown, pageSize: pageSize };
+    var html = '';
+    for (var i = 0; i < shown; i++) html += renderSingleChatBubbleHtml(msgs[i], i, opts);
+    if (msgs.length > shown) {
+        html += '<button type="button" class="btn btn-gray btn-sm chat-load-more" onclick="loadMoreChatMessages(this)">Load older (' + (msgs.length - shown) + ' remaining)</button>';
+    }
+    box.innerHTML = html;
+    box.scrollTop = 0;
+}
+function loadMoreChatMessages(btn) {
+    var box = btn && btn.closest('.chat');
+    if (!box || !box._chatState) return;
+    var st = box._chatState;
+    var nextShown = Math.min(st.msgs.length, st.shown + st.pageSize);
+    var frag = '';
+    for (var i = st.shown; i < nextShown; i++) frag += renderSingleChatBubbleHtml(st.msgs[i], i, st.opts);
+    st.shown = nextShown;
+    btn.insertAdjacentHTML('beforebegin', frag);
+    if (st.shown >= st.msgs.length) btn.remove();
+    else btn.textContent = 'Load older (' + (st.msgs.length - st.shown) + ' remaining)';
+}
+function renderMediaAttachment(m) {
+    return renderChatMediaBlock(m);
+}
+var forwardState = { source: null, mode: 'forward', filter: 'all', targets: { users: [], groups: [], channels: [] }, selected: new Set(), loaded: false };
+function setForwardMode(mode) {
+    var btn = document.querySelector('#fwd-mode-seg button[data-v="' + mode + '"]');
+    if (btn && btn.disabled) return;
+    forwardState.mode = mode;
+    setSeg('fwd-mode-seg', mode);
+}
+function setForwardTypeFilter(f) {
+    forwardState.filter = f;
+    document.querySelectorAll('#fwd-type-chips .chip').forEach(function (c) { c.classList.toggle('active', c.dataset.ft === f); });
+    renderForwardTargets();
+}
+function fwdTargetKey(t) { return t.type + ':' + String(t.id); }
+function getAllFlatForwardTargets() {
+    var out = [];
+    (forwardState.targets.users || []).forEach(function (u) {
+        out.push({
+            type: 'user', id: u.id,
+            title: (u.first_name || 'User') + (u.username ? ' (@' + u.username + ')' : ''),
+            sub: 'ID ' + u.id + (u.private_started ? ' · started' : ' · unreachable') + (u.block_type === 'full' ? ' · blocked' : ''),
+            ok: !!(u.private_started && u.block_type !== 'full')
+        });
+    });
+    (forwardState.targets.groups || []).forEach(function (g) {
+        out.push({
+            type: 'group', id: g.id,
+            title: g.title || ('Group ' + g.id),
+            sub: (g.username ? '@' + g.username + ' · ' : '') + 'ID ' + g.id + (g.is_active ? '' : ' · inactive') + (g.approved === 0 ? ' · pending' : ''),
+            ok: !!(g.is_active && g.approved !== 0)
+        });
+    });
+    (forwardState.targets.channels || []).forEach(function (c) {
+        out.push({
+            type: 'channel', id: c.id,
+            title: c.title || ('Channel ' + c.id),
+            sub: (c.username ? '@' + c.username + ' · ' : '') + 'ID ' + c.id + (c.is_active ? '' : ' · inactive') + (c.approved === 0 ? ' · pending' : ''),
+            ok: !!(c.is_active && c.approved !== 0)
+        });
+    });
+    return out;
+}
+function getFilteredForwardTargets() {
+    var q = ($('fwd-search') && $('fwd-search').value || '').toLowerCase().trim();
+    return getAllFlatForwardTargets().filter(function (t) {
+        if (forwardState.filter !== 'all' && t.type !== forwardState.filter) return false;
+        if (q && (t.title + ' ' + t.sub + ' ' + t.id).toLowerCase().indexOf(q) < 0) return false;
+        return true;
+    });
+}
+function updateForwardCountBadge() {
+    if ($('fwd-sel-count')) $('fwd-sel-count').textContent = forwardState.selected.size + ' selected';
+}
+function toggleForwardTarget(key) {
+    if (forwardState.selected.has(key)) forwardState.selected.delete(key); else forwardState.selected.add(key);
+    updateForwardCountBadge();
+    renderForwardTargets();
+}
+function selectAllVisibleForwardTargets() {
+    getFilteredForwardTargets().forEach(function (t) { forwardState.selected.add(fwdTargetKey(t)); });
+    updateForwardCountBadge();
+    renderForwardTargets();
+}
+function clearForwardTargetSelection() {
+    forwardState.selected.clear();
+    updateForwardCountBadge();
+    renderForwardTargets();
+}
+function renderForwardTargets() {
+    var box = $('fwd-targets-list');
+    if (!box) return;
+    var list = getFilteredForwardTargets();
+    if (!list.length) {
+        box.innerHTML = emptyState('fa-solid fa-users', 'No targets match.', 'Connect users, groups, or channels first.');
+        return;
+    }
+    box.innerHTML = list.map(function (t) {
+        var key = fwdTargetKey(t);
+        var sel = forwardState.selected.has(key);
+        var ic = t.type === 'user' ? 'fa-user' : (t.type === 'channel' ? 'fa-tower-broadcast' : 'fa-users');
+        var badgeCls = t.ok ? 'green' : 'orange';
+        var badgeTxt = t.type === 'user' ? (t.ok ? 'Reachable' : 'Unreachable') : (t.ok ? 'Active' : 'Inactive');
+        return '<div class="fwd-target-row' + (sel ? ' selected' : '') + '" onclick="toggleForwardTarget(\\'' + esc(key).replace(/&#39;/g, "\\'") + '\\')">' +
+            '<input type="checkbox" class="media-cb" ' + (sel ? 'checked' : '') + ' onclick="event.stopPropagation();toggleForwardTarget(\\'' + esc(key).replace(/&#39;/g, "\\'") + '\\')" aria-label="Select target">' +
+            '<i class="fa-solid ' + ic + '" style="color:var(--accent);width:18px;text-align:center;"></i>' +
+            '<div style="flex:1;min-width:0;">' +
+                '<div style="font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(t.title) + '</div>' +
+                '<div class="tiny muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(t.sub) + '</div>' +
+            '</div>' +
+            '<span class="badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+        '</div>';
+    }).join('');
+}
+async function openForwardModalFromChat(btn, idx) {
+    var box = btn && btn.closest('.chat');
+    if (!box || !box._chatState) return;
+    var st = box._chatState;
+    var m = st.msgs[idx];
+    if (!m) return;
+    var fInfo = st.opts.getForwardInfo ? st.opts.getForwardInfo(m, idx) : {};
+    if (fInfo && fInfo.disabledReason) { toast(fInfo.disabledReason, 'error'); return; }
+    var items = buildChatMediaItems(m);
+    var text = m.text !== undefined ? m.text : (m.message !== undefined ? m.message : (m.content !== undefined ? m.content : ''));
+    var primary = items[0] || {};
+    var source = {
+        sourceType: (fInfo && fInfo.sourceType) || 'dm',
+        chatId: (fInfo && fInfo.chatId) || m.chat_id || 0,
+        messageId: (fInfo && fInfo.messageId !== undefined) ? fInfo.messageId : (m.message_id || 0),
+        broadcastId: (fInfo && fInfo.broadcastId) || 0,
+        connectionId: (fInfo && fInfo.connectionId) || m.connection_id || '',
+        kind: m.kind || primary.kind || 'text',
+        text: (fInfo && fInfo.text !== undefined) ? fInfo.text : (text || ''),
+        photo_url: m.photo_url || primary.url || '',
+        file_id: m.file_id || primary.fileId || '',
+        media_meta: m.media_meta || primary.meta || {},
+        media_items: items.map(function (it) {
+            return { media_type: it.kind, file_id: it.fileId || '', media_url: it.url || '', media_meta: it.meta || {} };
+        }),
+        buttons_json: m.buttons_json || '',
+        noForwardReason: (fInfo && fInfo.noForwardReason) || ''
+    };
+    forwardState.source = source;
+    forwardState.selected.clear();
+    forwardState.filter = 'all';
+    if ($('fwd-search')) $('fwd-search').value = '';
+    if ($('fwd-save-history')) $('fwd-save-history').checked = true;
+    if ($('fwd-error')) $('fwd-error').classList.remove('show');
+    if ($('fwd-results')) { $('fwd-results').classList.add('hidden'); $('fwd-results').innerHTML = ''; }
+    document.querySelectorAll('#fwd-type-chips .chip').forEach(function (c) { c.classList.toggle('active', c.dataset.ft === 'all'); });
+    updateForwardCountBadge();
+
+    var hasNative = (source.sourceType === 'dm' || source.sourceType === 'group' || source.sourceType === 'channel' || source.sourceType === 'broadcast') && (source.sourceType === 'broadcast' || Number(source.messageId) > 0);
+    var canForwardAttr = hasNative && !source.noForwardReason;
+    var fwdBtn = document.querySelector('#fwd-mode-seg button[data-v="forward"]');
+    if (fwdBtn) fwdBtn.disabled = !canForwardAttr;
+    var noteEl = $('fwd-mode-note');
+    if (!canForwardAttr) {
+        setSeg('fwd-mode-seg', 'copy');
+        forwardState.mode = 'copy';
+        if (noteEl) {
+            noteEl.innerHTML = '<i class="fa-solid fa-circle-info"></i><div>' + esc(source.noForwardReason || 'This message has no Telegram message ID — Copy (re-send) mode will be used.') + '</div>';
+            noteEl.classList.remove('hidden');
+        }
+    } else {
+        setSeg('fwd-mode-seg', 'forward');
+        forwardState.mode = 'forward';
+        if (noteEl) noteEl.classList.add('hidden');
+    }
+
+    $('forward-modal').classList.remove('hidden');
+    trackModal('forward-modal');
+    var listBox = $('fwd-targets-list');
+    if (listBox) listBox.innerHTML = '<div class="spinner-page" style="padding:20px;"><span class="mini-spinner"></span></div>';
+    try {
+        var d = await api('GET', '/api/forward/targets');
+        forwardState.targets = {
+            users: (d && d.users) || [],
+            groups: (d && d.groups) || [],
+            channels: (d && d.channels) || []
+        };
+        renderForwardTargets();
+    } catch (e) {
+        if (listBox) listBox.innerHTML = errorState(e.message, '');
+    }
+}
+function closeForwardModal() {
+    $('forward-modal').classList.add('hidden');
+    untrackModal('forward-modal');
+}
+async function submitForwardMessages() {
+    var err = $('fwd-error'); if (err) err.classList.remove('show');
+    var keys = Array.from(forwardState.selected);
+    if (!keys.length) {
+        if (err) { err.textContent = 'Select at least one target user, group, or channel.'; err.classList.add('show'); }
+        return;
+    }
+    var allMap = {};
+    getAllFlatForwardTargets().forEach(function (t) { allMap[fwdTargetKey(t)] = t; });
+    var targets = keys.map(function (k) { return allMap[k]; }).filter(Boolean).map(function (t) {
+        return { type: t.type, id: t.id, title: t.title };
+    });
+    var resBox = $('fwd-results');
+    if (resBox) { resBox.classList.remove('hidden'); resBox.innerHTML = '<span class="mini-spinner"></span> Sending to ' + targets.length + ' target(s)…'; }
+    await withBusy($('fwd-send-btn'), async function () {
+        var allResults = [];
+        try {
+            for (var i = 0; i < targets.length; i += 20) {
+                var slice = targets.slice(i, i + 20);
+                var d = await api('POST', '/api/messages/forward', {
+                    mode: forwardState.mode,
+                    saveToMemory: !!($('fwd-save-history') && $('fwd-save-history').checked),
+                    source: forwardState.source,
+                    targets: slice
+                });
+                if (d && Array.isArray(d.results)) allResults = allResults.concat(d.results);
+            }
+            var okCnt = allResults.filter(function (r) { return r.ok; }).length;
+            var failCnt = allResults.length - okCnt;
+            if (resBox) {
+                resBox.innerHTML = '<div style="font-weight:700;margin-bottom:6px;">' + okCnt + ' succeeded · ' + failCnt + ' failed</div>' +
+                    allResults.map(function (r) {
+                        var st = r.ok
+                            ? '<span class="badge green"><i class="fa-solid fa-check"></i> ' + esc(r.methodUsed || 'Sent') + '</span>'
+                            : '<span class="badge red" title="' + esc(r.error || 'Failed') + '"><i class="fa-solid fa-xmark"></i> ' + esc(r.error || 'Failed') + '</span>';
+                        return '<div class="fwd-result-item"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(r.title || (r.type + ' ' + r.id)) + '</span>' + st + '</div>';
+                    }).join('');
+            }
+            toast(failCnt ? ('Sent to ' + okCnt + ', ' + failCnt + ' failed.') : ('Sent to all ' + okCnt + ' target(s)!'), failCnt ? 'info' : 'success');
+        } catch (e) {
+            if (resBox) resBox.classList.add('hidden');
+            if (err) { err.textContent = e.message; err.classList.add('show'); }
+        }
+    });
+}
+
+/* ===== Command & Message Modal JSON Import / Export ===== */
+var modalJsonImportTarget = 'cmd';
+var modalJsonValidated = null;
+var MODAL_JSON_SHARED_KEYS = ['response_type', 'content', 'media_url', 'attachments', 'inline_buttons', 'inline_access', 'reply_keyboard', 'remove_reply_keyboard', 'protect_content'];
+var MODAL_JSON_CMD_KEYS = ['command', 'parent', 'enabled', 'inline_enabled', 'edit_message', 'edit_triggers', 'inline_auto_back', 'inline_back_label', 'auto_back', 'back_label', 'access_level', 'allowed_users', 'disallowed_users', 'allowed_chat_types', 'allowed_chat_ids', 'force_join_mode', 'password_prompt', 'password_dismiss_label', 'expires_at'];
+
+function stripSecretsFromExport(obj) {
+    if (!obj || typeof obj !== 'object') return obj;
+    var out = Array.isArray(obj) ? [] : {};
+    Object.keys(obj).forEach(function (k) {
+        if (/api_?key|bot_?token|cf_.*token|webhook_?secret|password_hash|cmd_password|session/i.test(k)) return;
+        out[k] = typeof obj[k] === 'object' && obj[k] !== null ? stripSecretsFromExport(obj[k]) : obj[k];
+    });
+    return out;
+}
+function buildExportPayloadFromModal(target) {
+    if (target === 'cmd') {
+        var rtype = $('cmd-type') ? ($('cmd-type').value || 'text') : 'text';
+        var typedUrl = $('cmd-media') ? $('cmd-media').value.trim() : '';
+        var atts = cmdAttachments.slice();
+        if (rtype !== 'text' && typedUrl && !atts.some(function (a) { return a.media_url === typedUrl; })) {
+            atts.unshift({ media_type: rtype, media_url: typedUrl, file_id: '', media_meta: {}, label: typedUrl });
+        }
+        var inJson = kbCmd.inlineJSON();
+        var repJson = kbCmd.replyJSON();
+        var data = {
+            command: $('cmd-name') ? $('cmd-name').value.trim() : '',
+            parent: ($('cmd-parent') && $('cmd-parent').value.trim()) || '',
+            response_type: rtype,
+            content: $('cmd-content') ? $('cmd-content').value : '',
+            media_url: typedUrl,
+            attachments: atts,
+            inline_buttons: (sw('cmd-inline-toggle') && inJson && inJson.inline) ? inJson.inline : [],
+            inline_access: {
+                access_level: getSeg('cmd-inline-access') || 'everyone',
+                allowed_users: $('cmd-inline-allowed') ? $('cmd-inline-allowed').value.trim() : '',
+                disallowed_users: $('cmd-inline-disallowed') ? $('cmd-inline-disallowed').value.trim() : ''
+            },
+            reply_keyboard: (sw('cmd-reply-toggle') && repJson && repJson.reply) ? repJson.reply : null,
+            remove_reply_keyboard: sw('cmd-remove-reply'),
+            protect_content: sw('cmd-protect'),
+            inline_enabled: sw('cmd-inline-query'),
+            edit_message: sw('cmd-edit-message'),
+            edit_triggers: collectEditTriggersUi() || 'inline,reply,command',
+            inline_auto_back: sw('cmd-inline-auto-back'),
+            inline_back_label: $('cmd-inline-back-label') ? $('cmd-inline-back-label').value.trim() : '',
+            auto_back: sw('cmd-auto-back'),
+            back_label: $('cmd-back-label') ? $('cmd-back-label').value.trim() : '',
+            enabled: sw('cmd-enabled'),
+            access_level: getSeg('cmd-access') || 'everyone',
+            allowed_users: $('cmd-allowed-users') ? $('cmd-allowed-users').value.trim() : '',
+            disallowed_users: $('cmd-disallowed-users') ? $('cmd-disallowed-users').value.trim() : '',
+            allowed_chat_types: getChatTypeCheckboxes('cmd-chat-types'),
+            allowed_chat_ids: $('cmd-allowed-chats') ? $('cmd-allowed-chats').value.trim() : '',
+            force_join_mode: $('cmd-fj-mode') ? $('cmd-fj-mode').value : 'inherit',
+            password_prompt: $('cmd-pw-prompt') ? $('cmd-pw-prompt').value.trim() : '',
+            password_dismiss_label: $('cmd-pw-dismiss') ? $('cmd-pw-dismiss').value.trim() : '',
+            expires_at: $('cmd-expires-at') ? toIsoFromLocalInput($('cmd-expires-at').value) : ''
+        };
+        return stripSecretsFromExport({ app: 'nyxx-item', version: 1, kind: 'command', exported_at: new Date().toISOString(), data: data });
+    }
+    var mType = $('msg-type') ? ($('msg-type').value || 'text') : 'text';
+    var mTypedUrl = $('msg-photo') ? $('msg-photo').value.trim() : '';
+    var mAtts = msgAttachments.slice();
+    if (mType !== 'text' && mTypedUrl && !mAtts.some(function (a) { return a.media_url === mTypedUrl; })) {
+        mAtts.unshift({ media_type: mType, media_url: mTypedUrl, file_id: '', media_meta: {}, label: mTypedUrl });
+    }
+    var mInJson = kbMe.inlineJSON();
+    var mRepJson = kbMe.replyJSON();
+    var mData = {
+        response_type: mType,
+        content: $('msg-text') ? $('msg-text').value : '',
+        media_url: mTypedUrl,
+        attachments: mAtts,
+        inline_buttons: (sw('msg-inline-toggle') && mInJson && mInJson.inline) ? mInJson.inline : [],
+        inline_access: {
+            access_level: getSeg('msg-inline-access') || 'everyone',
+            allowed_users: $('msg-inline-allowed') ? $('msg-inline-allowed').value.trim() : '',
+            disallowed_users: $('msg-inline-disallowed') ? $('msg-inline-disallowed').value.trim() : ''
+        },
+        reply_keyboard: (sw('msg-reply-toggle') && mRepJson && mRepJson.reply) ? mRepJson.reply : null,
+        remove_reply_keyboard: sw('msg-remove-reply'),
+        protect_content: sw('msg-protect')
+    };
+    return stripSecretsFromExport({ app: 'nyxx-item', version: 1, kind: 'message', exported_at: new Date().toISOString(), data: mData });
+}
+function copyModalJson(target) {
+    var payload = buildExportPayloadFromModal(target);
+    var jsonStr = JSON.stringify(payload, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonStr).then(function () {
+            toast('Copied JSON to clipboard.');
+        }).catch(function () {
+            toast('Clipboard write failed — use Export JSON to download.', 'error');
+        });
+    } else {
+        toast('Clipboard unavailable — use Export JSON to download.', 'error');
+    }
+}
+async function pasteModalJson(target) {
+    openModalJsonImport(target);
+    await pasteIntoJsonImportModal();
+}
+async function pasteIntoJsonImportModal() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+        toast('Clipboard read blocked — paste manually with Ctrl+V / Cmd+V.', 'info');
+        if ($('jio-textarea')) $('jio-textarea').focus();
+        return;
+    }
+    try {
+        var txt = await navigator.clipboard.readText();
+        if (!txt || !String(txt).trim()) {
+            toast('Clipboard is empty.', 'info');
+            if ($('jio-textarea')) $('jio-textarea').focus();
+            return;
+        }
+        if ($('jio-textarea')) $('jio-textarea').value = txt;
+        resetJsonImportPreview();
+        await validateModalJsonImport();
+    } catch (e) {
+        toast('Clipboard access denied — paste manually with Ctrl+V / Cmd+V.', 'info');
+        if ($('jio-textarea')) $('jio-textarea').focus();
+    }
+}
+function exportModalJson(target) {
+    var payload = buildExportPayloadFromModal(target);
+    var jsonStr = JSON.stringify(payload, null, 2);
+    var fname = target === 'cmd'
+        ? ('nyxx-cmd-' + ((payload.data.command || 'draft').replace(/[^a-zA-Z0-9_-]/g, '') || 'draft') + '.json')
+        : ('nyxx-message-' + stamp() + '.json');
+    downloadJson(fname, payload);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonStr).then(function () {
+            toast('Exported JSON (downloaded & copied to clipboard).');
+        }).catch(function () {
+            toast('Exported JSON file downloaded.');
+        });
+    } else {
+        toast('Exported JSON file downloaded.');
+    }
+}
+function resetJsonImportPreview() {
+    modalJsonValidated = null;
+    if ($('jio-preview-box')) { $('jio-preview-box').classList.add('hidden'); $('jio-preview-box').innerHTML = ''; }
+    if ($('jio-apply-foot')) $('jio-apply-foot').classList.add('hidden');
+    if ($('jio-error')) $('jio-error').classList.remove('show');
+}
+function openModalJsonImport(target) {
+    modalJsonImportTarget = target;
+    resetJsonImportPreview();
+    if ($('jio-textarea')) $('jio-textarea').value = '';
+    if ($('jio-file')) $('jio-file').value = '';
+    $('jio-title').textContent = target === 'cmd' ? 'Import Command JSON' : 'Import Message JSON';
+    $('json-io-modal').classList.remove('hidden');
+    trackModal('json-io-modal');
+}
+function closeModalJsonImport() {
+    $('json-io-modal').classList.add('hidden');
+    untrackModal('json-io-modal');
+    modalJsonValidated = null;
+}
+function handleJsonImportFile(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    if (f.size > 512000) {
+        $('jio-error').textContent = 'File exceeds 512 KB size limit.';
+        $('jio-error').classList.add('show');
+        ev.target.value = '';
+        return;
+    }
+    var r = new FileReader();
+    r.onload = function () {
+        $('jio-textarea').value = String(r.result || '');
+        resetJsonImportPreview();
+        validateModalJsonImport();
+    };
+    r.readAsText(f);
+    ev.target.value = '';
+}
+async function validateModalJsonImport() {
+    var err = $('jio-error');
+    err.classList.remove('show');
+    var raw = ($('jio-textarea') && $('jio-textarea').value || '').trim();
+    if (!raw) { err.textContent = 'Paste JSON or upload a .json file first.'; err.classList.add('show'); return; }
+    if (raw.length > 512000) { err.textContent = 'JSON exceeds 512 KB size limit.'; err.classList.add('show'); return; }
+    var parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e) { err.textContent = 'Invalid JSON: ' + e.message; err.classList.add('show'); return; }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        err.textContent = 'Root JSON value must be an object.'; err.classList.add('show'); return;
+    }
+    if (parsed.app !== 'nyxx-item' || parsed.version !== 1 || (parsed.kind !== 'command' && parsed.kind !== 'message') || !parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) {
+        err.textContent = 'Unsupported format: expected {"app":"nyxx-item","version":1,"kind":"command"|"message","data":{...}}.';
+        err.classList.add('show');
+        return;
+    }
+
+    var d = parsed.data;
+    var knownAll = new Set(MODAL_JSON_SHARED_KEYS.concat(MODAL_JSON_CMD_KEYS));
+    var cmdOnlySet = new Set(MODAL_JSON_CMD_KEYS);
+    var unknownFields = [];
+    var ignoredFields = [];
+    Object.keys(d).forEach(function (k) {
+        if (!knownAll.has(k)) unknownFields.push(k);
+        else if (modalJsonImportTarget === 'msg' && cmdOnlySet.has(k) && d[k] !== undefined && d[k] !== '' && d[k] !== null && d[k] !== false) {
+            ignoredFields.push(k);
+        }
+    });
+
+    var VALID_TYPES = ['text','photo','video','animation','voice','audio','document','video_note','sticker'];
+    var rtype = VALID_TYPES.indexOf(d.response_type) >= 0 ? d.response_type : 'text';
+    var content = typeof d.content === 'string' ? d.content.slice(0, 4096) : '';
+    var rawAtts = Array.isArray(d.attachments) ? d.attachments.slice(0, 20) : [];
+    var cleanAtts = rawAtts.filter(function (a) { return a && typeof a === 'object' && (a.file_id || a.media_url); }).map(function (a) {
+        return {
+            media_type: VALID_TYPES.indexOf(a.media_type) >= 0 && a.media_type !== 'text' ? a.media_type : 'document',
+            file_id: typeof a.file_id === 'string' ? a.file_id.trim() : '',
+            media_url: typeof a.media_url === 'string' ? a.media_url.trim() : '',
+            media_meta: (a.media_meta && typeof a.media_meta === 'object') ? a.media_meta : {},
+            label: typeof a.label === 'string' ? a.label.slice(0, 160) : ''
+        };
+    });
+
+    // Validate Media Library references for any file_id items
+    var fileIds = cleanAtts.map(function (a) { return a.file_id; }).filter(Boolean);
+    var missingMediaWarnings = [];
+    var validAtts = cleanAtts.slice();
+    if (fileIds.length) {
+        try {
+            var chk = await api('POST', '/api/media/check_file_ids', { file_ids: fileIds });
+            var existingSet = new Set((chk && chk.existing) || []);
+            validAtts = [];
+            cleanAtts.forEach(function (a) {
+                if (a.file_id && !existingSet.has(a.file_id)) {
+                    missingMediaWarnings.push((a.label || a.media_type) + ' (' + a.file_id.slice(0, 18) + '…)');
+                    if (a.media_url) validAtts.push(Object.assign({}, a, { file_id: '' }));
+                } else {
+                    validAtts.push(a);
+                }
+            });
+        } catch (e) {
+            missingMediaWarnings.push('Could not verify Media Library references: ' + e.message);
+        }
+    }
+
+    var inlineRows = Array.isArray(d.inline_buttons) ? d.inline_buttons : [];
+    var inlineCount = inlineRows.reduce(function (acc, r) { return acc + (Array.isArray(r) ? r.length : 0); }, 0);
+    var replyObj = (d.reply_keyboard && typeof d.reply_keyboard === 'object' && Array.isArray(d.reply_keyboard.rows)) ? d.reply_keyboard : null;
+    var replyCount = replyObj ? replyObj.rows.reduce(function (acc, r) { return acc + (Array.isArray(r) ? r.length : 0); }, 0) : 0;
+
+    modalJsonValidated = {
+        target: modalJsonImportTarget,
+        sourceKind: parsed.kind,
+        data: d,
+        rtype: rtype,
+        content: content,
+        attachments: validAtts,
+        inlineRows: inlineRows,
+        replyObj: replyObj,
+        ignoredFields: ignoredFields,
+        unknownFields: unknownFields,
+        missingMediaWarnings: missingMediaWarnings
+    };
+
+    var box = $('jio-preview-box');
+    var html = '<div class="card compact" style="margin:0;background:var(--surface-2);">' +
+        '<div style="font-weight:700;margin-bottom:8px;">Preview (' + esc(parsed.kind) + ' → ' + (modalJsonImportTarget === 'cmd' ? 'Command' : 'Message') + ' modal)</div>' +
+        '<div class="kv"><span class="k">Type</span><span class="v">' + esc(rtype) + '</span></div>' +
+        (modalJsonImportTarget === 'cmd' && d.command ? '<div class="kv"><span class="k">Command</span><span class="v mono">' + esc(d.command) + '</span></div>' : '') +
+        '<div class="kv"><span class="k">Content preview</span><span class="v">' + esc((content || '(empty)').slice(0, 80)) + '</span></div>' +
+        '<div class="kv"><span class="k">Attachments</span><span class="v">' + validAtts.length + ' kept</span></div>' +
+        '<div class="kv"><span class="k">Buttons</span><span class="v">' + inlineCount + ' inline · ' + replyCount + ' reply</span></div>';
+    if (ignoredFields.length) {
+        html += '<div class="warn-box" style="margin-top:8px;"><b>Ignored fields (not in Message modal):</b> ' + esc(ignoredFields.join(', ')) + '</div>';
+    }
+    if (unknownFields.length) {
+        html += '<div class="warn-box" style="margin-top:8px;"><b>Unknown fields (ignored):</b> ' + esc(unknownFields.join(', ')) + '</div>';
+    }
+    if (missingMediaWarnings.length) {
+        html += '<div class="warn-box" style="margin-top:8px;"><b>Missing in this instance\\x27s Media Library (skipped):</b><br>' + missingMediaWarnings.map(esc).join('<br>') + '</div>';
+    }
+    html += '<div class="tiny muted" style="margin-top:10px;"><i class="fa-solid fa-triangle-exclamation" style="color:var(--orange)"></i> Applying will overwrite matching fields currently in the modal.</div></div>';
+    box.innerHTML = html;
+    box.classList.remove('hidden');
+    $('jio-apply-foot').classList.remove('hidden');
+}
+function applyValidatedJsonImport() {
+    var v = modalJsonValidated;
+    if (!v) return;
+    var d = v.data;
+    if (v.target === 'cmd') {
+        if (d.command !== undefined && $('cmd-name')) $('cmd-name').value = String(d.command || '');
+        if (d.parent !== undefined && $('cmd-parent')) $('cmd-parent').value = String(d.parent || '');
+        if ($('cmd-type')) $('cmd-type').value = v.rtype;
+        if ($('cmd-content')) $('cmd-content').value = v.content;
+        cmdAttachments = v.attachments.slice();
+        if ($('cmd-media')) $('cmd-media').value = (cmdAttachments.length === 1 && !cmdAttachments[0].file_id) ? (cmdAttachments[0].media_url || '') : (typeof d.media_url === 'string' ? d.media_url : '');
+        syncCmdPrimaryFromAttachments();
+        setSeg('cmd-media-source', cmdAttachments.some(function (a) { return !!a.file_id; }) ? 'file' : 'url');
+        toggleMedia();
+        renderAttachmentList('cmd-att-list', cmdAttachments, 'cmd');
+        renderMediaPreview('cmd');
+
+        kbCmd.reset();
+        if (v.inlineRows.length) {
+            kbCmd.loadInline({ v: 2, inline: v.inlineRows });
+            toggleSwitch('cmd-inline-toggle', true); show($('cmd-inline-section'), true);
+        } else {
+            toggleSwitch('cmd-inline-toggle', false); show($('cmd-inline-section'), false);
+        }
+        if (d.inline_access && typeof d.inline_access === 'object') {
+            setSeg('cmd-inline-access', d.inline_access.access_level || 'everyone');
+            if ($('cmd-inline-allowed')) $('cmd-inline-allowed').value = String(d.inline_access.allowed_users || '');
+            if ($('cmd-inline-disallowed')) $('cmd-inline-disallowed').value = String(d.inline_access.disallowed_users || '');
+        }
+        if (v.replyObj) {
+            kbCmd.loadReply({ v: 2, reply: v.replyObj });
+            toggleSwitch('cmd-reply-toggle', true); show($('cmd-reply-section'), true);
+        } else {
+            toggleSwitch('cmd-reply-toggle', false); show($('cmd-reply-section'), false);
+        }
+        toggleSwitch('cmd-remove-reply', !!d.remove_reply_keyboard && !v.replyObj);
+        toggleSwitch('cmd-protect', !!d.protect_content);
+        if (d.inline_enabled !== undefined) toggleSwitch('cmd-inline-query', !!d.inline_enabled);
+        if (d.edit_message !== undefined) { toggleSwitch('cmd-edit-message', !!d.edit_message); show($('cmd-edit-triggers-wrap'), !!d.edit_message); }
+        if (d.edit_triggers !== undefined) applyEditTriggersUi(d.edit_triggers);
+        if (d.inline_auto_back !== undefined) { toggleSwitch('cmd-inline-auto-back', !!d.inline_auto_back); show($('cmd-inline-back-label-wrap'), !!d.inline_auto_back); }
+        if (d.inline_back_label !== undefined && $('cmd-inline-back-label')) $('cmd-inline-back-label').value = String(d.inline_back_label || '');
+        if (d.auto_back !== undefined) { toggleSwitch('cmd-auto-back', !!d.auto_back); show($('cmd-back-label-wrap'), !!d.auto_back); }
+        if (d.back_label !== undefined && $('cmd-back-label')) $('cmd-back-label').value = String(d.back_label || '');
+        if (d.enabled !== undefined) toggleSwitch('cmd-enabled', !!d.enabled);
+        if (d.access_level) setSeg('cmd-access', d.access_level);
+        if (d.allowed_users !== undefined && $('cmd-allowed-users')) $('cmd-allowed-users').value = String(d.allowed_users || '');
+        if (d.disallowed_users !== undefined && $('cmd-disallowed-users')) $('cmd-disallowed-users').value = String(d.disallowed_users || '');
+        if (d.allowed_chat_types !== undefined) setChatTypeCheckboxes('cmd-chat-types', d.allowed_chat_types || '');
+        if (d.allowed_chat_ids !== undefined && $('cmd-allowed-chats')) $('cmd-allowed-chats').value = String(d.allowed_chat_ids || '');
+        if (d.force_join_mode !== undefined && $('cmd-fj-mode')) $('cmd-fj-mode').value = d.force_join_mode || 'inherit';
+        if (d.password_prompt !== undefined && $('cmd-pw-prompt')) $('cmd-pw-prompt').value = String(d.password_prompt || '');
+        if (d.password_dismiss_label !== undefined && $('cmd-pw-dismiss')) $('cmd-pw-dismiss').value = String(d.password_dismiss_label || '');
+        if (d.expires_at !== undefined && $('cmd-expires-at')) $('cmd-expires-at').value = toLocalInputFromIso(d.expires_at || '');
+        onCmdAccessChange();
+    } else {
+        if ($('msg-type')) $('msg-type').value = v.rtype;
+        if ($('msg-text')) $('msg-text').value = v.content;
+        msgAttachments = v.attachments.slice();
+        if ($('msg-photo')) $('msg-photo').value = (msgAttachments.length === 1 && !msgAttachments[0].file_id) ? (msgAttachments[0].media_url || '') : (typeof d.media_url === 'string' ? d.media_url : '');
+        syncMsgPrimaryFromAttachments();
+        setSeg('msg-media-source', msgAttachments.some(function (a) { return !!a.file_id; }) ? 'file' : 'url');
+        toggleMsgMedia();
+        renderAttachmentList('msg-att-list', msgAttachments, 'msg');
+        renderMediaPreview('msg');
+
+        kbMe.reset();
+        var anyKb = false;
+        if (v.inlineRows.length) {
+            kbMe.loadInline({ v: 2, inline: v.inlineRows });
+            toggleSwitch('msg-inline-toggle', true); show($('msg-inline-section'), true);
+            anyKb = true;
+        } else {
+            toggleSwitch('msg-inline-toggle', false); show($('msg-inline-section'), false);
+        }
+        if (d.inline_access && typeof d.inline_access === 'object') {
+            setSeg('msg-inline-access', d.inline_access.access_level || 'everyone');
+            if ($('msg-inline-allowed')) $('msg-inline-allowed').value = String(d.inline_access.allowed_users || '');
+            if ($('msg-inline-disallowed')) $('msg-inline-disallowed').value = String(d.inline_access.disallowed_users || '');
+        }
+        var isCh = msgContext && (msgContext.mode === 'channel' || msgContext.mode === 'channel-edit');
+        if (v.replyObj && !isCh) {
+            kbMe.loadReply({ v: 2, reply: v.replyObj });
+            toggleSwitch('msg-reply-toggle', true); show($('msg-reply-section'), true);
+            anyKb = true;
+        } else {
+            toggleSwitch('msg-reply-toggle', false); show($('msg-reply-section'), false);
+        }
+        if (d.remove_reply_keyboard && !v.replyObj && !isCh) {
+            toggleSwitch('msg-remove-reply', true);
+            anyKb = true;
+        } else {
+            toggleSwitch('msg-remove-reply', false);
+        }
+        toggleSwitch('msg-kb-toggle', anyKb); show($('msg-kb-section'), anyKb);
+        toggleSwitch('msg-protect', !!d.protect_content);
+    }
+    var msg = 'Imported JSON into modal.';
+    if (v.ignoredFields.length) msg += ' Ignored: ' + v.ignoredFields.join(', ') + '.';
+    closeModalJsonImport();
+    toast(msg, v.ignoredFields.length || v.missingMediaWarnings.length ? 'info' : 'success');
+}
+
 function renderDm(msgs) {
     var box = $('um-chat');
     msgs = msgs || [];
     $('um-dm-count').textContent = msgs.length;
-    if (!msgs.length) { box.innerHTML = emptyState('fa-regular fa-comment', 'No direct messages yet.'); return; }
-    box.innerHTML = msgs.map(function (m) {
-        var out = m.direction === 'out';
-        var actions = '';
-        if (out && m.message_id) {
-            actions = '<div class="b-actions">' +
-                '<button onclick="openMsgEditor(\\'dm\\',' + m.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
-                '<button onclick="deleteDm(' + m.chat_id + ',' + m.message_id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
-                '</div>';
+    renderChatMessages(box, msgs, {
+        emptyIcon: 'fa-regular fa-comment',
+        emptyText: 'No direct messages yet.',
+        getDirection: function (m) { return m.direction === 'out'; },
+        getMeta: function (m) {
+            var src = '';
+            if (m.source === 'featured') src = ' · DM command';
+            else if (m.source === 'featured_button') src = ' · button tap';
+            else if (m.source === 'ai') src = ' · AI';
+            else if (m.source === 'admin_reply') src = ' · reply';
+            return fmtTime(m.created_at) + (m.edited_at ? ' · edited' : '') + src;
+        },
+        getForwardInfo: function (m) {
+            return { sourceType: 'dm', chatId: m.chat_id, messageId: m.message_id };
+        },
+        getActions: function (m) {
+            if (m.direction !== 'out' || !m.message_id) return '';
+            return '<button onclick="openMsgEditor(\\'dm\\',' + m.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
+                   '<button onclick="deleteDm(' + m.chat_id + ',' + m.message_id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>';
         }
-        var sourceTag = '';
-        if (m.source === 'featured') sourceTag = ' · DM command';
-        else if (m.source === 'featured_button') sourceTag = ' · button tap';
-        else if (m.source === 'ai') sourceTag = ' · AI';
-        var kind = (m.kind || 'text').toLowerCase();
-        var kindBadge = kind !== 'text' ? '<span class="photo-tag" style="text-transform:capitalize;"><i class="fa-regular fa-circle-play"></i> ' + esc(kind) + '</span><br>' : '';
-        var buttonChips = '';
-        if (m.buttons_json) {
-            try {
-                var b = typeof m.buttons_json === 'string' ? JSON.parse(m.buttons_json) : m.buttons_json;
-                var labels = [];
-                var inl = b.inline || (b.inline_keyboard ? b.inline_keyboard : null);
-                if (inl) for (var r of inl) for (var btn of r) if (btn.text) labels.push(btn.text);
-                if (b.reply && b.reply.rows) for (var rr of b.reply.rows) for (var bb of rr) if (bb.text) labels.push(bb.text);
-                if (labels.length) {
-                    buttonChips = '<div class="small" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">' + labels.slice(0, 8).map(function (l) { return '<span class="badge black">' + esc(l) + '</span>'; }).join('') + '</div>';
-                }
-            } catch (e) {}
-        }
-        return '<div class="bubble ' + (out ? 'out' : 'in') + '" dir="auto">' +
-            kindBadge +
-            renderMediaAttachment(m) +
-            (m.text ? '<div style="margin-top:' + (kind !== 'text' ? '6px' : '0') + ';">' + esc(m.text) + '</div>' : '') +
-            buttonChips +
-            '<div class="b-meta">' + fmtTime(m.created_at) + (m.edited_at ? ' · edited' : '') + sourceTag + '</div>' +
-            actions + '</div>';
-    }).join('');
-    box.scrollTop = 0;
+    });
 }
 async function sendUserMessage() {
     if (!manageUser) return;
@@ -10369,13 +11770,14 @@ async function sendUserMessage() {
     if (photo) body.photo_url = photo;
     if (draftButtonsJson) body.buttons_json = draftButtonsJson;
     if (draftMedia) {
-        body.media_type = draftMedia.media_type;
-        body.file_id = draftMedia.file_id;
-        body.media_meta = draftMedia.media_meta;
-        if (hasDraftItems) body.media_items_json = JSON.stringify(draftMedia.media_items);
+        if (hasDraftItems || (draftMedia.media_type && draftMedia.media_type !== 'text')) {
+            body.media_type = draftMedia.media_type;
+            body.file_id = draftMedia.file_id;
+            body.media_meta = draftMedia.media_meta;
+            if (hasDraftItems) body.media_items_json = JSON.stringify(draftMedia.media_items);
+            if (draftMedia.file_id || (hasDraftItems && !photo)) body.photo_url = '';
+        }
         if (draftMedia.protect_content) body.protect_content = 1;
-        if (draftMedia.media_type === 'text' && !hasDraftItems) { body.photo_url = ''; body.file_id = ''; body.media_meta = ''; }
-        else if (draftMedia.file_id) body.photo_url = '';
     }
     try {
         await withBusy($('um-send'), function () { return api('POST', '/api/users/send_message', body); });
@@ -10405,18 +11807,19 @@ async function loadAiMemory() {
     } catch (e) { box.innerHTML = errorState(e.message || 'Failed to load AI memory.', 'loadAiMemory()'); }
 }
 function renderAiMemory(msgs) {
-    var box = $('um-ai');
-    msgs = msgs || [];
-    if (!msgs.length) { box.innerHTML = emptyState('fa-solid fa-brain', 'No AI memory stored.'); return; }
-    box.innerHTML = msgs.map(function (m, i) {
-        return '<div class="bubble ' + (m.role === 'user' ? 'in' : 'out') + '" dir="auto">' +
-            esc(m.content) +
-            '<div class="b-actions">' +
-                '<button onclick="editAiMsg(' + i + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
-                '<button onclick="deleteAiMsg(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
-            '</div></div>';
-    }).join('');
-    box.scrollTop = 0;
+    renderChatMessages('um-ai', msgs || [], {
+        emptyIcon: 'fa-solid fa-brain',
+        emptyText: 'No AI memory stored.',
+        getDirection: function (m) { return m.role !== 'user'; },
+        getSender: function (m) { return '<div class="b-sender">' + (m.role === 'user' ? 'User' : 'AI Assistant') + '</div>'; },
+        getForwardInfo: function (m) {
+            return { sourceType: 'memory', chatId: manageUser && manageUser.id, text: m.content, noForwardReason: 'AI memory entries have no Telegram message ID — use Copy (re-send) mode.' };
+        },
+        getActions: function (m, i) {
+            return '<button onclick="editAiMsg(' + i + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
+                   '<button onclick="deleteAiMsg(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>';
+        }
+    });
 }
 async function editAiMsg(idx) {
     var m = window.__aiCache[idx]; if (!m) return;
@@ -10604,12 +12007,18 @@ async function viewBusinessMemory(chatId) {
     try {
         var d = await api('GET', '/api/memory/business_chat?chat_id=' + encodeURIComponent(chatId));
         var msgs = (d && d.messages) || [];
-        var html = msgs.length
-            ? '<div class="chat" style="max-height:360px;">' + msgs.slice().reverse().map(function (m) {
-                return '<div class="bubble ' + (m.role === 'user' ? 'in' : 'out') + '" dir="auto">' + esc(m.content) + '<div class="b-meta">' + fmtTime(m.timestamp) + '</div></div>';
-            }).join('') + '</div>'
-            : '<div class="muted small">No messages found.</div>';
-        await confirmDialog('Business AI conversation history (namespace: business)', 'Chat ' + chatId, false, html);
+        var html = msgs.length ? '<div class="chat" id="bm-modal-chat" style="max-height:360px;"></div>' : '<div class="muted small">No messages found.</div>';
+        var dlgP = confirmDialog('Business AI conversation history (namespace: business)', 'Chat ' + chatId, false, html);
+        if (msgs.length) {
+            renderChatMessages('bm-modal-chat', msgs, {
+                getDirection: function (m) { return m.role !== 'user'; },
+                getSender: function (m) { return '<div class="b-sender">' + (m.role === 'user' ? 'Customer' : 'Business AI') + '</div>'; },
+                getForwardInfo: function (m) {
+                    return { sourceType: 'memory', chatId: chatId, text: m.content, noForwardReason: 'Business AI memory entries have no Telegram message ID — use Copy (re-send) mode.' };
+                }
+            });
+        }
+        await dlgP;
     } catch (e) { toast(e.message, 'error'); }
 }
 async function clearMemForGroup(gid) {
@@ -11116,8 +12525,9 @@ function renderAttachmentChipsHtml(items, moveFnExpr, removeFnExpr) {
     if (!items || !items.length) return '';
     return '<div class="rule-att-list">' + items.map(function (it, idx) {
         var kind = it.media_type || 'document';
-        var thumb = (kind === 'photo' || kind === 'sticker') && it.file_id
-            ? '<img src="/api/file/' + encodeURIComponent(it.file_id) + '" alt="" loading="lazy">'
+        var thumbSrc = resolveMediaSrc(it.media_url, it.file_id);
+        var thumb = (kind === 'photo' || kind === 'sticker') && thumbSrc
+            ? '<img src="' + esc(thumbSrc) + '" alt="" loading="lazy">'
             : '<i class="' + mediaTypeIcon(kind) + '"></i>';
         var label = it.label || (it.media_meta && it.media_meta.file_name) || (kind + ' #' + (idx + 1));
         return '<div class="rule-att-chip">' +
@@ -11264,6 +12674,7 @@ async function openGroup(id) {
         if (gsbBtn) gsbBtn.innerHTML = d.is_media_storage
             ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i> Media Storage Group'
             : '<i class="fa-solid fa-database"></i> Use as Media Storage';
+        clearComposeStatus('gm');
         loadGroupMemory();
         loadGroupChatMessages();
         api('POST', '/api/groups/' + manageGroup.id + '/sync', {}).then(function (sd) {
@@ -11694,13 +13105,14 @@ async function sendGroupAnnouncement() {
         if (photo) body.photo_url = photo;
         if (draftButtonsJson) body.buttons_json = draftButtonsJson;
         if (draftMedia) {
-            body.media_type = draftMedia.media_type;
-            body.file_id = draftMedia.file_id;
-            body.media_meta = draftMedia.media_meta;
-            if (hasDraftItems) body.media_items_json = JSON.stringify(draftMedia.media_items);
+            if (hasDraftItems || (draftMedia.media_type && draftMedia.media_type !== 'text')) {
+                body.media_type = draftMedia.media_type;
+                body.file_id = draftMedia.file_id;
+                body.media_meta = draftMedia.media_meta;
+                if (hasDraftItems) body.media_items_json = JSON.stringify(draftMedia.media_items);
+                if (draftMedia.file_id || (hasDraftItems && !photo)) body.photo_url = '';
+            }
             if (draftMedia.protect_content) body.protect_content = 1;
-            if (draftMedia.media_type === 'text' && !hasDraftItems) { body.photo_url = ''; body.file_id = ''; body.media_meta = ''; }
-            else if (draftMedia.file_id) body.photo_url = '';
         }
         try {
             await api('POST', '/api/groups/' + manageGroup.id + '/send', body);
@@ -11758,16 +13170,18 @@ async function loadGroupMemory() {
         var d = await api('GET', '/api/groups/' + manageGroup.id + '/memory');
         var msgs = d.messages || [];
         window.__groupMem = msgs;
-        if (!msgs.length) { box.innerHTML = emptyState('fa-solid fa-brain', 'No memory stored yet.'); return; }
-        box.innerHTML = msgs.map(function (m, i) {
-            return '<div class="bubble ' + (m.role === 'user' ? 'in' : 'out') + '" dir="auto">' +
-                esc(m.content) +
-                '<div class="b-meta">' + fmtTime(m.timestamp) + '</div>' +
-                '<div class="b-actions">' +
-                    '<button onclick="deleteGroupMemMsg(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
-                '</div></div>';
-        }).join('');
-        box.scrollTop = 0;
+        renderChatMessages(box, msgs, {
+            emptyIcon: 'fa-solid fa-brain',
+            emptyText: 'No memory stored yet.',
+            getDirection: function (m) { return m.role !== 'user'; },
+            getSender: function (m) { return '<div class="b-sender">' + (m.role === 'user' ? 'Member' : 'AI Assistant') + '</div>'; },
+            getForwardInfo: function (m) {
+                return { sourceType: 'memory', chatId: manageGroup && manageGroup.id, text: m.content, noForwardReason: 'Group AI memory entries have no Telegram message ID — use Copy (re-send) mode.' };
+            },
+            getActions: function (m, i) {
+                return '<button onclick="deleteGroupMemMsg(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>';
+            }
+        });
     } catch (e) { box.innerHTML = errorState(e.message, 'loadGroupMemory()'); }
 }
 
@@ -11779,26 +13193,19 @@ async function loadGroupChatMessages() {
         var d = await api('GET', '/api/groups/' + manageGroup.id + '/messages');
         var msgs = d.messages || [];
         window.__groupChatCache = msgs;
-        if (!msgs.length) { box.innerHTML = emptyState('fa-regular fa-comments', 'No messages sent to this group yet.', 'Use the Send announcement panel above.'); return; }
-        box.innerHTML = msgs.map(function (m, i) {
-            var mediaHtml = '';
-            if (m.file_id || m.photo_url) {
-                var src = m.photo_url || ('/api/file/' + encodeURIComponent(m.file_id));
-                var kind = (m.kind || 'text').toLowerCase();
-                if (kind === 'photo') mediaHtml = '<div style="margin-bottom:6px;"><img src="' + esc(src) + '" style="max-width:100%;max-height:200px;border-radius:8px;object-fit:cover;"></div>';
-                else if (kind === 'video' || kind === 'animation') mediaHtml = '<div style="margin-bottom:6px;"><video src="' + esc(src) + '" controls style="max-width:100%;max-height:200px;border-radius:8px;"></video></div>';
-                else if (kind === 'voice' || kind === 'audio') mediaHtml = '<div style="margin-bottom:6px;"><audio src="' + esc(src) + '" controls style="width:100%;max-width:280px;"></audio></div>';
+        renderChatMessages(box, msgs, {
+            emptyIcon: 'fa-regular fa-comments',
+            emptyText: 'No messages sent to this group yet.',
+            emptyHint: 'Use the compose box below to send an announcement.',
+            getDirection: function () { return true; },
+            getForwardInfo: function (m) {
+                return { sourceType: 'group', chatId: manageGroup && manageGroup.id, messageId: m.message_id };
+            },
+            getActions: function (m, i) {
+                return '<button onclick="editGroupChatMsg(' + i + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
+                       '<button onclick="deleteGroupChatMsg(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>';
             }
-            return '<div class="bubble out" style="max-width:88%;" dir="auto">' +
-                mediaHtml +
-                esc(m.text || '') +
-                '<div class="b-meta">' + fmtTime(m.created_at) + (m.edited_at ? ' · edited' : '') + '</div>' +
-                '<div class="b-actions">' +
-                    '<button onclick="editGroupChatMsg(' + i + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
-                    '<button onclick="deleteGroupChatMsg(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
-                '</div></div>';
-        }).join('');
-        box.scrollTop = 0;
+        });
     } catch (e) { box.innerHTML = errorState(e.message, 'loadGroupChatMessages()'); }
 }
 function editGroupChatMsg(idx) {
@@ -12859,13 +14266,14 @@ async function sendBroadcast() {
     if (photo) baseBody.photo_url = photo;
     if (draftButtonsJson) baseBody.buttons_json = draftButtonsJson;
     if (draftMedia) {
-        baseBody.media_type = draftMedia.media_type;
-        baseBody.file_id = draftMedia.file_id;
-        baseBody.media_meta = draftMedia.media_meta;
-        if (hasDraftItems) baseBody.media_items_json = JSON.stringify(draftMedia.media_items);
+        if (hasDraftItems || (draftMedia.media_type && draftMedia.media_type !== 'text')) {
+            baseBody.media_type = draftMedia.media_type;
+            baseBody.file_id = draftMedia.file_id;
+            baseBody.media_meta = draftMedia.media_meta;
+            if (hasDraftItems) baseBody.media_items_json = JSON.stringify(draftMedia.media_items);
+            if (draftMedia.file_id || (hasDraftItems && !photo)) baseBody.photo_url = '';
+        }
         if (draftMedia.protect_content) baseBody.protect_content = 1;
-        if (draftMedia.media_type === 'text' && !hasDraftItems) { baseBody.photo_url = ''; baseBody.file_id = ''; baseBody.media_meta = ''; }
-        else if (draftMedia.file_id) baseBody.photo_url = '';
     }
     if (ids.length === 1) {
         try {
@@ -12905,25 +14313,25 @@ async function loadBroadcastHistory() {
     try {
         var d = await api('GET', '/api/broadcast/history');
         bcHistory = d.history || [];
-        if (!bcHistory.length) { box.innerHTML = emptyState('fa-regular fa-paper-plane', 'Nothing broadcast yet.'); return; }
-        box.innerHTML = bcHistory.map(function (h) {
-            var kind = (h.kind || 'text').toLowerCase();
-            var kindLabel = kind !== 'text' ? ' · ' + esc(kind) : '';
-            var mediaHtml = '';
-            if (kind === 'photo' && (h.file_id || h.photo_url)) { var s = h.photo_url || ('/api/file/' + encodeURIComponent(h.file_id)); mediaHtml = '<div style="margin:6px 0;"><img src="' + esc(s) + '" style="max-width:100%;max-height:200px;border-radius:10px;object-fit:cover;"></div>'; }
-            else if (kind === 'video' || kind === 'animation') { var s2 = h.photo_url || ('/api/file/' + encodeURIComponent(h.file_id || '')); mediaHtml = '<div style="margin:6px 0;"><video src="' + esc(s2) + '" controls style="max-width:100%;max-height:200px;border-radius:10px;"></video></div>'; }
-            else if (kind === 'voice' || kind === 'audio') { var s3 = h.photo_url || ('/api/file/' + encodeURIComponent(h.file_id || '')); mediaHtml = '<div style="margin:6px 0;"><audio src="' + esc(s3) + '" controls style="width:100%;"></audio></div>'; }
-            else if (kind === 'document' && (h.file_id || h.photo_url)) { var s4 = h.photo_url || ('/api/file/' + encodeURIComponent(h.file_id)); mediaHtml = '<div style="margin:6px 0;"><a class="btn btn-gray btn-sm" href="' + esc(s4) + '" target="_blank"><i class="fa-regular fa-file"></i> Download</a></div>'; }
-            return '<div class="bubble out" style="max-width:100%;" dir="auto">' +
-                '<div class="tiny" style="opacity:.8;margin-bottom:4px;">#' + h.id + ' · ' + fmtTime(h.sent_at) + ' · ' + (h.sent_count || 0) + '/' + (h.recipient_count || 0) + ' delivered' + kindLabel + '</div>' +
-                mediaHtml +
-                (h.message ? esc(h.message) : '') +
-                '<div class="b-actions">' +
-                    '<button onclick="openMsgEditor(\\'broadcast\\',' + h.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
-                    '<button onclick="deleteBroadcast(' + h.id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
-                '</div></div>';
-        }).join('');
-        box.scrollTop = 0;
+        renderChatMessages(box, bcHistory, {
+            emptyIcon: 'fa-regular fa-paper-plane',
+            emptyText: 'Nothing broadcast yet.',
+            getDirection: function () { return true; },
+            getSender: function (h) {
+                return '<div class="b-sender">#' + h.id + ' · ' + (h.sent_count || 0) + '/' + (h.recipient_count || 0) + ' delivered</div>';
+            },
+            getMeta: function (h) {
+                var kind = (h.kind || 'text').toLowerCase();
+                return fmtTime(h.sent_at) + (kind !== 'text' ? ' · ' + esc(kind) : '');
+            },
+            getForwardInfo: function (h) {
+                return { sourceType: 'broadcast', broadcastId: h.id, noForwardReason: (h.sent_count || 0) <= 0 ? 'Broadcast was not delivered to any chat — use Copy (re-send) mode.' : '' };
+            },
+            getActions: function (h) {
+                return '<button onclick="openMsgEditor(\\'broadcast\\',' + h.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
+                       '<button onclick="deleteBroadcast(' + h.id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>';
+            }
+        });
     } catch (e) { box.innerHTML = errorState(e.message, 'loadBroadcastHistory()'); }
 }
 async function deleteBroadcast(id) {
@@ -13074,8 +14482,9 @@ function msgModalSetTab(tab) {
 }
 function openMsgEditor(mode, id) {
     msgModalSetTab('content');
+    var prevDraftMedia = draftMedia;
+    var prevButtonsJson = draftButtonsJson;
     msgContext = { mode: mode, id: id };
-    draftMedia = null;
     msgAttachments = [];
 
     var _g  = function (elId) { return document.getElementById(elId); };
@@ -13101,19 +14510,45 @@ function openMsgEditor(mode, id) {
     var _typeEl = _g('msg-type'); if (_typeEl) _typeEl.disabled = false;
     setSeg('msg-media-source', 'url');
 
-    var isEditMode = (mode === 'dm' || mode === 'broadcast' || mode === 'group-edit');
+    var isEditMode = (mode === 'dm' || mode === 'broadcast' || mode === 'group-edit' || mode === 'channel-edit');
     show(_g('msg-protect-row'), !isEditMode);
     var optTabBtn = document.querySelector('#msg-tabs button[data-mtab="options"]');
     if (optTabBtn) show(optTabBtn, !isEditMode);
+    var replyToggleRow = _g('msg-reply-toggle') ? _g('msg-reply-toggle').closest('.switch-row') : null;
+    if (replyToggleRow) show(replyToggleRow, mode !== 'channel' && mode !== 'channel-edit');
+
+    function hydrateButtons(raw) {
+        if (!raw) return;
+        try {
+            var b = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            if (b.inline) {
+                kbMe.loadInline(b); toggleSwitch('msg-inline-toggle', true); show(_g('msg-inline-section'), true); toggleSwitch('msg-kb-toggle', true); show(_g('msg-kb-section'), true);
+                if (b.inline_acl) {
+                    setSeg('msg-inline-access', b.inline_acl.access || 'everyone');
+                    if (_g('msg-inline-allowed')) _g('msg-inline-allowed').value = b.inline_acl.allowed || '';
+                    if (_g('msg-inline-disallowed')) _g('msg-inline-disallowed').value = b.inline_acl.disallowed || '';
+                }
+            }
+            if (b.reply && mode !== 'channel' && mode !== 'channel-edit') {
+                kbMe.loadReply(b); toggleSwitch('msg-reply-toggle', true); show(_g('msg-reply-section'), true); toggleSwitch('msg-kb-toggle', true); show(_g('msg-kb-section'), true);
+            }
+            if (b.remove_reply && mode !== 'channel' && mode !== 'channel-edit') {
+                toggleSwitch('msg-remove-reply', true); toggleSwitch('msg-kb-toggle', true); show(_g('msg-kb-section'), true);
+            }
+        } catch (e) {}
+    }
 
     if (isEditMode) {
+        draftMedia = null;
         var rec = mode === 'dm'
             ? (window.__dmCache || []).find(function (m) { return m.id === id; })
             : mode === 'broadcast'
             ? bcHistory.find(function (h) { return h.id === id; })
+            : mode === 'channel-edit'
+            ? (window.__chPostsCache || []).find(function (m) { return m.id === id; })
             : (window.__groupChatCache || []).find(function (m) { return m.id === id; });
         var _title = _g('msg-title');
-        if (_title) _title.textContent = mode === 'group-edit' ? 'Edit group message' : 'Edit message';
+        if (_title) _title.textContent = mode === 'group-edit' ? 'Edit group message' : (mode === 'channel-edit' ? 'Edit channel post' : 'Edit message');
         if (rec) {
             var curType = normalizeClientMediaType(rec.kind || rec.media_type || (rec.photo_url ? 'photo' : 'text'));
             if (_typeEl) { _typeEl.value = curType; _typeEl.disabled = false; }
@@ -13123,44 +14558,47 @@ function openMsgEditor(mode, id) {
             syncMsgPrimaryFromAttachments();
             setSeg('msg-media-source', (msgAttachments.some(function (a) { return !!a.file_id; }) || rec.file_id) ? 'file' : 'url');
             var tHint = _g('msg-type-hint');
-            if (tHint) tHint.innerHTML = 'Original type: <b>' + esc(curType) + '</b>. Changing the type re-sends this message as a new one.';
-            if (rec.buttons_json) {
-                try {
-                    var b = typeof rec.buttons_json === 'string' ? JSON.parse(rec.buttons_json) : rec.buttons_json;
-                    if (b.inline) {
-                        kbMe.loadInline(b); toggleSwitch('msg-inline-toggle', true); show(_g('msg-inline-section'), true); toggleSwitch('msg-kb-toggle', true); show(_g('msg-kb-section'), true);
-                        if (b.inline_acl) {
-                            setSeg('msg-inline-access', b.inline_acl.access || 'everyone');
-                            if (_g('msg-inline-allowed')) _g('msg-inline-allowed').value = b.inline_acl.allowed || '';
-                            if (_g('msg-inline-disallowed')) _g('msg-inline-disallowed').value = b.inline_acl.disallowed || '';
-                        }
-                    }
-                    if (b.reply)  { kbMe.loadReply(b);  toggleSwitch('msg-reply-toggle', true);  show(_g('msg-reply-section'), true);  toggleSwitch('msg-kb-toggle', true); show(_g('msg-kb-section'), true); }
-                } catch (e) {}
-            }
+            if (tHint) tHint.innerHTML = 'Original type: <b>' + esc(curType) + '</b>. Changing media uses in-place replacement when supported or re-sends cleanly.';
+            hydrateButtons(rec.buttons_json);
         }
-    } else if (mode === 'dm-new') {
-        var _t1 = _g('msg-title'); if (_t1) _t1.textContent = 'New direct message';
-        var _umIn = _g('um-input'); if (_umIn) _sv('msg-text', _umIn.value);
-        var _umPh = _g('um-photo'); if (_umPh) _sv('msg-photo', _umPh.value);
-        if (_typeEl) _typeEl.value = 'text';
-        var _th1 = _g('msg-type-hint'); if (_th1) _th1.textContent = '';
-    } else if (mode === 'group') {
-        var _t2 = _g('msg-title'); if (_t2) _t2.textContent = 'New group announcement';
-        var _gmA = _g('gm-announce'); if (_gmA) _sv('msg-text', _gmA.value);
-        var _gmP = _g('gm-announce-photo'); if (_gmP) _sv('msg-photo', _gmP.value);
-        if (_typeEl) _typeEl.value = 'text';
-        var _th2 = _g('msg-type-hint'); if (_th2) _th2.textContent = '';
-    } else if (mode === 'broadcast-new') {
-        var _t3 = _g('msg-title'); if (_t3) _t3.textContent = 'New broadcast';
-        var _bcT = _g('bc-text'); if (_bcT) _sv('msg-text', _bcT.value);
-        var _bcP = _g('bc-photo'); if (_bcP) _sv('msg-photo', _bcP.value);
-        if (_typeEl) _typeEl.value = 'text';
-        var _th3 = _g('msg-type-hint'); if (_th3) _th3.textContent = '';
+    } else {
+        var cfgMap = {
+            'dm-new': { title: 'New direct message', textId: 'um-input', photoId: 'um-photo' },
+            'group': { title: 'New group announcement', textId: 'gm-announce', photoId: 'gm-announce-photo' },
+            'broadcast-new': { title: 'New broadcast', textId: 'bc-text', photoId: 'bc-photo' },
+            'channel': { title: 'Compose channel post', textId: 'chm-post-text', photoId: 'chm-post-photo' }
+        };
+        var cfg = cfgMap[mode] || { title: 'Compose message', textId: '', photoId: '' };
+        var _t = _g('msg-title'); if (_t) _t.textContent = cfg.title;
+        var _th = _g('msg-type-hint'); if (_th) _th.textContent = '';
+        var inlineTxt = cfg.textId && _g(cfg.textId) ? _g(cfg.textId).value : '';
+        var inlinePhoto = cfg.photoId && _g(cfg.photoId) ? _g(cfg.photoId).value.trim() : '';
+        _sv('msg-text', inlineTxt);
+
+        if (prevDraftMedia && prevDraftMedia._mode === mode) {
+            msgAttachments = Array.isArray(prevDraftMedia.media_items) ? prevDraftMedia.media_items.slice() : [];
+            if (!msgAttachments.length && inlinePhoto) {
+                msgAttachments.push({ media_type: 'photo', media_url: inlinePhoto, file_id: '', media_meta: {}, label: inlinePhoto });
+            }
+            var rType = prevDraftMedia.media_type || (msgAttachments.length ? msgAttachments[0].media_type : (inlinePhoto ? 'photo' : 'text'));
+            if (_typeEl) _typeEl.value = normalizeClientMediaType(rType);
+            _sv('msg-photo', (msgAttachments.length === 1 && !msgAttachments[0].file_id) ? (msgAttachments[0].media_url || '') : inlinePhoto);
+            syncMsgPrimaryFromAttachments();
+            setSeg('msg-media-source', msgAttachments.some(function (a) { return !!a.file_id; }) ? 'file' : 'url');
+            toggleSwitch('msg-protect', !!prevDraftMedia.protect_content);
+            hydrateButtons(prevButtonsJson);
+        } else if (inlinePhoto) {
+            if (_typeEl) _typeEl.value = 'photo';
+            _sv('msg-photo', inlinePhoto);
+            setSeg('msg-media-source', 'url');
+        } else {
+            if (_typeEl) _typeEl.value = 'text';
+        }
     }
 
     toggleMsgMedia();
     renderAttachmentList('msg-att-list', msgAttachments, 'msg');
+    renderMediaPreview('msg');
     var _modal = _g('msg-modal'); if (_modal) _modal.classList.remove('hidden');
     trackModal('msg-modal');
 }
@@ -13219,11 +14657,11 @@ async function saveMsgEditor() {
             if (msgContext.mode === 'dm') {
                 var rec = (window.__dmCache || []).find(function (m) { return m.id === msgContext.id; });
                 var resp = await api('POST', '/api/users/message/edit', { chatId: rec.chat_id, messageId: rec.message_id, ...payload });
-                toast(resp && resp.converted ? 'Message re-sent (media type changed).' : 'Message updated.');
+                toast(resp && resp.converted ? 'Message re-sent (media updated).' : 'Message updated.');
                 loadDmMessages(manageUser.id);
             } else if (msgContext.mode === 'broadcast') {
                 var bResp = await api('POST', '/api/broadcast/edit', { broadcastId: msgContext.id, ...payload });
-                toast(bResp && bResp.converted ? 'Broadcast re-sent (media type changed) to ' + (bResp.updated || 0) + ' chats.' : 'Broadcast updated.');
+                toast(bResp && bResp.converted ? 'Broadcast re-sent (media updated) to ' + (bResp.updated || 0) + ' chats.' : 'Broadcast updated.');
                 loadBroadcastHistory();
             } else if (msgContext.mode === 'group-edit') {
                 var grec = (window.__groupChatCache || []).find(function (m) { return m.id === msgContext.id; });
@@ -13231,19 +14669,24 @@ async function saveMsgEditor() {
                 var gresp = await api('POST', '/api/groups/' + manageGroup.id + '/messages/edit', {
                     id: grec.id,
                     messageId: grec.message_id,
-                    text: text,
-                    media_type: mediaType,
-                    file_id: fileId,
-                    photo_url: photo,
-                    media_meta: mediaMeta,
-                    media_items_json: finalItems.length ? JSON.stringify(finalItems) : '',
-                    buttons_json: buttons
+                    ...payload
                 });
-                toast(gresp && gresp.converted ? 'Group message re-sent (media type changed).' : 'Group message updated.');
+                toast(gresp && gresp.converted ? 'Group message re-sent (media updated).' : 'Group message updated.');
                 loadGroupChatMessages();
+            } else if (msgContext.mode === 'channel-edit') {
+                var crec = (window.__chPostsCache || []).find(function (m) { return m.id === msgContext.id; });
+                if (!crec || !manageChannel) throw new Error('Post not found. Refresh and try again.');
+                var cresp = await api('POST', '/api/channels/' + manageChannel.id + '/posts/edit', {
+                    id: crec.id,
+                    messageId: crec.message_id,
+                    ...payload
+                });
+                toast(cresp && cresp.converted ? 'Channel post re-sent (media updated).' : 'Channel post updated.');
+                loadChannelPosts();
             } else {
                 draftButtonsJson = buttons;
                 draftMedia = {
+                    _mode: msgContext.mode,
                     media_type: mediaType, file_id: fileId, photo_url: photo, media_meta: mediaMeta,
                     media_items: finalItems, protect_content: protectContent
                 };
@@ -13258,6 +14701,11 @@ async function saveMsgEditor() {
                 if (msgContext.mode === 'broadcast-new') {
                     $('bc-text').value = text; $('bc-photo').value = finalItems.length === 1 ? photo : '';
                     renderComposeStatus('bc', { mediaType: mediaType, itemCount: finalItems.length, protectContent: !!protectContent, hasButtons: !!buttons });
+                }
+                if (msgContext.mode === 'channel') {
+                    if ($('chm-post-text')) $('chm-post-text').value = text;
+                    if ($('chm-post-photo')) $('chm-post-photo').value = finalItems.length === 1 ? photo : '';
+                    renderComposeStatus('ch', { mediaType: mediaType, itemCount: finalItems.length, protectContent: !!protectContent, hasButtons: !!buttons });
                 }
                 toast('Attachments ready. Send when you are set.', 'success');
             }
@@ -13337,9 +14785,12 @@ function createKeyboardBuilder(prefix, opts) {
                 var typeClass = b.type === 'url' ? 'type-url' : (b.type === 'command' ? 'type-command' : (b.type === 'alert' ? 'type-alert' : (b.type === 'toast' ? 'type-toast' : 'type-callback')));
                 var canMoveUp = ri > 0 || row.length > 1;
                 var canMoveDown = ri < inline.length - 1 || row.length > 1;
+                var hasVis = !!((b.vis && b.vis !== 'everyone') || b.vis_allowed || b.vis_disallowed);
+                var visLbl = b.vis === 'admin' ? 'Admins' : (b.vis === 'moderator' ? 'Mods+' : (b.vis === 'specific' ? 'Specific' : 'Filtered'));
                 html += '<div class="kb-btn-card' + (editing ? ' editing' : '') + '">' +
                     '<div class="kb-card-head">' +
                         '<span class="lbl" onclick="' + prefix + 'EditI(' + ri + ',' + bi + ')" title="Click to edit this button">' + esc(b.text) + '</span>' +
+                        (hasVis ? '<span class="badge purple" style="font-size:9px;padding:2px 6px;" title="Button visibility restricted"><i class="fa-solid fa-eye-slash"></i> ' + esc(visLbl) + '</span>' : '') +
                         '<span class="typ ' + typeClass + '">' + esc(b.type) + '</span>' +
                     '</div>' +
                     (b.value ? '<div class="val" title="' + esc(b.value) + '">' + esc(b.value) + '</div>' : '') +
@@ -13400,9 +14851,12 @@ function createKeyboardBuilder(prefix, opts) {
                     var editing = editingReply && editingReply.ri === ri && editingReply.bi === bi;
                     var canMoveUp = ri > 0 || row.length > 1;
                     var canMoveDown = ri < reply.rows.length - 1 || row.length > 1;
+                    var rHasVis = !!((b.vis && b.vis !== 'everyone') || b.vis_allowed || b.vis_disallowed);
+                    var rVisLbl = b.vis === 'admin' ? 'Admins' : (b.vis === 'moderator' ? 'Mods+' : (b.vis === 'specific' ? 'Specific' : 'Filtered'));
                     html += '<div class="kb-btn-card' + (editing ? ' editing' : '') + '">' +
                         '<div class="kb-card-head">' +
                             '<span class="lbl" onclick="' + prefix + 'EditR(' + ri + ',' + bi + ')" title="Click to edit this button">' + esc(b.text) + '</span>' +
+                            (rHasVis ? '<span class="badge purple" style="font-size:9px;padding:2px 6px;" title="Button visibility restricted"><i class="fa-solid fa-eye-slash"></i> ' + esc(rVisLbl) + '</span>' : '') +
                             '<span class="typ ' + (act ? 'type-command' : '') + '" style="cursor:pointer;" onclick="' + prefix + 'SetAct(' + ri + ',' + bi + ')" title="Click to set the command this button runs">' + (act ? 'Action' : 'No action') + '</span>' +
                         '</div>' +
                         (act
@@ -13456,6 +14910,20 @@ function createKeyboardBuilder(prefix, opts) {
         last.push(item);
     }
 
+    function readVis(which) {
+        var vis = getSeg(prefix + '-' + which + '-vis') || 'everyone';
+        var alw = el(which + '-vis-allowed') ? el(which + '-vis-allowed').value.trim() : '';
+        var dis = el(which + '-vis-disallowed') ? el(which + '-vis-disallowed').value.trim() : '';
+        return { vis: vis, vis_allowed: alw, vis_disallowed: dis };
+    }
+    function writeVis(which, b) {
+        setSeg(prefix + '-' + which + '-vis', (b && b.vis) || 'everyone');
+        if (el(which + '-vis-allowed')) el(which + '-vis-allowed').value = (b && b.vis_allowed) || '';
+        if (el(which + '-vis-disallowed')) el(which + '-vis-disallowed').value = (b && b.vis_disallowed) || '';
+        var det = el(which + '-vis-details');
+        if (det) det.open = !!(b && ((b.vis && b.vis !== 'everyone') || b.vis_allowed || b.vis_disallowed));
+    }
+
     function inlineAdd() {
         var lbl = el('inline-label').value.trim();
         var type = el('inline-type').value;
@@ -13465,19 +14933,25 @@ function createKeyboardBuilder(prefix, opts) {
         if (!lbl) { toast('Enter a label.', 'error'); return; }
         if (!val) { toast('Enter a command or value.', 'error'); return; }
         if (type === 'command' && val.charAt(0) !== '/') val = '/' + val;
+        var v = readVis('inline');
+        var btnObj = { text: lbl, type: type, value: val, style: style || '' };
+        if (v.vis && v.vis !== 'everyone') btnObj.vis = v.vis;
+        if (v.vis_allowed) btnObj.vis_allowed = v.vis_allowed;
+        if (v.vis_disallowed) btnObj.vis_disallowed = v.vis_disallowed;
 
         var editingValid = editingInline && inline[editingInline.ri] && inline[editingInline.ri][editingInline.bi];
         if (editingValid) {
-            inline[editingInline.ri][editingInline.bi] = { text: lbl, type: type, value: val, style: style || '' };
+            inline[editingInline.ri][editingInline.bi] = btnObj;
             editingInline = null;
         } else {
             editingInline = null;
-            pushToTargetRow(inline, rowTarget, { text: lbl, type: type, value: val, style: style || '' }, 3, 8);
+            pushToTargetRow(inline, rowTarget, btnObj, 3, 8);
         }
         var addBtn = el('inline-add-btn');
         if (addBtn) addBtn.innerHTML = '<i class="fa-solid fa-plus"></i>';
         el('inline-label').value = ''; el('inline-value').value = '';
         if (el('inline-style')) el('inline-style').value = '';
+        writeVis('inline', null);
         renderInline();
     }
 
@@ -13488,23 +14962,29 @@ function createKeyboardBuilder(prefix, opts) {
         var style = el('reply-style') ? el('reply-style').value : '';
         var rowTarget = el('reply-row') ? el('reply-row').value : 'auto';
         if (act && act.charAt(0) !== '/') act = '/' + act;
+        var v = readVis('reply');
+        var btnObj = { text: lbl, command: '', style: style || '' };
+        if (v.vis && v.vis !== 'everyone') btnObj.vis = v.vis;
+        if (v.vis_allowed) btnObj.vis_allowed = v.vis_allowed;
+        if (v.vis_disallowed) btnObj.vis_disallowed = v.vis_disallowed;
 
         var editingValid = editingReply && reply.rows[editingReply.ri] && reply.rows[editingReply.ri][editingReply.bi];
         if (editingValid) {
             var oldText = reply.rows[editingReply.ri][editingReply.bi].text;
-            reply.rows[editingReply.ri][editingReply.bi] = { text: lbl, command: '', style: style || '' };
+            reply.rows[editingReply.ri][editingReply.bi] = btnObj;
             if (oldText !== lbl) delete reply.actions[oldText];
             if (act) reply.actions[lbl] = act;
             editingReply = null;
         } else {
             editingReply = null;
-            pushToTargetRow(reply.rows, rowTarget, { text: lbl, command: '', style: style || '' }, 3, 12);
+            pushToTargetRow(reply.rows, rowTarget, btnObj, 3, 12);
             if (act) reply.actions[lbl] = act;
         }
         var addBtn = el('reply-add-btn');
         if (addBtn) addBtn.innerHTML = '<i class="fa-solid fa-plus"></i>';
         el('reply-label').value = ''; el('reply-value').value = '';
         if (el('reply-style')) el('reply-style').value = '';
+        writeVis('reply', null);
         renderReply();
     }
 
@@ -13586,6 +15066,7 @@ function createKeyboardBuilder(prefix, opts) {
         el('inline-type').value = b.type;
         el('inline-value').value = b.value || '';
         if (el('inline-style')) el('inline-style').value = b.style || '';
+        writeVis('inline', b);
         if (typeof kbInlineTypeToggle === 'function') kbInlineTypeToggle(prefix);
         editingInline = { ri: ri, bi: bi };
         var addBtn = el('inline-add-btn');
@@ -13599,6 +15080,7 @@ function createKeyboardBuilder(prefix, opts) {
         el('reply-label').value = b.text;
         el('reply-value').value = reply.actions[b.text] || '';
         if (el('reply-style')) el('reply-style').value = b.style || '';
+        writeVis('reply', b);
         editingReply = { ri: ri, bi: bi };
         var addBtn = el('reply-add-btn');
         if (addBtn) addBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
@@ -13668,7 +15150,15 @@ function createKeyboardBuilder(prefix, opts) {
         if (raw) {
             try {
                 var o = typeof raw === 'string' ? JSON.parse(raw) : raw;
-                if (o.v === 2 && o.inline) inline = o.inline.map(function (r) { return r.map(function (b) { return { text: b.text, type: b.type || 'callback', value: b.value || '', style: b.style || '' }; }); });
+                if (o.v === 2 && o.inline) inline = o.inline.map(function (r) {
+                    return r.map(function (b) {
+                        var item = { text: b.text, type: b.type || 'callback', value: b.value || '', style: b.style || '' };
+                        if (b.vis && b.vis !== 'everyone') item.vis = b.vis;
+                        if (b.vis_allowed) item.vis_allowed = b.vis_allowed;
+                        if (b.vis_disallowed) item.vis_disallowed = b.vis_disallowed;
+                        return item;
+                    });
+                });
                 else if (o.inline_keyboard) inline = o.inline_keyboard.map(function (r) { return r.map(function (b) { return { text: b.text, type: b.url ? 'url' : 'command', value: b.url || b.callback_data || '' }; }); });
             } catch (e) {}
         }
@@ -13700,7 +15190,16 @@ function createKeyboardBuilder(prefix, opts) {
                     rep = o;
                 }
                 if (rep && rep.rows) {
-                    reply.rows = rep.rows.map(function (r) { return (Array.isArray(r) ? r : [r]).map(function (b) { return { text: typeof b === 'string' ? b : b.text, command: typeof b === 'object' ? (b.command || '') : '', style: typeof b === 'object' ? (b.style || '') : '' }; }); });
+                    reply.rows = rep.rows.map(function (r) {
+                        return (Array.isArray(r) ? r : [r]).map(function (b) {
+                            if (typeof b !== 'object' || !b) return { text: String(b || ''), command: '', style: '' };
+                            var item = { text: b.text, command: b.command || '', style: b.style || '' };
+                            if (b.vis && b.vis !== 'everyone') item.vis = b.vis;
+                            if (b.vis_allowed) item.vis_allowed = b.vis_allowed;
+                            if (b.vis_disallowed) item.vis_disallowed = b.vis_disallowed;
+                            return item;
+                        });
+                    });
                     reply.actions = rep.actions || {};
                     if (typeof rep.resize === 'boolean') reply.resize = rep.resize;
                     if (typeof rep.one_time === 'boolean') reply.one_time = rep.one_time;
@@ -13732,6 +15231,8 @@ function createKeyboardBuilder(prefix, opts) {
         editingReply = null;
         const ib = el('inline-add-btn'); if (ib) ib.innerHTML = '<i class="fa-solid fa-plus"></i>';
         const rb = el('reply-add-btn');  if (rb) rb.innerHTML = '<i class="fa-solid fa-plus"></i>';
+        writeVis('inline', null);
+        writeVis('reply', null);
         updateSettingsUi();
         renderInline();
         renderReply();
@@ -14450,6 +15951,9 @@ document.addEventListener('keydown', function (e) {
         else if (top === 'cmd-batch-modal') closeBatchEditModal();
         else if (top === 'game-edit-modal') closeGameEditModal();
         else if (top === 'group-template-modal') closeGroupTemplateModal();
+        else if (top === 'media-lightbox-modal') closeMediaLightbox();
+        else if (top === 'forward-modal') closeForwardModal();
+        else if (top === 'json-io-modal') closeModalJsonImport();
         else if (top === 'account-modal' && window.closeAccountModal) window.closeAccountModal();
     }
     if (e.key === 'Escape') { closeAllDropdowns(); if (typeof closeTopbarDropdowns === 'function') closeTopbarDropdowns(null); }
@@ -14653,6 +16157,7 @@ async function openChannel(id) {
         if (sbBtn) sbBtn.innerHTML = d.is_media_storage
             ? '<i class="fa-solid fa-circle-check" style="color:var(--green)"></i> Media Storage Channel'
             : '<i class="fa-solid fa-database"></i> Use as Media Storage';
+        clearComposeStatus('ch');
         loadChannelPosts();
     } catch (e) { toast(e.message, 'error'); }
     finally { setSegLoading('chm-lang-override', false); }
@@ -14661,6 +16166,7 @@ function applyChannelSettings(s) {
     setSeg('chm-lang-override', s.language || 'inherit');
     toggleSwitch('chm-capture-toggle', !!s.auto_capture_media);
     toggleSwitch('chm-pin-toggle', !!s.auto_pin_posts);
+    if ($('chm-parse-html-toggle')) toggleSwitch('chm-parse-html-toggle', !!s.parse_html_posts);
     toggleSwitch('chm-sig-toggle', !!s.auto_signature_enabled);
     $('chm-sig-text').value = s.auto_signature_text || '';
     show($('chm-sig-wrap'), !!s.auto_signature_enabled);
@@ -14685,6 +16191,7 @@ async function saveChannelSettings() {
             language: getSeg('chm-lang-override') || 'inherit',
             auto_capture_media: sw('chm-capture-toggle'),
             auto_pin_posts: sw('chm-pin-toggle'),
+            parse_html_posts: $('chm-parse-html-toggle') ? sw('chm-parse-html-toggle') : false,
             auto_signature_enabled: sw('chm-sig-toggle'),
             auto_signature_text: $('chm-sig-text').value,
             auto_buttons_enabled: sw('chm-btn-toggle'),
@@ -14747,19 +16254,20 @@ async function loadChannelPosts() {
         var d = await api('GET', '/api/channels/' + manageChannel.id + '/posts');
         var posts = d.posts || [];
         window.__chPostsCache = posts;
-        if (!posts.length) { box.innerHTML = emptyState('fa-solid fa-tower-broadcast', 'No posts published from the dashboard yet.', 'Compose a post below.'); return; }
-        box.innerHTML = posts.map(function (m, i) {
-            return '<div class="bubble out" style="max-width:90%;" dir="auto">' +
-                renderMediaAttachment(m) +
-                (m.text ? '<div>' + esc(m.text) + '</div>' : '') +
-                '<div class="b-meta">' + fmtTime(m.created_at) + (m.edited_at ? ' · edited' : '') + '</div>' +
-                '<div class="b-actions">' +
-                    '<button onclick="openMsgEditor(\\'channel-edit\\',' + m.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
-                    '<button onclick="pinChannelPost(' + i + ')"><i class="fa-solid fa-thumbtack"></i> Pin</button>' +
-                    '<button onclick="deleteChannelPost(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
-                '</div></div>';
-        }).join('');
-        box.scrollTop = 0;
+        renderChatMessages(box, posts, {
+            emptyIcon: 'fa-solid fa-tower-broadcast',
+            emptyText: 'No posts published from the dashboard yet.',
+            emptyHint: 'Compose a post below.',
+            getDirection: function () { return true; },
+            getForwardInfo: function (m) {
+                return { sourceType: 'channel', chatId: manageChannel && manageChannel.id, messageId: m.message_id };
+            },
+            getActions: function (m, i) {
+                return '<button onclick="openMsgEditor(\\'channel-edit\\',' + m.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
+                       '<button onclick="pinChannelPost(' + i + ')"><i class="fa-solid fa-thumbtack"></i> Pin</button>' +
+                       '<button onclick="deleteChannelPost(' + i + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>';
+            }
+        });
     } catch (e) { box.innerHTML = errorState(e.message, 'loadChannelPosts()'); }
 }
 async function sendChannelPost() {
@@ -14780,16 +16288,17 @@ async function sendChannelPost() {
         if (photo) body.photo_url = photo;
         if (draftButtonsJson) body.buttons_json = draftButtonsJson;
         if (draftMedia) {
-            body.media_type = draftMedia.media_type;
-            body.file_id = draftMedia.file_id;
-            body.media_meta = draftMedia.media_meta;
-            if (hasDraftItems) body.media_items_json = JSON.stringify(draftMedia.media_items);
-            if (draftMedia.media_type === 'text' && !hasDraftItems) { body.photo_url = ''; body.file_id = ''; body.media_meta = ''; }
-            else if (draftMedia.file_id) body.photo_url = '';
+            if (hasDraftItems || (draftMedia.media_type && draftMedia.media_type !== 'text')) {
+                body.media_type = draftMedia.media_type;
+                body.file_id = draftMedia.file_id;
+                body.media_meta = draftMedia.media_meta;
+                if (hasDraftItems) body.media_items_json = JSON.stringify(draftMedia.media_items);
+                if (draftMedia.file_id || (hasDraftItems && !photo)) body.photo_url = '';
+            }
         }
         try {
-            await api('POST', '/api/channels/' + manageChannel.id + '/send', body);
-            toast('Published to channel!');
+            var res = await api('POST', '/api/channels/' + manageChannel.id + '/send', body);
+            toast(res && res.warning ? res.warning : 'Published to channel!', res && res.warning ? 'info' : 'success');
             $('chm-post-text').value = ''; $('chm-post-photo').value = '';
             clearComposeStatus('ch');
             loadChannelPosts();
@@ -14806,88 +16315,15 @@ async function deleteChannelPost(idx) {
     var m = window.__chPostsCache && window.__chPostsCache[idx];
     if (!m || !manageChannel) return;
     if (!await confirmDialog('Delete this post from the channel?', 'Delete channel post')) return;
-    try { await api('POST', '/api/channels/' + manageChannel.id + '/posts/delete', { id: m.id, messageId: m.message_id }); toast('Deleted.'); loadChannelPosts(); }
-    catch (e) { toast(e.message, 'error'); }
+    try {
+        var r = await api('POST', '/api/channels/' + manageChannel.id + '/posts/delete', { id: m.id, messageId: m.message_id });
+        toast((r && r.warning) || 'Deleted.', r && r.warning ? 'info' : 'success');
+        loadChannelPosts();
+    } catch (e) { toast(e.message, 'error'); }
 }
 
-// Channel hooks on msg-modal + Media Storage compact auto-collapse
-(function installChannelAndUiHooks() {
-    var origOpenMsg = openMsgEditor;
-    openMsgEditor = function (mode, id) {
-        if (mode === 'channel-edit') {
-            var rec = (window.__chPostsCache || []).find(function (m) { return m.id === id; });
-            origOpenMsg('dm', -1);
-            msgContext = { mode: 'channel-edit', id: id };
-            $('msg-title').textContent = 'Edit channel post';
-            if (rec) {
-                $('msg-type').value = normalizeClientMediaType(rec.kind || rec.media_type || (rec.photo_url ? 'photo' : 'text'));
-                $('msg-text').value = rec.text || '';
-                $('msg-photo').value = rec.photo_url || '';
-                $('msg-file-id').value = rec.file_id || '';
-                $('msg-media-meta').value = rec.media_meta || '';
-                if (typeof parseStoredMediaItems === 'function') {
-                    msgAttachments = parseStoredMediaItems(rec);
-                    renderAttachmentList('msg-att-list', msgAttachments, 'msg');
-                }
-                setSeg('msg-media-source', rec.file_id ? 'file' : 'url');
-                if (rec.buttons_json) {
-                    try {
-                        var b = typeof rec.buttons_json === 'string' ? JSON.parse(rec.buttons_json) : rec.buttons_json;
-                        if (b.inline) { kbMe.loadInline(b); toggleSwitch('msg-inline-toggle', true); show($('msg-inline-section'), true); toggleSwitch('msg-kb-toggle', true); show($('msg-kb-section'), true); }
-                    } catch (e) {}
-                }
-                toggleMsgMedia();
-            }
-            return;
-        }
-        origOpenMsg(mode, id);
-        if (mode === 'channel') {
-            $('msg-title').textContent = 'Compose channel post';
-            $('msg-text').value = ($('chm-post-text') && $('chm-post-text').value) || '';
-            $('msg-photo').value = ($('chm-post-photo') && $('chm-post-photo').value) || '';
-        }
-    };
-    var origSaveMsg = saveMsgEditor;
-    saveMsgEditor = async function () {
-        if (msgContext && msgContext.mode === 'channel-edit') {
-            var rec = (window.__chPostsCache || []).find(function (m) { return m.id === msgContext.id; });
-            if (!rec || !manageChannel) return;
-            var err = $('msg-error'); err.classList.remove('show');
-            await withBusy($('msg-save'), async function () {
-                try {
-                    await api('POST', '/api/channels/' + manageChannel.id + '/posts/edit', {
-                        id: rec.id,
-                        messageId: rec.message_id,
-                        text: $('msg-text').value.trim(),
-                        media_type: $('msg-type').value || 'text',
-                        file_id: $('msg-file-id').value.trim(),
-                        photo_url: $('msg-photo').value.trim(),
-                        media_meta: $('msg-media-meta').value || '',
-                        buttons_json: collectButtons()
-                    });
-                    toast('Channel post updated.');
-                    closeMsgEditor();
-                    loadChannelPosts();
-                } catch (e) { err.textContent = e.message; err.classList.add('show'); }
-            });
-            return;
-        }
-        var wasChannel = msgContext && msgContext.mode === 'channel';
-        await origSaveMsg();
-        if (wasChannel && draftMedia) {
-            if ($('chm-post-text')) $('chm-post-text').value = $('msg-text').value.trim();
-            if ($('chm-post-photo')) $('chm-post-photo').value = draftMedia.photo_url || '';
-            var cnt = Array.isArray(draftMedia.media_items) ? draftMedia.media_items.length : (draftMedia.media_type !== 'text' ? 1 : 0);
-            renderComposeStatus('ch', {
-                mediaType: draftMedia.media_type,
-                itemCount: cnt,
-                protectContent: !!draftMedia.protect_content,
-                hasButtons: !!draftButtonsJson
-            });
-        }
-    };
-
-    // Collapse Media Storage configuration card automatically when a storage chat is already configured
+// Collapse Media Storage configuration card automatically when a storage chat is already configured
+(function installMediaStorageCollapseHook() {
     var origLoadStorageInfo = loadMediaStorageInfo;
     loadMediaStorageInfo = async function () {
         await origLoadStorageInfo();
@@ -16159,6 +17595,11 @@ function renderBizOverview(d) {
     if ($('biz-setup-bot-user') && d.bot_username) $('biz-setup-bot-user').textContent = '@' + d.bot_username;
     if (activeConn && $('biz-prof-first') && !$('biz-prof-first').value) $('biz-prof-first').value = activeConn.first_name || '';
     toggleSwitch('biz-kill-switch', d.biz_enabled !== false);
+    if ($('biz-inbox-switch')) toggleSwitch('biz-inbox-switch', d.biz_inbox_enabled !== false);
+    show($('biz-inbox-off-banner'), d.biz_inbox_enabled === false);
+    if ($('biz-connect-access')) setSeg('biz-connect-access', d.connect_access || 'everyone');
+    if ($('biz-connect-allowed-users')) $('biz-connect-allowed-users').value = d.connect_allowed_users || '';
+    onBizConnectAccessChange();
 
     // Rules & Away
     if ($('biz-allow-chats')) $('biz-allow-chats').value = d.allow_chats || '';
@@ -16289,6 +17730,32 @@ async function toggleBizKillSwitch() {
         toast(on ? 'Business automation enabled.' : 'Business automation paused (kill switch ON).', 'info');
     } catch (e) { toggleSwitch('biz-kill-switch', !on); toast(e.message, 'error'); }
 }
+async function toggleBizInboxSwitch() {
+    var on = toggleSwitch('biz-inbox-switch');
+    try {
+        await api('POST', '/api/business/config', { section: 'inbox_switch', biz_inbox_enabled: on });
+        show($('biz-inbox-off-banner'), !on);
+        toast(on ? 'Business Inbox enabled.' : 'Business Inbox disabled (existing data preserved).', 'info');
+        loadBizInbox(true);
+    } catch (e) { toggleSwitch('biz-inbox-switch', !on); toast(e.message, 'error'); }
+}
+function onBizConnectAccessChange() {
+    var mode = getSeg('biz-connect-access') || 'everyone';
+    var wrap = $('biz-connect-allowed-wrap');
+    if (wrap) wrap.style.opacity = mode === 'everyone' ? '0.6' : '1';
+}
+async function saveBizConnectAccess() {
+    await withBusy($('biz-connect-access-save-btn'), async function () {
+        try {
+            await api('POST', '/api/business/config', {
+                section: 'access',
+                connect_access: getSeg('biz-connect-access') || 'everyone',
+                connect_allowed_users: $('biz-connect-allowed-users') ? $('biz-connect-allowed-users').value : ''
+            });
+            toast('Business connection access policy saved.');
+        } catch (e) { toast(e.message, 'error'); }
+    });
+}
 
 async function saveBizRulesAndAway() {
     await withBusy($('biz-rules-save-btn'), async function () {
@@ -16411,9 +17878,14 @@ async function loadBizInbox(silent) {
             }
         }
 
+        var inboxOff = (d && d.inbox_enabled === false);
+        show($('biz-inbox-off-banner'), inboxOff);
+        if ($('biz-inbox-switch') && d && d.inbox_enabled !== undefined) toggleSwitch('biz-inbox-switch', !inboxOff);
         var cBox = $('biz-conv-list');
         if (cBox) {
-            if (!bizConvs.length) {
+            if (inboxOff) {
+                cBox.innerHTML = '<div class="empty" style="padding:24px;"><i class="fa-solid fa-eye-slash"></i>Business Inbox is disabled.<div class="empty-hint">Existing data is kept safely; toggle Business Inbox back ON to view or record conversations.</div></div>';
+            } else if (!bizConvs.length) {
                 cBox.innerHTML = '<div class="empty" style="padding:24px;"><i class="fa-regular fa-comments"></i>No conversations yet.</div>';
             } else {
                 cBox.innerHTML = bizConvs.map(function (c) {
@@ -16461,24 +17933,33 @@ async function openBizChat(connId, chatId, silent) {
                 '</div>';
         }
         if (box) {
-            if (!msgs.length) {
-                box.innerHTML = emptyState('fa-regular fa-comment', 'No messages in this conversation.');
+            if (d && d.inbox_enabled === false) {
+                box.innerHTML = emptyState('fa-solid fa-eye-slash', 'Business Inbox is disabled.', 'Turn Business Inbox ON above to resume displaying and storing messages.');
             } else {
-                box.innerHTML = msgs.map(function (m) {
-                    var out = m.direction === 'out';
-                    var badges = '';
-                    if (m.kind && m.kind !== 'text') badges += '<span class="photo-tag">' + esc(m.kind) + '</span> ';
-                    if (m.is_edited) badges += '<span class="badge orange" style="font-size:10px;">edited</span> ';
-                    if (m.is_deleted) badges += '<span class="badge red" style="font-size:10px;">deleted</span> ';
-                    var body = m.text ? esc(m.text) : '<span class="muted">[' + esc(m.kind || 'media') + ']</span>';
-                    return '<div class="bubble ' + (out ? 'out' : 'in') + '" dir="auto">' +
-                        (badges ? '<div style="margin-bottom:4px;">' + badges + '</div>' : '') +
-                        '<div>' + body + '</div>' +
-                        '<div class="b-meta">' + fmtTime(m.created_at) + (m.is_read && !out ? ' · read' : '') + '</div>' +
-                        (!m.is_deleted ? '<div class="b-actions"><button onclick="deleteBizMsg(\\'' + esc(connId) + '\\',' + chatId + ',' + m.message_id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button></div>' : '') +
-                    '</div>';
-                }).join('');
-                box.scrollTop = 0;
+                renderChatMessages(box, msgs, {
+                    emptyIcon: 'fa-regular fa-comment',
+                    emptyText: 'No messages in this conversation.',
+                    getDirection: function (m) { return m.direction === 'out'; },
+                    getSender: function (m) {
+                        var name = m.sender_name || (m.direction === 'out' ? 'Owner' : bizActiveConv.title);
+                        var tags = '';
+                        if (m.is_deleted) tags += '<span class="badge red" style="font-size:10px;">deleted</span>';
+                        return '<div class="b-sender">' + esc(name) + (m.sender_username ? ' <span class="muted">@' + esc(m.sender_username) + '</span>' : '') + tags + '</div>';
+                    },
+                    getMeta: function (m) {
+                        return fmtTime(m.created_at) + (m.is_edited ? ' · edited' : '') + (m.is_read && m.direction !== 'out' ? ' · read' : '') + (m.is_deleted ? ' · deleted' : '');
+                    },
+                    getForwardInfo: function (m) {
+                        if (m.is_deleted) return { disabledReason: 'Deleted Business message cannot be forwarded.' };
+                        var items = buildChatMediaItems(m);
+                        if (!m.text && !items.length) return { disabledReason: 'Telegram does not allow forwarding Business messages with attribution and this message has no stored text or file_id.' };
+                        return { sourceType: 'business', chatId: chatId, connectionId: connId, messageId: m.message_id, noForwardReason: 'Telegram does not allow forwarding Business messages with attribution — use Copy (re-send) mode.' };
+                    },
+                    getActions: function (m) {
+                        if (m.is_deleted || !(m.message_id > 0)) return '';
+                        return '<button onclick="deleteBizMsg(\\'' + esc(connId).replace(/&#39;/g, "\\'") + '\\',' + chatId + ',' + m.message_id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>';
+                    }
+                });
             }
         }
     } catch (e) { if (box && !silent) box.innerHTML = errorState(e.message, 'openBizChat(\\'' + esc(connId) + '\\',' + chatId + ')'); }
@@ -19397,7 +20878,9 @@ export default {
                     return new Response(DASHBOARD_HTML, { headers: hdrs });
                 }
             }
-            if (request.method === 'GET' && url.pathname === '/logo.webp') return await serveLogoIcon();
+            if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') return serveWebAppManifest();
+            if (request.method === 'GET' && (url.pathname === '/logo.webp' || url.pathname === '/favicon.ico')) return await serveLogoIcon('webp');
+            if (request.method === 'GET' && url.pathname === '/logo.png') return await serveLogoIcon('png');
             if (request.method === 'GET' && url.pathname === '/sw.js') return await handleServiceWorker(request, env);
             if (request.method === 'GET' && url.pathname.startsWith('/js/')) return await serveClientModule(url.pathname);
             if (request.method === 'GET' && url.pathname === '/chat') return await handleChatPage(request, env);
@@ -19537,6 +21020,8 @@ export default {
             if (request.method === 'GET' && url.pathname === '/api/users/unreachable_ids') return await getUnreachableUserIds(env);
             if (request.method === 'GET' && /^\/api\/users\/[0-9]+$/.test(url.pathname)) return await getUserById(env, url);
             if (request.method === 'PUT' && url.pathname === '/api/users/role') return await updateUserRole(request, env);
+            if (request.method === 'GET'  && url.pathname === '/api/forward/targets') return await getForwardTargetsHandler(env);
+            if (request.method === 'POST' && url.pathname === '/api/messages/forward') return await forwardMessagesHandler(request, env);
             if (request.method === 'POST' && url.pathname === '/api/users/send_message') return await sendUserPrivateMessage(request, env);
             if (request.method === 'POST' && url.pathname === '/api/users/message/edit') return await editSentMessage(request, env);
             if (request.method === 'POST' && url.pathname === '/api/users/message/delete') return await deleteSentMessage(request, env);
@@ -19656,6 +21141,7 @@ export default {
             if (request.method === 'POST' && url.pathname === '/api/media/clear') return await clearMediaLibraryDb(env);
             if (request.method === 'POST' && url.pathname === '/api/media/update') return await updateMediaLibraryItem(request, env);
             if (request.method === 'POST' && url.pathname === '/api/media/validate') return await validateMediaLibraryItems(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/media/check_file_ids') return await checkMediaFileIdsHandler(request, env);
             if (request.method === 'POST' && url.pathname === '/api/media/bulk') return await bulkMediaLibraryAction(request, env);
             if (request.method === 'POST' && url.pathname === '/api/media/add_file_id') return await addMediaByFileId(request, env);
             if (request.method === 'POST' && url.pathname === '/api/media/send_test') return await sendMediaTest(request, env);
@@ -20244,7 +21730,7 @@ async function demoteAdminHandler(request, env) {
 // DATABASE
 // ============================================================================
 const dbInitCache = new WeakMap();
-const SCHEMA_VERSION = 40;
+const SCHEMA_VERSION = 42;
 
 const MIGRATIONS = {
     2: [
@@ -20591,6 +22077,17 @@ const MIGRATIONS = {
         `INSERT INTO settings (key, value) VALUES ('mcp_scopes', '["core","commands","users","groups","business","content","inbox","ai_memory","system"]') ON CONFLICT(key) DO NOTHING`,
         `INSERT INTO settings (key, value) VALUES ('mcp_lite_mode', '0') ON CONFLICT(key) DO NOTHING`,
     ],
+    41: [
+        `ALTER TABLE inline_acl ADD COLUMN buttons_acl_json TEXT DEFAULT ''`,
+        `INSERT INTO settings (key, value) VALUES ('biz_inbox_enabled', '1') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('biz_connect_access', 'everyone') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('biz_connect_allowed_users', '') ON CONFLICT(key) DO NOTHING`,
+    ],
+    42: [
+        `ALTER TABLE menu_command_scopes ADD COLUMN access_level TEXT DEFAULT 'inherit'`,
+        `ALTER TABLE menu_command_scopes ADD COLUMN allowed_users TEXT DEFAULT ''`,
+        `ALTER TABLE menu_command_scopes ADD COLUMN disallowed_users TEXT DEFAULT ''`,
+    ],
 };
 
 // ============================================================================
@@ -20822,6 +22319,7 @@ const DESIRED_SCHEMA = {
         access_level: { type: 'TEXT', default: "'everyone'" },
         allowed_users: { type: 'TEXT', default: "''" },
         disallowed_users: { type: 'TEXT', default: "''" },
+        buttons_acl_json: { type: 'TEXT', default: "''" },
         created_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' }
     }},
     proxies: { columns: {
@@ -20950,6 +22448,9 @@ const DESIRED_SCHEMA = {
         scope: { type: 'TEXT', primary: true },
         language_code: { type: 'TEXT', primary: true, default: "''" },
         commands_json: { type: 'TEXT', default: "'[]'" },
+        access_level: { type: 'TEXT', default: "'inherit'" },
+        allowed_users: { type: 'TEXT', default: "''" },
+        disallowed_users: { type: 'TEXT', default: "''" },
         synced: { type: 'INTEGER', default: '0' },
         last_synced_at: { type: 'DATETIME' },
         updated_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' }
@@ -21239,6 +22740,9 @@ const REQUIRED_SETTINGS = {
     global_antiflood_exempt: 'admins_moderators',
     global_antiflood_exempt_admins: '1',
     biz_enabled: '1',
+    biz_inbox_enabled: '1',
+    biz_connect_access: 'everyone',
+    biz_connect_allowed_users: '',
     biz_allow_chats: '',
     biz_deny_chats: '',
     biz_away_json: '{}',
@@ -21588,6 +23092,10 @@ async function initializeDatabase(db) {
             `ALTER TABLE featured_replies ADD COLUMN allowed_chat_ids TEXT DEFAULT ''`,
             `ALTER TABLE commands ADD COLUMN inline_enabled INTEGER DEFAULT 0`,
             `ALTER TABLE featured_replies ADD COLUMN inline_enabled INTEGER DEFAULT 0`,
+            `ALTER TABLE inline_acl ADD COLUMN buttons_acl_json TEXT DEFAULT ''`,
+            `ALTER TABLE menu_command_scopes ADD COLUMN access_level TEXT DEFAULT 'inherit'`,
+            `ALTER TABLE menu_command_scopes ADD COLUMN allowed_users TEXT DEFAULT ''`,
+            `ALTER TABLE menu_command_scopes ADD COLUMN disallowed_users TEXT DEFAULT ''`,
             `ALTER TABLE media_library ADD COLUMN disallowed_users TEXT DEFAULT ''`,
             `ALTER TABLE ai_messages ADD COLUMN namespace TEXT DEFAULT 'dm'`,
             `ALTER TABLE ai_messages ADD COLUMN biz_connection_id TEXT DEFAULT ''`,
@@ -21685,6 +23193,9 @@ async function initializeDatabase(db) {
                 scope TEXT NOT NULL,
                 language_code TEXT NOT NULL DEFAULT '',
                 commands_json TEXT NOT NULL DEFAULT '[]',
+                access_level TEXT NOT NULL DEFAULT 'inherit',
+                allowed_users TEXT NOT NULL DEFAULT '',
+                disallowed_users TEXT NOT NULL DEFAULT '',
                 synced INTEGER NOT NULL DEFAULT 0,
                 last_synced_at DATETIME,
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -22233,6 +23744,9 @@ const PATH_AREA_PREFIXES = [
     ['/api/groups', 'groups'],
     ['/api/channels', 'channels'],
     ['/api/force_join', 'forcejoin'],
+    ['/api/forward', 'overview|inbox|users|groups|channels|broadcast|business'],
+    ['/api/messages/forward', 'overview|inbox|users|groups|channels|broadcast|business'],
+    ['/api/media/check_file_ids', 'commands|media|broadcast|users|groups|channels'],
     ['/api/media', 'media'], ['/api/upload_media', 'media'], ['/api/file', 'media'],
     ['/api/proxies', 'proxies'],
     ['/api/games', 'games'],
@@ -23252,6 +24766,12 @@ async function runAutoRemoveMemory(env, summary) {
 // ============================================================================
 // KEYBOARD PIPELINE
 // ============================================================================
+function kbNormalizeButtonVis(b) {
+    const vis = (b && ['everyone', 'admin', 'moderator', 'specific'].includes(b.vis)) ? b.vis : 'everyone';
+    const vis_allowed = (b && b.vis_allowed) ? normalizeAllowedUsersStr(b.vis_allowed) : '';
+    const vis_disallowed = (b && b.vis_disallowed) ? normalizeAllowedUsersStr(b.vis_disallowed) : '';
+    return { vis, vis_allowed, vis_disallowed };
+}
 function kbNormalizeInline(raw) {
     if (!raw) return null;
     let obj = raw;
@@ -23265,16 +24785,18 @@ function kbNormalizeInline(raw) {
                     : b.type === 'alert' ? 'alert'
                     : b.type === 'toast' ? 'toast'
                     : (b.type === 'command' || String(b.value || '').startsWith('/') ? 'command' : 'callback');
-                return { text: String(b.text || ''), type, value: String(b.value || ''), style: b.style || '' };
+                const v = kbNormalizeButtonVis(b);
+                return { text: String(b.text || ''), type, value: String(b.value || ''), style: b.style || '', ...v };
             }).filter(b => b.text)
         ).filter(row => row.length);
     } else if (Array.isArray(obj.inline_keyboard)) {
         rows = obj.inline_keyboard.map(row =>
             (Array.isArray(row) ? row : [row]).map(b => {
                 if (!b || !b.text) return null;
-                if (b.url) return { text: String(b.text), type: 'url', value: String(b.url) };
+                const v = kbNormalizeButtonVis(b);
+                if (b.url) return { text: String(b.text), type: 'url', value: String(b.url), ...v };
                 const value = String(b.callback_data || '');
-                return { text: String(b.text), type: value.startsWith('/') ? 'command' : 'callback', value };
+                return { text: String(b.text), type: value.startsWith('/') ? 'command' : 'callback', value, ...v };
             }).filter(Boolean)
         ).filter(row => row.length);
     }
@@ -23287,8 +24809,11 @@ function kbNormalizeReply(raw) {
     if (!obj || typeof obj !== 'object') return null;
     const spec = { rows: [], actions: {}, resize: true, one_time: false, persistent: true, placeholder: '', prompt: '', force_refresh: false };
     const readItem = (item) => {
-        if (typeof item === 'string') return { text: item, command: '' };
-        if (item && typeof item === 'object') return { text: String(item.text || ''), command: String(item.command || item.value || ''), style: item.style || '' };
+        if (typeof item === 'string') return { text: item, command: '', vis: 'everyone', vis_allowed: '', vis_disallowed: '' };
+        if (item && typeof item === 'object') {
+            const v = kbNormalizeButtonVis(item);
+            return { text: String(item.text || ''), command: String(item.command || item.value || ''), style: item.style || '', ...v };
+        }
         return null;
     };
     if (obj.v === 2 && obj.reply) {
@@ -23390,6 +24915,20 @@ function buildReplyMarkup(buttonsJson) {
     const secondaryReply = replyMarkup || removeReplyMarkup;
     return { markup: inlineMarkup || secondaryReply, inlineMarkup, replyMarkup, removeReplyMarkup, replySpec: replySpec || null, both: !!(inlineMarkup && secondaryReply) };
 }
+async function buildReplyMarkupSafe(db, buttonsJson) {
+    if (!buttonsJson) return null;
+    let obj = buttonsJson;
+    if (typeof buttonsJson === 'string') { try { obj = JSON.parse(buttonsJson); } catch (e) { return null; } }
+    if (!obj || typeof obj !== 'object') return null;
+    const inlineRows = kbNormalizeInline(obj.v === 2 && obj.inline ? { v: 2, inline: obj.inline } : (obj.inline_keyboard ? obj : null));
+    const replySpec = obj.v === 2 && obj.reply ? kbNormalizeReply({ v: 2, reply: obj.reply }) : (obj.keyboard ? kbNormalizeReply(obj) : null);
+    const inlineMarkup = (inlineRows && inlineRows.length) ? await kbInlineMarkupSafe(db, inlineRows) : null;
+    const replyMarkup = kbReplyMarkup(replySpec);
+    const removeReplyMarkup = obj.remove_reply ? { remove_keyboard: true } : null;
+    if (!inlineMarkup && !replyMarkup && !removeReplyMarkup) return null;
+    const secondaryReply = replyMarkup || removeReplyMarkup;
+    return { markup: inlineMarkup || secondaryReply, inlineMarkup, replyMarkup, removeReplyMarkup, replySpec: replySpec || null, both: !!(inlineMarkup && secondaryReply) };
+}
 async function mergeReplyActions(db, actions) {
     if (!actions || !Object.keys(actions).length) return;
     try {
@@ -23417,18 +24956,107 @@ async function getReplyActions(db) {
     replyActionsCache = { data: map, epoch: currentEpoch };
     return map;
 }
-let replyButtonMapCache = { data: null, epoch: null };
+async function canSeeMenuButton(env, userId, btn) {
+    if (!btn) return true;
+    const vis = ['everyone', 'admin', 'moderator', 'specific'].includes(btn.vis) ? btn.vis : 'everyone';
+    if (vis === 'everyone' && !btn.vis_allowed && !btn.vis_disallowed) return true;
+    if (!userId) return vis === 'everyone' && !btn.vis_disallowed;
+    const dis = parseAllowedUserIds(btn.vis_disallowed);
+    if (dis.has(Number(userId))) return false;
+    const alw = parseAllowedUserIds(btn.vis_allowed);
+    if (alw.has(Number(userId))) return true;
+    if (vis === 'specific') return false;
+    if (vis === 'admin') return await isAdminUser(env, userId);
+    if (vis === 'moderator') return await isModeratorOrAbove(env, userId);
+    return true;
+}
+function extractButtonsAclJson(inlineRows) {
+    if (!Array.isArray(inlineRows) || !inlineRows.length) return '';
+    const rules = [];
+    for (const row of inlineRows) {
+        for (const b of (row || [])) {
+            if (!b || b.type === 'url') continue;
+            const hasVis = (b.vis && b.vis !== 'everyone') || b.vis_allowed || b.vis_disallowed;
+            if (!hasVis) continue;
+            const rawCb = kbInlineCallbackValue(b);
+            const cbData = utf8ByteLen(rawCb) <= 64 ? rawCb : ('CMD:H:' + simpleHashStr(rawCb));
+            rules.push({
+                cb_data: cbData,
+                value: b.value || '',
+                vis: b.vis || 'everyone',
+                vis_allowed: b.vis_allowed || '',
+                vis_disallowed: b.vis_disallowed || '',
+            });
+        }
+    }
+    return rules.length ? JSON.stringify(rules) : '';
+}
+async function filterInlineRowsForUser(env, userId, rows) {
+    if (!Array.isArray(rows) || !rows.length) return rows;
+    const out = [];
+    for (const row of rows) {
+        const fRow = [];
+        for (const b of (row || [])) {
+            if (await canSeeMenuButton(env, userId, b)) fRow.push(b);
+        }
+        if (fRow.length) out.push(fRow);
+    }
+    return out;
+}
+async function filterReplySpecForUser(env, userId, spec) {
+    if (!spec || !Array.isArray(spec.rows) || !spec.rows.length) return spec;
+    const out = [];
+    for (const row of spec.rows) {
+        const fRow = [];
+        for (const b of (row || [])) {
+            if (await canSeeMenuButton(env, userId, b)) fRow.push(b);
+        }
+        if (fRow.length) out.push(fRow);
+    }
+    if (!out.length) return null;
+    return Object.assign({}, spec, { rows: out });
+}
+async function buildFilteredButtonsForPrivateUser(env, userId, buttonsJson) {
+    if (!buttonsJson) return null;
+    let obj = buttonsJson;
+    if (typeof buttonsJson === 'string') { try { obj = JSON.parse(buttonsJson); } catch (e) { return null; } }
+    if (!obj || typeof obj !== 'object') return null;
+    let inlineRows = kbNormalizeInline(obj.v === 2 && obj.inline ? { v: 2, inline: obj.inline } : (obj.inline_keyboard ? obj : null));
+    let replySpec = obj.v === 2 && obj.reply ? kbNormalizeReply({ v: 2, reply: obj.reply }) : (obj.keyboard ? kbNormalizeReply(obj) : null);
+    if (inlineRows) {
+        inlineRows = await filterInlineRowsForUser(env, userId, inlineRows);
+        if (!inlineRows.length) inlineRows = null;
+    }
+    if (replySpec) {
+        replySpec = await filterReplySpecForUser(env, userId, replySpec);
+    }
+    const inlineMarkup = inlineRows ? await kbInlineMarkupSafe(env.DB, inlineRows) : null;
+    const replyMarkup = replySpec ? kbReplyMarkup(replySpec) : null;
+    const removeReplyMarkup = obj.remove_reply ? { remove_keyboard: true } : null;
+    if (!inlineMarkup && !replyMarkup && !removeReplyMarkup) return null;
+    const secondaryReply = replyMarkup || removeReplyMarkup;
+    return { markup: inlineMarkup || secondaryReply, inlineMarkup, replyMarkup, removeReplyMarkup, replySpec: replySpec || null, both: !!(inlineMarkup && secondaryReply), inlineRows };
+}
+let replyButtonMapCache = { data: null, acl: null, epoch: null };
 async function getReplyButtonMap(db) {
     const currentEpoch = await getDomainEpoch(db, 'reply_buttons');
     if (replyButtonMapCache.data && replyButtonMapCache.epoch === currentEpoch) return replyButtonMapCache.data;
     const map = {};
+    const acl = {};
     try {
         const rows = await db.prepare('SELECT reply_keyboard_json FROM commands WHERE enabled = 1 AND show_reply_keyboard = 1').all();
         for (const row of (rows.results || [])) {
             if (!row.reply_keyboard_json) continue;
             const spec = kbNormalizeReply(row.reply_keyboard_json);
             if (!spec) continue;
-            for (const btnRow of spec.rows) for (const btn of btnRow) if (btn.text && btn.command) map[btn.text] = btn.command;
+            for (const btnRow of spec.rows) {
+                for (const btn of btnRow) {
+                    if (btn.text && btn.command) map[btn.text] = btn.command;
+                    if (btn.text && ((btn.vis && btn.vis !== 'everyone') || btn.vis_allowed || btn.vis_disallowed)) {
+                        acl[btn.text] = { vis: btn.vis || 'everyone', vis_allowed: btn.vis_allowed || '', vis_disallowed: btn.vis_disallowed || '' };
+                    }
+                }
+            }
             if (spec.actions && typeof spec.actions === 'object') {
                 for (const [text, cmd] of Object.entries(spec.actions)) {
                     if (text && cmd) map[text] = cmd;
@@ -23436,8 +25064,12 @@ async function getReplyButtonMap(db) {
             }
         }
     } catch (e) {}
-    replyButtonMapCache = { data: map, epoch: currentEpoch };
+    replyButtonMapCache = { data: map, acl, epoch: currentEpoch };
     return map;
+}
+async function getReplyButtonAclMap(db) {
+    await getReplyButtonMap(db);
+    return replyButtonMapCache.acl || {};
 }
 
 // ============================================================================
@@ -23520,11 +25152,16 @@ function normalizeMediaItems(rawItems, fallback) {
         } catch (e) {}
     }
     const clean = [];
+    const looksLikeTgFileId = (s) => {
+        const v = String(s || '').trim();
+        return /^[A-Za-z0-9_-]{20,}$/.test(v) && !v.includes('.') && !v.includes('/');
+    };
     for (const it of items) {
         if (!it || typeof it !== 'object') continue;
         const mt = normalizeMediaType(it.media_type || it.type || 'document');
-        const fid = it.file_id ? String(it.file_id).trim() : '';
-        const url = it.media_url ? String(it.media_url).trim() : (it.photo_url ? String(it.photo_url).trim() : '');
+        let fid = it.file_id ? String(it.file_id).trim() : '';
+        let url = it.media_url ? String(it.media_url).trim() : (it.photo_url ? String(it.photo_url).trim() : '');
+        if (!fid && url && looksLikeTgFileId(url)) { fid = url; url = ''; }
         if (mt === 'text' || (!fid && !url)) continue;
         clean.push({
             media_type: mt,
@@ -23536,8 +25173,9 @@ function normalizeMediaItems(rawItems, fallback) {
     }
     if (!clean.length && fallback) {
         const fbType = normalizeMediaType(fallback.media_type || 'text');
-        const fbFid = fallback.file_id ? String(fallback.file_id).trim() : '';
-        const fbUrl = fallback.media_url ? String(fallback.media_url).trim() : '';
+        let fbFid = fallback.file_id ? String(fallback.file_id).trim() : '';
+        let fbUrl = fallback.media_url ? String(fallback.media_url).trim() : '';
+        if (!fbFid && fbUrl && looksLikeTgFileId(fbUrl)) { fbFid = fbUrl; fbUrl = ''; }
         if (fbType !== 'text' && (fbFid || fbUrl)) {
             clean.push({
                 media_type: fbType,
@@ -23771,7 +25409,7 @@ async function exportCommandPack(env) {
         await initializeDatabase(env.DB);
         const [commands, scopeRows] = await Promise.all([
             env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label FROM commands ORDER BY order_idx, command').all(),
-            env.DB.prepare('SELECT scope, language_code, commands_json FROM menu_command_scopes ORDER BY scope, language_code').all().catch(() => ({ results: [] })),
+            env.DB.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes ORDER BY scope, language_code").all().catch(() => ({ results: [] })),
         ]);
         let menu = [];
         const raw = await getSetting(env.DB, 'menu_commands');
@@ -23779,7 +25417,14 @@ async function exportCommandPack(env) {
         const menu_scopes = (scopeRows.results || []).map(r => {
             let cmds = [];
             try { cmds = JSON.parse(r.commands_json || '[]'); } catch (e) {}
-            return { scope: r.scope, language_code: r.language_code || '', commands: cmds };
+            return {
+                scope: r.scope,
+                language_code: r.language_code || '',
+                commands: cmds,
+                access_level: r.access_level || 'inherit',
+                allowed_users: r.allowed_users || '',
+                disallowed_users: r.disallowed_users || ''
+            };
         });
         return apiJson({ success: true, data: { app: 'nyxx-command-pack', version: VERSION, exported_at: new Date().toISOString(), commands: commands.results || [], menu, menu_scopes } });
     } catch (err) { return internalError(err); }
@@ -23826,11 +25471,15 @@ async function importCommandPack(request, env) {
                 const v = validateMenuList(s.commands || []);
                 if (!v.ok) continue;
                 const lg = normalizeMenuLanguage(s.language_code);
+                const sAcc = normalizeMenuPermLevel(s.access_level);
+                const sAlw = normalizeAllowedUsersStr(s.allowed_users || '');
+                const sDis = normalizeAllowedUsersStr(s.disallowed_users || '');
                 await env.DB.prepare(
-                    "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0, updated_at = CURRENT_TIMESTAMP"
-                ).bind(s.scope, lg, JSON.stringify(v.clean)).run();
+                    "INSERT INTO menu_command_scopes (scope, language_code, commands_json, access_level, allowed_users, disallowed_users, synced, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, access_level = excluded.access_level, allowed_users = excluded.allowed_users, disallowed_users = excluded.disallowed_users, synced = 0, updated_at = CURRENT_TIMESTAMP"
+                ).bind(s.scope, lg, JSON.stringify(v.clean), sAcc, sAlw, sDis).run();
                 if (s.scope === 'default' && lg === '') await setSetting(env.DB, 'menu_commands', JSON.stringify(v.clean));
             }
+            await bumpDomainEpoch(env.DB, 'settings');
         } else if (Array.isArray(data.menu) && data.menu.length) {
             const ok = data.menu.filter(m => m && m.command && m.description);
             if (ok.length) {
@@ -23897,6 +25546,10 @@ function normalizeMenuLanguage(l) {
     const v = String(l || '').trim().toLowerCase();
     return MENU_LANGUAGES.includes(v) ? v : '';
 }
+const MENU_PERM_LEVELS = ['inherit', 'everyone', 'admin', 'moderator', 'specific'];
+function normalizeMenuPermLevel(val) {
+    return MENU_PERM_LEVELS.includes(val) ? val : 'inherit';
+}
 function validateMenuList(menu, scope) {
     if (!Array.isArray(menu)) return { ok: false, error: 'Menu data must be an array.' };
     if (menu.length > 100) return { ok: false, error: 'Maximum 100 commands allowed per scope list.' };
@@ -23917,7 +25570,14 @@ function validateMenuList(menu, scope) {
             return { ok: false, error: `Duplicate command "${cmd}" in this list.` };
         }
         seen.add(cmd);
-        clean.push({ command: cmd, description: desc, locked: !!(e.locked || (cmd === 'start' && lockStart)) });
+        const acc = normalizeMenuPermLevel(e.access_level);
+        const alw = normalizeAllowedUsersStr(e.allowed_users || '');
+        const dis = normalizeAllowedUsersStr(e.disallowed_users || '');
+        const item = { command: cmd, description: desc, locked: !!(e.locked || (cmd === 'start' && lockStart)) };
+        if (acc !== 'inherit') item.access_level = acc;
+        if (alw) item.allowed_users = alw;
+        if (dis) item.disallowed_users = dis;
+        clean.push(item);
     }
     return { ok: true, clean };
 }
@@ -23977,7 +25637,7 @@ async function getMenuCommands(env, url) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
-        const rows = (await env.DB.prepare('SELECT scope, language_code, commands_json, synced, last_synced_at FROM menu_command_scopes ORDER BY scope, language_code').all()).results || [];
+        const rows = (await env.DB.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users, synced, last_synced_at FROM menu_command_scopes ORDER BY scope, language_code").all()).results || [];
         const scopes = rows.map(r => {
             let cmds = [];
             try { cmds = JSON.parse(r.commands_json || '[]'); } catch (e) {}
@@ -23985,9 +25645,15 @@ async function getMenuCommands(env, url) {
             return {
                 scope: r.scope,
                 language_code: r.language_code || '',
+                access_level: normalizeMenuPermLevel(r.access_level),
+                allowed_users: r.allowed_users || '',
+                disallowed_users: r.disallowed_users || '',
                 commands: (Array.isArray(cmds) ? cmds : []).map(e => ({
                     command: String(e.command || '').replace(/^\//, '').trim().toLowerCase(),
                     description: String(e.description || ''),
+                    access_level: normalizeMenuPermLevel(e.access_level),
+                    allowed_users: e.allowed_users || '',
+                    disallowed_users: e.disallowed_users || '',
                     locked: !!(e.locked || (lockStart && String(e.command || '').trim().toLowerCase() === 'start'))
                 })),
                 synced: !!r.synced,
@@ -24007,6 +25673,9 @@ async function getMenuCommands(env, url) {
             configured: scopes.length > 0,
             scope: reqScope,
             language_code: reqLang,
+            access_level: match ? match.access_level : 'inherit',
+            allowed_users: match ? match.allowed_users : '',
+            disallowed_users: match ? match.disallowed_users : '',
             synced: match ? match.synced : false,
             scopes
         });
@@ -24025,29 +25694,34 @@ async function setMenuCommands(request, env) {
         const v = validateMenuList(body.menu, scope);
         if (!v.ok) return apiJson({ error: v.error }, 400);
         await initializeDatabase(env.DB);
+        const existingRow = await env.DB.prepare("SELECT COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes WHERE scope = ? AND language_code = ?").bind(scope, lang).first();
+        const scopeAccess = body.access_level !== undefined ? normalizeMenuPermLevel(body.access_level) : normalizeMenuPermLevel(existingRow && existingRow.access_level);
+        const scopeAllowed = body.allowed_users !== undefined ? normalizeAllowedUsersStr(body.allowed_users) : ((existingRow && existingRow.allowed_users) || '');
+        const scopeDisallowed = body.disallowed_users !== undefined ? normalizeAllowedUsersStr(body.disallowed_users) : ((existingRow && existingRow.disallowed_users) || '');
         const json = JSON.stringify(v.clean);
         const shouldSync = body.sync === true;
         await env.DB.prepare(
-            "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0, updated_at = CURRENT_TIMESTAMP"
-        ).bind(scope, lang, json).run();
+            "INSERT INTO menu_command_scopes (scope, language_code, commands_json, access_level, allowed_users, disallowed_users, synced, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, access_level = excluded.access_level, allowed_users = excluded.allowed_users, disallowed_users = excluded.disallowed_users, synced = 0, updated_at = CURRENT_TIMESTAMP"
+        ).bind(scope, lang, json, scopeAccess, scopeAllowed, scopeDisallowed).run();
         if (scope === 'default' && lang === '') await setSetting(env.DB, 'menu_commands', json);
+        await bumpDomainEpoch(env.DB, 'settings');
         if (!shouldSync) {
-            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false });
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false });
         }
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) {
-            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
         }
         try {
             const resp = await syncMenuCommandsToTelegram(token, scope, lang, v.clean);
             if (!resp || !resp.ok) {
-                return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false, warning: 'Saved locally, but Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
+                return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally, but Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
             }
             await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
         } catch (e) {
-            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: false, warning: 'Saved locally, but could not reach Telegram: ' + e.message });
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally, but could not reach Telegram: ' + e.message });
         }
-        return apiJson({ success: true, scope, language_code: lang, menu: v.clean, synced: true });
+        return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true });
     } catch (err) { return internalError(err); }
 }
 async function syncMenuCommandsHandler(request, env) {
@@ -24057,6 +25731,10 @@ async function syncMenuCommandsHandler(request, env) {
         const scope = normalizeMenuScope(body.scope || 'default');
         const lang = normalizeMenuLanguage(body.language_code);
         await initializeDatabase(env.DB);
+        const existingRow = await env.DB.prepare("SELECT commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes WHERE scope = ? AND language_code = ?").bind(scope, lang).first();
+        const scopeAccess = body.access_level !== undefined ? normalizeMenuPermLevel(body.access_level) : normalizeMenuPermLevel(existingRow && existingRow.access_level);
+        const scopeAllowed = body.allowed_users !== undefined ? normalizeAllowedUsersStr(body.allowed_users) : ((existingRow && existingRow.allowed_users) || '');
+        const scopeDisallowed = body.disallowed_users !== undefined ? normalizeAllowedUsersStr(body.disallowed_users) : ((existingRow && existingRow.disallowed_users) || '');
         let list = [];
         if (Array.isArray(body.menu)) {
             const v = validateMenuList(body.menu, scope);
@@ -24064,28 +25742,28 @@ async function syncMenuCommandsHandler(request, env) {
             list = v.clean;
             const json = JSON.stringify(list);
             await env.DB.prepare(
-                "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, synced = 0, updated_at = CURRENT_TIMESTAMP"
-            ).bind(scope, lang, json).run();
+                "INSERT INTO menu_command_scopes (scope, language_code, commands_json, access_level, allowed_users, disallowed_users, synced, updated_at) VALUES (?, ?, ?, ?, ?, ?, 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = excluded.commands_json, access_level = excluded.access_level, allowed_users = excluded.allowed_users, disallowed_users = excluded.disallowed_users, synced = 0, updated_at = CURRENT_TIMESTAMP"
+            ).bind(scope, lang, json, scopeAccess, scopeAllowed, scopeDisallowed).run();
             if (scope === 'default' && lang === '') await setSetting(env.DB, 'menu_commands', json);
+            await bumpDomainEpoch(env.DB, 'settings');
         } else {
-            const row = await env.DB.prepare('SELECT commands_json FROM menu_command_scopes WHERE scope = ? AND language_code = ?').bind(scope, lang).first();
-            if (row && row.commands_json) { try { list = JSON.parse(row.commands_json) || []; } catch (e) {} }
+            if (existingRow && existingRow.commands_json) { try { list = JSON.parse(existingRow.commands_json) || []; } catch (e) {} }
         }
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) {
-            return apiJson({ success: true, scope, language_code: lang, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
+            return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally. Connect your bot token in Settings to sync to Telegram.' });
         }
         try {
             const resp = await syncMenuCommandsToTelegram(token, scope, lang, list);
             if (!resp || !resp.ok) {
-                return apiJson({ success: true, scope, language_code: lang, synced: false, warning: 'Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
+                return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Telegram rejected sync: ' + ((resp && resp.description) || 'unknown error') });
             }
             await env.DB.prepare('UPDATE menu_command_scopes SET synced = 1, last_synced_at = CURRENT_TIMESTAMP WHERE scope = ? AND language_code = ?').bind(scope, lang).run();
             await logAction(env.DB, null, `Menu synced (${scope}${lang ? '/' + lang : ''}, ${list.length} cmds)`);
         } catch (e) {
-            return apiJson({ success: true, scope, language_code: lang, synced: false, warning: 'Could not reach Telegram: ' + e.message });
+            return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Could not reach Telegram: ' + e.message });
         }
-        return apiJson({ success: true, scope, language_code: lang, synced: true, count: list.length });
+        return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, count: list.length });
     } catch (err) { return internalError(err); }
 }
 async function deleteMenuCommandsScope(request, env, url) {
@@ -24097,9 +25775,10 @@ async function deleteMenuCommandsScope(request, env, url) {
         const lang = normalizeMenuLanguage(body.language_code !== undefined ? body.language_code : ((url && url.searchParams.get('language_code')) || ''));
         await initializeDatabase(env.DB);
         await env.DB.prepare(
-            "INSERT INTO menu_command_scopes (scope, language_code, commands_json, synced, updated_at) VALUES (?, ?, '[]', 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = '[]', synced = 0, updated_at = CURRENT_TIMESTAMP"
+            "INSERT INTO menu_command_scopes (scope, language_code, commands_json, access_level, allowed_users, disallowed_users, synced, updated_at) VALUES (?, ?, '[]', 'inherit', '', '', 0, CURRENT_TIMESTAMP) ON CONFLICT(scope, language_code) DO UPDATE SET commands_json = '[]', access_level = 'inherit', allowed_users = '', disallowed_users = '', synced = 0, updated_at = CURRENT_TIMESTAMP"
         ).bind(scope, lang).run();
         if (scope === 'default' && lang === '') await setSetting(env.DB, 'menu_commands', '[]');
+        await bumpDomainEpoch(env.DB, 'settings');
         if (body.sync === true || (url && url.searchParams.get('sync') === '1')) {
             const token = await getSetting(env.DB, 'bot_token');
             if (token) {
@@ -24695,6 +26374,107 @@ async function deleteAiMessage(env, url) {
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
 }
+async function performSingleChatEdit({ db, token, chatId, messageId, stored, newText, newMediaTypeRaw, newItems, newButtonsJson, protectContent, isChannel }) {
+    const storedItems = parseStoredMediaItemsCompat(stored);
+    const storedKind = stored ? (stored.kind || 'text') : 'text';
+    const storedMediaRef = stored ? (stored.file_id || stored.photo_url || '') : '';
+    const items = Array.isArray(newItems) ? newItems : [];
+    const newKind = items.length ? items[0].media_type : normalizeMediaType(newMediaTypeRaw || 'text');
+    const newPrimary = items[0] || null;
+    const newFileId = newPrimary ? newPrimary.file_id : '';
+    const newPhotoUrl = newPrimary ? newPrimary.media_url : '';
+    const newMediaRef = newFileId || newPhotoUrl || '';
+    const newMediaMeta = newPrimary ? (newPrimary.media_meta || {}) : {};
+    const newItemsStr = items.length ? JSON.stringify(items) : '';
+
+    const built = newButtonsJson ? await buildReplyMarkupSafe(db, newButtonsJson) : null;
+    const inlineMarkup = built && built.inlineMarkup ? built.inlineMarkup : null;
+    const replyKb = (!isChannel && built) ? (built.replyMarkup || built.removeReplyMarkup) : null;
+
+    const wasAlbum = storedItems.length > 1;
+    const isAlbum = items.length > 1;
+    const typeChanged = storedKind !== newKind;
+    const mediaChanged = newKind !== 'text' && newMediaRef !== storedMediaRef;
+    const canEditMediaInPlace = !wasAlbum && !isAlbum && items.length === 1 &&
+        EDITABLE_MEDIA_KINDS.has(storedKind) && EDITABLE_MEDIA_KINDS.has(newKind) &&
+        String(newText || '').length <= 1024;
+
+    // Case 1: Single editable media -> single editable media (different file or type) -> try editMessageMedia in place!
+    if ((typeChanged || mediaChanged) && canEditMediaInPlace) {
+        const mediaObj = { type: newKind, media: newMediaRef };
+        if (newText) { mediaObj.caption = newText; mediaObj.parse_mode = 'HTML'; }
+        else { mediaObj.caption = ''; }
+        const emPayload = { chat_id: chatId, message_id: messageId, media: mediaObj, reply_markup: inlineMarkup || { inline_keyboard: [] } };
+        let emRes = await tgCall(token, 'editMessageMedia', emPayload, { retry: false });
+        if (emRes && !emRes.ok && newText && isHtmlParseError(emRes)) {
+            emPayload.media = Object.assign({}, mediaObj, { caption: htmlToPlain(newText) });
+            delete emPayload.media.parse_mode;
+            emRes = await tgCall(token, 'editMessageMedia', emPayload, { retry: false });
+        }
+        if (emRes && (emRes.ok || /message is not modified/i.test(String(emRes.description || '')))) {
+            if (newButtonsJson) await saveInlineAclFromButtonsJson(db, chatId, messageId, newButtonsJson);
+            if (replyKb) await sendReplyKeyboardMessage(token, chatId, replyKb);
+            if (!isChannel && built && built.replySpec && built.replySpec.actions) await mergeReplyActions(db, built.replySpec.actions);
+            return { ok: true, messageId, converted: false, newKind, newPhotoUrl, newFileId, newMediaMeta, newItemsStr };
+        }
+    }
+
+    // Case 2: Text <-> Media, Album, Non-editable media, or editMessageMedia rejected -> delete old & send fresh
+    if (wasAlbum || isAlbum || typeChanged || mediaChanged) {
+        const delRes = await tgCall(token, 'deleteMessage', { chat_id: chatId, message_id: messageId }, { retry: false });
+        if (delRes && !delRes.ok && /not enough rights|can't be deleted/i.test(String(delRes.description || ''))) {
+            return { ok: false, error: 'Telegram refused to replace this message: ' + delRes.description };
+        }
+        const sendOpts = { protect_content: !!protectContent };
+        const resp = items.length
+            ? await sendMultiMediaMessage(token, chatId, items, newText || '', inlineMarkup || (!isChannel ? replyKb : null), sendOpts)
+            : await sendRichText(token, chatId, newText || ' ', Object.assign({}, (inlineMarkup || (!isChannel ? replyKb : null)) ? { reply_markup: (inlineMarkup || replyKb) } : {}, protectContent ? { protect_content: true } : {}));
+        if (!resp || !resp.ok) {
+            return { ok: false, error: (resp && resp.description) || 'Telegram API request failed while sending replacement message.' };
+        }
+        const newMessageId = extractFirstMessageId(resp);
+        if (newMessageId && newButtonsJson) await saveInlineAclFromButtonsJson(db, chatId, newMessageId, newButtonsJson);
+        if (!isChannel && inlineMarkup && replyKb) await sendReplyKeyboardMessage(token, chatId, replyKb);
+        if (!isChannel && built && built.replySpec && built.replySpec.actions) await mergeReplyActions(db, built.replySpec.actions);
+        return { ok: true, messageId: newMessageId, converted: true, newKind, newPhotoUrl, newFileId, newMediaMeta, newItemsStr };
+    }
+
+    // Case 3: Same type & same media -> edit text or caption in place
+    const isMedia = newKind !== 'text';
+    const method = isMedia ? 'editMessageCaption' : 'editMessageText';
+    const payload = { chat_id: chatId, message_id: messageId, reply_markup: inlineMarkup || { inline_keyboard: [] }, parse_mode: 'HTML' };
+    if (isMedia) payload.caption = newText || '';
+    else payload.text = newText || ' ';
+    let resp = await tgCall(token, method, payload);
+    if (resp && !resp.ok && isHtmlParseError(resp)) {
+        const plain = Object.assign({}, payload);
+        delete plain.parse_mode;
+        if (isMedia) plain.caption = htmlToPlain(newText || '');
+        else plain.text = htmlToPlain(newText || ' ');
+        resp = await tgCall(token, method, plain);
+    }
+    if (!resp || (!resp.ok && !/message is not modified/i.test(String(resp.description || '')))) {
+        return { ok: false, error: (resp && resp.description) || 'Telegram API request failed.' };
+    }
+    if (newButtonsJson) await saveInlineAclFromButtonsJson(db, chatId, messageId, newButtonsJson);
+    if (replyKb) await sendReplyKeyboardMessage(token, chatId, replyKb);
+    if (!isChannel && built && built.replySpec && built.replySpec.actions) await mergeReplyActions(db, built.replySpec.actions);
+    return { ok: true, messageId, converted: false, newKind, newPhotoUrl, newFileId, newMediaMeta, newItemsStr };
+}
+function parseStoredMediaItemsCompat(row) {
+    if (!row) return [];
+    if (row.media_items_json) {
+        try {
+            const p = typeof row.media_items_json === 'string' ? JSON.parse(row.media_items_json) : row.media_items_json;
+            if (Array.isArray(p) && p.length) return p;
+        } catch (e) {}
+    }
+    if (row.file_id || row.photo_url) {
+        return [{ media_type: row.kind || 'photo', file_id: row.file_id || '', media_url: row.photo_url || '' }];
+    }
+    return [];
+}
+
 async function sendUserPrivateMessage(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
@@ -24712,12 +26492,12 @@ async function sendUserPrivateMessage(request, env) {
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) return apiJson({ error: 'Bot token is not set. Please add it in Settings.' }, 400);
-        const built = buttonsJson ? buildReplyMarkup(buttonsJson) : null;
+        const built = buttonsJson ? await buildFilteredButtonsForPrivateUser(env, userId, buttonsJson) : null;
         const markup = built && built.markup ? built.markup : null;
         const sendOpts = { protect_content: !!protectContent };
         const resp = await sendMultiMediaMessage(token, userId, items, message || '', markup, sendOpts);
         if (!resp || !resp.ok) {
-            const desc = (resp && resp.description) || 'Telegram error';
+            const desc = (resp && resp.description) || 'Telegram API request failed or timed out.';
             const isUnreachable = /blocked|not started|chat not found|user not found|bot can't initiate|deactivated|kicked/i.test(desc);
             if (isUnreachable) {
                 try { await env.DB.prepare('UPDATE users SET private_started = 0 WHERE id = ?').bind(userId).run(); } catch (e) {}
@@ -24726,7 +26506,7 @@ async function sendUserPrivateMessage(request, env) {
                 'This user has not started the bot or has blocked it, so we can\'t send them a message.' : desc;
             return apiJson({ error: friendly }, 500);
         }
-        const messageId = resp.result && (Array.isArray(resp.result) ? (resp.result[0] && resp.result[0].message_id) : resp.result.message_id);
+        const messageId = extractFirstMessageId(resp);
         if (messageId && buttonsJson) await saveInlineAclFromButtonsJson(env.DB, userId, messageId, buttonsJson);
         if (built && built.both && (built.replyMarkup || built.removeReplyMarkup)) {
             await sendReplyKeyboardMessage(token, userId, built.replyMarkup || built.removeReplyMarkup, { protect_content: !!protectContent });
@@ -24741,70 +26521,33 @@ async function editSentMessage(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         const body = await request.json();
-        const { chatId, messageId, text, photo_url: photoUrl, buttons_json: buttonsJson } = body;
+        const { chatId, messageId, text, photo_url: photoUrl, buttons_json: buttonsJson,
+                media_type: mediaTypeRaw, file_id: fileIdRaw, media_meta: mediaMetaRaw,
+                media_items_json: mediaItemsRaw } = body;
         if (!chatId || !messageId) return apiJson({ error: 'Missing chatId or messageId.' }, 400);
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
 
-        // Detect text↔photo conversions and photo URL changes so we can
-        // delete the old message and send a fresh one — Telegram cannot
-        // change a message's media type in place.
-        const stored = await env.DB.prepare('SELECT kind, photo_url, file_id, media_meta FROM dm_messages WHERE chat_id = ? AND message_id = ?').bind(chatId, messageId).first();
-        const storedKind = stored ? (stored.kind || 'text') : null;
-        const storedMediaRef = stored ? (stored.file_id || stored.photo_url || null) : null;
-        const newKind = normalizeMediaType(body.media_type || (photoUrl ? 'photo' : 'text'));
-        const newFileId = body.file_id ? String(body.file_id).trim() : '';
-        const newMediaRef = newFileId || photoUrl || '';
-        const newMediaMeta = parseMediaMeta(body.media_meta);
-        const typeChanged = storedKind && storedKind !== newKind;
-        const mediaChanged = newKind !== 'text' && newMediaRef && storedMediaRef !== newMediaRef;
+        const stored = await env.DB.prepare('SELECT kind, photo_url, file_id, media_meta, media_items_json FROM dm_messages WHERE chat_id = ? AND message_id = ?').bind(chatId, messageId).first();
+        const items = normalizeMediaItems(mediaItemsRaw, { media_type: mediaTypeRaw || (photoUrl ? 'photo' : 'text'), file_id: fileIdRaw, media_url: photoUrl, media_meta: mediaMetaRaw });
+        const res = await performSingleChatEdit({
+            db: env.DB, token, chatId, messageId, stored,
+            newText: text || '', newMediaTypeRaw: mediaTypeRaw || (photoUrl ? 'photo' : 'text'),
+            newItems: items, newButtonsJson: buttonsJson || '', isChannel: false
+        });
+        if (!res.ok) return apiJson({ error: res.error }, 500);
 
-        const built = buttonsJson ? buildReplyMarkup(buttonsJson) : null;
-        const inlineMarkup = built && built.inlineMarkup ? built.inlineMarkup : null;
-
-        if (typeChanged || mediaChanged) {
-            await tgCall(token, 'deleteMessage', { chat_id: chatId, message_id: messageId }, { retry: false });
-            let resp;
-            if (newKind === 'text') {
-                resp = await sendRichText(token, chatId, text || ' ', inlineMarkup ? { reply_markup: inlineMarkup } : {});
-            } else {
-                resp = await sendMediaMessage(token, chatId, newKind, newMediaRef, text || '', inlineMarkup, newMediaMeta);
-            }
-            if (!resp || !resp.ok) return apiJson({ error: (resp && resp.description) || 'Telegram error' }, 500);
-            const newMessageId = resp.result && resp.result.message_id;
-            if (built && built.both && (built.replyMarkup || built.removeReplyMarkup)) {
-                await sendReplyKeyboardMessage(token, chatId, built.replyMarkup || built.removeReplyMarkup);
-            }
-            if (built && built.replySpec && built.replySpec.actions) await mergeReplyActions(env.DB, built.replySpec.actions);
+        if (res.converted) {
             await env.DB.prepare('DELETE FROM dm_messages WHERE chat_id = ? AND message_id = ?').bind(chatId, messageId).run();
-            await logDm(env.DB, chatId, 'out', 'admin', newKind, text || '', photoUrl || null, newMessageId, buttonsJson || null, newFileId || null, newMediaMeta);
-            await env.DB.prepare('UPDATE dm_messages SET edited_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND message_id = ?').bind(chatId, newMessageId).run();
-            await logAction(env.DB, chatId, 'Direct message replaced (' + (storedKind || 'unknown') + ' → ' + newKind + ')');
-            return apiJson({ success: true, message_id: newMessageId, converted: true });
+            await logDm(env.DB, chatId, 'out', 'admin', res.newKind, text || '', res.newPhotoUrl || null, res.messageId, buttonsJson || null, res.newFileId || null, res.newMediaMeta, res.newItemsStr);
+            await env.DB.prepare('UPDATE dm_messages SET edited_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND message_id = ?').bind(chatId, res.messageId).run();
+            await logAction(env.DB, chatId, 'Direct message replaced (' + ((stored && stored.kind) || 'unknown') + ' → ' + res.newKind + ')');
+            return apiJson({ success: true, message_id: res.messageId, converted: true });
         }
 
-        const isMedia = newKind !== 'text';
-        const method = isMedia ? 'editMessageCaption' : 'editMessageText';
-        const payload = { chat_id: chatId, message_id: messageId };
-        if (isMedia) { if (text) payload.caption = text; } else payload.text = text || ' ';
-        payload.reply_markup = inlineMarkup || { inline_keyboard: [] };
-        payload.parse_mode = 'HTML';
-        let resp = await tgCall(token, method, payload);
-        if (!resp.ok && isHtmlParseError(resp)) {
-            const plain = Object.assign({}, payload); delete plain.parse_mode;
-            if (isMedia) { if (text) plain.caption = htmlToPlain(text); } else plain.text = htmlToPlain(text || ' ');
-            resp = await tgCall(token, method, plain);
-        }
-        if (!resp.ok) return apiJson({ error: (resp && resp.description) || 'Telegram error' }, 500);
-        if (built && (built.replyMarkup || built.removeReplyMarkup)) {
-            await sendReplyKeyboardMessage(token, chatId, built.replyMarkup || built.removeReplyMarkup);
-        }
-        if (built && built.replySpec && built.replySpec.actions) await mergeReplyActions(env.DB, built.replySpec.actions);
-        try {
-            await env.DB.prepare('UPDATE dm_messages SET text = ?, buttons_json = ?, photo_url = ?, file_id = ?, media_meta = ?, kind = ?, edited_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND message_id = ?')
-                .bind(text || '', buttonsJson || null, photoUrl || null, newFileId || null, JSON.stringify(newMediaMeta || {}), newKind, chatId, messageId).run();
-        } catch (e) {}
+        await env.DB.prepare('UPDATE dm_messages SET text = ?, buttons_json = ?, photo_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, kind = ?, edited_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND message_id = ?')
+            .bind(text || '', buttonsJson || null, res.newPhotoUrl || null, res.newFileId || null, JSON.stringify(res.newMediaMeta || {}), res.newItemsStr, res.newKind, chatId, messageId).run();
         await logAction(env.DB, chatId, 'Direct message edited');
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
@@ -25353,11 +27096,20 @@ async function deleteGroupChatMessage(request, env, url) {
         const messageId = parseInt(body.messageId);
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
+        let warning = '';
         if (token && messageId) {
-            try { await tgCall(token, 'deleteMessage', { chat_id: id, message_id: messageId }, { retry: false }); } catch (e) {}
+            const delRes = await tgCall(token, 'deleteMessage', { chat_id: id, message_id: messageId }, { retry: false });
+            if (delRes && !delRes.ok) {
+                const desc = String(delRes.description || '');
+                if (/message to delete not found/i.test(desc)) {
+                    warning = 'Message was already deleted in Telegram; removed from history.';
+                } else {
+                    return apiJson({ error: desc || 'Telegram could not delete this message.' }, 400);
+                }
+            }
         }
         await env.DB.prepare('DELETE FROM dm_messages WHERE id = ? AND chat_id = ?').bind(dbId, id).run();
-        return apiJson({ success: true });
+        return apiJson({ success: true, warning: warning || undefined });
     } catch (err) { return internalError(err); }
 }
 async function editGroupChatMessage(request, env, url) {
@@ -25368,56 +27120,29 @@ async function editGroupChatMessage(request, env, url) {
         const dbId = parseInt(body.id);
         const messageId = parseInt(body.messageId);
         const text = String(body.text || '');
-        const mediaType = normalizeMediaType(body.media_type || 'text');
-        const fileId = body.file_id ? String(body.file_id).trim() : '';
-        const photoUrl = body.photo_url ? String(body.photo_url).trim() : '';
-        const mediaMeta = parseMediaMeta(body.media_meta);
         const buttonsJson = body.buttons_json || '';
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) return apiJson({ error: 'Bot token not set.' }, 400);
-        const row = await env.DB.prepare('SELECT kind, photo_url, file_id, media_meta FROM dm_messages WHERE id = ? AND chat_id = ?').bind(dbId, id).first();
+        const row = await env.DB.prepare('SELECT kind, photo_url, file_id, media_meta, media_items_json FROM dm_messages WHERE id = ? AND chat_id = ?').bind(dbId, id).first();
         if (!row) return apiJson({ error: 'Message not found.' }, 404);
 
-        const storedKind = row.kind || 'text';
-        const storedMediaRef = row.file_id || row.photo_url || '';
-        const newMediaRef = fileId || photoUrl || '';
-        const typeChanged = storedKind !== mediaType;
-        const mediaChanged = mediaType !== 'text' && newMediaRef && storedMediaRef !== newMediaRef;
+        const items = normalizeMediaItems(body.media_items_json, {
+            media_type: body.media_type || (body.photo_url ? 'photo' : 'text'),
+            file_id: body.file_id,
+            media_url: body.photo_url,
+            media_meta: body.media_meta
+        });
+        const res = await performSingleChatEdit({
+            db: env.DB, token, chatId: id, messageId, stored: row,
+            newText: text, newMediaTypeRaw: body.media_type || (body.photo_url ? 'photo' : 'text'),
+            newItems: items, newButtonsJson: buttonsJson, isChannel: false
+        });
+        if (!res.ok) return apiJson({ error: res.error }, 500);
 
-        const built = buttonsJson ? buildReplyMarkup(buttonsJson) : null;
-        const inlineMarkup = built && built.inlineMarkup ? built.inlineMarkup : null;
-
-        if (typeChanged || mediaChanged) {
-            // Delete old and re-send with the new media type / file.
-            try { await tgCall(token, 'deleteMessage', { chat_id: id, message_id: messageId }, { retry: false }); } catch (e) {}
-            let resp;
-            if (mediaType === 'text') {
-                resp = await sendRichText(token, id, text || ' ', inlineMarkup ? { reply_markup: inlineMarkup } : {});
-            } else {
-                resp = await sendMediaMessage(token, id, mediaType, newMediaRef, text || '', inlineMarkup, mediaMeta);
-            }
-            if (!resp || !resp.ok) return apiJson({ error: (resp && resp.description) || 'Telegram error' }, 500);
-            const newMessageId = resp.result && resp.result.message_id;
-            await env.DB.prepare('UPDATE dm_messages SET message_id = ?, kind = ?, text = ?, photo_url = ?, file_id = ?, media_meta = ?, buttons_json = ?, edited_at = CURRENT_TIMESTAMP WHERE id = ? AND chat_id = ?')
-                .bind(newMessageId, mediaType, text, photoUrl || null, fileId || null, JSON.stringify(mediaMeta || {}), buttonsJson || null, dbId, id).run();
-            return apiJson({ success: true, message_id: newMessageId, converted: true });
-        }
-
-        // Same media type — edit in place.
-        const method = mediaType !== 'text' ? 'editMessageCaption' : 'editMessageText';
-        const payload = { chat_id: id, message_id: messageId, parse_mode: 'HTML' };
-        if (method === 'editMessageCaption') payload.caption = text || ' '; else payload.text = text || ' ';
-        payload.reply_markup = inlineMarkup || { inline_keyboard: [] };
-        let res = await tgCall(token, method, payload);
-        if (res && !res.ok && isHtmlParseError(res)) {
-            const plain = Object.assign({}, payload); delete plain.parse_mode;
-            if (method === 'editMessageCaption') plain.caption = htmlToPlain(text || ' '); else plain.text = htmlToPlain(text || ' ');
-            res = await tgCall(token, method, plain);
-        }
-        if (!res || !res.ok) return apiJson({ error: (res && res.description) || 'Telegram error' }, 500);
-        await env.DB.prepare('UPDATE dm_messages SET text = ?, buttons_json = ?, edited_at = CURRENT_TIMESTAMP WHERE id = ? AND chat_id = ?').bind(text, buttonsJson || null, dbId, id).run();
-        return apiJson({ success: true });
+        await env.DB.prepare('UPDATE dm_messages SET message_id = ?, kind = ?, text = ?, photo_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, buttons_json = ?, edited_at = CURRENT_TIMESTAMP WHERE id = ? AND chat_id = ?')
+            .bind(res.messageId || messageId, res.newKind, text, res.newPhotoUrl || null, res.newFileId || null, JSON.stringify(res.newMediaMeta || {}), res.newItemsStr, buttonsJson || null, dbId, id).run();
+        return apiJson({ success: true, message_id: res.messageId || messageId, converted: !!res.converted });
     } catch (err) { return internalError(err); }
 }
 async function getGroupMemory(env, url) {
@@ -25470,11 +27195,11 @@ async function sendGroupMessage(request, env, url) {
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
-        const built = buttonsJson ? buildReplyMarkup(buttonsJson) : null;
+        const built = buttonsJson ? await buildReplyMarkupSafe(env.DB, buttonsJson) : null;
         const markup = built && built.markup ? built.markup : null;
         const resp = await sendMultiMediaMessage(token, id, items, message || '', markup, { protect_content: !!protectContent });
-        if (!resp || !resp.ok) return apiJson({ error: (resp && resp.description) || 'Telegram error' }, 500);
-        const msgId = resp.result && (Array.isArray(resp.result) ? (resp.result[0] && resp.result[0].message_id) : resp.result.message_id);
+        if (!resp || !resp.ok) return apiJson({ error: (resp && resp.description) || 'Telegram API request failed or timed out.' }, 500);
+        const msgId = extractFirstMessageId(resp);
         if (msgId && buttonsJson) await saveInlineAclFromButtonsJson(env.DB, id, msgId, buttonsJson);
         if (built && built.both && (built.replyMarkup || built.removeReplyMarkup)) {
             await sendReplyKeyboardMessage(token, id, built.replyMarkup || built.removeReplyMarkup, { protect_content: !!protectContent });
@@ -25570,6 +27295,7 @@ const CHANNEL_DEFAULT_SETTINGS = {
     language: 'inherit',
     auto_capture_media: false,
     auto_pin_posts: false,
+    parse_html_posts: false,
     auto_signature_enabled: false,
     auto_signature_text: '',
     auto_buttons_enabled: false,
@@ -25586,6 +27312,7 @@ function normalizeChannelSettings(raw) {
         language: ['inherit', 'en', 'fa'].includes(src.language) ? src.language : 'inherit',
         auto_capture_media: !!src.auto_capture_media,
         auto_pin_posts: !!src.auto_pin_posts,
+        parse_html_posts: !!src.parse_html_posts,
         auto_signature_enabled: !!src.auto_signature_enabled,
         auto_signature_text: String(src.auto_signature_text || '').slice(0, 1000),
         auto_buttons_enabled: !!src.auto_buttons_enabled,
@@ -25830,52 +27557,7 @@ async function getChannelPosts(env, url) {
         return apiJson({ posts: rows.results || [] });
     } catch (err) { return internalError(err); }
 }
-async function sendChannelPost(request, env, url) {
-    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
-    try {
-        const id = parseInt(url.pathname.split('/')[3]);
-        const body = await request.json();
-        const { message, photo_url: photoUrl, buttons_json: buttonsJson,
-                media_type: mediaTypeRaw, file_id: fileIdRaw, media_meta: mediaMetaRaw,
-                media_items_json: mediaItemsRaw, protect_content: protectContent,
-                disable_notification: disableNotification, pin_post: pinPost } = body;
-        const items = normalizeMediaItems(mediaItemsRaw, { media_type: mediaTypeRaw || (photoUrl ? 'photo' : 'text'), file_id: fileIdRaw, media_url: photoUrl, media_meta: mediaMetaRaw });
-        const mediaType = items.length ? items[0].media_type : normalizeMediaType(mediaTypeRaw || (photoUrl ? 'photo' : 'text'));
-        const fileId = items.length ? items[0].file_id : (fileIdRaw ? String(fileIdRaw).trim() : '');
-        const mediaMeta = items.length ? items[0].media_meta : parseMediaMeta(mediaMetaRaw);
-        const mediaItemsStr = items.length ? JSON.stringify(items) : '';
-        if (!message && !photoUrl && !fileId && !items.length) return apiJson({ error: 'Write a post or attach media.' }, 400);
-        await initializeDatabase(env.DB);
-        const token = await getSetting(env.DB, 'bot_token');
-        if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
-        const chSettings = await getChannelSettings(env.DB, id);
 
-        let finalMsg = message || '';
-        if (chSettings.auto_signature_enabled && chSettings.auto_signature_text) {
-            finalMsg = finalMsg ? (finalMsg + '\n\n' + chSettings.auto_signature_text) : chSettings.auto_signature_text;
-        }
-        const effectiveButtons = buttonsJson || (chSettings.auto_buttons_enabled ? chSettings.auto_buttons_json : '');
-        const built = effectiveButtons ? buildReplyMarkup(effectiveButtons) : null;
-        const markup = built && built.inlineMarkup ? built.inlineMarkup : null;
-
-        let resp;
-        if (!items.length) {
-            const extra = Object.assign({}, markup ? { reply_markup: markup } : {}, protectContent ? { protect_content: true } : {}, disableNotification ? { disable_notification: true } : {});
-            resp = await sendRichText(token, id, finalMsg, extra);
-        } else {
-            resp = await sendMultiMediaMessage(token, id, items, finalMsg, markup, { protect_content: !!protectContent });
-        }
-        if (!resp || !resp.ok) return apiJson({ error: (resp && resp.description) || 'Telegram rejected the post. Make sure the bot has Post Messages permission.' }, 500);
-        const msgId = resp.result ? (Array.isArray(resp.result) ? (resp.result[0] && resp.result[0].message_id) : resp.result.message_id) : null;
-        if (msgId && effectiveButtons) await saveInlineAclFromButtonsJson(env.DB, id, msgId, effectiveButtons);
-        if (pinPost && msgId) {
-            try { await tgCall(token, 'pinChatMessage', { chat_id: id, message_id: msgId, disable_notification: !!disableNotification }); } catch (e) {}
-        }
-        await logDm(env.DB, id, 'out', 'channel_post', mediaType, finalMsg, (items[0] && items[0].media_url) || photoUrl || null, msgId, effectiveButtons || null, fileId || null, mediaMeta, mediaItemsStr);
-        await logAction(env.DB, null, `Published post to channel ${id}`);
-        return apiJson({ success: true, message_id: msgId });
-    } catch (err) { return internalError(err); }
-}
 async function editChannelPost(request, env, url) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
@@ -26222,24 +27904,30 @@ async function handleBroadcastSettings(request, env) {
 }
 function sleepMs(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function broadcastToUser(token, uid, built, markup, content, timeoutMs) {
+    let effBuilt = built;
+    let effMarkup = markup;
+    if (content && content.perUserButtons && content.buttonsJson && content.env) {
+        effBuilt = await buildFilteredButtonsForPrivateUser(content.env, uid, content.buttonsJson);
+        effMarkup = effBuilt && effBuilt.markup ? effBuilt.markup : null;
+    }
     const items = Array.isArray(content.items) ? content.items : [];
     const sendOpts = { protect_content: !!content.protect_content };
     let res;
     if (items.length) {
-        res = await sendMultiMediaMessage(token, uid, items, content.text || '', markup, sendOpts);
+        res = await sendMultiMediaMessage(token, uid, items, content.text || '', effMarkup, sendOpts);
     } else if (content.mediaType === 'text' || !content.mediaType) {
-        const extra = Object.assign({}, markup ? { reply_markup: markup } : {}, content.protect_content ? { protect_content: true } : {});
+        const extra = Object.assign({}, effMarkup ? { reply_markup: effMarkup } : {}, content.protect_content ? { protect_content: true } : {});
         res = await sendRichText(token, uid, content.text, extra);
     } else {
-        res = await sendMediaMessage(token, uid, content.mediaType, content.mediaUrl, content.text || '', markup, content.mediaMeta, sendOpts);
+        res = await sendMediaMessage(token, uid, content.mediaType, content.mediaUrl, content.text || '', effMarkup, content.mediaMeta, sendOpts);
     }
     if (!res || !res.ok) {
         const desc = String((res && res.description) || '');
         const blocked = /blocked|deactivated|not started|chat not found|user not found|bot can't initiate|kicked/i.test(desc);
         return { ok: false, blocked: !!blocked, skipped: false, messageId: null };
     }
-    if (built && built.both && (built.replyMarkup || built.removeReplyMarkup)) {
-        await sendReplyKeyboardMessage(token, uid, built.replyMarkup || built.removeReplyMarkup, { protect_content: !!content.protect_content, timeoutMs });
+    if (effBuilt && effBuilt.both && (effBuilt.replyMarkup || effBuilt.removeReplyMarkup)) {
+        await sendReplyKeyboardMessage(token, uid, effBuilt.replyMarkup || effBuilt.removeReplyMarkup, { protect_content: !!content.protect_content, timeoutMs });
     }
     const msgId = res.result ? (Array.isArray(res.result) ? (res.result[0] && res.result[0].message_id) : res.result.message_id) : null;
     if (msgId && content.buttonsJson && content.db) await saveInlineAclFromButtonsJson(content.db, uid, msgId, content.buttonsJson);
@@ -26277,7 +27965,8 @@ async function handleBroadcast(request, env) {
             const rows = await env.DB.prepare(`SELECT user_id FROM blocked_users WHERE block_type = 'full' AND user_id IN (${ph})`).bind(...slice).all();
             for (const r of (rows.results || [])) blockedSet.add(r.user_id);
         }
-        const content = { mediaType, text: message || '', mediaUrl: fileId || (items[0] && items[0].media_url) || photoUrl || '', mediaMeta, items, protect_content: !!protectContent, buttonsJson: buttonsJson || '', db: env.DB };
+        const hasPerBtnVis = !!(buttonsJson && /"vis"\s*:\s*"(?:admin|moderator|specific)"|"vis_allowed"\s*:|"vis_disallowed"\s*:/.test(String(buttonsJson)));
+        const content = { mediaType, text: message || '', mediaUrl: fileId || (items[0] && items[0].media_url) || photoUrl || '', mediaMeta, items, protect_content: !!protectContent, buttonsJson: buttonsJson || '', db: env.DB, perUserButtons: hasPerBtnVis, env };
         const existingBroadcastId = bcBody.broadcastId ? parseInt(bcBody.broadcastId) : null;
         const totalRecipientCount = bcBody.totalCount ? parseInt(bcBody.totalCount) : uniqueIds.length;
         let broadcastId = existingBroadcastId;
@@ -26344,55 +28033,61 @@ async function editBroadcastMessage(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         const editBody = await request.json();
-        const { broadcastId, message, buttons_json: buttonsJson, photo_url: photoUrl } = editBody;
+        const { broadcastId, message: rawMsg, text: rawText, buttons_json: buttonsJson, photo_url: photoUrl,
+                media_type: mediaTypeRaw, file_id: fileIdRaw, media_meta: mediaMetaRaw,
+                media_items_json: mediaItemsRaw } = editBody;
+        const message = rawMsg !== undefined ? String(rawMsg) : String(rawText || '');
         if (!broadcastId) return apiJson({ error: 'Missing broadcast ID.' }, 400);
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
-        const hist = await env.DB.prepare('SELECT kind, buttons_json, photo_url, file_id, media_meta FROM broadcast_history WHERE id = ?').bind(broadcastId).first();
+        const hist = await env.DB.prepare('SELECT kind, buttons_json, photo_url, file_id, media_meta, media_items_json FROM broadcast_history WHERE id = ?').bind(broadcastId).first();
         if (!hist) return apiJson({ error: 'Broadcast not found.' }, 404);
         const effectiveButtons = buttonsJson !== undefined ? buttonsJson : hist.buttons_json;
-        const built = effectiveButtons ? buildReplyMarkup(effectiveButtons) : null;
+        const built = effectiveButtons ? await buildReplyMarkupSafe(env.DB, effectiveButtons) : null;
         const inlineMarkup = built && built.inlineMarkup ? built.inlineMarkup : null;
         const settings = await getBroadcastSettings(env);
         const recRows = await env.DB.prepare('SELECT chat_id, message_id FROM broadcast_recipients WHERE broadcast_id = ?').bind(broadcastId).all();
         const recipients = recRows.results || [];
 
+        const storedItems = parseStoredMediaItemsCompat(hist);
+        const items = normalizeMediaItems(mediaItemsRaw, { media_type: mediaTypeRaw || (photoUrl ? 'photo' : 'text'), file_id: fileIdRaw, media_url: photoUrl, media_meta: mediaMetaRaw });
         const originalKind = hist.kind || 'text';
-        const newKind = normalizeMediaType(editBody.media_type || (photoUrl ? 'photo' : originalKind || 'text'));
-        const newFileId = editBody.file_id ? String(editBody.file_id).trim() : '';
-        const newMediaRef = newFileId || photoUrl || '';
-        const newMediaMeta = parseMediaMeta(editBody.media_meta);
+        const newKind = items.length ? items[0].media_type : normalizeMediaType(mediaTypeRaw || (photoUrl ? 'photo' : originalKind || 'text'));
+        const newPrimary = items[0] || null;
+        const newFileId = newPrimary ? newPrimary.file_id : (fileIdRaw ? String(fileIdRaw).trim() : '');
+        const newPhotoUrl = newPrimary ? newPrimary.media_url : (photoUrl || '');
+        const newMediaRef = newFileId || newPhotoUrl || '';
+        const newMediaMeta = newPrimary ? (newPrimary.media_meta || {}) : parseMediaMeta(mediaMetaRaw);
+        const newItemsStr = items.length ? JSON.stringify(items) : '';
         const storedMediaRef = hist.file_id || hist.photo_url || '';
+        const wasAlbum = storedItems.length > 1;
+        const isAlbum = items.length > 1;
         const typeChanged = originalKind !== newKind;
-        const photoChanged = newKind !== 'text' && newMediaRef && storedMediaRef !== newMediaRef;
+        const photoChanged = newKind !== 'text' && newMediaRef !== storedMediaRef;
 
         const chunks = [];
         for (let i = 0; i < recipients.length; i += settings.batch_size) chunks.push(recipients.slice(i, i + settings.batch_size));
 
         let updated = 0, failed = 0;
 
-        if (typeChanged || photoChanged) {
-            // Delete old messages and send fresh ones with the new media type.
+        if (wasAlbum || isAlbum || typeChanged || photoChanged) {
             const newRecipients = [];
             for (let ci = 0; ci < chunks.length; ci++) {
                 const results = await Promise.allSettled(chunks[ci].map(async (row) => {
                     try {
-                        // Best-effort delete: if the old message is gone, still
-                        // send the replacement so the chat ends up correct.
                         await tgCall(token, 'deleteMessage', { chat_id: row.chat_id, message_id: row.message_id }, { timeoutMs: settings.timeout_ms, retry: false });
-                        let resp;
-                        if (newKind === 'text') {
-                            resp = await sendRichText(token, row.chat_id, message || ' ', inlineMarkup ? { reply_markup: inlineMarkup } : {});
-                        } else {
-                            resp = await sendMediaMessage(token, row.chat_id, newKind, newMediaRef, message || '', inlineMarkup, newMediaMeta);
-                        }
+                        const resp = items.length
+                            ? await sendMultiMediaMessage(token, row.chat_id, items, message || '', inlineMarkup)
+                            : await sendRichText(token, row.chat_id, message || ' ', inlineMarkup ? { reply_markup: inlineMarkup } : {});
                         if (!resp || !resp.ok) return null;
-                        return { chat_id: row.chat_id, message_id: resp.result && resp.result.message_id };
+                        const nid = extractFirstMessageId(resp);
+                        if (nid && effectiveButtons) await saveInlineAclFromButtonsJson(env.DB, row.chat_id, nid, effectiveButtons);
+                        return { chat_id: row.chat_id, message_id: nid };
                     } catch (e) { return null; }
                 }));
                 for (const r of results) {
-                    if (r.status === 'fulfilled' && r.value) { newRecipients.push(r.value); updated++; }
+                    if (r.status === 'fulfilled' && r.value && r.value.message_id) { newRecipients.push(r.value); updated++; }
                     else failed++;
                 }
                 if (settings.delay_ms > 0 && ci < chunks.length - 1) await sleepMs(settings.delay_ms);
@@ -26404,9 +28099,9 @@ async function editBroadcastMessage(request, env) {
                         .bind(broadcastId, r.chat_id, r.message_id)
                 ), 100);
             }
-            await env.DB.prepare('UPDATE broadcast_history SET message = ?, buttons_json = ?, kind = ?, photo_url = ?, file_id = ?, media_meta = ?, sent_count = ? WHERE id = ?')
-                .bind(message || '', effectiveButtons || null, newKind, photoUrl || null, newFileId || null, JSON.stringify(newMediaMeta || {}), updated, broadcastId).run();
-            await logAction(env.DB, null, `Broadcast #${broadcastId} converted ${originalKind}→${newKind} (${updated}/${recipients.length})`);
+            await env.DB.prepare('UPDATE broadcast_history SET message = ?, buttons_json = ?, kind = ?, photo_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, sent_count = ? WHERE id = ?')
+                .bind(message || '', effectiveButtons || null, newKind, newPhotoUrl || null, newFileId || null, JSON.stringify(newMediaMeta || {}), newItemsStr, updated, broadcastId).run();
+            await logAction(env.DB, null, `Broadcast #${broadcastId} replaced ${originalKind}→${newKind} (${updated}/${recipients.length})`);
             return apiJson({ success: true, updated, failed, total: recipients.length, converted: true });
         }
 
@@ -26415,15 +28110,16 @@ async function editBroadcastMessage(request, env) {
         for (let ci = 0; ci < chunks.length; ci++) {
             const results = await Promise.allSettled(chunks[ci].map(async (row) => {
                 const payload = { chat_id: row.chat_id, message_id: row.message_id, parse_mode: 'HTML' };
-                if (isMedia) { if (message) payload.caption = message; } else payload.text = message || ' ';
+                if (isMedia) payload.caption = message || ''; else payload.text = message || ' ';
                 payload.reply_markup = inlineMarkup || { inline_keyboard: [] };
                 let resp = await tgCall(token, method, payload, { timeoutMs: settings.timeout_ms });
                 if ((!resp || !resp.ok) && isHtmlParseError(resp)) {
                     const plain = Object.assign({}, payload); delete plain.parse_mode;
-                    if (isMedia) { if (message) plain.caption = htmlToPlain(message); } else plain.text = htmlToPlain(message || ' ');
+                    if (isMedia) plain.caption = htmlToPlain(message || ''); else plain.text = htmlToPlain(message || ' ');
                     resp = await tgCall(token, method, plain, { timeoutMs: settings.timeout_ms });
                 }
-                return !!(resp && resp.ok);
+                if (resp && resp.ok && effectiveButtons) await saveInlineAclFromButtonsJson(env.DB, row.chat_id, row.message_id, effectiveButtons);
+                return !!(resp && (resp.ok || /message is not modified/i.test(String(resp.description || ''))));
             }));
             for (const r of results) { if (r.status === 'fulfilled' && r.value) updated++; else failed++; }
             if (settings.delay_ms > 0 && ci < chunks.length - 1) await sleepMs(settings.delay_ms);
@@ -28132,7 +29828,7 @@ async function exportBackup(env, request) {
             env.DB.prepare('SELECT * FROM channels').all(),
             env.DB.prepare('SELECT * FROM proxies').all(),
             env.DB.prepare('SELECT * FROM game_scores').all(),
-            env.DB.prepare('SELECT scope, language_code, commands_json, synced, last_synced_at, updated_at FROM menu_command_scopes ORDER BY scope, language_code').all().catch(() => ({ results: [] })),
+            env.DB.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users, synced, last_synced_at, updated_at FROM menu_command_scopes ORDER BY scope, language_code").all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT * FROM group_exempt').all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT * FROM group_adds').all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT * FROM group_reputation').all().catch(() => ({ results: [] })),
@@ -28171,13 +29867,18 @@ async function exportBackup(env, request) {
                 ? Object.assign({}, g, { settings_json: upgradeAndNormalizeGroupSettingsJson(g.settings_json) })
                 : g
         ));
+        const exportChannels = (channelsRows.results || []).map(c => {
+            if (!c || !c.settings_json) return c;
+            try { return Object.assign({}, c, { settings_json: JSON.stringify(normalizeChannelSettings(JSON.parse(c.settings_json))) }); }
+            catch (e) { return c; }
+        });
         const outData = {
             app: 'nyxx', version: VERSION, exported_at: new Date().toISOString(),
             commands: commands.results || [], featured: featured.results || [],
             media_library: mediaLib.results || [],
             users: users.results || [],
             ai_messages: messages.results || [], dm_messages: dmRows.results || [],
-            groups: exportGroups, channels: channelsRows.results || [],
+            groups: exportGroups, channels: exportChannels,
             business_connections: bizConnRows.results || [],
             business_messages: bizMsgRows.results || [],
             business_drafts: bizDraftRows.results || [],
@@ -28305,7 +30006,15 @@ async function restoreBackup(request, env) {
             }));
         }
         if (wants('channels') && Array.isArray(data.channels)) {
-            await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'channels', data.channels.filter(c => c && c.id)));
+            await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'channels', data.channels.filter(c => c && c.id), {
+                map: (c) => {
+                    if (!c.settings_json) return c;
+                    try {
+                        const parsed = typeof c.settings_json === 'string' ? JSON.parse(c.settings_json) : c.settings_json;
+                        return Object.assign({}, c, { settings_json: JSON.stringify(normalizeChannelSettings(parsed)) });
+                    } catch (e) { return c; }
+                }
+            }));
         }
         if (wants('business')) {
             if (Array.isArray(data.business_connections)) {
@@ -28373,8 +30082,8 @@ async function restoreBackup(request, env) {
                 const mStmts = data.menu_command_scopes
                     .filter(s => s && MENU_SCOPES.includes(s.scope))
                     .map(s => env.DB.prepare(
-                        'INSERT OR REPLACE INTO menu_command_scopes (scope, language_code, commands_json, synced, last_synced_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)'
-                    ).bind(s.scope, normalizeMenuLanguage(s.language_code), typeof s.commands_json === 'string' ? s.commands_json : JSON.stringify(s.commands_json || []), s.synced ? 1 : 0, s.last_synced_at || null, s.updated_at || new Date().toISOString()));
+                        'INSERT OR REPLACE INTO menu_command_scopes (scope, language_code, commands_json, access_level, allowed_users, disallowed_users, synced, last_synced_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    ).bind(s.scope, normalizeMenuLanguage(s.language_code), typeof s.commands_json === 'string' ? s.commands_json : JSON.stringify(s.commands_json || []), normalizeMenuPermLevel(s.access_level), normalizeAllowedUsersStr(s.allowed_users || ''), normalizeAllowedUsersStr(s.disallowed_users || ''), s.synced ? 1 : 0, s.last_synced_at || null, s.updated_at || new Date().toISOString()));
                 if (mStmts.length) await runBatchChunks(env.DB, mStmts);
             } else if (settings.menu_commands !== undefined) {
                 await env.DB.prepare(
@@ -28513,12 +30222,12 @@ async function handleUploadMedia(request, env) {
         const mediaMeta = {};
 
         if (mediaType === 'voice')     { mediaMeta.duration   = sent.voice && sent.voice.duration; }
-        if (mediaType === 'audio')     { mediaMeta.duration   = sent.audio && sent.audio.duration; mediaMeta.performer = sent.audio && sent.audio.performer; mediaMeta.title = sent.audio && sent.audio.title; mediaMeta.file_name = sent.audio && sent.audio.file_name; }
-        if (mediaType === 'video')     { mediaMeta.duration   = sent.video && sent.video.duration; mediaMeta.width = sent.video && sent.video.width; mediaMeta.height = sent.video && sent.video.height; mediaMeta.file_name = sent.video && sent.video.file_name; }
-        if (mediaType === 'animation') { mediaMeta.duration   = sent.animation && sent.animation.duration; mediaMeta.width = sent.animation && sent.animation.width; mediaMeta.height = sent.animation && sent.animation.height; }
-        if (mediaType === 'video_note'){ mediaMeta.duration   = sent.video_note && sent.video_note.duration; mediaMeta.length = sent.video_note && sent.video_note.length; }
-        if (mediaType === 'photo')     { const p = Array.isArray(sent.photo) ? sent.photo[sent.photo.length - 1] : sent.photo; mediaMeta.width = p && p.width; mediaMeta.height = p && p.height; }
-        if (mediaType === 'document')  { mediaMeta.file_name  = sent.document && sent.document.file_name; }
+        if (mediaType === 'audio')     { mediaMeta.duration   = sent.audio && sent.audio.duration; mediaMeta.performer = sent.audio && sent.audio.performer; mediaMeta.title = sent.audio && sent.audio.title; mediaMeta.file_name = sent.audio && sent.audio.file_name; const th = sent.audio && (sent.audio.thumbnail || sent.audio.thumb); if (th && th.file_id) mediaMeta.thumb_file_id = th.file_id; }
+        if (mediaType === 'video')     { mediaMeta.duration   = sent.video && sent.video.duration; mediaMeta.width = sent.video && sent.video.width; mediaMeta.height = sent.video && sent.video.height; mediaMeta.file_name = sent.video && sent.video.file_name; const th = sent.video && (sent.video.thumbnail || sent.video.thumb); if (th && th.file_id) mediaMeta.thumb_file_id = th.file_id; }
+        if (mediaType === 'animation') { mediaMeta.duration   = sent.animation && sent.animation.duration; mediaMeta.width = sent.animation && sent.animation.width; mediaMeta.height = sent.animation && sent.animation.height; const th = sent.animation && (sent.animation.thumbnail || sent.animation.thumb); if (th && th.file_id) mediaMeta.thumb_file_id = th.file_id; }
+        if (mediaType === 'video_note'){ mediaMeta.duration   = sent.video_note && sent.video_note.duration; mediaMeta.length = sent.video_note && sent.video_note.length; const th = sent.video_note && (sent.video_note.thumbnail || sent.video_note.thumb); if (th && th.file_id) mediaMeta.thumb_file_id = th.file_id; }
+        if (mediaType === 'photo')     { const arr = Array.isArray(sent.photo) ? sent.photo : [sent.photo]; const p = arr[arr.length - 1]; const th = arr.length > 1 ? arr[Math.min(1, arr.length - 1)] : p; mediaMeta.width = p && p.width; mediaMeta.height = p && p.height; if (th && th.file_id) mediaMeta.thumb_file_id = th.file_id; }
+        if (mediaType === 'document')  { mediaMeta.file_name  = sent.document && sent.document.file_name; mediaMeta.mime_type = sent.document && sent.document.mime_type; const th = sent.document && (sent.document.thumbnail || sent.document.thumb); if (th && th.file_id) mediaMeta.thumb_file_id = th.file_id; }
 
         let storedMsgId = sent.message_id || null;
         if (deleteAfterUpload && sent.message_id) {
@@ -28720,19 +30429,23 @@ function extractMediaFromTgMessage(m) {
     if (!m) return null;
     if (m.animation) {
         const a = m.animation;
-        return { mediaType: 'animation', fileId: a.file_id, fileName: a.file_name || 'animation.mp4', fileSize: a.file_size || 0, meta: { duration: a.duration, width: a.width, height: a.height, file_name: a.file_name, file_size: a.file_size || 0 } };
+        const th = a.thumbnail || a.thumb;
+        return { mediaType: 'animation', fileId: a.file_id, fileName: a.file_name || 'animation.mp4', fileSize: a.file_size || 0, meta: { duration: a.duration, width: a.width, height: a.height, file_name: a.file_name, file_size: a.file_size || 0, thumb_file_id: (th && th.file_id) || '' } };
     }
     if (m.document) {
         const d = m.document;
-        return { mediaType: 'document', fileId: d.file_id, fileName: d.file_name || 'document', fileSize: d.file_size || 0, meta: { file_name: d.file_name, mime_type: d.mime_type, file_size: d.file_size || 0 } };
+        const th = d.thumbnail || d.thumb;
+        return { mediaType: 'document', fileId: d.file_id, fileName: d.file_name || 'document', fileSize: d.file_size || 0, meta: { file_name: d.file_name, mime_type: d.mime_type, file_size: d.file_size || 0, thumb_file_id: (th && th.file_id) || '' } };
     }
     if (m.video) {
         const v = m.video;
-        return { mediaType: 'video', fileId: v.file_id, fileName: v.file_name || 'video.mp4', fileSize: v.file_size || 0, meta: { duration: v.duration, width: v.width, height: v.height, file_name: v.file_name, file_size: v.file_size || 0 } };
+        const th = v.thumbnail || v.thumb;
+        return { mediaType: 'video', fileId: v.file_id, fileName: v.file_name || 'video.mp4', fileSize: v.file_size || 0, meta: { duration: v.duration, width: v.width, height: v.height, file_name: v.file_name, file_size: v.file_size || 0, thumb_file_id: (th && th.file_id) || '' } };
     }
     if (m.audio) {
         const au = m.audio;
-        return { mediaType: 'audio', fileId: au.file_id, fileName: au.file_name || au.title || 'audio', fileSize: au.file_size || 0, meta: { duration: au.duration, performer: au.performer, title: au.title, file_name: au.file_name, file_size: au.file_size || 0 } };
+        const th = au.thumbnail || au.thumb;
+        return { mediaType: 'audio', fileId: au.file_id, fileName: au.file_name || au.title || 'audio', fileSize: au.file_size || 0, meta: { duration: au.duration, performer: au.performer, title: au.title, file_name: au.file_name, file_size: au.file_size || 0, thumb_file_id: (th && th.file_id) || '' } };
     }
     if (m.voice) {
         const vo = m.voice;
@@ -28740,15 +30453,18 @@ function extractMediaFromTgMessage(m) {
     }
     if (m.video_note) {
         const vn = m.video_note;
-        return { mediaType: 'video_note', fileId: vn.file_id, fileName: 'video_note.mp4', fileSize: vn.file_size || 0, meta: { duration: vn.duration, length: vn.length, file_size: vn.file_size || 0 } };
+        const th = vn.thumbnail || vn.thumb;
+        return { mediaType: 'video_note', fileId: vn.file_id, fileName: 'video_note.mp4', fileSize: vn.file_size || 0, meta: { duration: vn.duration, length: vn.length, file_size: vn.file_size || 0, thumb_file_id: (th && th.file_id) || '' } };
     }
     if (m.sticker) {
         const st = m.sticker;
-        return { mediaType: 'sticker', fileId: st.file_id, fileName: 'sticker.webp', fileSize: st.file_size || 0, meta: { width: st.width, height: st.height, file_size: st.file_size || 0 } };
+        const th = st.thumbnail || st.thumb;
+        return { mediaType: 'sticker', fileId: st.file_id, fileName: 'sticker.webp', fileSize: st.file_size || 0, meta: { width: st.width, height: st.height, file_size: st.file_size || 0, thumb_file_id: (th && th.file_id) || '' } };
     }
     if (Array.isArray(m.photo) && m.photo.length) {
         const p = m.photo[m.photo.length - 1];
-        return { mediaType: 'photo', fileId: p.file_id, fileName: 'photo.jpg', fileSize: p.file_size || 0, meta: { width: p.width, height: p.height, file_size: p.file_size || 0 } };
+        const th = m.photo.length > 1 ? m.photo[Math.min(1, m.photo.length - 1)] : p;
+        return { mediaType: 'photo', fileId: p.file_id, fileName: 'photo.jpg', fileSize: p.file_size || 0, meta: { width: p.width, height: p.height, file_size: p.file_size || 0, thumb_file_id: (th && th.file_id) || '' } };
     }
     return null;
 }
@@ -29203,35 +30919,46 @@ async function testProxyHandler(request, env) {
     } catch (err) { return internalError(err); }
 }
 
-async function saveInlineAcl(db, chatId, messageId, accessLevel, allowedUsers, disallowedUsers) {
+async function saveInlineAcl(db, chatId, messageId, accessLevel, allowedUsers, disallowedUsers, buttonsAclJson) {
     if (!db || !chatId || !messageId) return;
     const acc = resolveCommandAccessInput(accessLevel, null, null);
     const alw = normalizeAllowedUsersStr(allowedUsers);
     const dis = normalizeAllowedUsersStr(disallowedUsers);
+    const bAcl = buttonsAclJson ? String(buttonsAclJson) : '';
     try {
-        if (acc === 'everyone' && !alw && !dis) {
+        if (acc === 'everyone' && !alw && !dis && !bAcl) {
             await db.prepare('DELETE FROM inline_acl WHERE chat_id = ? AND message_id = ?').bind(chatId, messageId).run();
             return;
         }
         await db.prepare(
-            'INSERT INTO inline_acl (chat_id, message_id, access_level, allowed_users, disallowed_users) VALUES (?, ?, ?, ?, ?) ON CONFLICT(chat_id, message_id) DO UPDATE SET access_level=excluded.access_level, allowed_users=excluded.allowed_users, disallowed_users=excluded.disallowed_users'
-        ).bind(chatId, messageId, acc, alw, dis).run();
+            'INSERT INTO inline_acl (chat_id, message_id, access_level, allowed_users, disallowed_users, buttons_acl_json) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(chat_id, message_id) DO UPDATE SET access_level=excluded.access_level, allowed_users=excluded.allowed_users, disallowed_users=excluded.disallowed_users, buttons_acl_json=excluded.buttons_acl_json'
+        ).bind(chatId, messageId, acc, alw, dis, bAcl).run();
     } catch (e) {}
 }
 async function saveInlineAclFromButtonsJson(db, chatId, messageId, buttonsJson) {
     if (!db || !chatId || !messageId || !buttonsJson) return;
     try {
         const obj = typeof buttonsJson === 'string' ? JSON.parse(buttonsJson) : buttonsJson;
-        if (obj && obj.inline_acl) {
-            await saveInlineAcl(db, chatId, messageId, obj.inline_acl.access || 'everyone', obj.inline_acl.allowed || '', obj.inline_acl.disallowed || '');
-        }
+        const inlineRows = kbNormalizeInline(obj && obj.v === 2 && obj.inline ? { v: 2, inline: obj.inline } : (obj && obj.inline_keyboard ? obj : null));
+        const bAcl = extractButtonsAclJson(inlineRows);
+        const acl = (obj && obj.inline_acl) || { access: 'everyone', allowed: '', disallowed: '' };
+        await saveInlineAcl(db, chatId, messageId, acl.access || 'everyone', acl.allowed || '', acl.disallowed || '', bAcl);
     } catch (e) {}
 }
-async function checkInlineAcl(env, chatId, messageId, userId) {
+async function checkInlineAcl(env, chatId, messageId, userId, rawData, decodedData) {
     if (!env.DB || !chatId || !messageId || !userId) return true;
     try {
-        const row = await env.DB.prepare('SELECT access_level, allowed_users, disallowed_users FROM inline_acl WHERE chat_id = ? AND message_id = ?').bind(chatId, messageId).first();
+        const row = await env.DB.prepare('SELECT access_level, allowed_users, disallowed_users, buttons_acl_json FROM inline_acl WHERE chat_id = ? AND message_id = ?').bind(chatId, messageId).first();
         if (!row) return true;
+        if (row.buttons_acl_json && (rawData || decodedData)) {
+            try {
+                const rules = JSON.parse(row.buttons_acl_json);
+                if (Array.isArray(rules)) {
+                    const match = rules.find(r => r && ((rawData && r.cb_data === rawData) || (decodedData && (r.cb_data === decodedData || r.value === decodedData))));
+                    if (match && !(await canSeeMenuButton(env, userId, match))) return false;
+                }
+            } catch (e) {}
+        }
         if (await isAdminUser(env, userId)) return true;
         const dis = parseAllowedUserIds(row.disallowed_users);
         if (dis.has(Number(userId))) return false;
@@ -30095,8 +31822,12 @@ function normalizeInlineBtn(item) {
     if (!['url', 'command', 'callback', 'alert', 'toast'].includes(type)) type = 'callback';
     const rawStyle = String(item.style || '').trim();
     const style = ['primary', 'success', 'danger'].includes(rawStyle) ? rawStyle : '';
-    if (type === 'command' && value.charAt(0) !== '/') return { text, type, value: '/' + value, style };
-    return { text, type, value, style };
+    const v = kbNormalizeButtonVis(item);
+    const out = { text, type, value: (type === 'command' && value.charAt(0) !== '/') ? ('/' + value) : value, style };
+    if (v.vis !== 'everyone') out.vis = v.vis;
+    if (v.vis_allowed) out.vis_allowed = v.vis_allowed;
+    if (v.vis_disallowed) out.vis_disallowed = v.vis_disallowed;
+    return out;
 }
 function normalizeInlineRows(input) {
     if (!Array.isArray(input)) return [];
@@ -30121,13 +31852,14 @@ function normalizeReplyInput(rep) {
     const rows = [];
     const actions = {};
     const readBtn = (x) => {
-        if (typeof x === 'string') return { text: x, command: '', style: '' };
+        if (typeof x === 'string') return { text: x, command: '', style: '', vis: 'everyone', vis_allowed: '', vis_disallowed: '' };
         if (!x || typeof x !== 'object') return null;
         const text = String(x.text || '');
         const cmd = String(x.command || x.value || '').trim();
         const rawStyle = String(x.style || '').trim();
         const style = ['primary', 'success', 'danger'].includes(rawStyle) ? rawStyle : '';
-        return text ? { text, command: cmd, style } : null;
+        const v = kbNormalizeButtonVis(x);
+        return text ? { text, command: cmd, style, ...v } : null;
     };
     if (Array.isArray(rep.rows)) {
         for (const r of rep.rows) {
@@ -30163,6 +31895,9 @@ function normalizeReplyInput(rep) {
         rows: rows.map(row => row.map(b => {
             const btn = { text: b.text };
             if (b.style) btn.style = b.style;
+            if (b.vis && b.vis !== 'everyone') btn.vis = b.vis;
+            if (b.vis_allowed) btn.vis_allowed = b.vis_allowed;
+            if (b.vis_disallowed) btn.vis_disallowed = b.vis_disallowed;
             return btn;
         })),
         actions,
@@ -30451,13 +32186,18 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'set_menu',
-        description: 'Save and optionally sync a Telegram menu command list for a scope + language_code.',
+        description: 'Save and optionally sync a Telegram menu command list and optional per-scope/per-command permission gates for a scope + language_code.',
         parameters: { type: 'object', properties: {
             scope: { type: 'string', enum: ['default','all_private_chats','all_group_chats','all_chat_administrators'] },
             language_code: { type: 'string', enum: ['','fa','en'] },
+            access_level: { type: 'string', enum: ['inherit','everyone','admin','moderator','specific'] },
+            allowed_users: { type: 'string' },
+            disallowed_users: { type: 'string' },
             sync: { type: 'boolean' },
             menu: { type: 'array', items: { type: 'object', properties: {
-                command: { type: 'string' }, description: { type: 'string' }
+                command: { type: 'string' }, description: { type: 'string' },
+                access_level: { type: 'string', enum: ['inherit','everyone','admin','moderator','specific'] },
+                allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }
             }, required: ['command','description'] } }
         }, required: ['menu'] }
     }}, 'write', 'commands', false);
@@ -30803,7 +32543,7 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'update_channel_settings',
-        description: 'Update channel automation settings.',
+        description: 'Update channel automation settings (language, parse_html_posts, auto_capture_media, auto_pin_posts, auto_signature_enabled, auto_signature_text, auto_buttons_enabled, auto_buttons_json, silent_by_default, protect_by_default, auto_answers_enabled, custom_filters).',
         parameters: { type: 'object', properties: { channelId: { type: 'number' }, settings: { type: 'object' } }, required: ['channelId','settings'] }
     }}, 'write', 'groups', false);
 
@@ -30846,10 +32586,13 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'update_business_config',
-        description: 'Update Business settings by section: kill_switch ({biz_enabled}), rules_away ({allow_chats, deny_chats, away, auto_answers}), chat_ai_override ({chat_id, mode}), or ai ({ai} excluding API keys).',
+        description: 'Update Business settings by section: kill_switch ({biz_enabled}), inbox_switch ({biz_inbox_enabled}), access ({connect_access, connect_allowed_users}), rules_away ({allow_chats, deny_chats, away, auto_answers}), chat_ai_override ({chat_id, mode}), or ai ({ai} excluding API keys).',
         parameters: { type: 'object', properties: {
-            section: { type: 'string', enum: ['kill_switch','rules_away','chat_ai_override','ai'] },
+            section: { type: 'string', enum: ['kill_switch','inbox_switch','access','rules_away','chat_ai_override','ai'] },
             biz_enabled: { type: 'boolean' },
+            biz_inbox_enabled: { type: 'boolean' },
+            connect_access: { type: 'string', enum: ['everyone','admin','moderator','specific'] },
+            connect_allowed_users: { type: 'string' },
             allow_chats: { type: 'string' },
             deny_chats: { type: 'string' },
             away: { type: 'object' },
@@ -31432,11 +33175,18 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             const menu = args.menu.map(e => ({
                 command: String((e && (e.command || e.name || e.cmd)) || '').replace(/^\//, '').trim(),
                 description: String((e && (e.description || e.desc)) || '').trim(),
+                access_level: e && e.access_level,
+                allowed_users: e && e.allowed_users,
+                disallowed_users: e && e.disallowed_users,
             })).filter(e => e.command && e.description);
             const v = validateMenuList(menu, sc);
             if (!v.ok) throw new Error(v.error);
             const doSync = args.sync !== false;
-            return await callApi({ path: '/api/menu_commands', method: 'POST', payload: { scope: sc, language_code: lg, menu: v.clean, sync: doSync }, handler: async (r, e) => await setMenuCommands(r, e) });
+            const payload = { scope: sc, language_code: lg, menu: v.clean, sync: doSync };
+            if (args.access_level !== undefined) payload.access_level = args.access_level;
+            if (args.allowed_users !== undefined) payload.allowed_users = args.allowed_users;
+            if (args.disallowed_users !== undefined) payload.disallowed_users = args.disallowed_users;
+            return await callApi({ path: '/api/menu_commands', method: 'POST', payload, handler: async (r, e) => await setMenuCommands(r, e) });
         }
 
         case 'delete_menu_scope': {
@@ -31804,7 +33554,11 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             if (!section) throw new Error('section is required.');
             const payload = { section };
             if (section === 'kill_switch') payload.biz_enabled = !!args.biz_enabled;
-            else if (section === 'rules_away') {
+            else if (section === 'inbox_switch') payload.biz_inbox_enabled = !!args.biz_inbox_enabled;
+            else if (section === 'access') {
+                if (args.connect_access !== undefined) payload.connect_access = args.connect_access;
+                if (args.connect_allowed_users !== undefined) payload.connect_allowed_users = args.connect_allowed_users;
+            } else if (section === 'rules_away') {
                 if (args.allow_chats !== undefined) payload.allow_chats = args.allow_chats;
                 if (args.deny_chats !== undefined) payload.deny_chats = args.deny_chats;
                 if (args.away !== undefined) payload.away = args.away;
@@ -32720,9 +34474,11 @@ async function getMcpCalls(env) {
 // ============================================================================
 const CHAT_HTML = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="description" content="Nyxx AI Support, Bot AI Playground, and MCP Bot Manager chat interface."><title>Nyxx | Chat</title>
-<link rel="icon" href="/logo.webp" type="image/webp">
-<link rel="shortcut icon" href="/logo.webp" type="image/webp">
-<link rel="apple-touch-icon" href="/logo.webp">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{--bg:#0a0a0a;--surface:#161616;--surface-2:#212121;--border:#2a2a2a;--text:#ececec;--text-2:#a3a3a3;--accent:#10a37f;--danger:#ef4444;--radius:12px}
@@ -33201,26 +34957,73 @@ async function send(){
 </body></html>`;
 
 
-async function serveLogoIcon() {
-    try {
-        const res = await fetch('https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp', {
-            cf: { cacheEverything: true, cacheTtl: 86400 }
-        });
-        if (res && res.ok) {
-            const headers = new Headers();
-            headers.set('Content-Type', res.headers.get('Content-Type') || 'image/webp');
-            headers.set('Cache-Control', 'public, max-age=86400');
-            headers.set('X-Content-Type-Options', 'nosniff');
-            return new Response(res.body, { status: 200, headers });
-        }
-    } catch (e) {}
-    return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
+const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M18 46V18h7l14 18V18h7v28h-7L25 28v18h-7z" fill="#fff"/></svg>`;
+function serveWebAppManifest() {
+    const manifest = {
+        name: 'Nyxx Dashboard',
+        short_name: 'Nyxx',
+        description: 'Self-hosted Telegram bot builder and management dashboard for Cloudflare Workers and D1.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#000000',
+        theme_color: '#0a84ff',
+        icons: [
+            { src: '/logo.webp', sizes: '512x512', type: 'image/webp', purpose: 'any' },
+            { src: '/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
+    };
+    return new Response(JSON.stringify(manifest), {
+        status: 200,
+        headers: {
+            ...SECURITY_HEADERS,
+            'Content-Type': 'application/manifest+json; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+        },
+    });
+}
+async function serveLogoIcon(prefer) {
+    const webpUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.webp',
+    ];
+    const pngUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.png',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.png',
+    ];
+    const urls = prefer === 'png' ? pngUrls.concat(webpUrls) : webpUrls.concat(pngUrls);
+    for (const u of urls) {
+        try {
+            const res = await fetch(u, {
+                headers: { 'User-Agent': 'Nyxx-Worker/' + VERSION, 'Accept': 'image/webp,image/png,image/*,*/*;q=0.8' },
+                cf: { cacheEverything: true, cacheTtl: 86400 },
+                signal: AbortSignal.timeout(5000),
+            });
+            const ct = (res && res.headers && res.headers.get('Content-Type')) || '';
+            if (res && res.ok && ct.startsWith('image/')) {
+                const headers = new Headers();
+                headers.set('Content-Type', ct);
+                headers.set('Cache-Control', 'public, max-age=86400');
+                headers.set('X-Content-Type-Options', 'nosniff');
+                return new Response(res.body, { status: 200, headers });
+            }
+        } catch (e) {}
+    }
+    return new Response(FALLBACK_LOGO_SVG, {
+        status: 200,
+        headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    });
 }
 async function handleServiceWorker(request, env) {
-    const sw = `// Nyxx Service Worker v${VERSION}-r40
-const CACHE = 'nyxx-shell-v${VERSION}-r40';
-const API_CACHE = 'nyxx-api-v${VERSION}-r40';
-const NYXX_ICON = new URL('/logo.webp', self.location.origin).href;
+    const sw = `// Nyxx Service Worker v${VERSION}-r44
+const CACHE = 'nyxx-shell-v${VERSION}-r44';
+const API_CACHE = 'nyxx-api-v${VERSION}-r44';
+const NYXX_ICON = new URL('/logo.png', self.location.origin).href;
 
 self.addEventListener('install', function(event) {
     self.skipWaiting();
@@ -33232,6 +35035,12 @@ self.addEventListener('install', function(event) {
                 }).catch(function() {}),
                 fetch('/logo.webp', { cache: 'reload' }).then(function(res) {
                     if (res && res.ok) return cache.put('/logo.webp', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/logo.png', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/logo.png', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/manifest.webmanifest', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/manifest.webmanifest', res.clone()).catch(function() {});
                 }).catch(function() {})
             ]);
         })
@@ -33342,13 +35151,13 @@ self.addEventListener('fetch', function(event) {
 
         if (url.pathname.startsWith('/api/')) return;
 
-        if (url.pathname === '/logo.webp') {
+        if (url.pathname === '/logo.webp' || url.pathname === '/logo.png' || url.pathname === '/favicon.ico' || url.pathname === '/manifest.webmanifest') {
             event.respondWith(
                 caches.open(CACHE).then(function(cache) {
-                    return cache.match('/logo.webp').then(function(cached) {
+                    return cache.match(url.pathname).then(function(cached) {
                         if (cached) return cached;
                         return fetch(req).then(function(res) {
-                            if (res && res.ok) cache.put('/logo.webp', res.clone()).catch(function() {});
+                            if (res && res.ok) cache.put(url.pathname, res.clone()).catch(function() {});
                             return res;
                         });
                     });
@@ -33358,7 +35167,7 @@ self.addEventListener('fetch', function(event) {
         }
 
         // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
-        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r40') {
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r44') {
             event.respondWith(
                 caches.open(CACHE).then(function(cache) {
                     return cache.match(req).then(function(cached) {
@@ -33802,8 +35611,9 @@ function parseMediaMeta(raw) {
 async function sendMediaMessage(token, chatId, mediaType, fileIdOrUrl, caption, replyMarkup, extra, opts = {}) {
     mediaType = normalizeMediaType(mediaType);
     const protect = !!(opts && opts.protect_content);
+    const silent = !!(opts && opts.disable_notification);
     const bizConnId = (opts && opts.business_connection_id) ? String(opts.business_connection_id) : '';
-    const extraRich = Object.assign({}, protect ? { protect_content: true } : {}, bizConnId ? { business_connection_id: bizConnId } : {});
+    const extraRich = Object.assign({}, protect ? { protect_content: true } : {}, silent ? { disable_notification: true } : {}, bizConnId ? { business_connection_id: bizConnId } : {});
     if (mediaType === 'text' || !mediaType) {
         const textExtra = Object.assign({}, replyMarkup ? { reply_markup: replyMarkup } : {}, extraRich);
         return await sendRichText(token, chatId, caption || '', textExtra);
@@ -33820,10 +35630,9 @@ async function sendMediaMessage(token, chatId, mediaType, fileIdOrUrl, caption, 
     let firstCaption = caption || '';
     let overflow = '';
     if (firstCaption.length > TG_CAPTION_LIMIT) {
-        let cut = firstCaption.lastIndexOf(' ', TG_CAPTION_LIMIT);
-        if (cut < TG_CAPTION_LIMIT * 0.5) cut = TG_CAPTION_LIMIT;
-        overflow = firstCaption.slice(cut).replace(/^\s+/, '');
-        firstCaption = firstCaption.slice(0, cut);
+        const safeParts = splitEscapedHtml(escapeTelegramHTML(firstCaption), TG_CAPTION_LIMIT);
+        firstCaption = safeParts.shift() || '';
+        overflow = safeParts.join('\n');
     }
 
     const payload = { chat_id: chatId };
@@ -33835,15 +35644,27 @@ async function sendMediaMessage(token, chatId, mediaType, fileIdOrUrl, caption, 
     }
     if (replyMarkup) payload.reply_markup = replyMarkup;
     if (protect) payload.protect_content = true;
+    if (silent) payload.disable_notification = true;
     const meta = extra || {};
-    if (meta.duration) payload.duration = meta.duration;
-    if (meta.title) payload.title = meta.title;
-    if (meta.performer) payload.performer = meta.performer;
-    if (meta.width) payload.width = meta.width;
-    if (meta.height) payload.height = meta.height;
-    if (meta.length) payload.length = meta.length;
-    if (meta.file_name) payload.file_name = meta.file_name;
-    if (meta.thumb) payload.thumb = meta.thumb;
+    if (mediaType === 'video') {
+        if (meta.duration) payload.duration = meta.duration;
+        if (meta.width) payload.width = meta.width;
+        if (meta.height) payload.height = meta.height;
+        payload.supports_streaming = true;
+    } else if (mediaType === 'animation') {
+        if (meta.duration) payload.duration = meta.duration;
+        if (meta.width) payload.width = meta.width;
+        if (meta.height) payload.height = meta.height;
+    } else if (mediaType === 'audio') {
+        if (meta.duration) payload.duration = meta.duration;
+        if (meta.title) payload.title = meta.title;
+        if (meta.performer) payload.performer = meta.performer;
+    } else if (mediaType === 'voice') {
+        if (meta.duration) payload.duration = meta.duration;
+    } else if (mediaType === 'video_note') {
+        if (meta.duration) payload.duration = meta.duration;
+        if (meta.length) payload.length = meta.length;
+    }
     let res = await tgCall(token, def.method, payload);
     if ((!res || !res.ok) && firstCaption && isHtmlParseError(res)) {
         const plain = Object.assign({}, payload);
@@ -33889,8 +35710,9 @@ function buildTelegramMediaBatches(items) {
 async function sendMultiMediaMessage(token, chatId, items, caption, replyMarkup, opts = {}) {
     const list = (Array.isArray(items) ? items : []).filter(it => it && it.media_type !== 'text' && (it.file_id || it.media_url));
     const protect = !!(opts && opts.protect_content);
+    const silent = !!(opts && opts.disable_notification);
     const bizConnId = (opts && opts.business_connection_id) ? String(opts.business_connection_id) : '';
-    const extraRich = Object.assign({}, protect ? { protect_content: true } : {}, bizConnId ? { business_connection_id: bizConnId } : {});
+    const extraRich = Object.assign({}, protect ? { protect_content: true } : {}, silent ? { disable_notification: true } : {}, bizConnId ? { business_connection_id: bizConnId } : {});
     if (!list.length) {
         const extra = Object.assign({}, replyMarkup ? { reply_markup: replyMarkup } : {}, extraRich);
         if (caption) return await sendRichText(token, chatId, caption, extra);
@@ -33948,6 +35770,7 @@ async function sendMultiMediaMessage(token, chatId, items, caption, replyMarkup,
         const payload = { chat_id: chatId, media: mediaArr };
         if (bizConnId) payload.business_connection_id = bizConnId;
         if (protect) payload.protect_content = true;
+        if (silent) payload.disable_notification = true;
         let gRes = await tgCall(token, 'sendMediaGroup', payload);
         if ((!gRes || !gRes.ok) && groupCap && isHtmlParseError(gRes)) {
             mediaArr[capIdx].caption = htmlToPlain(groupCap);
@@ -34450,6 +36273,112 @@ function isBackWord(text) {
     const t = (text || '').trim().toLowerCase();
     return t === 'back' || t === 'بازگشت';
 }
+let menuScopesRuntimeCache = { data: null, epoch: null };
+async function getMenuScopesRuntime(db) {
+    const currentEpoch = await getDomainEpoch(db, 'settings');
+    if (menuScopesRuntimeCache.data && menuScopesRuntimeCache.epoch === currentEpoch) {
+        return menuScopesRuntimeCache.data;
+    }
+    const map = {};
+    let hasAnyGate = false;
+    try {
+        const rows = (await db.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes").all()).results || [];
+        for (const r of rows) {
+            let cmds = [];
+            try { cmds = JSON.parse(r.commands_json || '[]'); } catch (e) {}
+            const list = Array.isArray(cmds) ? cmds : [];
+            const gate = {
+                access: normalizeMenuPermLevel(r.access_level),
+                allowed: r.allowed_users || '',
+                disallowed: r.disallowed_users || ''
+            };
+            if (gate.access !== 'inherit' || gate.allowed || gate.disallowed) hasAnyGate = true;
+            const cmdGates = {};
+            const cmdSet = new Set();
+            for (const c of list) {
+                if (!c || !c.command) continue;
+                const cname = String(c.command).replace(/^\/+/, '').trim().toLowerCase();
+                if (!cname) continue;
+                cmdSet.add(cname);
+                const cAcc = normalizeMenuPermLevel(c.access_level);
+                const cAlw = c.allowed_users || '';
+                const cDis = c.disallowed_users || '';
+                if (cAcc !== 'inherit' || cAlw || cDis) {
+                    hasAnyGate = true;
+                    cmdGates[cname] = { access: cAcc, allowed: cAlw, disallowed: cDis };
+                }
+            }
+            map[`${r.scope}:${r.language_code || ''}`] = {
+                scope: r.scope,
+                language_code: r.language_code || '',
+                hasCommands: list.length > 0,
+                cmdSet,
+                gate,
+                cmdGates
+            };
+        }
+    } catch (e) {}
+    const out = { map, hasAnyGate };
+    menuScopesRuntimeCache = { data: out, epoch: currentEpoch };
+    return out;
+}
+async function checkMenuScopePermission(env, BOT_TOKEN, userId, bareCmd, chatId, chatType, msgFrom, groupSettings) {
+    if (!env || !env.DB || !userId || !bareCmd) return true;
+    const rt = await getMenuScopesRuntime(env.DB);
+    if (!rt.hasAnyGate) return true;
+    const cmdName = String(bareCmd).replace(/^\/+/, '').split('@')[0].trim().toLowerCase();
+    if (!cmdName) return true;
+
+    const isGroup = chatType === 'group' || chatType === 'supergroup';
+    const isPrivate = chatType === 'private';
+    const userLang = String((msgFrom && msgFrom.language_code) || '').split('-')[0].toLowerCase();
+
+    let scopesOrder = ['default'];
+    if (isGroup) {
+        const hasAdminScope = !!(rt.map['all_chat_administrators:'] || rt.map['all_chat_administrators:fa'] || rt.map['all_chat_administrators:en']);
+        let effRole = 'user';
+        if (hasAdminScope) {
+            effRole = await getEffectiveGroupRole(env, chatId, userId, groupSettings, BOT_TOKEN);
+        }
+        scopesOrder = (effRole === 'admin' || effRole === 'moderator')
+            ? ['all_chat_administrators', 'all_group_chats', 'default']
+            : ['all_group_chats', 'default'];
+    } else if (isPrivate) {
+        scopesOrder = ['all_private_chats', 'default'];
+    }
+
+    const pickRowForScope = (sc) => {
+        if (userLang === 'fa' || userLang === 'en') {
+            const lr = rt.map[`${sc}:${userLang}`];
+            if (lr && (lr.hasCommands || lr.gate.access !== 'inherit' || lr.gate.allowed || lr.gate.disallowed)) return lr;
+        }
+        const dr = rt.map[`${sc}:`];
+        if (dr && (dr.hasCommands || dr.gate.access !== 'inherit' || dr.gate.allowed || dr.gate.disallowed)) return dr;
+        return null;
+    };
+
+    for (const sc of scopesOrder) {
+        const row = pickRowForScope(sc);
+        if (!row) continue;
+        const inMenu = row.cmdSet.has(cmdName);
+        const scopeGateSet = row.gate.access !== 'inherit' || !!row.gate.allowed || !!row.gate.disallowed;
+        const cmdGate = row.cmdGates[cmdName] || null;
+        if (inMenu) {
+            if (scopeGateSet) {
+                return await evaluatePermissionWithAcl(env, userId, row.gate.access === 'inherit' ? 'everyone' : row.gate.access, row.gate.allowed, row.gate.disallowed);
+            }
+            if (cmdGate) {
+                return await evaluatePermissionWithAcl(env, userId, cmdGate.access === 'inherit' ? 'everyone' : cmdGate.access, cmdGate.allowed, cmdGate.disallowed);
+            }
+            return true;
+        }
+        if (!row.hasCommands && scopeGateSet) {
+            return await evaluatePermissionWithAcl(env, userId, row.gate.access === 'inherit' ? 'everyone' : row.gate.access, row.gate.allowed, row.gate.disallowed);
+        }
+    }
+    return true;
+}
+
 async function resolveSessionReplyOrBack(db, userId, text) {
     if (!userId || !text) return null;
     try {
@@ -34476,7 +36405,14 @@ async function resolveSessionReplyOrBack(db, userId, text) {
             if (cmdRow.enabled == 1 && cmdRow.show_reply_keyboard && cmdRow.reply_keyboard_json) {
                 const spec = kbNormalizeReply(cmdRow.reply_keyboard_json);
                 if (spec && spec.actions && spec.actions[text]) {
-                    return await resolveCommandMatch(db, spec.actions[text]);
+                    let btnAcl = null;
+                    for (const row of (spec.rows || [])) {
+                        const found = row.find(b => b && b.text === text);
+                        if (found) { btnAcl = found; break; }
+                    }
+                    const match = await resolveCommandMatch(db, spec.actions[text]);
+                    if (match && btnAcl) match.buttonAcl = btnAcl;
+                    return match;
                 }
             }
 
@@ -34571,6 +36507,156 @@ async function handleTelegramWebhook(request, env, ctx, origin) {
         markUpdateSeen(update.update_id);
     }
     return runWithAck(processTelegramUpdate(update, env, ctx, reqOrigin));
+}
+const processedChannelPosts = new Map();
+const seenChannelAlbums = new Map();
+const FORMATTING_ENTITY_TYPES = new Set(['bold', 'italic', 'underline', 'strikethrough', 'spoiler', 'code', 'pre', 'text_link', 'text_mention', 'custom_emoji', 'blockquote', 'expandable_blockquote']);
+function escapePlainForTelegramHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escapeChannelHtmlTextSegment(s) {
+    return String(s || '')
+        .replace(/&(?!(?:amp|lt|gt|quot|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+function entitiesToTelegramHtml(text, entities) {
+    const str = String(text || '');
+    const list = (Array.isArray(entities) ? entities : [])
+        .filter(e => e && FORMATTING_ENTITY_TYPES.has(e.type) && e.length > 0 && e.offset >= 0 && e.offset < str.length)
+        .map(e => {
+            const start = e.offset;
+            const end = Math.min(str.length, e.offset + e.length);
+            let open = '', close = '';
+            if (e.type === 'bold') { open = '<b>'; close = '</b>'; }
+            else if (e.type === 'italic') { open = '<i>'; close = '</i>'; }
+            else if (e.type === 'underline') { open = '<u>'; close = '</u>'; }
+            else if (e.type === 'strikethrough') { open = '<s>'; close = '</s>'; }
+            else if (e.type === 'spoiler') { open = '<tg-spoiler>'; close = '</tg-spoiler>'; }
+            else if (e.type === 'code') { open = '<code>'; close = '</code>'; }
+            else if (e.type === 'pre') {
+                if (e.language) { open = `<pre><code class="language-${String(e.language).replace(/[^a-zA-Z0-9_+#.-]/g, '')}">`; close = '</code></pre>'; }
+                else { open = '<pre>'; close = '</pre>'; }
+            } else if (e.type === 'text_link' && isSafeTelegramHref(e.url)) {
+                open = `<a href="${String(e.url).replace(/"/g, '%22').replace(/&(?!(?:amp|lt|gt|quot|#\d+);)/g, '&amp;')}">`; close = '</a>';
+            } else if (e.type === 'text_mention' && e.user && e.user.id) {
+                open = `<a href="tg://user?id=${Number(e.user.id)}">`; close = '</a>';
+            } else if (e.type === 'custom_emoji' && e.custom_emoji_id) {
+                open = `<tg-emoji emoji-id="${String(e.custom_emoji_id).replace(/[^0-9]/g, '')}">`; close = '</tg-emoji>';
+            } else if (e.type === 'blockquote') { open = '<blockquote>'; close = '</blockquote>'; }
+            else if (e.type === 'expandable_blockquote') { open = '<blockquote expandable>'; close = '</blockquote>'; }
+            return open ? { start, end, len: end - start, open, close } : null;
+        })
+        .filter(Boolean);
+
+    if (!list.length) return escapePlainForTelegramHtml(str);
+
+    const opensAt = new Map();
+    const closesAt = new Map();
+    for (const item of list) {
+        if (!opensAt.has(item.start)) opensAt.set(item.start, []);
+        opensAt.get(item.start).push(item);
+        if (!closesAt.has(item.end)) closesAt.set(item.end, []);
+        closesAt.get(item.end).push(item);
+    }
+    const boundaries = Array.from(new Set([0, str.length, ...opensAt.keys(), ...closesAt.keys()])).sort((a, b) => a - b);
+    let out = '';
+    for (let i = 0; i < boundaries.length; i++) {
+        const pos = boundaries[i];
+        if (closesAt.has(pos)) {
+            const cList = closesAt.get(pos).slice().sort((a, b) => a.len - b.len);
+            for (const c of cList) out += c.close;
+        }
+        if (opensAt.has(pos)) {
+            const oList = opensAt.get(pos).slice().sort((a, b) => b.len - a.len);
+            for (const o of oList) out += o.open;
+        }
+        if (i < boundaries.length - 1) {
+            const nextPos = boundaries[i + 1];
+            if (nextPos > pos) out += escapePlainForTelegramHtml(str.slice(pos, nextPos));
+        }
+    }
+    return balanceTelegramHtml(out);
+}
+function validateAndPrepareChannelHtml(rawText) {
+    const str = String(rawText || '');
+    if (!str || !str.includes('<')) return { hasTags: false, valid: false };
+    const SIMPLE_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 'ins', 's', 'strike', 'del', 'tg-spoiler', 'pre']);
+    const ALL_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 'ins', 's', 'strike', 'del', 'code', 'pre', 'blockquote', 'tg-spoiler', 'span', 'a', 'tg-emoji']);
+
+    if (/<[a-zA-Z/][^>]*$/.test(str) || /<[a-zA-Z/][^>]*</.test(str)) {
+        return { hasTags: true, valid: false, reason: 'Unclosed angle bracket in HTML tag' };
+    }
+    const re = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^>]*)?)>/g;
+    const stack = [];
+    let out = '';
+    let last = 0;
+    let tagCount = 0;
+    let m;
+    while ((m = re.exec(str))) {
+        tagCount++;
+        out += escapeChannelHtmlTextSegment(str.slice(last, m.index));
+        last = re.lastIndex;
+        const closing = m[1] === '/';
+        const tag = m[2].toLowerCase();
+        const attrs = (m[3] || '').trim();
+        if (!ALL_TAGS.has(tag)) {
+            return { hasTags: true, valid: false, reason: `Unsupported HTML tag <${tag}>` };
+        }
+        if (closing) {
+            if (attrs) return { hasTags: true, valid: false, reason: `Closing tag </${tag}> cannot have attributes` };
+            if (!stack.length || stack[stack.length - 1] !== tag) {
+                return { hasTags: true, valid: false, reason: `Mismatched or unexpected closing tag </${tag}>` };
+            }
+            stack.pop();
+            out += `</${tag}>`;
+            continue;
+        }
+        if (SIMPLE_TAGS.has(tag)) {
+            if (attrs) return { hasTags: true, valid: false, reason: `Unexpected attributes on <${tag}>` };
+            stack.push(tag);
+            out += `<${tag}>`;
+        } else if (tag === 'code') {
+            if (!attrs) {
+                stack.push('code'); out += '<code>';
+            } else {
+                const cm = attrs.match(/^class\s*=\s*(?:"(language-[a-zA-Z0-9_+#.-]+)"|'(language-[a-zA-Z0-9_+#.-]+)')$/i);
+                if (!cm) return { hasTags: true, valid: false, reason: 'Invalid attributes on <code>' };
+                stack.push('code'); out += `<code class="${cm[1] || cm[2]}">`;
+            }
+        } else if (tag === 'blockquote') {
+            if (!attrs) {
+                stack.push('blockquote'); out += '<blockquote>';
+            } else if (/^expandable(?:\s*=\s*(?:"(?:true|expandable|)"|'(?:true|expandable|)'))?$/i.test(attrs)) {
+                stack.push('blockquote'); out += '<blockquote expandable>';
+            } else {
+                return { hasTags: true, valid: false, reason: 'Invalid attributes on <blockquote>' };
+            }
+        } else if (tag === 'span') {
+            const sm = attrs.match(/^class\s*=\s*(?:"tg-spoiler"|'tg-spoiler')$/i);
+            if (!sm) return { hasTags: true, valid: false, reason: '<span> only supports class="tg-spoiler"' };
+            stack.push('span'); out += '<span class="tg-spoiler">';
+        } else if (tag === 'a') {
+            const am = attrs.match(/^href\s*=\s*(?:"([^"]*)"|'([^']*)')$/i);
+            const href = am ? (am[1] !== undefined ? am[1] : am[2]) : '';
+            if (!am || !isSafeTelegramHref(href)) {
+                return { hasTags: true, valid: false, reason: 'Invalid or unsafe href on <a>' };
+            }
+            stack.push('a');
+            out += `<a href="${href.replace(/"/g, '%22').replace(/&(?!(?:amp|lt|gt|quot|#\d+);)/g, '&amp;')}">`;
+        } else if (tag === 'tg-emoji') {
+            const em = attrs.match(/^emoji-id\s*=\s*(?:"(\d+)"|'(\d+)')$/i);
+            if (!em) return { hasTags: true, valid: false, reason: 'Invalid emoji-id on <tg-emoji>' };
+            stack.push('tg-emoji');
+            out += `<tg-emoji emoji-id="${em[1] || em[2]}">`;
+        }
+    }
+    if (tagCount === 0) return { hasTags: false, valid: false };
+    if (stack.length > 0) {
+        return { hasTags: true, valid: false, reason: `Unclosed tag <${stack[stack.length - 1]}>` };
+    }
+    out += escapeChannelHtmlTextSegment(str.slice(last));
+    return { hasTags: true, valid: true, html: out };
 }
 const seenUpdateIds = new Map();
 const userUpsertThrottle = new Map();
@@ -35140,6 +37226,19 @@ async function processTelegramUpdate(update, env, ctx, origin) {
         if (update.channel_post && update.channel_post.chat) {
             const cp = update.channel_post;
             await initializeDatabase(env.DB);
+            let myBotId = parseInt(await getSetting(env.DB, 'bot_id'), 10) || 0;
+            if (!myBotId) {
+                try {
+                    const me = await tgFetchJson(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+                    if (me && me.ok && me.result && me.result.id) { myBotId = me.result.id; await setSetting(env.DB, 'bot_id', String(myBotId)); }
+                } catch (e) {}
+            }
+            if (myBotId && ((cp.from && cp.from.id === myBotId) || (cp.via_bot && cp.via_bot.id === myBotId))) return;
+            const chPostKey = `${cp.chat.id}:${cp.message_id}`;
+            if (processedChannelPosts.has(chPostKey)) return;
+            if (processedChannelPosts.size > 3000) processedChannelPosts.clear();
+            processedChannelPosts.set(chPostKey, Date.now());
+
             const chExist = await env.DB.prepare('SELECT approved FROM channels WHERE id = ?').bind(cp.chat.id).first();
             if (!chExist) {
                 const chPol = (await getSetting(env.DB, 'channel_access_policy')) || 'open';
@@ -35150,6 +37249,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
             await upsertChannel(env.DB, cp.chat, true, 0);
             const chSettings = await getChannelSettings(env.DB, cp.chat.id);
             if (chSettings.language === 'en' || chSettings.language === 'fa') activeChatLanguage = chSettings.language;
+
             const storageChat = String((await getSetting(env.DB, 'media_storage_chat_id')) || '').trim();
             const matchesId = storageChat && String(cp.chat.id) === storageChat;
             const matchesUser = storageChat && cp.chat.username && ('@' + cp.chat.username.toLowerCase()) === storageChat.toLowerCase();
@@ -35157,35 +37257,94 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 const extracted = extractMediaFromTgMsg(cp);
                 if (extracted) await saveCapturedMedia(cp, extracted);
             }
-            if (chSettings.auto_pin_posts) {
+
+            const isTextPost = typeof cp.text === 'string' && cp.text.length > 0;
+            const canHaveCaption = !!(cp.photo || cp.video || cp.document || cp.audio || cp.animation || cp.voice);
+            const isMediaWithCaption = !isTextPost && canHaveCaption && typeof cp.caption === 'string' && cp.caption.length > 0;
+            const rawBody = isTextPost ? cp.text : (isMediaWithCaption ? cp.caption : '');
+            const existingEntities = isTextPost ? (cp.entities || []) : (isMediaWithCaption ? (cp.caption_entities || []) : []);
+            const hasFormattingEntities = existingEntities.some(e => e && FORMATTING_ENTITY_TYPES.has(e.type));
+
+            const albumKey = cp.media_group_id ? `${cp.chat.id}:${cp.media_group_id}` : '';
+            const alreadySeenAlbum = !!(albumKey && seenChannelAlbums.has(albumKey));
+            if (albumKey && (!alreadySeenAlbum || rawBody)) {
+                if (seenChannelAlbums.size > 2000) seenChannelAlbums.clear();
+                seenChannelAlbums.set(albumKey, Date.now());
+            }
+
+            if (chSettings.auto_pin_posts && (!albumKey || !alreadySeenAlbum)) {
                 try { await tgCall(BOT_TOKEN, 'pinChatMessage', { chat_id: cp.chat.id, message_id: cp.message_id, disable_notification: true }); } catch (e) {}
             }
-            const wantSig = !!(chSettings.auto_signature_enabled && chSettings.auto_signature_text);
-            const wantBtns = !!(chSettings.auto_buttons_enabled && chSettings.auto_buttons_json);
-            if (wantSig || wantBtns) {
-                const built = wantBtns ? buildReplyMarkup(chSettings.auto_buttons_json) : null;
-                const markup = built && built.inlineMarkup ? built.inlineMarkup : undefined;
-                if (wantSig && cp.text) {
-                    const sig = chSettings.auto_signature_text;
-                    if (!cp.text.includes(stripTagsForPreview(sig))) {
-                        const newText = escapeTelegramHTML(cp.text) + '\n\n' + sig;
-                        await tgCall(BOT_TOKEN, 'editMessageText', Object.assign({ chat_id: cp.chat.id, message_id: cp.message_id, text: newText, parse_mode: 'HTML' }, markup ? { reply_markup: markup } : {}));
-                    } else if (markup) {
-                        await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: markup });
-                    }
-                } else if (wantSig && (cp.photo || cp.video || cp.document || cp.audio || cp.animation || cp.voice)) {
-                    const sig = chSettings.auto_signature_text;
-                    const baseCap = cp.caption ? escapeTelegramHTML(cp.caption) : '';
-                    if (!baseCap.includes(stripTagsForPreview(sig))) {
-                        const newCap = baseCap ? (baseCap + '\n\n' + sig) : sig;
-                        await tgCall(BOT_TOKEN, 'editMessageCaption', Object.assign({ chat_id: cp.chat.id, message_id: cp.message_id, caption: newCap.slice(0, 1024), parse_mode: 'HTML' }, markup ? { reply_markup: markup } : {}));
-                    } else if (markup) {
-                        await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: markup });
-                    }
-                } else if (markup) {
+
+            const wantHtmlParse = !!(chSettings.parse_html_posts && !hasFormattingEntities && rawBody);
+            let parsedHtml = wantHtmlParse ? validateAndPrepareChannelHtml(rawBody) : { hasTags: false };
+            if (parsedHtml.hasTags && !parsedHtml.valid) {
+                await logAction(env.DB, null, `Channel ${cp.chat.id} post #${cp.message_id} HTML skipped: ${parsedHtml.reason}`);
+            }
+            const applyParsedHtml = !!(parsedHtml.hasTags && parsedHtml.valid);
+
+            const sigRaw = chSettings.auto_signature_enabled ? (chSettings.auto_signature_text || '') : '';
+            const sigPlain = stripTagsForPreview(sigRaw).trim();
+            const alreadyHasSig = !!(sigRaw && sigPlain && rawBody.includes(sigPlain));
+            const eligibleForSig = isTextPost || isMediaWithCaption || (!albumKey && canHaveCaption);
+            const needSigAppend = !!(sigRaw && !alreadyHasSig && eligibleForSig && (!albumKey || !alreadySeenAlbum || isMediaWithCaption));
+
+            const wantBtns = !!(chSettings.auto_buttons_enabled && chSettings.auto_buttons_json) && (!albumKey || !alreadySeenAlbum || isMediaWithCaption);
+            const built = wantBtns ? await buildReplyMarkupSafe(env.DB, chSettings.auto_buttons_json) : null;
+            const markup = built && built.inlineMarkup ? built.inlineMarkup : undefined;
+            if (markup && cp.message_id) await saveInlineAclFromButtonsJson(env.DB, cp.chat.id, cp.message_id, chSettings.auto_buttons_json);
+
+            if (!applyParsedHtml && !needSigAppend) {
+                if (markup) {
                     await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: markup });
                 }
+            } else if (isTextPost || canHaveCaption) {
+                const maxLen = isTextPost ? 4096 : 1024;
+                let baseHtml = '';
+                if (rawBody) {
+                    if (applyParsedHtml) baseHtml = parsedHtml.html;
+                    else if (hasFormattingEntities) baseHtml = entitiesToTelegramHtml(rawBody, existingEntities);
+                    else baseHtml = escapePlainForTelegramHtml(rawBody);
+                }
+                let finalHtml = baseHtml;
+                if (needSigAppend) {
+                    const cleanSig = sanitizeOwnerHtml(sigRaw);
+                    const candidate = baseHtml ? (baseHtml + '\n\n' + cleanSig) : cleanSig;
+                    if (candidate.length <= maxLen) {
+                        finalHtml = candidate;
+                    } else {
+                        await logAction(env.DB, null, `Channel ${cp.chat.id} post #${cp.message_id} exceeded ${maxLen} chars with signature; footer omitted`);
+                    }
+                }
+                if (finalHtml && finalHtml.length <= maxLen && (applyParsedHtml || needSigAppend)) {
+                    const method = isTextPost ? 'editMessageText' : 'editMessageCaption';
+                    const payload = Object.assign(
+                        { chat_id: cp.chat.id, message_id: cp.message_id, parse_mode: 'HTML' },
+                        isTextPost ? { text: finalHtml } : { caption: finalHtml },
+                        markup ? { reply_markup: markup } : {}
+                    );
+                    const edRes = await tgCall(BOT_TOKEN, method, payload, { retry: false });
+                    if (edRes && !edRes.ok) {
+                        const desc = String(edRes.description || '');
+                        if (!/message is not modified/i.test(desc)) {
+                            await logAction(env.DB, null, `Channel ${cp.chat.id} post #${cp.message_id} HTML/footer edit failed: ${desc.slice(0, 200)}`);
+                        }
+                        if (markup) {
+                            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: markup });
+                        }
+                    }
+                } else {
+                    if (finalHtml && finalHtml.length > maxLen) {
+                        await logAction(env.DB, null, `Channel ${cp.chat.id} post #${cp.message_id} HTML exceeded ${maxLen} chars; left unchanged`);
+                    }
+                    if (markup) {
+                        await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: markup });
+                    }
+                }
+            } else if (markup) {
+                await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: cp.chat.id, message_id: cp.message_id, reply_markup: markup });
             }
+
             if (chSettings.auto_answers_enabled) {
                 const cpBody = String(cp.text || cp.caption || '').trim();
                 if (cpBody && !cpBody.startsWith('/')) {
@@ -35629,7 +37788,8 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                     (groupSettings.mod_persian_aliases !== false && trimmedRulesText === 'قوانین')
                 ));
                 if (msg.text && (msg.text.split('@')[0].trim() === '/rules' || isRulesAlias) && groupSettings && groupSettings.rules_text) {
-                    if (!await checkPermissionForChat(env, msg.from.id, 'rules_command', chatId, msg.chat.type)) {
+                    if (!await checkPermissionForChat(env, msg.from.id, 'rules_command', chatId, msg.chat.type) ||
+                        !await checkMenuScopePermission(env, BOT_TOKEN, msg.from.id, '/rules', chatId, msg.chat.type, msg.from, groupSettings)) {
                         await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: escapeTelegramHTML(botStrings('moderation', chatLang).unauthorized), parse_mode: 'HTML' });
                         return;
                     }
@@ -35807,6 +37967,15 @@ async function processTelegramUpdate(update, env, ctx, origin) {
 
                 const threadId = (msg.is_topic_message && msg.message_thread_id) ? msg.message_thread_id : undefined;
 
+                if (text.startsWith('/')) {
+                    const wsIdxMenu = text.search(/\s/);
+                    const bareMenuCmd = (wsIdxMenu >= 0 ? text.slice(0, wsIdxMenu) : text).split('@')[0].trim();
+                    if (bareMenuCmd && !(await checkMenuScopePermission(env, BOT_TOKEN, userId, bareMenuCmd, chatId, msg.chat.type, msg.from, groupSettings))) {
+                        await sendMessage(chatId, botStrings('commands', chatLang).unauthorized, BOT_TOKEN, 'HTML', threadId);
+                        return;
+                    }
+                }
+
                 // Featured command match — must run BEFORE the AI / DM decision.
                 if (text.startsWith('/')) {
                     const wsIdx = text.search(/\s/);
@@ -35974,9 +38143,14 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 }
                 if (!resolvedCommand && !text.startsWith('/')) {
                     const map = await getReplyButtonMap(env.DB);
+                    const aclMap = await getReplyButtonAclMap(env.DB);
                     let actionCmd = map[text] || '';
                     if (!actionCmd) { const globalActions = await getReplyActions(env.DB); actionCmd = globalActions[text] || ''; }
-                    if (actionCmd) { resolvedCommand = await resolveCommandMatch(env.DB, actionCmd); resolvedTriggerKind = 'reply'; }
+                    if (actionCmd) {
+                        resolvedCommand = await resolveCommandMatch(env.DB, actionCmd);
+                        if (resolvedCommand && aclMap[text]) resolvedCommand.buttonAcl = aclMap[text];
+                        resolvedTriggerKind = 'reply';
+                    }
                 }
 
                 const isGamesAlias = !!(isGroup && groupSettings && groupSettings.group_menu_aliases && (
@@ -36054,6 +38228,10 @@ async function processTelegramUpdate(update, env, ctx, origin) {
 
                 // Execute the resolved command (regular command, reply-keyboard shortcut, or "back").
                 if (resolvedCommand && resolvedCommand.record) {
+                    if (resolvedTriggerKind === 'reply' && resolvedCommand.buttonAcl && !(await canSeeMenuButton(env, userId, resolvedCommand.buttonAcl))) {
+                        await sendMessage(chatId, botStrings('commands', chatLang).unauthorized, BOT_TOKEN, 'HTML', threadId);
+                        return;
+                    }
                     await executeCommand(chatId, userId, resolvedCommand.record, BOT_TOKEN, env, msg.chat.type, resolvedCommand.args, {
                         fromMessage: true,
                         userMessageId: msg.message_id,
@@ -36349,8 +38527,8 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: cb.message.message_id }, { retry: false });
                 return;
             }
-            if (!isInlineMsg && cb.from && !await checkInlineAcl(env, chatId, cb.message.message_id, cb.from.id)) {
-                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: botStrings().unauthorized, show_alert: true });
+            if (!isInlineMsg && cb.from && !await checkInlineAcl(env, chatId, cb.message.message_id, cb.from.id, rawData, data)) {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: botStrings(null, cbChatLang).unauthorized, show_alert: true });
                 return;
             }
             if (cb.from && !await checkPermissionForChat(env, cb.from.id, 'callback_queries', chatId, chatType)) {
@@ -36856,6 +39034,11 @@ async function handleBuiltInGroupModCommand(env, BOT_TOKEN, msg, chatId, modRole
     const args = parsed.args;
     const MOD_CMDS = ['/warn', '/unwarn', '/resetwarns', '/warns', '/mute', '/unmute', '/kick', '/ban', '/unban', '/lock', '/unlock', '/locks', '/banlist', '/mutelist', '/unmuteall', '/purge', '/special', '/unspecial', '/specials', '/tag', '/echo'];
     if (!MOD_CMDS.includes(cmd)) return false;
+
+    if (!parsed.isAlias && !(await checkMenuScopePermission(env, BOT_TOKEN, msg.from.id, cmd, chatId, msg.chat.type, msg.from, gs))) {
+        await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: escapeTelegramHTML(botStrings('moderation', lang).unauthorized), parse_mode: 'HTML' });
+        return true;
+    }
 
     const aliasAcl = await checkGroupAliasAccess(env, BOT_TOKEN, chatId, msg.from.id, gs, parsed.aliasKey, cmd);
     if (!aliasAcl.enabled) return false;
@@ -37834,9 +40017,10 @@ async function handleGameLeaderboardGet(env, url, request) {
 const GAMES_HTML = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="__GAMES_DESC__">
-<link rel="icon" href="/logo.webp" type="image/webp">
-<link rel="shortcut icon" href="/logo.webp" type="image/webp">
-<link rel="apple-touch-icon" href="/logo.webp">
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
 <title>__GAMES_TITLE__</title>
 <style>
 :root{--bg:#060911;--surface:rgba(19,25,38,.86);--surface2:rgba(30,39,58,.85);--border:rgba(255,255,255,.1);--text:#f8fafc;--muted:#94a3b8;--accent:#0a84ff;--green:#30d158;--orange:#ff9f0a;--purple:#bf5af2;--red:#ff453a}
@@ -39611,12 +41795,20 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
             inlineRows.push([{ text: inlineBackLabel, type: 'command', value: cmdRecord.parent, style: '' }]);
         }
     }
+    if (inlineRows && inlineRows.length && chatType === 'private') {
+        inlineRows = await filterInlineRowsForUser(env, userId, inlineRows);
+        if (!inlineRows.length) inlineRows = null;
+    }
     const inlineMarkup = (inlineRows && inlineRows.length) ? await kbInlineMarkupSafe(env.DB, inlineRows) : null;
+    const buttonsAclJson = extractButtonsAclJson(inlineRows);
 
     let replySpec = (cmdRecord.show_reply_keyboard && cmdRecord.reply_keyboard_json) ? kbNormalizeReply(cmdRecord.reply_keyboard_json) : null;
+    if (replySpec && chatType === 'private') {
+        replySpec = await filterReplySpecForUser(env, userId, replySpec);
+    }
     const autoBackOn = cmdRecord.auto_back === undefined || cmdRecord.auto_back === null ? true : (cmdRecord.auto_back != 0);
     const backLabel = (cmdRecord.back_label && String(cmdRecord.back_label).trim()) || strings.back;
-    if (autoBackOn && cmdRecord.parent && cmdRecord.show_reply_keyboard) {
+    if (autoBackOn && cmdRecord.parent && cmdRecord.show_reply_keyboard && (replySpec || !cmdRecord.reply_keyboard_json)) {
         if (!replySpec) replySpec = { rows: [], actions: {}, resize: true, one_time: false, persistent: true, placeholder: '', prompt: '', force_refresh: false };
         const hasBack = replySpec.rows.some(row => row.some(b => b.text === backLabel));
         if (!hasBack) replySpec.rows.push([{ text: backLabel, command: '' }]);
@@ -39651,7 +41843,7 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
 
     const persistInlineAclForMsg = async (msgId) => {
         if (!msgId) return;
-        await saveInlineAcl(env.DB, chatId, msgId, cmdRecord.inline_access_level || 'everyone', cmdRecord.inline_allowed_users || '', cmdRecord.inline_disallowed_users || '');
+        await saveInlineAcl(env.DB, chatId, msgId, cmdRecord.inline_access_level || 'everyone', cmdRecord.inline_allowed_users || '', cmdRecord.inline_disallowed_users || '', buttonsAclJson);
     };
 
     // Callback tapped on a message sent via Inline Query (@bot): edit using inline_message_id
@@ -40131,6 +42323,7 @@ async function processAiReply(chatId, userId, text, aiSettings, env, BOT_TOKEN, 
 // TELEGRAM BUSINESS (CHAT AUTOMATION) ENGINE & API
 // ============================================================================
 const bizAwayCooldownMap = new Map();
+const bizOwnerLastReplyMap = new Map();
 
 function normalizeBizAwayConfig(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
@@ -40192,8 +42385,11 @@ function normalizeBizAiConfig(raw) {
     };
 }
 async function getBizConfigFromDb(db) {
-    const [enabled, allow, deny, awayRaw, aaRaw, aiRaw, aiKey, altsRaw] = await Promise.all([
+    const [enabled, inboxEnabled, connectAccess, connectAllowed, allow, deny, awayRaw, aaRaw, aiRaw, aiKey, altsRaw] = await Promise.all([
         getSetting(db, 'biz_enabled'),
+        getSetting(db, 'biz_inbox_enabled'),
+        getSetting(db, 'biz_connect_access'),
+        getSetting(db, 'biz_connect_allowed_users'),
         getSetting(db, 'biz_allow_chats'),
         getSetting(db, 'biz_deny_chats'),
         getSetting(db, 'biz_away_json'),
@@ -40211,12 +42407,24 @@ async function getBizConfigFromDb(db) {
     normAi.custom_fallbacks = Array.isArray(alts) ? alts : [];
     return {
         biz_enabled: enabled !== '0',
+        biz_inbox_enabled: inboxEnabled !== '0',
+        connect_access: ['everyone', 'admin', 'moderator', 'specific'].includes(connectAccess) ? connectAccess : 'everyone',
+        connect_allowed_users: normalizeAllowedUsersStr(connectAllowed || ''),
         allow_chats: allow || '',
         deny_chats: deny || '',
         away: normalizeBizAwayConfig(away),
         auto_answers: normalizeDmAutoAnswersConfig(aa),
         ai: normAi,
     };
+}
+async function isBizUserAllowed(env, cfg, userId) {
+    const mode = (cfg && cfg.connect_access) || 'everyone';
+    if (mode === 'everyone') return true;
+    if (!userId) return false;
+    if (await isAdminUser(env, userId)) return true;
+    if (parseAllowedUserIds(cfg && cfg.connect_allowed_users).has(Number(userId))) return true;
+    if (mode === 'moderator') return await isModeratorOrAbove(env, userId);
+    return false;
 }
 async function logBizEvent(db, connId, chatId, eventType, detail, isError = false) {
     try {
@@ -40345,7 +42553,7 @@ async function saveBusinessMessageRow(db, connId, msg, direction, overrideSender
     const extracted = extractMediaFromTgMessage(msg);
     const kind = extracted ? extracted.mediaType : 'text';
     const text = String(msg.text || msg.caption || '').slice(0, 4096);
-    const metaJson = extracted ? JSON.stringify(extracted.meta || {}) : '{}';
+    const metaJson = extracted ? JSON.stringify(Object.assign({ file_id: extracted.fileId, file_name: extracted.fileName, file_size: extracted.fileSize }, extracted.meta || {})) : '{}';
     await db.prepare(
         `INSERT INTO business_messages (connection_id, chat_id, message_id, sender_id, sender_name, sender_username, direction, kind, text, media_meta, tg_date)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -40369,9 +42577,15 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         }
     }
 
+    const cfg = await getBizConfigFromDb(env.DB);
+
     if (update.business_connection) {
         const bc = update.business_connection;
         const u = bc.user || {};
+        if (!(await isBizUserAllowed(env, cfg, u.id))) {
+            await logAction(env.DB, u.id || null, `Ignored unauthorized Business connection from user ${u.id || 0}${u.username ? ' (@' + u.username + ')' : ''}`);
+            return;
+        }
         const rights = bc.rights || (bc.can_reply !== undefined ? { can_reply: !!bc.can_reply } : {});
         await env.DB.prepare(
             `INSERT INTO business_connections (id, user_id, user_chat_id, username, first_name, is_enabled, rights_json, connected_at, updated_at)
@@ -40399,10 +42613,13 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
     }
 
     if (update.edited_business_message) {
+        if (!cfg.biz_inbox_enabled) return;
         const em = update.edited_business_message;
         const connId = String(em.business_connection_id || '');
         const chatId = em.chat && em.chat.id;
         if (!connId || !chatId || !em.message_id) return;
+        const conn = await env.DB.prepare('SELECT user_id FROM business_connections WHERE id = ?').bind(connId).first();
+        if (!conn || !(await isBizUserAllowed(env, cfg, conn.user_id))) return;
         const newText = String(em.text || em.caption || '').slice(0, 4096);
         const existing = await env.DB.prepare('SELECT id, text, edit_history_json FROM business_messages WHERE connection_id = ? AND chat_id = ? AND message_id = ?')
             .bind(connId, chatId, em.message_id).first();
@@ -40421,11 +42638,14 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
     }
 
     if (update.deleted_business_messages) {
+        if (!cfg.biz_inbox_enabled) return;
         const dm = update.deleted_business_messages;
         const connId = String(dm.business_connection_id || '');
         const chatId = dm.chat && dm.chat.id;
         const ids = Array.isArray(dm.message_ids) ? dm.message_ids.map(Number).filter(Boolean) : [];
         if (connId && chatId && ids.length) {
+            const conn = await env.DB.prepare('SELECT user_id FROM business_connections WHERE id = ?').bind(connId).first();
+            if (!conn || !(await isBizUserAllowed(env, cfg, conn.user_id))) return;
             const ph = ids.map(() => '?').join(', ');
             await env.DB.prepare(`UPDATE business_messages SET is_deleted = 1, deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE connection_id = ? AND chat_id = ? AND message_id IN (${ph})`)
                 .bind(connId, chatId, ...ids).run();
@@ -40446,10 +42666,19 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         if (!bodyText && !extracted) return;
 
         const conn = await env.DB.prepare('SELECT * FROM business_connections WHERE id = ?').bind(connId).first();
-        const isOwner = !!(conn && Number(from.id) === Number(conn.user_id));
+        if (!conn || !(await isBizUserAllowed(env, cfg, conn.user_id))) {
+            return;
+        }
+        const isOwner = !!(Number(from.id) === Number(conn.user_id));
         const direction = isOwner ? 'out' : 'in';
 
-        await saveBusinessMessageRow(env.DB, connId, msg, direction, from.id);
+        if (isOwner) {
+            if (bizOwnerLastReplyMap.size > 3000) bizOwnerLastReplyMap.clear();
+            bizOwnerLastReplyMap.set(`${connId}:${chatId}`, Date.now());
+        }
+        if (cfg.biz_inbox_enabled) {
+            await saveBusinessMessageRow(env.DB, connId, msg, direction, from.id);
+        }
 
         // Strict loop protection: never reply to owner's own messages or bots
         if (isOwner || from.is_bot) return;
@@ -40457,12 +42686,11 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         const logP = logBizEvent(env.DB, connId, chatId, 'message', `${cleanUserDisplayName(from.first_name, 32) || chatId}: ${(bodyText || '[media]').slice(0, 80)}`);
         if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(logP); else await logP;
 
-        const cfg = await getBizConfigFromDb(env.DB);
         if (!cfg.biz_enabled) return;
-        if (conn && conn.is_enabled === 0) return;
+        if (conn.is_enabled === 0) return;
 
         let rights = {};
-        try { rights = JSON.parse((conn && conn.rights_json) || '{}'); } catch (e) {}
+        try { rights = JSON.parse(conn.rights_json || '{}'); } catch (e) {}
         if (rights.can_reply === false) {
             await logBizEvent(env.DB, connId, chatId, 'error', 'Skipped automation: connection lacks can_reply right', true);
             return;
@@ -40478,7 +42706,7 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         if (cfg.auto_answers.enabled && bodyText) {
             const ruleRes = await runAutoAnswers(env, BOT_TOKEN, chatId, 'biz:' + connId, bodyText, msg.message_id, cfg.auto_answers, { business_connection_id: connId });
             if (ruleRes && ruleRes.matched) {
-                if (ruleRes.replyText) {
+                if (cfg.biz_inbox_enabled && ruleRes.replyText) {
                     await env.DB.prepare(
                         `INSERT OR IGNORE INTO business_messages (connection_id, chat_id, message_id, sender_id, sender_name, direction, kind, text) VALUES (?, ?, ?, 0, 'Bot Rule', 'out', 'text', ?)`
                     ).bind(connId, chatId, -(Date.now()), stripTagsForPreview(ruleRes.replyText).slice(0, 4000)).run().catch(() => {});
@@ -40491,9 +42719,13 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         // 2. Away Message (scheduled + owner recent-reply check)
         if (cfg.away.enabled && isBizWithinSchedule(cfg.away)) {
             const cdMs = (cfg.away.owner_cooldown_min || 30) * 60000;
-            const lastOut = await env.DB.prepare("SELECT created_at FROM business_messages WHERE connection_id = ? AND chat_id = ? AND direction = 'out' ORDER BY id DESC LIMIT 1")
-                .bind(connId, chatId).first();
-            const ownerRecent = !!(lastOut && lastOut.created_at && (Date.now() - parseDbTimestamp(lastOut.created_at)) < cdMs);
+            const ownerMemTs = bizOwnerLastReplyMap.get(`${connId}:${chatId}`) || 0;
+            let ownerRecent = (Date.now() - ownerMemTs) < cdMs;
+            if (!ownerRecent && cfg.biz_inbox_enabled) {
+                const lastOut = await env.DB.prepare("SELECT created_at FROM business_messages WHERE connection_id = ? AND chat_id = ? AND direction = 'out' ORDER BY id DESC LIMIT 1")
+                    .bind(connId, chatId).first();
+                ownerRecent = !!(lastOut && lastOut.created_at && (Date.now() - parseDbTimestamp(lastOut.created_at)) < cdMs);
+            }
             const awayKey = `${connId}:${chatId}`;
             const prevAway = bizAwayCooldownMap.get(awayKey) || 0;
             const awayRecent = (Date.now() - prevAway) < cdMs;
@@ -40517,7 +42749,7 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
                     sentOk = !!(r && r.ok);
                 }
                 if (sentOk) {
-                    if (awayHtml) {
+                    if (cfg.biz_inbox_enabled && awayHtml) {
                         await env.DB.prepare(
                             "INSERT OR IGNORE INTO business_messages (connection_id, chat_id, message_id, sender_id, sender_name, direction, kind, text) VALUES (?, ?, ?, 0, 'Bot Away', 'out', 'text', ?)"
                         ).bind(connId, chatId, -(Date.now()), stripTagsForPreview(awayHtml).slice(0, 4000)).run().catch(() => {});
@@ -40535,12 +42767,16 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         if (!aiActiveHere || !bodyText) return;
 
         // Pause AI when owner replied manually recently
-        if (bizAi.pause_on_owner_reply && conn && conn.user_id) {
-            const lastManual = await env.DB.prepare("SELECT created_at FROM business_messages WHERE connection_id = ? AND chat_id = ? AND direction = 'out' AND sender_id = ? ORDER BY id DESC LIMIT 1")
-                .bind(connId, chatId, conn.user_id).first();
-            if (lastManual && lastManual.created_at) {
-                const ageMs = Date.now() - parseDbTimestamp(lastManual.created_at);
-                if (ageMs < (bizAi.pause_minutes || 30) * 60000) return;
+        if (bizAi.pause_on_owner_reply && conn.user_id) {
+            const ownerMemTs = bizOwnerLastReplyMap.get(`${connId}:${chatId}`) || 0;
+            if ((Date.now() - ownerMemTs) < (bizAi.pause_minutes || 30) * 60000) return;
+            if (cfg.biz_inbox_enabled) {
+                const lastManual = await env.DB.prepare("SELECT created_at FROM business_messages WHERE connection_id = ? AND chat_id = ? AND direction = 'out' AND sender_id = ? ORDER BY id DESC LIMIT 1")
+                    .bind(connId, chatId, conn.user_id).first();
+                if (lastManual && lastManual.created_at) {
+                    const ageMs = Date.now() - parseDbTimestamp(lastManual.created_at);
+                    if (ageMs < (bizAi.pause_minutes || 30) * 60000) return;
+                }
             }
         }
 
@@ -40557,7 +42793,7 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         }
 
         const peerName = cleanUserDisplayName([from.first_name, from.last_name].filter(Boolean).join(' '), 48) || 'Customer';
-        const history = await buildBusinessAiContext(env.DB, connId, chatId);
+        const history = cfg.biz_inbox_enabled ? await buildBusinessAiContext(env.DB, connId, chatId) : [];
         let replyText = '';
         try {
             replyText = await generateBusinessAiReply(env, effectiveAi, history, bodyText, peerName);
@@ -40590,12 +42826,14 @@ async function handleBusinessWebhookUpdate(update, env, ctx, BOT_TOKEN) {
         const sendRes = await sendRichText(BOT_TOKEN, chatId, escapeTelegramHTML(htmlOut), { business_connection_id: connId });
         if (sendRes && sendRes.ok) {
             const sentMsgId = extractFirstMessageId(sendRes) || -(Date.now());
-            await env.DB.prepare(
-                "INSERT OR IGNORE INTO business_messages (connection_id, chat_id, message_id, sender_id, sender_name, direction, kind, text) VALUES (?, ?, ?, 0, 'Bot AI', 'out', 'text', ?)"
-            ).bind(connId, chatId, sentMsgId, replyText).run().catch(() => {});
-            await saveAiMessage(env.DB, chatId, 'user', bodyText, 'business', connId);
-            await saveAiMessage(env.DB, chatId, 'assistant', replyText, 'business', connId);
-            await trimAiMessages(env.DB, chatId, 20, 'business');
+            if (cfg.biz_inbox_enabled) {
+                await env.DB.prepare(
+                    "INSERT OR IGNORE INTO business_messages (connection_id, chat_id, message_id, sender_id, sender_name, direction, kind, text) VALUES (?, ?, ?, 0, 'Bot AI', 'out', 'text', ?)"
+                ).bind(connId, chatId, sentMsgId, replyText).run().catch(() => {});
+                await saveAiMessage(env.DB, chatId, 'user', bodyText, 'business', connId);
+                await saveAiMessage(env.DB, chatId, 'assistant', replyText, 'business', connId);
+                await trimAiMessages(env.DB, chatId, 20, 'business');
+            }
             await logBizEvent(env.DB, connId, chatId, 'ai_sent', 'AI auto-replied to ' + peerName);
         } else {
             await logBizEvent(env.DB, connId, chatId, 'error', 'Telegram rejected AI reply: ' + ((sendRes && sendRes.description) || 'error'), true);
@@ -40642,6 +42880,9 @@ async function getBusinessOverviewHandler(env) {
             bot_username: botUser || '',
             connections: conns.results || [],
             biz_enabled: cfg.biz_enabled,
+            biz_inbox_enabled: cfg.biz_inbox_enabled,
+            connect_access: cfg.connect_access,
+            connect_allowed_users: cfg.connect_allowed_users,
             allow_chats: cfg.allow_chats,
             deny_chats: cfg.deny_chats,
             away: cfg.away,
@@ -40678,6 +42919,14 @@ async function saveBusinessConfigHandler(request, env) {
         const writes = [];
         if (sec === 'kill_switch') {
             writes.push(['biz_enabled', body.biz_enabled ? '1' : '0']);
+        } else if (sec === 'inbox_switch') {
+            writes.push(['biz_inbox_enabled', body.biz_inbox_enabled ? '1' : '0']);
+        } else if (sec === 'access') {
+            const mode = ['everyone', 'admin', 'moderator', 'specific'].includes(body.connect_access) ? body.connect_access : 'everyone';
+            writes.push(['biz_connect_access', mode]);
+            if (body.connect_allowed_users !== undefined) {
+                writes.push(['biz_connect_allowed_users', normalizeAllowedUsersStr(body.connect_allowed_users)]);
+            }
         } else if (sec === 'rules_away') {
             if (body.allow_chats !== undefined) writes.push(['biz_allow_chats', normalizeAllowedUsersStr(body.allow_chats)]);
             if (body.deny_chats !== undefined) writes.push(['biz_deny_chats', normalizeAllowedUsersStr(body.deny_chats)]);
@@ -40752,19 +43001,21 @@ async function getBusinessInboxHandler(env, url) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
-        const [convs, drafts] = await Promise.all([
-            env.DB.prepare(`
-                SELECT m.connection_id, m.chat_id,
-                       MAX(CASE WHEN m.direction = 'in' AND m.sender_name != '' THEN m.sender_name ELSE '' END) as peer_name,
-                       MAX(m.id) as last_msg_id,
-                       SUM(CASE WHEN m.direction = 'in' AND m.is_read = 0 AND m.is_deleted = 0 THEN 1 ELSE 0 END) as unread_count,
-                       MAX(m.created_at) as last_at
-                FROM business_messages m
-                GROUP BY m.connection_id, m.chat_id
-                ORDER BY last_msg_id DESC LIMIT 60
-            `).all(),
-            env.DB.prepare("SELECT * FROM business_drafts WHERE status = 'pending' ORDER BY id DESC LIMIT 40").all()
-        ]);
+        const cfg = await getBizConfigFromDb(env.DB);
+        const drafts = await env.DB.prepare("SELECT * FROM business_drafts WHERE status = 'pending' ORDER BY id DESC LIMIT 40").all();
+        if (!cfg.biz_inbox_enabled) {
+            return apiJson({ success: true, inbox_enabled: false, conversations: [], drafts: drafts.results || [] });
+        }
+        const convs = await env.DB.prepare(`
+            SELECT m.connection_id, m.chat_id,
+                   MAX(CASE WHEN m.direction = 'in' AND m.sender_name != '' THEN m.sender_name ELSE '' END) as peer_name,
+                   MAX(m.id) as last_msg_id,
+                   SUM(CASE WHEN m.direction = 'in' AND m.is_read = 0 AND m.is_deleted = 0 THEN 1 ELSE 0 END) as unread_count,
+                   MAX(m.created_at) as last_at
+            FROM business_messages m
+            GROUP BY m.connection_id, m.chat_id
+            ORDER BY last_msg_id DESC LIMIT 60
+        `).all();
         const list = convs.results || [];
         if (list.length) {
             const ids = list.map(c => c.last_msg_id).filter(Boolean);
@@ -40780,7 +43031,7 @@ async function getBusinessInboxHandler(env, url) {
                 }
             }
         }
-        return apiJson({ success: true, conversations: list, drafts: drafts.results || [] });
+        return apiJson({ success: true, inbox_enabled: true, conversations: list, drafts: drafts.results || [] });
     } catch (err) { return internalError(err); }
 }
 
@@ -40791,12 +43042,13 @@ async function getBusinessChatHandler(env, url) {
         const chatId = parseInt(url.searchParams.get('chat_id') || '0', 10);
         if (!connId || !chatId) return apiJson({ error: 'Missing connection_id or chat_id.' }, 400);
         await initializeDatabase(env.DB);
-        const [rows, cfg] = await Promise.all([
-            env.DB.prepare('SELECT * FROM business_messages WHERE connection_id = ? AND chat_id = ? ORDER BY id DESC LIMIT 150').bind(connId, chatId).all(),
-            getBizConfigFromDb(env.DB)
-        ]);
+        const cfg = await getBizConfigFromDb(env.DB);
         const ov = (cfg.ai.per_chat_overrides && cfg.ai.per_chat_overrides[String(chatId)]) || 'inherit';
-        return apiJson({ success: true, messages: rows.results || [], ai_override: ov });
+        if (!cfg.biz_inbox_enabled) {
+            return apiJson({ success: true, inbox_enabled: false, messages: [], ai_override: ov });
+        }
+        const rows = await env.DB.prepare('SELECT * FROM business_messages WHERE connection_id = ? AND chat_id = ? ORDER BY id DESC LIMIT 150').bind(connId, chatId).all();
+        return apiJson({ success: true, inbox_enabled: true, messages: rows.results || [], ai_override: ov });
     } catch (err) { return internalError(err); }
 }
 
@@ -40998,5 +43250,251 @@ async function purgeBusinessLogsHandler(env) {
         const r = await env.DB.prepare('DELETE FROM business_logs').run();
         await logAction(env.DB, null, 'Purged Business logs');
         return apiJson({ success: true, deleted: (r && r.meta && r.meta.changes) || 0 });
+    } catch (err) { return internalError(err); }
+}
+
+// ============================================================================
+// CHAT FORWARD / COPY & MEDIA FILE_ID CHECK HANDLERS
+// ============================================================================
+async function checkMediaFileIdsHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json().catch(() => ({}));
+        const fileIds = Array.isArray(body.file_ids) ? body.file_ids.map(String).filter(Boolean).slice(0, 50) : [];
+        if (!fileIds.length) return apiJson({ success: true, existing: [] });
+        await initializeDatabase(env.DB);
+        const ph = fileIds.map(() => '?').join(', ');
+        const rows = await env.DB.prepare(`SELECT DISTINCT file_id FROM media_library WHERE file_id IN (${ph})`).bind(...fileIds).all();
+        return apiJson({ success: true, existing: (rows.results || []).map(r => r.file_id) });
+    } catch (err) { return internalError(err); }
+}
+
+async function getForwardTargetsHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const [usersRows, groupsRows, channelsRows] = await Promise.all([
+            env.DB.prepare(
+                "SELECT u.id, u.username, u.first_name, u.private_started, COALESCE(u.approved, 1) AS approved, b.block_type FROM users u LEFT JOIN blocked_users b ON u.id = b.user_id ORDER BY u.private_started DESC, u.last_active DESC LIMIT 300"
+            ).all(),
+            env.DB.prepare(
+                "SELECT id, title, type, chat_subtype, username, is_active, COALESCE(approved, 1) AS approved, member_count FROM groups ORDER BY is_active DESC, last_active DESC LIMIT 300"
+            ).all(),
+            env.DB.prepare(
+                "SELECT id, title, username, is_active, COALESCE(approved, 1) AS approved, member_count FROM channels ORDER BY is_active DESC, last_active DESC LIMIT 300"
+            ).all(),
+        ]);
+        return apiJson({
+            success: true,
+            users: usersRows.results || [],
+            groups: groupsRows.results || [],
+            channels: channelsRows.results || [],
+        });
+    } catch (err) { return internalError(err); }
+}
+
+async function forwardMessagesHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json();
+        const mode = body.mode === 'copy' ? 'copy' : 'forward';
+        const saveToMemory = body.saveToMemory !== false;
+        const src = body.source || {};
+        const targets = Array.isArray(body.targets) ? body.targets.slice(0, 40) : [];
+        if (!targets.length) return apiJson({ error: 'Select at least one target.' }, 400);
+
+        await initializeDatabase(env.DB);
+        const token = await getSetting(env.DB, 'bot_token');
+        if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
+
+        let botId = parseInt(await getSetting(env.DB, 'bot_id'), 10) || 0;
+        if (!botId) {
+            try {
+                const me = await tgFetchJson(`https://api.telegram.org/bot${token}/getMe`);
+                if (me && me.ok && me.result && me.result.id) { botId = me.result.id; await setSetting(env.DB, 'bot_id', String(botId)); }
+            } catch (e) {}
+        }
+
+        let fromChatId = Number(src.chatId) || 0;
+        let fromMessageId = Number(src.messageId) || 0;
+        let text = String(src.text || '');
+        let items = normalizeMediaItems(src.media_items, {
+            media_type: src.kind || (src.photo_url ? 'photo' : 'text'),
+            file_id: src.file_id || '',
+            media_url: src.photo_url || '',
+            media_meta: src.media_meta || {}
+        });
+        let buttonsJson = src.buttons_json || '';
+
+        if (src.sourceType === 'broadcast' && src.broadcastId) {
+            const bRow = await env.DB.prepare('SELECT message, photo_url, kind, buttons_json, file_id, media_meta, media_items_json FROM broadcast_history WHERE id = ?')
+                .bind(parseInt(src.broadcastId, 10)).first();
+            if (bRow) {
+                if (!text && bRow.message) text = bRow.message;
+                if (!buttonsJson && bRow.buttons_json) buttonsJson = bRow.buttons_json;
+                if (!items.length) {
+                    items = normalizeMediaItems(bRow.media_items_json, {
+                        media_type: bRow.kind || (bRow.photo_url ? 'photo' : 'text'),
+                        file_id: bRow.file_id || '',
+                        media_url: bRow.photo_url || '',
+                        media_meta: bRow.media_meta || {}
+                    });
+                }
+            }
+            if (!fromChatId || !fromMessageId) {
+                const rec = await env.DB.prepare('SELECT chat_id, message_id FROM broadcast_recipients WHERE broadcast_id = ? AND message_id > 0 LIMIT 1')
+                    .bind(parseInt(src.broadcastId, 10)).first();
+                if (rec) { fromChatId = Number(rec.chat_id); fromMessageId = Number(rec.message_id); }
+            }
+        }
+
+        const isBizOrMemory = src.sourceType === 'business' || src.sourceType === 'memory';
+        const canNativeForward = !isBizOrMemory && fromChatId !== 0 && fromMessageId > 0;
+        if (mode === 'forward' && !canNativeForward) {
+            return apiJson({ error: 'Forward (with attribution) is not available for this message. Switch to Copy (no attribution) mode.' }, 400);
+        }
+        if (mode === 'copy' && !canNativeForward && !text && !items.length) {
+            return apiJson({ error: 'This message has no text or file_id available to re-send.' }, 400);
+        }
+
+        const built = buttonsJson ? await buildReplyMarkupSafe(env.DB, buttonsJson) : null;
+        const inlineMarkup = built && built.inlineMarkup ? built.inlineMarkup : null;
+
+        const results = [];
+        for (let i = 0; i < targets.length; i++) {
+            const t = targets[i] || {};
+            const tType = ['user', 'group', 'channel'].includes(t.type) ? t.type : 'user';
+            const tId = Number(t.id);
+            const tTitle = String(t.title || `${tType} ${tId}`);
+            if (!tId) {
+                results.push({ type: tType, id: t.id, title: tTitle, ok: false, error: 'Invalid target ID.' });
+                continue;
+            }
+
+            // Per-target permission & state verification
+            let permError = '';
+            if (tType === 'user') {
+                const uRow = await env.DB.prepare('SELECT private_started FROM users WHERE id = ?').bind(tId).first();
+                const blk = await env.DB.prepare("SELECT block_type FROM blocked_users WHERE user_id = ? AND block_type = 'full'").bind(tId).first();
+                if (blk) permError = 'User is blocked in Nyxx.';
+                else if (uRow && uRow.private_started == 0) permError = 'User has not started the bot or blocked it.';
+            } else if (tType === 'group') {
+                const gRow = await env.DB.prepare('SELECT is_active, COALESCE(approved, 1) AS approved FROM groups WHERE id = ?').bind(tId).first();
+                if (gRow && (gRow.is_active != 1 || gRow.approved === 0)) {
+                    permError = 'Group is inactive or pending approval.';
+                } else if (botId) {
+                    const mem = await tgCall(token, 'getChatMember', { chat_id: tId, user_id: botId }, { retry: false });
+                    if (mem && mem.ok && mem.result) {
+                        const st = mem.result.status;
+                        if (st === 'left' || st === 'kicked') permError = 'Bot is no longer in this group.';
+                        else if (st === 'restricted' && mem.result.can_send_messages === false) permError = 'Bot cannot send messages in this group.';
+                    }
+                }
+            } else if (tType === 'channel') {
+                const cRow = await env.DB.prepare('SELECT is_active, COALESCE(approved, 1) AS approved FROM channels WHERE id = ?').bind(tId).first();
+                if (cRow && (cRow.is_active != 1 || cRow.approved === 0)) {
+                    permError = 'Channel is inactive or pending approval.';
+                } else if (botId) {
+                    const mem = await tgCall(token, 'getChatMember', { chat_id: tId, user_id: botId }, { retry: false });
+                    if (mem && mem.ok && mem.result) {
+                        const st = mem.result.status;
+                        if (st !== 'administrator' && st !== 'creator') permError = 'Bot is not an admin in this channel.';
+                        else if (st === 'administrator' && mem.result.can_post_messages === false) permError = 'Bot lacks Post Messages permission.';
+                    }
+                }
+            }
+            if (permError) {
+                results.push({ type: tType, id: tId, title: tTitle, ok: false, error: permError });
+                continue;
+            }
+
+            let ok = false, errDesc = '', methodUsed = '', sentResp = null;
+            if (mode === 'forward') {
+                const fwdRes = await tgCall(token, 'forwardMessage', {
+                    chat_id: tId,
+                    from_chat_id: fromChatId,
+                    message_id: fromMessageId
+                });
+                if (fwdRes && fwdRes.ok) {
+                    ok = true;
+                    methodUsed = 'Forwarded';
+                    sentResp = fwdRes;
+                } else {
+                    errDesc = (fwdRes && fwdRes.description) || 'Forward failed.';
+                    if (/protected|can't be forwarded|have no rights to forward/i.test(errDesc)) {
+                        errDesc += ' (Protected content — try Copy mode.)';
+                    }
+                }
+            } else {
+                let triedNative = false;
+                if (canNativeForward && items.length <= 1) {
+                    triedNative = true;
+                    const cpRes = await tgCall(token, 'copyMessage', {
+                        chat_id: tId,
+                        from_chat_id: fromChatId,
+                        message_id: fromMessageId
+                    });
+                    if (cpRes && cpRes.ok) {
+                        ok = true;
+                        methodUsed = 'Copied';
+                        sentResp = cpRes;
+                    } else {
+                        errDesc = (cpRes && cpRes.description) || '';
+                    }
+                }
+                const targetBlockedOrDenied = /blocked|not started|chat not found|user not found|bot can't initiate|kicked|not enough rights|have no rights to send|need administrator rights/i.test(errDesc);
+                if (!ok && !targetBlockedOrDenied && (items.length > 0 || text)) {
+                    const sendRes = items.length
+                        ? await sendMultiMediaMessage(token, tId, items, text, inlineMarkup)
+                        : await sendRichText(token, tId, escapeTelegramHTML(text), inlineMarkup ? { reply_markup: inlineMarkup } : {});
+                    if (sendRes && sendRes.ok) {
+                        ok = true;
+                        methodUsed = triedNative ? 'Re-sent (fallback)' : 'Copied';
+                        sentResp = sendRes;
+                    } else {
+                        errDesc = (sendRes && sendRes.description) || errDesc || 'Failed to send.';
+                    }
+                } else if (!ok && !errDesc) {
+                    errDesc = 'Cannot copy this message.';
+                }
+            }
+
+            if (ok && sentResp) {
+                const sentMsgId = extractFirstMessageId(sentResp);
+                const forwardedWithAttr = (methodUsed === 'Forwarded');
+                const targetButtons = forwardedWithAttr ? null : (buttonsJson || null);
+                if (sentMsgId && targetButtons) {
+                    await saveInlineAclFromButtonsJson(env.DB, tId, sentMsgId, targetButtons);
+                }
+                if (saveToMemory) {
+                    let logItems = items.slice();
+                    let logText = text || '';
+                    if (forwardedWithAttr && sentResp.result && typeof sentResp.result === 'object') {
+                        if (!logText) logText = String(sentResp.result.text || sentResp.result.caption || '');
+                        if (!logItems.length) {
+                            const ex = extractMediaFromTgMessage(sentResp.result);
+                            if (ex && ex.fileId) {
+                                logItems = [{ media_type: ex.mediaType, file_id: ex.fileId, media_url: '', media_meta: ex.meta || {} }];
+                            }
+                        }
+                    }
+                    const primary = logItems[0] || null;
+                    const logKind = primary ? primary.media_type : normalizeMediaType(src.kind || 'text');
+                    const logPhotoUrl = primary ? (primary.media_url || null) : (src.photo_url || null);
+                    const logFileId = primary ? (primary.file_id || null) : (src.file_id || null);
+                    const logMeta = primary ? (primary.media_meta || {}) : parseMediaMeta(src.media_meta);
+                    const logItemsStr = logItems.length ? JSON.stringify(logItems) : '';
+                    const targetSource = tType === 'user' ? 'admin' : (tType === 'group' ? 'group_announce' : 'channel_post');
+                    await logDm(env.DB, tId, 'out', targetSource, logKind, logText, logPhotoUrl, sentMsgId, targetButtons, logFileId, logMeta, logItemsStr);
+                }
+            }
+
+            results.push({ type: tType, id: tId, title: tTitle, ok, methodUsed, error: ok ? '' : errDesc });
+            if (i < targets.length - 1) await sleepMs(80);
+        }
+
+        const okCount = results.filter(r => r.ok).length;
+        await logAction(env.DB, null, `Forwarded/copied message (${mode}) to ${okCount}/${targets.length} target(s)`);
+        return apiJson({ success: true, results });
     } catch (err) { return internalError(err); }
 }

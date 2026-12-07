@@ -1,0 +1,86 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+function updateBcCount() {
+    var n = getBroadcastIds().length;
+    var el = $('bc-count');
+    if (el) {
+        el.textContent = n + ' recipient' + (n === 1 ? '' : 's');
+        el.className = 'badge ' + (n > 40 ? 'orange' : 'blue');
+        el.title = n > 40 ? 'Sent automatically in waves of 20' : '';
+    }
+}
+
+    if (draftButtonsJson) baseBody.buttons_json = draftButtonsJson;
+    if (draftMedia) {
+        baseBody.media_type = draftMedia.media_type;
+        baseBody.file_id = draftMedia.file_id;
+        baseBody.media_meta = draftMedia.media_meta;
+        if (hasDraftItems) baseBody.media_items_json = JSON.stringify(draftMedia.media_items);
+        if (draftMedia.protect_content) baseBody.protect_content = 1;
+        if (draftMedia.media_type === 'text' && !hasDraftItems) { baseBody.photo_url = ''; baseBody.file_id = ''; baseBody.media_meta = ''; }
+        else if (draftMedia.file_id) baseBody.photo_url = '';
+    }
+@@@@ SPLIT
+function updateBcCount() {
+    var n = getBroadcastIds().length;
+    var el = $('bc-count');
+    if (el) {
+        el.textContent = n + ' recipient' + (n === 1 ? '' : 's');
+        el.className = 'badge ' + (n > 40 ? 'orange' : 'blue');
+        el.title = n > 40 ? 'Sent automatically in waves of 20' : '';
+    }
+}
+async function sendBroadcast() {
+    if (pmState.active) { toast('A bulk task is already running.', 'error'); return; }
+    var text = $('bc-text').value.trim();
+    var photo = $('bc-photo').value.trim();
+    var hasDraftItems = draftMedia && Array.isArray(draftMedia.media_items) && draftMedia.media_items.length > 0;
+    var hasDraftMedia = hasDraftItems || (draftMedia && draftMedia.media_type && draftMedia.media_type !== 'text' && (draftMedia.file_id || draftMedia.photo_url));
+    var ids = getBroadcastIds();
+    if (!ids.length) { toast('No recipients selected.', 'error'); return; }
+    if (!text && !photo && !hasDraftMedia) { toast('Write a message first.', 'error'); return; }
+    var baseBody = { message: text };
+    if (photo) baseBody.photo_url = photo;
+    if (draftButtonsJson) baseBody.buttons_json = draftButtonsJson;
+    if (draftMedia) {
+        if (hasDraftItems || (draftMedia.media_type && draftMedia.media_type !== 'text')) {
+            baseBody.media_type = draftMedia.media_type;
+            baseBody.file_id = draftMedia.file_id;
+            baseBody.media_meta = draftMedia.media_meta;
+            if (hasDraftItems) baseBody.media_items_json = JSON.stringify(draftMedia.media_items);
+            if (draftMedia.file_id || (hasDraftItems && !photo)) baseBody.photo_url = '';
+        }
+        if (draftMedia.protect_content) baseBody.protect_content = 1;
+    }
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    function readVis(which) {
+        var vis = getSeg(prefix + '-' + which + '-vis') || 'everyone';
+        var alw = el(prefix + '-' + which + '-vis-allowed') ? el(prefix + '-' + which + '-vis-allowed').value.trim() : '';
+        var dis = el(prefix + '-' + which + '-vis-disallowed') ? el(prefix + '-' + which + '-vis-disallowed').value.trim() : '';
+        return { vis: vis, vis_allowed: alw, vis_disallowed: dis };
+    }
+    function writeVis(which, b) {
+        setSeg(prefix + '-' + which + '-vis', (b && b.vis) || 'everyone');
+        if (el(prefix + '-' + which + '-vis-allowed')) el(prefix + '-' + which + '-vis-allowed').value = (b && b.vis_allowed) || '';
+        if (el(prefix + '-' + which + '-vis-disallowed')) el(prefix + '-' + which + '-vis-disallowed').value = (b && b.vis_disallowed) || '';
+        var det = el(which + '-vis-details');
+        if (det) det.open = !!(b && ((b.vis && b.vis !== 'everyone') || b.vis_allowed || b.vis_disallowed));
+    }
+@@@@ SPLIT
+    function readVis(which) {
+        var vis = getSeg(prefix + '-' + which + '-vis') || 'everyone';
+        var alw = el(which + '-vis-allowed') ? el(which + '-vis-allowed').value.trim() : '';
+        var dis = el(which + '-vis-disallowed') ? el(which + '-vis-disallowed').value.trim() : '';
+        return { vis: vis, vis_allowed: alw, vis_disallowed: dis };
+    }
+    function writeVis(which, b) {
+        setSeg(prefix + '-' + which + '-vis', (b && b.vis) || 'everyone');
+        if (el(which + '-vis-allowed')) el(which + '-vis-allowed').value = (b && b.vis_allowed) || '';
+        if (el(which + '-vis-disallowed')) el(which + '-vis-disallowed').value = (b && b.vis_disallowed) || '';
+        var det = el(which + '-vis-details');
+        if (det) det.open = !!(b && ((b.vis && b.vis !== 'everyone') || b.vis_allowed || b.vis_disallowed));
+    }
+@@@@ END

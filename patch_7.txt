@@ -1,0 +1,255 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+<link rel="icon" href="/logo.webp">
+<link rel="shortcut icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<title>Nyxx | Dashboard</title>
+@@@@ SPLIT
+<meta name="theme-color" content="#0a84ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nyxx">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<title>Nyxx | Dashboard</title>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r42').catch(function (err) {
+@@@@ SPLIT
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r43').catch(function (err) {
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            if (request.method === 'GET' && (url.pathname === '/logo.webp' || url.pathname === '/favicon.ico')) return await serveLogoIcon();
+@@@@ SPLIT
+            if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') return serveWebAppManifest();
+            if (request.method === 'GET' && (url.pathname === '/logo.webp' || url.pathname === '/favicon.ico')) return await serveLogoIcon('webp');
+            if (request.method === 'GET' && url.pathname === '/logo.png') return await serveLogoIcon('png');
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+<link rel="icon" href="/logo.webp">
+<link rel="shortcut icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+@@@@ SPLIT
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M18 46V18h7l14 18V18h7v28h-7L25 28v18h-7z" fill="#fff"/></svg>`;
+async function serveLogoIcon() {
+    const urls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.webp',
+    ];
+    for (const u of urls) {
+        try {
+            const res = await fetch(u, {
+                headers: { 'User-Agent': 'Nyxx-Worker/' + VERSION, 'Accept': 'image/webp,image/*,*/*;q=0.8' },
+                cf: { cacheEverything: true, cacheTtl: 86400 },
+                signal: AbortSignal.timeout(5000),
+            });
+            const ct = (res && res.headers && res.headers.get('Content-Type')) || '';
+            if (res && res.ok && ct.startsWith('image/')) {
+                const headers = new Headers();
+                headers.set('Content-Type', ct);
+                headers.set('Cache-Control', 'public, max-age=86400');
+                headers.set('X-Content-Type-Options', 'nosniff');
+                return new Response(res.body, { status: 200, headers });
+            }
+        } catch (e) {}
+    }
+    return new Response(FALLBACK_LOGO_SVG, {
+        status: 200,
+        headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    });
+}
+@@@@ SPLIT
+const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M18 46V18h7l14 18V18h7v28h-7L25 28v18h-7z" fill="#fff"/></svg>`;
+function serveWebAppManifest() {
+    const manifest = {
+        name: 'Nyxx Dashboard',
+        short_name: 'Nyxx',
+        description: 'Self-hosted Telegram bot builder and management dashboard for Cloudflare Workers and D1.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#000000',
+        theme_color: '#0a84ff',
+        icons: [
+            { src: '/logo.webp', sizes: '512x512', type: 'image/webp', purpose: 'any' },
+            { src: '/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
+    };
+    return new Response(JSON.stringify(manifest), {
+        status: 200,
+        headers: {
+            ...SECURITY_HEADERS,
+            'Content-Type': 'application/manifest+json; charset=utf-8',
+            'Cache-Control': 'public, max-age=3600',
+        },
+    });
+}
+async function serveLogoIcon(prefer) {
+    const webpUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.webp',
+    ];
+    const pngUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.png',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.png',
+    ];
+    const urls = prefer === 'png' ? pngUrls.concat(webpUrls) : webpUrls.concat(pngUrls);
+    for (const u of urls) {
+        try {
+            const res = await fetch(u, {
+                headers: { 'User-Agent': 'Nyxx-Worker/' + VERSION, 'Accept': 'image/webp,image/png,image/*,*/*;q=0.8' },
+                cf: { cacheEverything: true, cacheTtl: 86400 },
+                signal: AbortSignal.timeout(5000),
+            });
+            const ct = (res && res.headers && res.headers.get('Content-Type')) || '';
+            if (res && res.ok && ct.startsWith('image/')) {
+                const headers = new Headers();
+                headers.set('Content-Type', ct);
+                headers.set('Cache-Control', 'public, max-age=86400');
+                headers.set('X-Content-Type-Options', 'nosniff');
+                return new Response(res.body, { status: 200, headers });
+            }
+        } catch (e) {}
+    }
+    return new Response(FALLBACK_LOGO_SVG, {
+        status: 200,
+        headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    });
+}
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function handleServiceWorker(request, env) {
+    const sw = `// Nyxx Service Worker v${VERSION}-r42
+const CACHE = 'nyxx-shell-v${VERSION}-r42';
+const API_CACHE = 'nyxx-api-v${VERSION}-r42';
+const NYXX_ICON = new URL('/logo.webp', self.location.origin).href;
+
+self.addEventListener('install', function(event) {
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE).then(function(cache) {
+            return Promise.all([
+                fetch('/', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/logo.webp', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/logo.webp', res.clone()).catch(function() {});
+                }).catch(function() {})
+            ]);
+        })
+    );
+});
+@@@@ SPLIT
+async function handleServiceWorker(request, env) {
+    const sw = `// Nyxx Service Worker v${VERSION}-r43
+const CACHE = 'nyxx-shell-v${VERSION}-r43';
+const API_CACHE = 'nyxx-api-v${VERSION}-r43';
+const NYXX_ICON = new URL('/logo.png', self.location.origin).href;
+
+self.addEventListener('install', function(event) {
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE).then(function(cache) {
+            return Promise.all([
+                fetch('/', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/logo.webp', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/logo.webp', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/logo.png', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/logo.png', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/manifest.webmanifest', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/manifest.webmanifest', res.clone()).catch(function() {});
+                }).catch(function() {})
+            ]);
+        })
+    );
+});
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        if (url.pathname === '/logo.webp') {
+            event.respondWith(
+                caches.open(CACHE).then(function(cache) {
+                    return cache.match('/logo.webp').then(function(cached) {
+                        if (cached) return cached;
+                        return fetch(req).then(function(res) {
+                            if (res && res.ok) cache.put('/logo.webp', res.clone()).catch(function() {});
+                            return res;
+                        });
+                    });
+                })
+            );
+            return;
+        }
+
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r42') {
+@@@@ SPLIT
+        if (url.pathname === '/logo.webp' || url.pathname === '/logo.png' || url.pathname === '/favicon.ico' || url.pathname === '/manifest.webmanifest') {
+            event.respondWith(
+                caches.open(CACHE).then(function(cache) {
+                    return cache.match(url.pathname).then(function(cached) {
+                        if (cached) return cached;
+                        return fetch(req).then(function(res) {
+                            if (res && res.ok) cache.put(url.pathname, res.clone()).catch(function() {});
+                            return res;
+                        });
+                    });
+                })
+            );
+            return;
+        }
+
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r43') {
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+<link rel="icon" href="/logo.webp">
+<link rel="shortcut icon" href="/logo.webp">
+<link rel="apple-touch-icon" href="/logo.webp">
+<title>__GAMES_TITLE__</title>
+@@@@ SPLIT
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<title>__GAMES_TITLE__</title>
+@@@@ END

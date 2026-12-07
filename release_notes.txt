@@ -1,28 +1,30 @@
-## Nyxx v6.2.0
+## Nyxx v6.3.0
 
-Telegram Business (Chat Automation) support and shared multi-file Media Library attachments across DM, Group, and Business auto-answer rules.
+Upgraded chat previews with message forwarding, channel HTML post parsing, Telegram Business access & inbox controls, per-button visibility, scoped menu permission gates, and modal JSON import/export/copy/paste.
 
 ### ✨ New
-- **Telegram Business (Messaging → Business):**
-  - **Connection & Update Handling:** Handles `business_connection`, `business_message`, `edited_business_message`, and `deleted_business_messages` updates (automatically registered via `setWebhook`), with cross-isolate `update_id` deduplication in D1 (`business_seen_updates`) so webhook retries never cause duplicate replies.
-  - **Inbox & Drafts:** Conversation list and chronological message history with `(edited)` edit history and `(deleted)` markers, quick reply as owner via `business_connection_id`, Mark as Read (`readBusinessMessage`), Delete messages (`deleteBusinessMessages`) with per-right checks, pending AI Drafts with one-click Send / Edit & Send / Discard, and automatic 10-second polling while the tab is visible.
-  - **Away & Rules:** Global automation kill switch, per-chat allow/deny lists, scheduled Away message (time window + IANA timezone + owner recent-reply cooldown + multi-file media attachments), Business auto-answer rules (pattern/exact/regex + per-chat cooldown + multi-file attachments), and quick text filters (`keyword => reply`). Strict loop protection ensures the bot never replies to the owner's own messages, other bots, or service messages.
-  - **Business AI Auto-Reply:** Priority fallback after auto-answer rules. Supports **Inherit Main AI** (default, live read-only summary) or **Custom Config** (provider, model, masked server-side API key, optional custom headers, up to 5 fallback models, system prompt, and knowledge base). Includes **Draft & Approve** (default) or **Auto-send**, per-chat AI overrides, daily reply cap, minimum send delay, pause-on-manual-owner-reply, optional disclosure line, prompt-injection boundaries + secret scrubbing, and **Test reply**.
-  - **Status & Business Profile:** Live connection status, granted rights badges, setup instructions (*Telegram Settings → Chat Automation*, no Premium required to connect), Business profile Name & Bio editor (checks `can_edit_name` / `can_edit_bio` and reports Premium requirements clearly), privacy notice, Business stats, and activity logs.
-- **Shared Multi-File Media Attachments for Auto-Answer Rules:**
-  - **Commands → DM Auto-Answers**, **Groups → Auto-Answers**, and **Business → Away & Rules** now use the same Media Picker modal as command creation.
-  - Attach multiple files of any supported type with ordered preview chips, reordering, and per-file removal; zero attachments means text only.
-  - Compatible attachments are sent as albums via `sendMediaGroup` using the shared command sending pipeline; failed attachments are logged and never block the text reply.
-  - Legacy single-`media_id` rules continue working seamlessly and upgrade non-destructively when edited and saved.
+- **Upgraded Chat Previews & Forward / Copy Action:**
+  - Unified chat message renderer (`renderChatMessages` / `renderSingleChatBubbleHtml`) across DMs, AI memory, Group chat, Group AI memory, Channel posts, Broadcast history, Business inbox, and Business AI memory — featuring Telegram HTML formatting previews, media thumbnails, album grids, lightbox viewer, audio/document cards, inline/reply button previews, edit history, and `Load older` pagination.
+  - **Forward** action on every chat bubble opens a searchable multi-target picker covering connected Users, Groups, and Channels with **Forward (keeps attribution)** and **Copy (no attribution)** modes, plus an optional **Save forwarded message in target chat history** toggle under Delivery mode.
+  - Uses Telegram `forwardMessage` / `copyMessage` where valid, automatically falls back to re-sending by `file_id` / text (or disables with a clear explanation where Telegram disallows it, such as Business messages, deleted messages, or memory entries), verifies bot permissions per target, handles rate limits, and reports per-target results.
+- **Scoped Menu Permission Gates, Compact Default & Featured Card Cleanup (`Messaging → Menu & Featured`):**
+  - Added **per-scope** and **per-menu-command** permission gates (`Inherit` / `Everyone` / `Admins only` / `Admins + Moderators` / `Specific users` + Allowed/Disallowed IDs) to **Menus**, with per-scope gates taking priority over per-menu-command gates and clear language-scope behavior documentation.
+  - **Compact mode** in Menus is now **ON by default**, and **Featured Commands** cards no longer show the inline `Hint:` block on each card.
+- **Channel HTML Parsing & Media URL Safety:**
+  - Added **Parse HTML in new channel posts** (`parse_html_posts`, default OFF) under **Channels → Automation** to format plain-text Telegram channel posts containing valid HTML tags before attaching footers or inline buttons, while safely skipping and logging malformed HTML.
+  - Improved channel post handling for album posts (`media_group_id`), existing Telegram entities, self-post deduplication, and unified in-place media/text editing across DM, Group, Channel, and Broadcast editors.
+  - Added `/logo.png` and internal `/manifest.webmanifest` PWA support alongside `/logo.webp` / `/favicon.ico` with upstream + inline SVG fallback, and fixed media preview resolution (`resolveMediaSrc`) so raw Telegram `file_id` values always route through `/api/file/...`.
+- **Telegram Business Access Controls & Inbox Switch (`Messaging → Business`):**
+  - **Allowed Users:** Control who may connect this bot for Telegram Business automation (`Everyone` / `Admins only` / `Admins + Moderators` / `Specific users` + editable user ID allow-list). Non-allowed connections stay inert (stores nothing, replies nothing, logs a short entry in Activity Log), with a UI note explaining that Telegram requires the account owner to remove the bot in Telegram settings.
+  - **Business Inbox Switch:** Reversible toggle in the Business header to pause storing and displaying Business inbox messages and edit/delete history at any time without deleting existing data, while automation rules, away messages, and AI replies continue running independently (using only the current message as context when stored history is unavailable).
+- **Per-Button Visibility:**
+  - Added optional per-button visibility controls (`Everyone` / `Admins only` / `Admins + Moderators` / `Specific users` + allow/deny user ID lists where deny wins over allow) to inline and reply keyboard builders (`kbCmd`, `kbMe`, `kbCh`).
+  - Hides restricted buttons when building per-user markups (private DMs, DM broadcasts, private reply keyboards) and keeps shared buttons visible in groups/channels while enforcing visibility on press with a refusal alert/message.
+- **Command & Message Modal JSON Import / Export / Copy / Paste:**
+  - Added **Import JSON**, **Paste JSON**, **Copy JSON**, and **Export JSON** buttons to Command (create/edit) and Message (send/edit) modals using a shared `nyxx-item` v1 schema.
+  - Validates JSON syntax, size/type limits, unknown fields, cross-modal ignored fields, and Media Library `file_id` existence before showing a preview/confirmation, and never exports API keys, tokens, or secrets.
 
-- **MCP Tool Scopes, Business Tools & Lite Mode (AI & Data → MCP Tools):**
-  - **9 Feature Scopes + 4 Action Categories:** Visually inspect active tools per domain (*Overview & Bot Profile*, *Commands, Menus & DM Rules*, *Users, Broadcast & Permissions*, *Groups, Channels & Force Join*, *Telegram Business*, *Media, Proxies, Games & WebApp*, *Contact & Inbox*, *AI & Memory*, *System, Retention & Logs*), toggle scopes individually or use **Enable all / Minimal** presets.
-  - **10 Telegram Business MCP Tools:** Read Business overview/inbox/chat, update Business rules/away/AI/kill-switch, send Business replies, act on AI drafts, mark read, update Business profile, delete messages, and purge Business logs.
-  - **Lite Mode (Low-context / Small models):** Toggle **Lite Mode** to expose only essential core tools (~16 max), strip verbose parameter prose from schemas, and compact prompts & history (~80% fewer tokens) for weak or 4k–8k context models.
-
-### 🗄️ Memory, Retention, Backup & Maintenance
-- **Memory & D1 Integration:** Business AI conversation memory is stored in `ai_messages` under a separate `business` namespace, shown distinctly in **AI & Data → Memory & D1** (with a new **Business AI** filter, inspect modal, and per-chat / bulk clear) and linked from **Business → Status & Profile**.
-- **Retention Integration:** Added 4 Business retention entries to **System → Retention** (7-day default for Business inbox messages, edited/deleted history, activity logs, and AI drafts) plus a read-only summary and **Purge Business logs now** action in **Business → Status & Profile**.
-- **Backup, Restore & Factory Reset:** Full and selective backups include Business connections, inbox/history, drafts, logs, rules, and custom AI config (with `biz_ai_api_key` and `biz_ai_alt_providers` encrypted alongside main AI secrets when an AES-256-GCM passphrase is set). Older backups restore cleanly with sensible defaults, and Factory Reset wipes all Business tables and keys.
-- **Schema 38 → 40 & Auto-Heal:** Non-destructive migrations and `autoHealSchema` support for `ai_messages.namespace`, `ai_messages.biz_connection_id`, `business_connections`, `business_messages`, `business_drafts`, `business_logs`, `business_seen_updates`, Business settings, `mcp_scopes`, and `mcp_lite_mode`.
-- **Service Worker (`r40`) & Bug Fixes:** Fixed Business sub-tab active highlight (`data-btab` in `switchSubTab`), updated `NYXX_SUPPORT_KB` and `KB.txt` to v6.2.0, and bumped the Service Worker cache to `v6.2.0-r40`.
+### 🗄️ Schema, MCP, Backup & Maintenance
+- **Schema 40 → 42 & Auto-Heal:** Non-destructive migrations and `autoHealSchema` support for `inline_acl.buttons_acl_json`, `menu_command_scopes.access_level`/`allowed_users`/`disallowed_users`, `biz_inbox_enabled`, `biz_connect_access`, and `biz_connect_allowed_users`.
+- **Backup, Restore & Factory Reset:** Full and selective backups include all new Business settings, menu scope & per-command permission gates, button visibility fields, channel HTML setting, and `inline_acl.buttons_acl_json`; older backups restore cleanly with sensible defaults, and Factory Reset wipes all new keys cleanly.
+- **MCP & Support KB:** Extended `update_business_config` (`inbox_switch`, `access`) and `set_menu` / `get_menu` with the new fields, updated `NYXX_SUPPORT_KB` and `KB.txt` to v6.3.0, and bumped the Service Worker cache to `v6.3.0-r44`.
