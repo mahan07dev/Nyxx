@@ -3,6 +3,6 @@
     "released": "2026-12-08",
     "notes": "🧰 Per-section JSON tools, command hiding & Group admins gate, proxy overhaul, circular PWA icons & more!",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "cf26083075f01d77e9035e43f10bd85313f61ced80347cb2ff1a33f775b56492",
+    "worker_sha256": "cdf4a30e2229a8fed004f2ccaa29d82ffc5eab38239cd48425cb87bfd4bbdfea",
     "worker_urls": []
 }
