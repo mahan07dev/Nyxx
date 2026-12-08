@@ -1,0 +1,2293 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<title>Nyxx | Dashboard</title>
+@@@@ SPLIT
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="/manifest.webmanifest?v=${VERSION}">
+<link rel="icon" type="image/svg+xml" href="/icon-any.svg?s=192&v=${VERSION}">
+<link rel="alternate icon" href="/logo.png?v=${VERSION}">
+<link rel="shortcut icon" type="image/svg+xml" href="/icon-any.svg?s=192&v=${VERSION}">
+<!-- Note: iOS always applies its own rounded-square mask to apple-touch-icon on the home screen -->
+<link rel="apple-touch-icon" href="/logo.png?v=${VERSION}">
+<title>Nyxx | Dashboard</title>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+.proxy-card {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md);
+    padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;
+}
+.proxy-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.proxy-card-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.proxy-card-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--hairline); }
+@@@@ SPLIT
+.proxy-card {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md);
+    padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px;
+}
+.proxy-card.disabled-proxy { opacity: 0.62; }
+.proxy-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.proxy-card-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.proxy-card-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--hairline); align-items: center; }
+.proxy-list-compact { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md); overflow: hidden; }
+.proxy-compact-item { border-bottom: 1px solid var(--hairline); transition: background 0.12s; }
+.proxy-compact-item:last-child { border-bottom: none; }
+.proxy-compact-item.disabled-proxy { opacity: 0.62; }
+.proxy-compact-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 46px; }
+.proxy-compact-row:hover { background: var(--surface-2); }
+.proxy-compact-main { flex: 1; min-width: 0; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.proxy-compact-title { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.proxy-compact-sub { font-size: 11.5px; color: var(--text-4); display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.proxy-compact-acts { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+.proxy-compact-acts .icon-btn { width: 30px; height: 30px; font-size: 12px; }
+.proxy-compact-detail { padding: 8px 12px 12px 38px; border-top: 1px dashed var(--hairline); background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
+.proxy-bulk-preview { max-height: 220px; overflow-y: auto; border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--surface-2); margin-bottom: 12px; }
+.proxy-bulk-preview-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--hairline); font-size: 12.5px; }
+.proxy-bulk-preview-row:last-child { border-bottom: none; }
+@media (max-width: 640px) {
+    .proxy-compact-row { padding: 7px 9px; gap: 6px; }
+    .proxy-compact-detail { padding: 8px 10px 10px 14px; }
+    .proxy-compact-acts .hide-sm { display: none; }
+}
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <section class="page" id="page-proxies">
+                <div class="page-head">
+                    <div class="lead"><h1>Proxies</h1><p>Manage MTProto &amp; SOCKS5 proxies, bulk-paste updates every hour, prune dead proxies, and publish commands in one click.</p></div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary btn-sm" onclick="openBulkProxyModal()"><i class="fa-solid fa-bolt"></i> Paste &amp; Update Cmd</button>
+                        <button class="btn btn-gray btn-sm" onclick="testAllProxies()"><i class="fa-solid fa-gauge-high"></i> Test all</button>
+                        <button class="btn btn-gray btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-layer-group"></i> Build / Update Cmd</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Delete not working</button>
+                        <button class="btn btn-gray btn-sm" onclick="openProxyModal()"><i class="fa-solid fa-plus"></i> Add one</button>
+                    </div>
+                </div>
+
+                <details class="help">
+                    <summary><i class="fa-solid fa-circle-info"></i> Hourly proxy updater &amp; tools for proxy sellers</summary>
+                    <div>
+                        • <b>Hourly Quick Update:</b> click <b>Paste &amp; Update Cmd</b> to paste a fresh batch of proxy links (one per line), optionally wipe old dead/category proxies, auto-test them, and update your command (e.g. <code>/proxies</code>) in one step!<br>
+                        • Supports <code>https://t.me/proxy?...</code>, <code>tg://proxy?...</code>, <code>https://t.me/socks?...</code>, or <code>host:port:secret</code>.<br>
+                        • Click <b>Delete not working</b> anytime to prune all proxies marked <b>Unreachable / Offline</b>.
+                    </div>
+                </details>
+
+                <div class="toolbar">
+                    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="proxy-search" placeholder="Search by label, server, country, category, or ISP…" oninput="renderProxies()"></div>
+                    <select class="input" id="proxy-filter" onchange="renderProxies()" style="width:auto;">
+                        <option value="all">All proxies</option>
+                        <option value="online">Online only</option>
+                        <option value="offline">Offline / unreachable</option>
+                        <option value="untested">Untested</option>
+                        <option value="MTProto">MTProto</option>
+                        <option value="SOCKS5">SOCKS5</option>
+                    </select>
+                </div>
+
+                <div class="media-bulk-bar" id="proxy-bulk-bar">
+                    <span class="badge blue" id="proxy-bulk-count">0 selected</span>
+                    <button class="btn btn-gray btn-sm" onclick="selectAllVisibleProxies()">Select visible</button>
+                    <button class="btn btn-gray btn-sm" onclick="clearProxySelection()">Clear</button>
+                    <div style="flex:1"></div>
+                    <button class="btn btn-gray btn-sm" onclick="testSelectedProxies()"><i class="fa-solid fa-gauge-high"></i> Test selected</button>
+                    <button class="btn btn-gray btn-sm" onclick="copySelectedProxyLinks()"><i class="fa-regular fa-copy"></i> Copy links</button>
+                    <button class="btn btn-primary btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-terminal"></i> Update / Build Cmd</button>
+                    <button class="btn btn-danger btn-sm" onclick="bulkDeleteProxies()"><i class="fa-regular fa-trash-can"></i> Delete</button>
+                </div>
+
+                <div id="proxies-list"></div>
+            </section>
+@@@@ SPLIT
+            <section class="page" id="page-proxies">
+                <div class="page-head">
+                    <div class="lead"><h1>Proxies</h1><p>Manage MTProto &amp; SOCKS5 inventory, tags/plans, expiry dates, bulk imports, and one-click command publishing.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm hidden" id="proxy-undo-btn" onclick="undoProxyDelete()"><i class="fa-solid fa-rotate-left"></i> Undo</button>
+                        <button class="btn btn-primary btn-sm" onclick="openBulkProxyModal()"><i class="fa-solid fa-bolt"></i> Bulk Paste</button>
+                        <button class="btn btn-gray btn-sm" onclick="testAllProxies()"><i class="fa-solid fa-gauge-high"></i> Test all</button>
+                        <button class="btn btn-gray btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-layer-group"></i> Build / Update Cmd</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Prune offline</button>
+                        <button class="btn btn-gray btn-sm" onclick="openProxyModal()"><i class="fa-solid fa-plus"></i> Add one</button>
+                    </div>
+                </div>
+
+                <details class="help">
+                    <summary><i class="fa-solid fa-circle-info"></i> Proxy seller workflow &amp; supported formats</summary>
+                    <div>
+                        • <b>Bulk Paste:</b> Auto-detects <code>https://t.me/proxy?...</code>, <code>tg://proxy?...</code>, <code>t.me/socks?...</code>, <code>host:port</code>, <code>host:port:secret</code>, <code>host:port:user:pass</code>, and <code>user:pass@host:port</code>. Validates, deduplicates, and previews per-line errors before saving.<br>
+                        • <b>Inventory &amp; Plans:</b> Tag proxies by plan (e.g. VIP, EU, Free), set expiry dates, enable/disable stock, copy in multiple formats, or export selections as <code>.txt</code>.
+                    </div>
+                </details>
+
+                <div class="media-stats-bar" id="proxy-stats-bar"></div>
+
+                <div class="toolbar">
+                    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="proxy-search" placeholder="Search label, server, tag, country, ISP, or notes…" oninput="renderProxies()"></div>
+                    <select class="input" id="proxy-filter" onchange="renderProxies()" style="width:auto;">
+                        <option value="all">All status/type</option>
+                        <option value="enabled">Enabled</option>
+                        <option value="disabled">Disabled</option>
+                        <option value="online">Online only</option>
+                        <option value="offline">Offline</option>
+                        <option value="untested">Untested</option>
+                        <option value="MTProto">MTProto</option>
+                        <option value="SOCKS5">SOCKS5</option>
+                    </select>
+                    <select class="input" id="proxy-tag-filter" onchange="renderProxies()" style="width:auto;">
+                        <option value="all">All tags</option>
+                    </select>
+                    <select class="input" id="proxy-expiry-filter" onchange="renderProxies()" style="width:auto;">
+                        <option value="all">All expiry</option>
+                        <option value="active">Active</option>
+                        <option value="expiring">Expiring ≤48h</option>
+                        <option value="expired">Expired</option>
+                        <option value="none">No expiry</option>
+                    </select>
+                    <select class="input" id="proxy-sort" onchange="renderProxies()" style="width:auto;">
+                        <option value="newest">Newest</option>
+                        <option value="oldest">Oldest</option>
+                        <option value="ping">Fastest ping</option>
+                        <option value="expiring">Expiring soon</option>
+                        <option value="server">Server A–Z</option>
+                    </select>
+                    <button type="button" class="btn btn-primary btn-sm" id="proxy-compact-btn" onclick="toggleProxyCompactMode()" title="Toggle compact layout"><i class="fa-solid fa-compress"></i> <span class="hide-mobile">Compact UI</span></button>
+                </div>
+
+                <div class="media-bulk-bar" id="proxy-bulk-bar">
+                    <span class="badge blue" id="proxy-bulk-count">0 selected</span>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="selectAllVisibleProxies()">Select visible</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="clearProxySelection()">Clear</button>
+                    <div style="flex:1"></div>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="bulkProxyAction('enable')"><i class="fa-solid fa-toggle-on"></i> Enable</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="bulkProxyAction('disable')"><i class="fa-solid fa-toggle-off"></i> Disable</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="bulkProxySetTag()"><i class="fa-solid fa-tag"></i> Tag</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="bulkProxySetExpiry()"><i class="fa-regular fa-clock"></i> Expiry</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="testSelectedProxies()"><i class="fa-solid fa-gauge-high"></i> Test</button>
+                    <select class="input" id="proxy-copy-fmt" style="width:auto;height:32px;font-size:12px;" title="Copy / Export format">
+                        <option value="tg_url">t.me URL</option>
+                        <option value="tg_uri">tg:// URI</option>
+                        <option value="raw">host:port(:auth)</option>
+                        <option value="card">Label + URL</option>
+                    </select>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="copySelectedProxyLinks()"><i class="fa-regular fa-copy"></i> Copy TXT</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="exportSelectedProxiesTxt()"><i class="fa-solid fa-download"></i> Export .txt</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-terminal"></i> Build Cmd</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="bulkDeleteProxies()"><i class="fa-regular fa-trash-can"></i> Delete</button>
+                </div>
+
+                <div id="proxies-list"></div>
+            </section>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <div class="field">
+                <label class="field-label">Quick paste link <span class="muted small">(auto-fills fields below)</span></label>
+                <input class="input mono" id="px-paste" placeholder="https://t.me/proxy?server=…&amp;port=443&amp;secret=…" oninput="parseProxyPaste(this.value)">
+            </div>
+            <div class="grid grid-2">
+                <div class="field"><label class="field-label">Label</label><input class="input" id="px-label" placeholder="e.g. Germany #1 Fast"></div>
+                <div class="field"><label class="field-label">Type</label>
+                    <select class="input" id="px-kind" onchange="show($('px-secret-wrap'),this.value==='MTProto');show($('px-socks-wrap'),this.value==='SOCKS5')">
+                        <option value="MTProto">MTProto</option>
+                        <option value="SOCKS5">SOCKS5</option>
+                    </select>
+                </div>
+                <div class="field"><label class="field-label">Server / Host</label><input class="input mono" id="px-server" placeholder="1.2.3.4 or proxy.example.com"></div>
+                <div class="field"><label class="field-label">Port</label><input type="number" class="input mono" id="px-port" min="1" max="65535" placeholder="443"></div>
+            </div>
+            <div class="field" id="px-secret-wrap"><label class="field-label">MTProto Secret</label><input class="input mono" id="px-secret" placeholder="ee… or dd… or 32-hex secret"></div>
+            <div class="grid grid-2 hidden" id="px-socks-wrap">
+                <div class="field"><label class="field-label">Username <span class="muted">(optional)</span></label><input class="input" id="px-user"></div>
+                <div class="field"><label class="field-label">Password <span class="muted">(optional)</span></label><input class="input" id="px-pass"></div>
+            </div>
+            <div class="grid grid-2">
+                <div class="field"><label class="field-label">Category / Tag <span class="muted">(optional)</span></label><input class="input" id="px-category" placeholder="VIP / Free / EU"></div>
+                <div class="field"><label class="field-label">Notes <span class="muted">(optional)</span></label><input class="input" id="px-notes" placeholder="Internal notes"></div>
+            </div>
+            <div class="err-box" id="proxy-error"></div>
+@@@@ SPLIT
+            <div class="field">
+                <label class="field-label">Quick paste <span class="muted small">(auto-fills fields below)</span></label>
+                <input class="input mono" id="px-paste" placeholder="t.me/proxy?…, tg://proxy?…, host:port:secret, or user:pass@host:port" oninput="parseProxyPaste(this.value)">
+            </div>
+            <div class="grid grid-2">
+                <div class="field"><label class="field-label">Label</label><input class="input" id="px-label" placeholder="e.g. Germany #1 Fast"></div>
+                <div class="field"><label class="field-label">Type</label>
+                    <select class="input" id="px-kind" onchange="show($('px-secret-wrap'),this.value==='MTProto');show($('px-socks-wrap'),this.value==='SOCKS5')">
+                        <option value="MTProto">MTProto</option>
+                        <option value="SOCKS5">SOCKS5</option>
+                    </select>
+                </div>
+                <div class="field"><label class="field-label">Server / Host</label><input class="input mono" id="px-server" placeholder="1.2.3.4 or proxy.example.com" onkeydown="if(event.key==='Enter'){event.preventDefault();saveProxy();}"></div>
+                <div class="field"><label class="field-label">Port</label><input type="number" class="input mono" id="px-port" min="1" max="65535" placeholder="443" onkeydown="if(event.key==='Enter'){event.preventDefault();saveProxy();}"></div>
+            </div>
+            <div class="field" id="px-secret-wrap"><label class="field-label">MTProto Secret</label><input class="input mono" id="px-secret" placeholder="ee… or dd… or 32-hex secret"></div>
+            <div class="grid grid-2 hidden" id="px-socks-wrap">
+                <div class="field"><label class="field-label">Username <span class="muted">(optional)</span></label><input class="input" id="px-user"></div>
+                <div class="field"><label class="field-label">Password <span class="muted">(optional)</span></label><input class="input" id="px-pass"></div>
+            </div>
+            <div class="grid grid-2">
+                <div class="field"><label class="field-label">Tag / Plan <span class="muted">(optional)</span></label><input class="input" id="px-category" placeholder="VIP / Free / EU"></div>
+                <div class="field"><label class="field-label">Notes <span class="muted">(optional)</span></label><input class="input" id="px-notes" placeholder="Customer or seller notes"></div>
+            </div>
+            <div class="field">
+                <label class="field-label">Expiration <span class="muted small">(optional)</span></label>
+                <div class="input-with-btn">
+                    <input type="datetime-local" class="input" id="px-expires">
+                    <button type="button" class="btn btn-gray btn-sm" onclick="$('px-expires').value=''">Clear</button>
+                </div>
+                <div class="row" style="margin-top:6px;gap:6px;">
+                    <button type="button" class="btn btn-gray btn-sm" onclick="setProxyExpiryPreset(24)">+24h</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="setProxyExpiryPreset(168)">+7d</button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="setProxyExpiryPreset(720)">+30d</button>
+                </div>
+            </div>
+            <div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Enabled</div><div class="sw-sub">Disabled proxies stay in inventory and are excluded from active stock.</div></div><button type="button" class="switch on" id="px-enabled" onclick="toggleSwitch('px-enabled')"></button></div>
+            <div class="err-box" id="proxy-error"></div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+<div class="modal hidden" id="proxy-bulk-modal" role="dialog" aria-modal="true">
+    <div class="modal-bg" onclick="closeBulkProxyModal()"></div>
+    <div class="sheet">
+        <div class="sheet-head">
+            <button class="btn btn-plain" onclick="closeBulkProxyModal()">Cancel</button>
+            <div class="sheet-title">Bulk Paste &amp; Update Proxy Cmd</div>
+            <button class="btn btn-plain" id="pxb-save-btn" onclick="submitBulkProxyImport()">Run</button>
+        </div>
+        <div class="sheet-body">
+            <div class="hint-banner">
+                <i class="fa-solid fa-bolt"></i>
+                <div>Paste all your new proxies below (one per line). Nyxx parses <code>t.me/proxy?...</code>, <code>tg://proxy?...</code>, <code>t.me/socks?...</code>, or <code>host:port:secret</code>, optionally clears old ones, tests them live, and publishes the working ones to your command!</div>
+            </div>
+            <div class="field">
+                <label class="field-label">Proxy list (one per line)</label>
+                <textarea class="textarea mono" id="pxb-lines" rows="6" placeholder="https://t.me/proxy?server=1.2.3.4&port=443&secret=dd...&#10;https://t.me/proxy?server=5.6.7.8&port=443&secret=ee..."></textarea>
+            </div>
+            <div class="grid grid-2">
+                <div class="field"><label class="field-label tiny">Category / Tag <span class="muted">(optional)</span></label><input class="input" id="pxb-category" placeholder="Hourly / Free / VIP"></div>
+                <div class="field"><label class="field-label tiny">Target command to update <span class="muted">(optional)</span></label><input class="input mono" id="pxb-cmd" value="/proxies" placeholder="/proxies or leave blank"></div>
+            </div>
+            <div class="field"><label class="field-label tiny">Command message text (HTML)</label><textarea class="textarea" id="pxb-content" rows="2">🛡️ <b>Fresh Telegram Proxies</b>&#10;Updated automatically — tap to connect or test live ping:</textarea></div>
+            <div class="switch-row"><div><div class="sw-label">Replace old proxies first</div><div class="sw-sub">Deletes existing proxies (in this category if set, or all proxies if blank) before importing.</div></div><button type="button" class="switch on" id="pxb-replace" onclick="toggleSwitch('pxb-replace')"></button></div>
+            <div class="switch-row"><div><div class="sw-label">Auto-test imported proxies &amp; drop offline ones</div><div class="sw-sub">Tests each imported proxy and only publishes working/reachable proxies to the command.</div></div><button type="button" class="switch on" id="pxb-autotest" onclick="toggleSwitch('pxb-autotest')"></button></div>
+            <div class="err-box" id="pxb-error"></div>
+        </div>
+    </div>
+</div>
+@@@@ SPLIT
+<div class="modal hidden" id="proxy-bulk-modal" role="dialog" aria-modal="true">
+    <div class="modal-bg" onclick="closeBulkProxyModal()"></div>
+    <div class="sheet">
+        <div class="sheet-head">
+            <button type="button" class="btn btn-plain" onclick="closeBulkProxyModal()">Cancel</button>
+            <div class="sheet-title">Bulk Paste Proxies</div>
+            <button type="button" class="btn btn-plain" id="pxb-save-btn" onclick="submitBulkProxyImport()">Save</button>
+        </div>
+        <div class="sheet-body">
+            <div class="hint-banner">
+                <i class="fa-solid fa-bolt"></i>
+                <div>Auto-detects <code>t.me/proxy</code>, <code>tg://proxy</code>, <code>t.me/socks</code>, <code>host:port</code>, <code>host:port:secret</code>, <code>host:port:user:pass</code>, and <code>user:pass@host:port</code>. Validates and removes duplicates before saving.</div>
+            </div>
+            <div class="field">
+                <label class="field-label">Proxy list (one per line)</label>
+                <textarea class="textarea mono" id="pxb-lines" rows="6" placeholder="https://t.me/proxy?server=1.2.3.4&port=443&secret=dd...&#10;user:pass@5.6.7.8:1080&#10;9.10.11.12:1080" oninput="previewBulkProxies()"></textarea>
+            </div>
+            <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap;" id="pxb-summary-badges"></div>
+            <div id="pxb-preview-box" class="proxy-bulk-preview hidden"></div>
+            <div class="grid grid-2">
+                <div class="field"><label class="field-label tiny">Tag / Plan <span class="muted">(optional)</span></label><input class="input" id="pxb-category" placeholder="VIP / Free / EU"></div>
+                <div class="field"><label class="field-label tiny">Expiration <span class="muted">(optional)</span></label><input type="datetime-local" class="input" id="pxb-expires"></div>
+                <div class="field"><label class="field-label tiny">Target command to update <span class="muted">(optional)</span></label><input class="input mono" id="pxb-cmd" value="/proxies" placeholder="/proxies or leave blank"></div>
+                <div class="field"><label class="field-label tiny">Notes <span class="muted">(optional)</span></label><input class="input" id="pxb-notes" placeholder="Batch note"></div>
+            </div>
+            <div class="field"><label class="field-label tiny">Command message text (HTML)</label><textarea class="textarea" id="pxb-content" rows="2">🛡️ <b>Fresh Telegram Proxies</b>&#10;Updated automatically — tap to connect or test live ping:</textarea></div>
+            <div class="switch-row"><div><div class="sw-label">Replace old proxies first</div><div class="sw-sub">Deletes existing proxies (in this tag if set, or all proxies if blank) before importing (undoable).</div></div><button type="button" class="switch" id="pxb-replace" onclick="toggleSwitch('pxb-replace');previewBulkProxies()"></button></div>
+            <div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Auto-test imported proxies &amp; drop offline ones</div><div class="sw-sub">Tests each imported proxy and only publishes reachable proxies to the command.</div></div><button type="button" class="switch on" id="pxb-autotest" onclick="toggleSwitch('pxb-autotest')"></button></div>
+            <div class="err-box" id="pxb-error"></div>
+        </div>
+    </div>
+</div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+var __loadedModules = {};
+function ensureModule(name) {
+    if (__loadedModules[name]) return __loadedModules[name];
+    _bumpNetLoader(1);
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}-r45').catch(function (err) {
+@@@@ SPLIT
+var __loadedModules = {};
+function ensureModule(name) {
+    if (__loadedModules[name]) return __loadedModules[name];
+    _bumpNetLoader(1);
+    __loadedModules[name] = import('/js/' + name + '.js?v=${VERSION}').catch(function (err) {
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    if (!notificationRegistrationPromise) {
+        notificationRegistrationPromise = navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (registration) {
+@@@@ SPLIT
+    if (!notificationRegistrationPromise) {
+        notificationRegistrationPromise = navigator.serviceWorker.register('/sw.js?v=${VERSION}', { scope: '/', updateViaCache: 'none' }).then(function (registration) {
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        try {
+            navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(function (e) {
+                console.warn('[nyxx] service worker registration failed:', e);
+            });
+        } catch (e) {
+            console.warn('[nyxx] service worker registration failed:', e);
+        }
+    });
+}
+@@@@ SPLIT
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+        try {
+            navigator.serviceWorker.register('/sw.js?v=${VERSION}', { scope: '/', updateViaCache: 'none' }).catch(function (e) {
+                console.warn('[nyxx] service worker registration failed:', e);
+            });
+        } catch (e) {
+            console.warn('[nyxx] service worker registration failed:', e);
+        }
+    });
+}
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+/* ============================================================
+   PROXIES TAB (FOR PROXY SELLERS / PUBLISHERS)
+   ============================================================ */
+var proxiesList = [];
+var proxySelected = new Set();
+var editingProxy = null;
+var attachingProxy = null;
+var attachingMultiProxies = null;
+
+async function loadProxies() {
+    var box = $('proxies-list');
+    if (box) box.innerHTML = skeletonRows(3);
+    try {
+        var d = await api('GET', '/api/proxies');
+        proxiesList = (d && d.proxies) || [];
+        var valid = new Set(proxiesList.map(function (p) { return p.id; }));
+        Array.from(proxySelected).forEach(function (id) { if (!valid.has(id)) proxySelected.delete(id); });
+        renderProxies();
+    } catch (e) { if (box) box.innerHTML = errorState(e.message, 'loadProxies()'); }
+}
+function toggleProxySelect(id) {
+    if (proxySelected.has(id)) proxySelected.delete(id); else proxySelected.add(id);
+    renderProxies();
+}
+function clearProxySelection() { proxySelected.clear(); renderProxies(); }
+function getFilteredProxies() {
+    var q = ($('proxy-search') && $('proxy-search').value || '').toLowerCase().trim();
+    var f = ($('proxy-filter') && $('proxy-filter').value) || 'all';
+    return proxiesList.filter(function (p) {
+        if (f === 'online' && p.last_status !== 'online') return false;
+        if (f === 'offline' && p.last_status !== 'offline') return false;
+        if (f === 'untested' && p.last_status) return false;
+        if ((f === 'MTProto' || f === 'SOCKS5') && p.kind !== f) return false;
+        if (q) {
+            var hay = (p.label + ' ' + p.server + ' ' + p.country + ' ' + p.isp + ' ' + p.category).toLowerCase();
+            if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+    });
+}
+function selectAllVisibleProxies() {
+    getFilteredProxies().forEach(function (p) { proxySelected.add(p.id); });
+    renderProxies();
+}
+function renderProxies() {
+    var bar = $('proxy-bulk-bar'), cnt = $('proxy-bulk-count');
+    if (bar) bar.classList.toggle('show', proxySelected.size > 0);
+    if (cnt) cnt.textContent = proxySelected.size + ' selected';
+    var box = $('proxies-list');
+    if (!box) return;
+    var list = getFilteredProxies();
+    if (!list.length) { box.innerHTML = emptyState('fa-solid fa-network-wired', 'No proxies yet.', 'Click Add proxy and paste any t.me/proxy or t.me/socks link.'); return; }
+    box.innerHTML = list.map(function (p) {
+        var sel = proxySelected.has(p.id);
+        var stBadge = p.last_status === 'online'
+            ? '<span class="badge green">🟢 Online' + (p.last_ping_ms != null ? ' · ' + p.last_ping_ms + 'ms' : '') + '</span>'
+            : p.last_status === 'offline'
+                ? '<span class="badge red">🔴 Unreachable</span>'
+                : p.last_status === 'restricted'
+                    ? '<span class="badge orange">🟡 Check skipped</span>'
+                    : '<span class="badge">Untested</span>';
+        return '<div class="proxy-card">' +
+            '<div class="proxy-card-head">' +
+                '<input type="checkbox" class="media-cb" ' + (sel ? 'checked' : '') + ' onchange="toggleProxySelect(' + p.id + ')">' +
+                '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.label || (p.server + ':' + p.port)) + '</div>' +
+                    '<div class="tiny mono muted">' + esc(p.server) + ':' + esc(p.port) + '</div>' +
+                '</div>' +
+                stBadge +
+            '</div>' +
+            '<div class="proxy-card-meta">' +
+                '<span class="badge blue">' + esc(p.kind) + '</span>' +
+                (p.country ? '<span class="badge">' + esc(p.country) + (p.city ? ' · ' + esc(p.city) : '') + '</span>' : '') +
+                (p.isp ? '<span class="badge">' + esc(p.isp) + '</span>' : '') +
+                (p.category ? '<span class="badge purple">' + esc(p.category) + '</span>' : '') +
+            '</div>' +
+            '<div class="proxy-card-actions">' +
+                '<button class="btn btn-gray btn-sm" onclick="testSingleProxy(' + p.id + ',this)"><i class="fa-solid fa-gauge-high"></i> Test</button>' +
+                '<button class="btn btn-primary btn-sm" onclick="openAttachProxyCmdModal(' + p.id + ')"><i class="fa-solid fa-terminal"></i> Create Cmd</button>' +
+                '<button class="btn btn-gray btn-sm" onclick="copyProxyLink(' + p.id + ')"><i class="fa-regular fa-copy"></i> Copy Link</button>' +
+                '<button class="btn btn-gray btn-sm" onclick="openProxyModal(' + p.id + ')"><i class="fa-regular fa-pen-to-square"></i></button>' +
+                '<button class="btn btn-danger btn-sm" onclick="deleteProxy(' + p.id + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+}
+function parseProxyPaste(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return;
+    try {
+        if (/^(https?:\\/\\/|tg:\\/\\/)/i.test(s) || s.indexOf('server=') >= 0) {
+            var u = new URL(s.replace(/^tg:\\/\\//i, 'https://t.me/'));
+            var srv = u.searchParams.get('server') || '';
+            var prt = u.searchParams.get('port') || '';
+            var sec = u.searchParams.get('secret') || '';
+            var usr = u.searchParams.get('user') || '';
+            var pwd = u.searchParams.get('pass') || '';
+            var isSocks = u.pathname.toLowerCase().indexOf('socks') >= 0;
+            $('px-kind').value = isSocks ? 'SOCKS5' : 'MTProto';
+            show($('px-secret-wrap'), !isSocks); show($('px-socks-wrap'), isSocks);
+            if (srv) $('px-server').value = srv;
+            if (prt) $('px-port').value = prt;
+            if (sec) $('px-secret').value = sec;
+            if (usr) $('px-user').value = usr;
+            if (pwd) $('px-pass').value = pwd;
+            if (!$('px-label').value && srv) $('px-label').value = (isSocks ? 'SOCKS5 ' : 'MTProto ') + srv;
+            return;
+        }
+        var parts = s.split(':');
+        if (parts.length >= 2) {
+            $('px-server').value = parts[0].trim();
+            $('px-port').value = parts[1].trim();
+            if (parts[2]) $('px-secret').value = parts.slice(2).join(':').trim();
+        }
+    } catch (e) {}
+}
+function openProxyModal(id) {
+    editingProxy = id ? proxiesList.find(function (p) { return p.id === id; }) : null;
+    $('proxy-error').classList.remove('show');
+    $('px-paste').value = '';
+    if (editingProxy) {
+        $('proxy-modal-title').textContent = 'Edit proxy';
+        $('px-label').value = editingProxy.label || '';
+        $('px-kind').value = editingProxy.kind || 'MTProto';
+        $('px-server').value = editingProxy.server || '';
+        $('px-port').value = editingProxy.port || '';
+        $('px-secret').value = editingProxy.secret || '';
+        $('px-user').value = editingProxy.username || '';
+        $('px-pass').value = editingProxy.password || '';
+        $('px-category').value = editingProxy.category || '';
+        $('px-notes').value = editingProxy.notes || '';
+    } else {
+        $('proxy-modal-title').textContent = 'Add proxy';
+        $('px-label').value = ''; $('px-kind').value = 'MTProto';
+        $('px-server').value = ''; $('px-port').value = '443';
+        $('px-secret').value = ''; $('px-user').value = ''; $('px-pass').value = '';
+        $('px-category').value = ''; $('px-notes').value = '';
+    }
+    var isSocks = $('px-kind').value === 'SOCKS5';
+    show($('px-secret-wrap'), !isSocks); show($('px-socks-wrap'), isSocks);
+    $('proxy-modal').classList.remove('hidden');
+    trackModal('proxy-modal');
+}
+function closeProxyModal() { $('proxy-modal').classList.add('hidden'); untrackModal('proxy-modal'); }
+async function saveProxy() {
+    var err = $('proxy-error'); err.classList.remove('show');
+    var body = {
+        id: editingProxy ? editingProxy.id : undefined,
+        label: $('px-label').value.trim(),
+        kind: $('px-kind').value,
+        server: $('px-server').value.trim(),
+        port: parseInt($('px-port').value, 10) || 0,
+        secret: $('px-secret').value.trim(),
+        username: $('px-user').value.trim(),
+        password: $('px-pass').value.trim(),
+        category: $('px-category').value.trim(),
+        notes: $('px-notes').value.trim()
+    };
+    await withBusy($('proxy-save-btn'), async function () {
+        try {
+            await api('POST', '/api/proxies', body);
+            closeProxyModal(); toast('Proxy saved.'); loadProxies();
+        } catch (e) { err.textContent = e.message; err.classList.add('show'); }
+    });
+}
+async function deleteProxy(id) {
+    if (!await confirmDialog('Delete this proxy?', 'Delete proxy')) return;
+    try { await api('DELETE', '/api/proxies/' + id); proxySelected.delete(id); toast('Deleted.'); loadProxies(); }
+    catch (e) { toast(e.message, 'error'); }
+}
+async function bulkDeleteProxies() {
+    var ids = Array.from(proxySelected);
+    if (!ids.length) return;
+    if (!await confirmDialog('Delete ' + ids.length + ' selected proxies?', 'Bulk delete')) return;
+    for (var i = 0; i < ids.length; i++) { try { await api('DELETE', '/api/proxies/' + ids[i]); } catch (e) {} }
+    proxySelected.clear(); toast('Deleted.'); loadProxies();
+}
+function copyProxyLink(id) {
+    var p = proxiesList.find(function (x) { return x.id === id; });
+    if (!p) return;
+    navigator.clipboard.writeText(p.link).then(function () { toast('Copied: ' + p.link); });
+}
+async function testSingleProxy(id, btn) {
+    await withBusy(btn, async function () {
+        try {
+            var d = await api('POST', '/api/proxies/test', { id: id });
+            toast(d.status === 'online' ? ('Online (' + d.pingMs + 'ms) · ' + (d.country || d.ip)) : ('Status: ' + d.status), d.status === 'online' ? 'success' : 'info');
+            loadProxies();
+        } catch (e) { toast(e.message, 'error'); }
+    });
+}
+async function testAllProxies() {
+    if (!proxiesList.length) { toast('No proxies to test.', 'info'); return; }
+    if (pmState.active) { toast('A bulk task is already running.', 'error'); return; }
+    openProgressModal({ title: 'Testing all proxies', total: proxiesList.length, unit: 'tested', okLabel: 'online', badLabel: 'offline/skipped' });
+    for (var i = 0; i < proxiesList.length && !pmState.cancelled; i++) {
+        var p = proxiesList[i];
+        try {
+            var r = await api('POST', '/api/proxies/test', { id: p.id });
+            var isOk = r && r.status === 'online';
+            updateProgressModal(1, isOk ? 1 : 0, isOk ? 0 : 1, (p.label || p.server) + ' → ' + (isOk ? (r.pingMs + 'ms') : r.status));
+        } catch (e) { updateProgressModal(1, 0, 1, 'Error: ' + e.message); }
+    }
+    finishProgressModal();
+    loadProxies();
+}
+function openAttachProxyCmdModal(id) {
+    attachingMultiProxies = null;
+    attachingProxy = proxiesList.find(function (p) { return p.id === id; });
+    if (!attachingProxy) return;
+    $('pxc-error').classList.remove('show');
+    $('pxc-title').textContent = 'Publish proxy to command';
+    $('pxc-cmd').value = '/proxy_' + (attachingProxy.id || '1');
+    $('pxc-parent').value = '';
+    $('pxc-content').value = '🛡️ <b>' + esc(attachingProxy.label || 'Telegram Proxy') + '</b>' +
+        (attachingProxy.country ? '\\n🌍 Location: <b>' + esc(attachingProxy.country) + '</b>' : '') +
+        (attachingProxy.last_ping_ms != null ? '\\n⚡ Last Ping: <code>' + attachingProxy.last_ping_ms + ' ms</code>' : '') +
+        '\\n\\nTap <b>Connect</b> to add it directly, or <b>Test &amp; Details</b> to check live ping.';
+    toggleSwitch('pxc-inc-connect', true);
+    toggleSwitch('pxc-inc-test', true);
+    toggleSwitch('pxc-edit', true);
+    toggleSwitch('pxc-protect', false);
+    $('pxc-allowed').value = '';
+    $('proxy-cmd-modal').classList.remove('hidden');
+    trackModal('proxy-cmd-modal');
+}
+function createMultiProxyCmd() {
+    var items = proxySelected.size
+        ? proxiesList.filter(function (p) { return proxySelected.has(p.id); })
+        : proxiesList.filter(function (p) { return p.last_status !== 'offline'; }).slice(0, 20);
+    if (!items.length) items = proxiesList.slice(0, 20);
+    if (!items.length) { toast('Add at least one proxy first.', 'info'); return; }
+    attachingProxy = null;
+    attachingMultiProxies = items;
+    $('pxc-error').classList.remove('show');
+    $('pxc-title').textContent = 'Publish / Update command (' + items.length + ' proxies)';
+    $('pxc-cmd').value = '/proxies';
+    $('pxc-parent').value = '';
+    $('pxc-content').value = '🛡️ <b>Available Telegram Proxies (' + items.length + ')</b>\\n\\nChoose a proxy below to connect or test its live ping &amp; details.';
+    toggleSwitch('pxc-inc-connect', true);
+    toggleSwitch('pxc-inc-test', true);
+    toggleSwitch('pxc-edit', true);
+    toggleSwitch('pxc-protect', false);
+    if ($('pxc-skip-offline')) toggleSwitch('pxc-skip-offline', true);
+    $('pxc-allowed').value = '';
+    $('proxy-cmd-modal').classList.remove('hidden');
+    trackModal('proxy-cmd-modal');
+}
+@@@@ SPLIT
+/* ============================================================
+   PROXIES TAB (FOR PROXY SELLERS / PUBLISHERS)
+   ============================================================ */
+var proxiesList = [];
+var proxySelected = new Set();
+var proxyExpanded = new Set();
+var proxyCompactMode = true;
+var editingProxy = null;
+var attachingProxy = null;
+var attachingMultiProxies = null;
+
+try {
+    var savedProxyCompact = localStorage.getItem('nyxx-proxy-compact');
+    proxyCompactMode = savedProxyCompact === null ? true : (savedProxyCompact === '1');
+} catch (e) {}
+
+function applyProxyCompactBtn() {
+    var btn = $('proxy-compact-btn');
+    if (btn) {
+        btn.classList.toggle('btn-primary', proxyCompactMode);
+        btn.classList.toggle('btn-gray', !proxyCompactMode);
+    }
+}
+function toggleProxyCompactMode() {
+    proxyCompactMode = !proxyCompactMode;
+    try { localStorage.setItem('nyxx-proxy-compact', proxyCompactMode ? '1' : '0'); } catch (e) {}
+    applyProxyCompactBtn();
+    renderProxies();
+}
+function toggleProxyExpand(id) {
+    if (proxyExpanded.has(id)) proxyExpanded.delete(id); else proxyExpanded.add(id);
+    renderProxies();
+}
+function proxyExpiryState(p) {
+    if (!p || !p.expires_at) return 'none';
+    var ms = parseIsoMs(p.expires_at);
+    if (!ms) return 'none';
+    var diff = ms - Date.now();
+    if (diff <= 0) return 'expired';
+    if (diff <= 48 * 3600 * 1000) return 'expiring';
+    return 'active';
+}
+function proxySig(p) {
+    return [p.kind || 'MTProto', String(p.server || '').toLowerCase(), String(p.port || ''), p.secret || '', p.username || ''].join('|');
+}
+function formatProxyString(p, fmt) {
+    var link = p.link || '';
+    if (fmt === 'tg_uri') return link.replace(/^https:\\/\\/t\\.me\\//i, 'tg://');
+    if (fmt === 'raw') {
+        if (p.kind === 'SOCKS5') {
+            return p.username ? (p.server + ':' + p.port + ':' + p.username + ':' + (p.password || '')) : (p.server + ':' + p.port);
+        }
+        return p.server + ':' + p.port + (p.secret ? ':' + p.secret : '');
+    }
+    if (fmt === 'card') {
+        return (p.label || p.server) + ' (' + p.kind + (p.country ? ' · ' + p.country : '') + ') — ' + link;
+    }
+    return link;
+}
+function parseClientProxyLine(rawLine) {
+    var s = String(rawLine || '').trim();
+    if (!s || s.indexOf('#') === 0 || s.indexOf('//') === 0) return { skip: true };
+    try {
+        if (/^(?:t\\.me|telegram\\.me|telegram\\.dog)\\//i.test(s)) s = 'https://' + s;
+        if (/^(?:https?:\\/\\/|tg:\\/\\/)/i.test(s) && (s.indexOf('server=') >= 0 || /proxy|socks/i.test(s))) {
+            var norm = s.replace(/^tg:\\/\\//i, 'https://t.me/');
+            var u = new URL(norm);
+            var srv = (u.searchParams.get('server') || '').trim();
+            var prt = parseInt(u.searchParams.get('port') || '', 10);
+            var sec = (u.searchParams.get('secret') || '').trim();
+            var usr = (u.searchParams.get('user') || '').trim();
+            var pwd = (u.searchParams.get('pass') || '').trim();
+            var isSocks = u.pathname.toLowerCase().indexOf('socks') >= 0;
+            if (!srv || /\\s/.test(srv)) return { error: 'Missing or invalid server hostname' };
+            if (!prt || prt < 1 || prt > 65535) return { error: 'Invalid port (must be 1–65535)' };
+            if (!isSocks && !sec) return { error: 'MTProto proxy link is missing secret' };
+            return { kind: isSocks ? 'SOCKS5' : 'MTProto', server: srv, port: prt, secret: sec, username: usr, password: pwd };
+        }
+        if (/^socks5?:\\/\\//i.test(s)) {
+            var su = new URL(s.replace(/^socks5?:/i, 'http:'));
+            var sp = parseInt(su.port || '1080', 10);
+            if (!su.hostname || !sp || sp < 1 || sp > 65535) return { error: 'Invalid SOCKS URL host/port' };
+            return { kind: 'SOCKS5', server: su.hostname, port: sp, secret: '', username: decodeURIComponent(su.username || ''), password: decodeURIComponent(su.password || '') };
+        }
+        if (s.indexOf('@') > 0 && s.indexOf('://') < 0) {
+            var atIdx = s.lastIndexOf('@');
+            var auth = s.slice(0, atIdx);
+            var hp = s.slice(atIdx + 1);
+            var cAuth = auth.indexOf(':');
+            var cHp = hp.lastIndexOf(':');
+            if (cHp <= 0) return { error: 'Missing :port after @host' };
+            var uHost = hp.slice(0, cHp).replace(/^\\[|\\]$/g, '').trim();
+            var uPort = parseInt(hp.slice(cHp + 1).trim(), 10);
+            if (!uHost || /\\s/.test(uHost)) return { error: 'Invalid host' };
+            if (!uPort || uPort < 1 || uPort > 65535) return { error: 'Invalid port (1–65535)' };
+            var uname = cAuth >= 0 ? auth.slice(0, cAuth).trim() : auth.trim();
+            var upass = cAuth >= 0 ? auth.slice(cAuth + 1).trim() : '';
+            return { kind: 'SOCKS5', server: uHost, port: uPort, secret: '', username: uname, password: upass };
+        }
+        var parts = s.split(':');
+        if (parts.length === 2 || parts.length === 3 || parts.length === 4) {
+            var host = parts[0].trim();
+            var port = parseInt(parts[1].trim(), 10);
+            if (!host || /\\s/.test(host)) return { error: 'Invalid server host' };
+            if (!port || port < 1 || port > 65535) return { error: 'Invalid port (1–65535)' };
+            if (parts.length === 2) return { kind: 'SOCKS5', server: host, port: port, secret: '', username: '', password: '' };
+            if (parts.length === 3) {
+                var sec3 = parts[2].trim();
+                if (!sec3) return { error: 'Empty secret' };
+                return { kind: 'MTProto', server: host, port: port, secret: sec3, username: '', password: '' };
+            }
+            return { kind: 'SOCKS5', server: host, port: port, secret: '', username: parts[2].trim(), password: parts[3].trim() };
+        }
+        return { error: 'Unrecognized proxy format' };
+    } catch (e) {
+        return { error: 'Malformed proxy line' };
+    }
+}
+
+async function loadProxies() {
+    applyProxyCompactBtn();
+    var box = $('proxies-list');
+    if (box) box.innerHTML = skeletonRows(3);
+    try {
+        var d = await api('GET', '/api/proxies');
+        proxiesList = (d && d.proxies) || [];
+        show($('proxy-undo-btn'), !!(d && d.has_undo));
+        var valid = new Set(proxiesList.map(function (p) { return p.id; }));
+        Array.from(proxySelected).forEach(function (id) { if (!valid.has(id)) proxySelected.delete(id); });
+        populateProxyTagFilter();
+        renderProxyStats();
+        renderProxies();
+    } catch (e) { if (box) box.innerHTML = errorState(e.message, 'loadProxies()'); }
+}
+function populateProxyTagFilter() {
+    var sel = $('proxy-tag-filter');
+    if (!sel) return;
+    var cur = sel.value || 'all';
+    var tags = [];
+    var seen = new Set();
+    proxiesList.forEach(function (p) {
+        var t = String(p.category || '').trim();
+        if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); tags.push(t); }
+    });
+    tags.sort();
+    sel.innerHTML = '<option value="all">All tags</option><option value="__none__">No tag</option>' +
+        tags.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+    if (cur === 'all' || cur === '__none__' || tags.indexOf(cur) >= 0) sel.value = cur;
+}
+function renderProxyStats() {
+    var bar = $('proxy-stats-bar');
+    if (!bar) return;
+    if (!proxiesList.length) { bar.innerHTML = ''; return; }
+    var en = 0, dis = 0, on = 0, off = 0, expSoon = 0, expired = 0;
+    proxiesList.forEach(function (p) {
+        if (p.enabled === 0) dis++; else en++;
+        if (p.last_status === 'online') on++;
+        if (p.last_status === 'offline') off++;
+        var es = proxyExpiryState(p);
+        if (es === 'expiring') expSoon++;
+        if (es === 'expired') expired++;
+    });
+    bar.innerHTML =
+        '<span class="media-stat-pill"><i class="fa-solid fa-layer-group" style="color:var(--accent)"></i> <b>' + proxiesList.length + '</b> total</span>' +
+        '<span class="media-stat-pill"><i class="fa-solid fa-circle-check" style="color:var(--green)"></i> <b>' + en + '</b> enabled</span>' +
+        (dis ? '<span class="media-stat-pill"><i class="fa-solid fa-pause" style="color:var(--text-4)"></i> <b>' + dis + '</b> disabled</span>' : '') +
+        (on ? '<span class="media-stat-pill">🟢 <b>' + on + '</b> online</span>' : '') +
+        (off ? '<span class="media-stat-pill">🔴 <b>' + off + '</b> offline</span>' : '') +
+        (expSoon ? '<span class="media-stat-pill"><i class="fa-regular fa-clock" style="color:var(--orange)"></i> <b>' + expSoon + '</b> expiring ≤48h</span>' : '') +
+        (expired ? '<span class="media-stat-pill"><i class="fa-solid fa-calendar-xmark" style="color:var(--red)"></i> <b>' + expired + '</b> expired</span>' : '');
+}
+function toggleProxySelect(id) {
+    if (proxySelected.has(id)) proxySelected.delete(id); else proxySelected.add(id);
+    renderProxies();
+}
+function clearProxySelection() { proxySelected.clear(); renderProxies(); }
+function getFilteredProxies() {
+    var q = ($('proxy-search') && $('proxy-search').value || '').toLowerCase().trim();
+    var f = ($('proxy-filter') && $('proxy-filter').value) || 'all';
+    var tf = ($('proxy-tag-filter') && $('proxy-tag-filter').value) || 'all';
+    var ef = ($('proxy-expiry-filter') && $('proxy-expiry-filter').value) || 'all';
+    var sort = ($('proxy-sort') && $('proxy-sort').value) || 'newest';
+    var list = proxiesList.filter(function (p) {
+        if (f === 'enabled' && p.enabled === 0) return false;
+        if (f === 'disabled' && p.enabled !== 0) return false;
+        if (f === 'online' && p.last_status !== 'online') return false;
+        if (f === 'offline' && p.last_status !== 'offline') return false;
+        if (f === 'untested' && p.last_status) return false;
+        if ((f === 'MTProto' || f === 'SOCKS5') && p.kind !== f) return false;
+        if (tf === '__none__' && String(p.category || '').trim()) return false;
+        if (tf !== 'all' && tf !== '__none__' && String(p.category || '').trim() !== tf) return false;
+        var es = proxyExpiryState(p);
+        if (ef === 'active' && es === 'expired') return false;
+        if (ef === 'expiring' && es !== 'expiring') return false;
+        if (ef === 'expired' && es !== 'expired') return false;
+        if (ef === 'none' && es !== 'none') return false;
+        if (q) {
+            var hay = (p.label + ' ' + p.server + ' ' + p.port + ' ' + p.country + ' ' + p.isp + ' ' + p.category + ' ' + (p.notes || '')).toLowerCase();
+            if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+    });
+    if (sort === 'oldest') list.sort(function (a, b) { return a.id - b.id; });
+    else if (sort === 'ping') list.sort(function (a, b) {
+        var ap = a.last_ping_ms != null ? a.last_ping_ms : 999999;
+        var bp = b.last_ping_ms != null ? b.last_ping_ms : 999999;
+        return ap - bp;
+    });
+    else if (sort === 'expiring') list.sort(function (a, b) {
+        var am = a.expires_at ? parseIsoMs(a.expires_at) : Number.MAX_SAFE_INTEGER;
+        var bm = b.expires_at ? parseIsoMs(b.expires_at) : Number.MAX_SAFE_INTEGER;
+        return am - bm;
+    });
+    else if (sort === 'server') list.sort(function (a, b) { return String(a.server || '').localeCompare(String(b.server || '')); });
+    else list.sort(function (a, b) { return b.id - a.id; });
+    return list;
+}
+function selectAllVisibleProxies() {
+    getFilteredProxies().forEach(function (p) { proxySelected.add(p.id); });
+    renderProxies();
+}
+function proxyExpiryBadgeHtml(p) {
+    var es = proxyExpiryState(p);
+    if (es === 'expired') return '<span class="badge red">Expired</span>';
+    if (es === 'expiring') return '<span class="badge orange">Expires ' + fmtTime(p.expires_at) + '</span>';
+    if (es === 'active') return '<span class="badge green">Exp ' + fmtTime(p.expires_at).slice(0, 10) + '</span>';
+    return '';
+}
+function renderProxies() {
+    var bar = $('proxy-bulk-bar'), cnt = $('proxy-bulk-count');
+    if (bar) bar.classList.toggle('show', proxySelected.size > 0);
+    if (cnt) cnt.textContent = proxySelected.size + ' selected';
+    var box = $('proxies-list');
+    if (!box) return;
+    var list = getFilteredProxies();
+    if (!list.length) {
+        var hasAny = proxiesList.length > 0;
+        box.innerHTML = emptyState('fa-solid fa-network-wired', hasAny ? 'No proxies match these filters.' : 'No proxies yet.', hasAny ? 'Adjust search/filters above to see proxies.' : 'Click Bulk Paste or Add one to add your first proxy.');
+        return;
+    }
+    if (proxyCompactMode) {
+        box.innerHTML = '<div class="proxy-list-compact">' + list.map(function (p) {
+            var sel = proxySelected.has(p.id);
+            var exp = proxyExpanded.has(p.id);
+            var isDis = p.enabled === 0;
+            var stDot = p.last_status === 'online' ? '🟢' : (p.last_status === 'offline' ? '🔴' : (p.last_status === 'restricted' ? '🟡' : '⚪'));
+            var pingTxt = p.last_ping_ms != null ? (' ' + p.last_ping_ms + 'ms') : '';
+            var expBadge = proxyExpiryBadgeHtml(p);
+            var detailHtml = exp ? '<div class="proxy-compact-detail">' +
+                '<div class="proxy-card-meta">' +
+                    '<span class="badge blue">' + esc(p.kind) + '</span>' +
+                    (p.country ? '<span class="badge">' + esc(p.country) + (p.city ? ' · ' + esc(p.city) : '') + '</span>' : '') +
+                    (p.isp ? '<span class="badge">' + esc(p.isp) + '</span>' : '') +
+                    (p.notes ? '<span class="tiny muted"><i class="fa-regular fa-note-sticky"></i> ' + esc(p.notes) + '</span>' : '') +
+                '</div>' +
+                '<div class="tiny mono muted" style="word-break:break-all;">' + esc(p.link) + '</div>' +
+                '<div class="row" style="gap:6px;flex-wrap:wrap;">' +
+                    '<button type="button" class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'tg_url\\')"><i class="fa-regular fa-copy"></i> t.me</button>' +
+                    '<button type="button" class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'tg_uri\\')">tg://</button>' +
+                    '<button type="button" class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'raw\\')">host:port</button>' +
+                    '<button type="button" class="btn btn-gray btn-sm" onclick="toggleProxyEnabledSingle(' + p.id + ')">' + (isDis ? 'Enable' : 'Disable') + '</button>' +
+                    '<button type="button" class="btn btn-primary btn-sm" onclick="openAttachProxyCmdModal(' + p.id + ')"><i class="fa-solid fa-terminal"></i> Cmd</button>' +
+                '</div>' +
+            '</div>' : '';
+            return '<div class="proxy-compact-item' + (isDis ? ' disabled-proxy' : '') + '">' +
+                '<div class="proxy-compact-row">' +
+                    '<input type="checkbox" class="media-cb" ' + (sel ? 'checked' : '') + ' onchange="toggleProxySelect(' + p.id + ')" aria-label="Select proxy">' +
+                    '<div class="proxy-compact-main" onclick="toggleProxyExpand(' + p.id + ')">' +
+                        '<div class="proxy-compact-title"><span>' + stDot + '</span><span>' + esc(p.label || (p.server + ':' + p.port)) + '</span>' + (pingTxt ? '<span class="tiny muted mono">' + esc(pingTxt) + '</span>' : '') + '</div>' +
+                        '<div class="proxy-compact-sub">' +
+                            '<span class="mono">' + esc(p.server) + ':' + esc(p.port) + '</span>' +
+                            '<span class="badge blue" style="font-size:10px;padding:1px 6px;">' + esc(p.kind) + '</span>' +
+                            (p.category ? '<span class="badge purple" style="font-size:10px;padding:1px 6px;">' + esc(p.category) + '</span>' : '') +
+                            expBadge +
+                            (isDis ? '<span class="badge" style="font-size:10px;padding:1px 6px;">Disabled</span>' : '') +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="proxy-compact-acts">' +
+                        '<button type="button" class="icon-btn" onclick="copyProxyLink(' + p.id + ')" title="Copy link"><i class="fa-regular fa-copy"></i></button>' +
+                        '<button type="button" class="icon-btn hide-sm" onclick="testSingleProxy(' + p.id + ',this)" title="Test"><i class="fa-solid fa-gauge-high"></i></button>' +
+                        '<button type="button" class="icon-btn hide-sm" onclick="openProxyModal(' + p.id + ')" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>' +
+                        '<button type="button" class="icon-btn danger hide-sm" onclick="deleteProxy(' + p.id + ')" title="Delete"><i class="fa-regular fa-trash-can"></i></button>' +
+                        '<button type="button" class="icon-btn" onclick="toggleProxyExpand(' + p.id + ')" title="Expand details"><i class="fa-solid fa-chevron-' + (exp ? 'up' : 'down') + '"></i></button>' +
+                    '</div>' +
+                '</div>' +
+                detailHtml +
+            '</div>';
+        }).join('') + '</div>';
+        return;
+    }
+    box.innerHTML = list.map(function (p) {
+        var sel = proxySelected.has(p.id);
+        var isDis = p.enabled === 0;
+        var stBadge = p.last_status === 'online'
+            ? '<span class="badge green">🟢 Online' + (p.last_ping_ms != null ? ' · ' + p.last_ping_ms + 'ms' : '') + '</span>'
+            : p.last_status === 'offline'
+                ? '<span class="badge red">🔴 Unreachable</span>'
+                : p.last_status === 'restricted'
+                    ? '<span class="badge orange">🟡 Check skipped</span>'
+                    : '<span class="badge">Untested</span>';
+        return '<div class="proxy-card' + (isDis ? ' disabled-proxy' : '') + '">' +
+            '<div class="proxy-card-head">' +
+                '<input type="checkbox" class="media-cb" ' + (sel ? 'checked' : '') + ' onchange="toggleProxySelect(' + p.id + ')">' +
+                '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.label || (p.server + ':' + p.port)) + '</div>' +
+                    '<div class="tiny mono muted">' + esc(p.server) + ':' + esc(p.port) + '</div>' +
+                '</div>' +
+                '<button type="button" class="switch ' + (!isDis ? 'on' : '') + '" onclick="toggleProxyEnabledSingle(' + p.id + ')" title="Enable/Disable"></button>' +
+                stBadge +
+            '</div>' +
+            '<div class="proxy-card-meta">' +
+                '<span class="badge blue">' + esc(p.kind) + '</span>' +
+                (p.country ? '<span class="badge">' + esc(p.country) + (p.city ? ' · ' + esc(p.city) : '') + '</span>' : '') +
+                (p.isp ? '<span class="badge">' + esc(p.isp) + '</span>' : '') +
+                (p.category ? '<span class="badge purple">' + esc(p.category) + '</span>' : '') +
+                proxyExpiryBadgeHtml(p) +
+            '</div>' +
+            (p.notes ? '<div class="tiny muted"><i class="fa-regular fa-note-sticky"></i> ' + esc(p.notes) + '</div>' : '') +
+            '<div class="proxy-card-actions">' +
+                '<button class="btn btn-gray btn-sm" onclick="testSingleProxy(' + p.id + ',this)"><i class="fa-solid fa-gauge-high"></i> Test</button>' +
+                '<button class="btn btn-primary btn-sm" onclick="openAttachProxyCmdModal(' + p.id + ')"><i class="fa-solid fa-terminal"></i> Create Cmd</button>' +
+                '<button class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'tg_url\\')"><i class="fa-regular fa-copy"></i> t.me</button>' +
+                '<button class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'tg_uri\\')">tg://</button>' +
+                '<button class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'raw\\')">host:port</button>' +
+                '<button class="btn btn-gray btn-sm" onclick="openProxyModal(' + p.id + ')"><i class="fa-regular fa-pen-to-square"></i></button>' +
+                '<button class="btn btn-danger btn-sm" onclick="deleteProxy(' + p.id + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+            '</div>' +
+        '</div>';
+    }).join('');
+}
+function parseProxyPaste(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return;
+    var parsed = parseClientProxyLine(s);
+    if (!parsed || parsed.skip || parsed.error) return;
+    $('px-kind').value = parsed.kind;
+    show($('px-secret-wrap'), parsed.kind === 'MTProto');
+    show($('px-socks-wrap'), parsed.kind === 'SOCKS5');
+    $('px-server').value = parsed.server;
+    $('px-port').value = String(parsed.port);
+    $('px-secret').value = parsed.secret || '';
+    $('px-user').value = parsed.username || '';
+    $('px-pass').value = parsed.password || '';
+    if (!$('px-label').value && parsed.server) $('px-label').value = parsed.kind + ' ' + parsed.server;
+}
+function setProxyExpiryPreset(hours) {
+    var d = new Date(Date.now() + hours * 3600 * 1000);
+    if ($('px-expires')) $('px-expires').value = toLocalInputFromIso(d.toISOString());
+}
+function openProxyModal(id) {
+    editingProxy = id ? proxiesList.find(function (p) { return p.id === id; }) : null;
+    $('proxy-error').classList.remove('show');
+    $('px-paste').value = '';
+    if (editingProxy) {
+        $('proxy-modal-title').textContent = 'Edit proxy';
+        $('px-label').value = editingProxy.label || '';
+        $('px-kind').value = editingProxy.kind || 'MTProto';
+        $('px-server').value = editingProxy.server || '';
+        $('px-port').value = editingProxy.port || '';
+        $('px-secret').value = editingProxy.secret || '';
+        $('px-user').value = editingProxy.username || '';
+        $('px-pass').value = editingProxy.password || '';
+        $('px-category').value = editingProxy.category || '';
+        $('px-notes').value = editingProxy.notes || '';
+        if ($('px-expires')) $('px-expires').value = toLocalInputFromIso(editingProxy.expires_at || '');
+        if ($('px-enabled')) toggleSwitch('px-enabled', editingProxy.enabled !== 0);
+    } else {
+        $('proxy-modal-title').textContent = 'Add proxy';
+        $('px-label').value = ''; $('px-kind').value = 'MTProto';
+        $('px-server').value = ''; $('px-port').value = '443';
+        $('px-secret').value = ''; $('px-user').value = ''; $('px-pass').value = '';
+        $('px-category').value = ''; $('px-notes').value = '';
+        if ($('px-expires')) $('px-expires').value = '';
+        if ($('px-enabled')) toggleSwitch('px-enabled', true);
+    }
+    var isSocks = $('px-kind').value === 'SOCKS5';
+    show($('px-secret-wrap'), !isSocks); show($('px-socks-wrap'), isSocks);
+    $('proxy-modal').classList.remove('hidden');
+    trackModal('proxy-modal');
+}
+function closeProxyModal() { $('proxy-modal').classList.add('hidden'); untrackModal('proxy-modal'); }
+async function saveProxy() {
+    var err = $('proxy-error'); err.classList.remove('show');
+    var srv = $('px-server').value.trim();
+    var prt = parseInt($('px-port').value, 10) || 0;
+    var kind = $('px-kind').value;
+    var sec = $('px-secret').value.trim();
+    if (!srv || /\\s/.test(srv)) { err.textContent = 'Enter a valid server hostname or IP (no spaces).'; err.classList.add('show'); return; }
+    if (prt < 1 || prt > 65535) { err.textContent = 'Port must be between 1 and 65535.'; err.classList.add('show'); return; }
+    if (kind === 'MTProto' && !sec) { err.textContent = 'MTProto proxies require a secret.'; err.classList.add('show'); return; }
+    var body = {
+        id: editingProxy ? editingProxy.id : undefined,
+        label: $('px-label').value.trim(),
+        kind: kind,
+        server: srv,
+        port: prt,
+        secret: sec,
+        username: $('px-user').value.trim(),
+        password: $('px-pass').value.trim(),
+        category: $('px-category').value.trim(),
+        notes: $('px-notes').value.trim(),
+        expires_at: $('px-expires') ? toIsoFromLocalInput($('px-expires').value) : '',
+        enabled: $('px-enabled') ? (sw('px-enabled') ? 1 : 0) : 1
+    };
+    await withBusy($('proxy-save-btn'), async function () {
+        try {
+            await api('POST', '/api/proxies', body);
+            closeProxyModal(); toast('Proxy saved.'); loadProxies();
+        } catch (e) { err.textContent = e.message; err.classList.add('show'); }
+    });
+}
+async function toggleProxyEnabledSingle(id) {
+    var p = proxiesList.find(function (x) { return x.id === id; });
+    if (!p) return;
+    var next = p.enabled === 0 ? 1 : 0;
+    try {
+        await api('POST', '/api/proxies/bulk_action', { action: next ? 'enable' : 'disable', ids: [id] });
+        loadProxies();
+    } catch (e) { toast(e.message, 'error'); }
+}
+async function deleteProxy(id) {
+    if (!await confirmDialog('Delete this proxy?', 'Delete proxy')) return;
+    try { await api('DELETE', '/api/proxies/' + id); proxySelected.delete(id); toast('Deleted (Undo available).'); loadProxies(); }
+    catch (e) { toast(e.message, 'error'); }
+}
+async function bulkDeleteProxies() {
+    var ids = Array.from(proxySelected);
+    if (!ids.length) return;
+    if (!await confirmDialog('Delete ' + ids.length + ' selected proxies?', 'Bulk delete')) return;
+    try {
+        await api('POST', '/api/proxies/bulk_action', { action: 'delete', ids: ids });
+        proxySelected.clear();
+        toast('Deleted ' + ids.length + ' proxy(s) — Undo available.');
+        loadProxies();
+    } catch (e) { toast(e.message, 'error'); }
+}
+async function undoProxyDelete() {
+    var btn = $('proxy-undo-btn');
+    await withBusy(btn, async function () {
+        try {
+            var d = await api('POST', '/api/proxies/undo', {});
+            toast('Restored ' + (d.restored || 0) + ' proxy(s)!');
+            loadProxies();
+        } catch (e) { toast(e.message, 'error'); }
+    });
+}
+async function bulkProxyAction(action) {
+    var ids = Array.from(proxySelected);
+    if (!ids.length) return;
+    try {
+        await api('POST', '/api/proxies/bulk_action', { action: action, ids: ids });
+        toast((action === 'enable' ? 'Enabled ' : 'Disabled ') + ids.length + ' proxy(s).');
+        loadProxies();
+    } catch (e) { toast(e.message, 'error'); }
+}
+async function bulkProxySetTag() {
+    var ids = Array.from(proxySelected);
+    if (!ids.length) return;
+    var tag = prompt('Enter Tag / Plan for ' + ids.length + ' selected proxy(s) (leave empty to clear):', '');
+    if (tag === null) return;
+    try {
+        await api('POST', '/api/proxies/bulk_action', { action: 'set_tag', ids: ids, category: tag.trim() });
+        toast('Updated tag for ' + ids.length + ' proxy(s).');
+        loadProxies();
+    } catch (e) { toast(e.message, 'error'); }
+}
+async function bulkProxySetExpiry() {
+    var ids = Array.from(proxySelected);
+    if (!ids.length) return;
+    var hoursStr = prompt('Set expiration in hours from now (e.g. 24, 168 for 7 days, or 0 to CLEAR):', '168');
+    if (hoursStr === null) return;
+    var h = parseFloat(hoursStr);
+    if (isNaN(h) || h < 0) { toast('Enter 0 or a positive number of hours.', 'error'); return; }
+    var exp = h === 0 ? '' : new Date(Date.now() + h * 3600 * 1000).toISOString();
+    try {
+        await api('POST', '/api/proxies/bulk_action', { action: 'set_expiry', ids: ids, expires_at: exp });
+        toast(h === 0 ? 'Cleared expiry.' : 'Set expiry on ' + ids.length + ' proxy(s).');
+        loadProxies();
+    } catch (e) { toast(e.message, 'error'); }
+}
+function copyProxyFormat(id, fmt) {
+    var p = proxiesList.find(function (x) { return x.id === id; });
+    if (!p) return;
+    var out = formatProxyString(p, fmt || 'tg_url');
+    navigator.clipboard.writeText(out).then(function () { toast('Copied (' + (fmt || 'link') + ').'); });
+}
+function copyProxyLink(id) {
+    var fmt = ($('proxy-copy-fmt') && $('proxy-copy-fmt').value) || 'tg_url';
+    copyProxyFormat(id, fmt);
+}
+function exportSelectedProxiesTxt() {
+    var fmt = ($('proxy-copy-fmt') && $('proxy-copy-fmt').value) || 'tg_url';
+    var lines = proxiesList.filter(function (p) { return proxySelected.has(p.id); }).map(function (p) { return formatProxyString(p, fmt); }).filter(Boolean);
+    if (!lines.length) return;
+    var a = document.createElement('a');
+    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(lines.join('\\n'));
+    a.download = 'nyxx-proxies-' + stamp() + '.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Exported ' + lines.length + ' proxy(s) as .txt');
+}
+async function testSingleProxy(id, btn) {
+    await withBusy(btn, async function () {
+        try {
+            var d = await api('POST', '/api/proxies/test', { id: id });
+            toast(d.status === 'online' ? ('Online (' + d.pingMs + 'ms) · ' + (d.country || d.ip)) : ('Status: ' + d.status), d.status === 'online' ? 'success' : 'info');
+            loadProxies();
+        } catch (e) { toast(e.message, 'error'); }
+    });
+}
+async function testAllProxies() {
+    if (!proxiesList.length) { toast('No proxies to test.', 'info'); return; }
+    if (pmState.active) { toast('A bulk task is already running.', 'error'); return; }
+    openProgressModal({ title: 'Testing all proxies', total: proxiesList.length, unit: 'tested', okLabel: 'online', badLabel: 'offline/skipped' });
+    for (var i = 0; i < proxiesList.length && !pmState.cancelled; i++) {
+        var p = proxiesList[i];
+        try {
+            var r = await api('POST', '/api/proxies/test', { id: p.id });
+            var isOk = r && r.status === 'online';
+            updateProgressModal(1, isOk ? 1 : 0, isOk ? 0 : 1, (p.label || p.server) + ' → ' + (isOk ? (r.pingMs + 'ms') : r.status));
+        } catch (e) { updateProgressModal(1, 0, 1, 'Error: ' + e.message); }
+    }
+    finishProgressModal();
+    loadProxies();
+}
+function openAttachProxyCmdModal(id) {
+    attachingMultiProxies = null;
+    attachingProxy = proxiesList.find(function (p) { return p.id === id; });
+    if (!attachingProxy) return;
+    $('pxc-error').classList.remove('show');
+    $('pxc-title').textContent = 'Publish proxy to command';
+    $('pxc-cmd').value = '/proxy_' + (attachingProxy.id || '1');
+    $('pxc-parent').value = '';
+    $('pxc-content').value = '🛡️ <b>' + esc(attachingProxy.label || 'Telegram Proxy') + '</b>' +
+        (attachingProxy.country ? '\\n🌍 Location: <b>' + esc(attachingProxy.country) + '</b>' : '') +
+        (attachingProxy.last_ping_ms != null ? '\\n⚡ Last Ping: <code>' + attachingProxy.last_ping_ms + ' ms</code>' : '') +
+        '\\n\\nTap <b>Connect</b> to add it directly, or <b>Test &amp; Details</b> to check live ping.';
+    toggleSwitch('pxc-inc-connect', true);
+    toggleSwitch('pxc-inc-test', true);
+    toggleSwitch('pxc-edit', true);
+    toggleSwitch('pxc-protect', false);
+    $('pxc-allowed').value = '';
+    $('proxy-cmd-modal').classList.remove('hidden');
+    trackModal('proxy-cmd-modal');
+}
+function createMultiProxyCmd() {
+    var eligible = proxiesList.filter(function (p) {
+        return p.enabled !== 0 && proxyExpiryState(p) !== 'expired' && p.last_status !== 'offline';
+    });
+    var items = proxySelected.size
+        ? proxiesList.filter(function (p) { return proxySelected.has(p.id); })
+        : eligible.slice(0, 20);
+    if (!items.length) items = proxiesList.filter(function (p) { return p.enabled !== 0; }).slice(0, 20);
+    if (!items.length) { toast('Add at least one active proxy first.', 'info'); return; }
+    attachingProxy = null;
+    attachingMultiProxies = items;
+    $('pxc-error').classList.remove('show');
+    $('pxc-title').textContent = 'Publish / Update command (' + items.length + ' proxies)';
+    $('pxc-cmd').value = '/proxies';
+    $('pxc-parent').value = '';
+    $('pxc-content').value = '🛡️ <b>Available Telegram Proxies (' + items.length + ')</b>\\n\\nChoose a proxy below to connect or test its live ping &amp; details.';
+    toggleSwitch('pxc-inc-connect', true);
+    toggleSwitch('pxc-inc-test', true);
+    toggleSwitch('pxc-edit', true);
+    toggleSwitch('pxc-protect', false);
+    if ($('pxc-skip-offline')) toggleSwitch('pxc-skip-offline', true);
+    $('pxc-allowed').value = '';
+    $('proxy-cmd-modal').classList.remove('hidden');
+    trackModal('proxy-cmd-modal');
+}
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function deleteOfflineProxies() {
+    var off = proxiesList.filter(function (p) { return p.last_status === 'offline'; });
+    if (!off.length) { toast('No offline proxies found. Run Test all first.', 'info'); return; }
+    if (!await confirmDialog('Delete ' + off.length + ' offline / not working proxy item(s)?', 'Delete not working proxies', true)) return;
+    try {
+        var d = await api('POST', '/api/proxies/delete_offline', {});
+        toast('Deleted ' + (d.deleted || 0) + ' offline proxy(s).');
+        loadProxies();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+async function testSelectedProxies() {
+    var ids = Array.from(proxySelected);
+    if (!ids.length) return;
+    if (pmState.active) { toast('A bulk task is already running.', 'error'); return; }
+    openProgressModal({ title: 'Testing selected proxies', total: ids.length, unit: 'tested', okLabel: 'online', badLabel: 'offline/skipped' });
+    for (var i = 0; i < ids.length && !pmState.cancelled; i++) {
+        var p = proxiesList.find(function (x) { return x.id === ids[i]; }) || { id: ids[i], server: '#' + ids[i] };
+        try {
+            var r = await api('POST', '/api/proxies/test', { id: p.id });
+            var isOk = r && r.status === 'online';
+            updateProgressModal(1, isOk ? 1 : 0, isOk ? 0 : 1, (p.label || p.server) + ' → ' + (isOk ? (r.pingMs + 'ms') : r.status));
+        } catch (e) { updateProgressModal(1, 0, 1, 'Error: ' + e.message); }
+    }
+    finishProgressModal();
+    loadProxies();
+}
+function copySelectedProxyLinks() {
+    var links = proxiesList.filter(function (p) { return proxySelected.has(p.id); }).map(function (p) { return p.link; }).filter(Boolean);
+    if (!links.length) return;
+    navigator.clipboard.writeText(links.join('\\n')).then(function () { toast('Copied ' + links.length + ' proxy link(s).'); });
+}
+function openBulkProxyModal() {
+    $('pxb-error').classList.remove('show');
+    $('pxb-lines').value = '';
+    toggleSwitch('pxb-replace', true);
+    toggleSwitch('pxb-autotest', true);
+    $('proxy-bulk-modal').classList.remove('hidden');
+    trackModal('proxy-bulk-modal');
+}
+function closeBulkProxyModal() {
+    $('proxy-bulk-modal').classList.add('hidden');
+    untrackModal('proxy-bulk-modal');
+}
+async function submitBulkProxyImport() {
+    var err = $('pxb-error'); err.classList.remove('show');
+    var raw = $('pxb-lines').value.trim();
+    if (!raw) { err.textContent = 'Paste at least one proxy link or host:port line.'; err.classList.add('show'); return; }
+    var category = $('pxb-category').value.trim();
+    var cmd = $('pxb-cmd').value.trim();
+    var content = $('pxb-content').value.trim();
+    var replaceOld = sw('pxb-replace');
+    var autoTest = sw('pxb-autotest');
+    var imported = [];
+    await withBusy($('pxb-save-btn'), async function () {
+        try {
+            var d = await api('POST', '/api/proxies/bulk_import', { lines: raw, category: category, replaceOld: replaceOld });
+            imported = d.proxies || [];
+        } catch (e) { err.textContent = e.message; err.classList.add('show'); }
+    });
+    if (!imported.length) return;
+    closeBulkProxyModal();
+@@@@ SPLIT
+async function deleteOfflineProxies() {
+    var off = proxiesList.filter(function (p) { return p.last_status === 'offline'; });
+    if (!off.length) { toast('No offline proxies found. Run Test all first.', 'info'); return; }
+    if (!await confirmDialog('Delete ' + off.length + ' offline proxy item(s)? (Undo available after)', 'Prune offline proxies', true)) return;
+    try {
+        var d = await api('POST', '/api/proxies/delete_offline', {});
+        toast('Deleted ' + (d.deleted || 0) + ' offline proxy(s) — Undo available.');
+        loadProxies();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+async function testSelectedProxies() {
+    var ids = Array.from(proxySelected);
+    if (!ids.length) return;
+    if (pmState.active) { toast('A bulk task is already running.', 'error'); return; }
+    openProgressModal({ title: 'Testing selected proxies', total: ids.length, unit: 'tested', okLabel: 'online', badLabel: 'offline/skipped' });
+    for (var i = 0; i < ids.length && !pmState.cancelled; i++) {
+        var p = proxiesList.find(function (x) { return x.id === ids[i]; }) || { id: ids[i], server: '#' + ids[i] };
+        try {
+            var r = await api('POST', '/api/proxies/test', { id: p.id });
+            var isOk = r && r.status === 'online';
+            updateProgressModal(1, isOk ? 1 : 0, isOk ? 0 : 1, (p.label || p.server) + ' → ' + (isOk ? (r.pingMs + 'ms') : r.status));
+        } catch (e) { updateProgressModal(1, 0, 1, 'Error: ' + e.message); }
+    }
+    finishProgressModal();
+    loadProxies();
+}
+function copySelectedProxyLinks() {
+    var fmt = ($('proxy-copy-fmt') && $('proxy-copy-fmt').value) || 'tg_url';
+    var lines = proxiesList.filter(function (p) { return proxySelected.has(p.id); }).map(function (p) { return formatProxyString(p, fmt); }).filter(Boolean);
+    if (!lines.length) return;
+    navigator.clipboard.writeText(lines.join('\\n')).then(function () { toast('Copied ' + lines.length + ' proxy line(s) (' + fmt + ').'); });
+}
+var bulkProxyPreviewState = { valid: [], duplicates: [], errors: [] };
+function previewBulkProxies() {
+    var raw = ($('pxb-lines') && $('pxb-lines').value) || '';
+    var replaceOld = $('pxb-replace') && sw('pxb-replace');
+    var cat = ($('pxb-category') && $('pxb-category').value.trim()) || '';
+    var existingSigs = new Set();
+    if (!replaceOld) {
+        proxiesList.forEach(function (p) { existingSigs.add(proxySig(p)); });
+    } else if (cat) {
+        proxiesList.filter(function (p) { return (p.category || '') !== cat; }).forEach(function (p) { existingSigs.add(proxySig(p)); });
+    }
+    var seen = new Set();
+    var valid = [], dups = [], errs = [];
+    var lines = raw.split(/\\r?\\n/);
+    for (var i = 0; i < lines.length; i++) {
+        var txt = lines[i].trim();
+        if (!txt) continue;
+        var res = parseClientProxyLine(txt);
+        if (res.skip) continue;
+        if (res.error) { errs.push({ line: i + 1, raw: txt, error: res.error }); continue; }
+        var sig = proxySig(res);
+        if (seen.has(sig) || existingSigs.has(sig)) {
+            dups.push({ line: i + 1, item: res, reason: seen.has(sig) ? 'Duplicate in paste' : 'Already exists' });
+            continue;
+        }
+        seen.add(sig);
+        valid.push(Object.assign({ line: i + 1 }, res));
+    }
+    bulkProxyPreviewState = { valid: valid, duplicates: dups, errors: errs };
+
+    var badges = $('pxb-summary-badges');
+    var box = $('pxb-preview-box');
+    if (!raw.trim()) {
+        if (badges) badges.innerHTML = '';
+        if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+        return;
+    }
+    if (badges) {
+        badges.innerHTML =
+            '<span class="badge green"><i class="fa-solid fa-check"></i> ' + valid.length + ' valid</span>' +
+            (dups.length ? '<span class="badge orange">' + dups.length + ' duplicate(s) skipped</span>' : '') +
+            (errs.length ? '<span class="badge red"><i class="fa-solid fa-xmark"></i> ' + errs.length + ' error(s)</span>' : '');
+    }
+    if (box) {
+        var rows = [];
+        errs.forEach(function (e) {
+            rows.push('<div class="proxy-bulk-preview-row"><span class="mono" style="color:var(--red);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Line ' + e.line + ': ' + esc(e.raw) + '</span><span class="badge red">' + esc(e.error) + '</span></div>');
+        });
+        dups.forEach(function (d) {
+            rows.push('<div class="proxy-bulk-preview-row"><span class="mono muted">Line ' + d.line + ': ' + esc(d.item.server + ':' + d.item.port) + '</span><span class="badge orange">' + esc(d.reason) + '</span></div>');
+        });
+        valid.slice(0, 40).forEach(function (v) {
+            rows.push('<div class="proxy-bulk-preview-row"><span class="mono">' + esc(v.server + ':' + v.port) + '</span><span class="badge blue">' + esc(v.kind) + '</span></div>');
+        });
+        if (valid.length > 40) rows.push('<div class="proxy-bulk-preview-row"><span class="tiny muted">…and ' + (valid.length - 40) + ' more valid</span></div>');
+        box.innerHTML = rows.join('');
+        box.classList.toggle('hidden', !rows.length);
+    }
+}
+function openBulkProxyModal() {
+    $('pxb-error').classList.remove('show');
+    $('pxb-lines').value = '';
+    if ($('pxb-expires')) $('pxb-expires').value = '';
+    if ($('pxb-notes')) $('pxb-notes').value = '';
+    toggleSwitch('pxb-replace', false);
+    toggleSwitch('pxb-autotest', true);
+    previewBulkProxies();
+    $('proxy-bulk-modal').classList.remove('hidden');
+    trackModal('proxy-bulk-modal');
+}
+function closeBulkProxyModal() {
+    $('proxy-bulk-modal').classList.add('hidden');
+    untrackModal('proxy-bulk-modal');
+}
+async function submitBulkProxyImport() {
+    var err = $('pxb-error'); err.classList.remove('show');
+    previewBulkProxies();
+    if (!bulkProxyPreviewState.valid.length) {
+        err.textContent = bulkProxyPreviewState.errors.length
+            ? ('Fix line errors first (' + bulkProxyPreviewState.errors.length + ' invalid, 0 valid).')
+            : 'Paste at least one new valid proxy (all lines were empty or duplicates).';
+        err.classList.add('show');
+        return;
+    }
+    var category = $('pxb-category').value.trim();
+    var notes = $('pxb-notes') ? $('pxb-notes').value.trim() : '';
+    var expiresAt = $('pxb-expires') ? toIsoFromLocalInput($('pxb-expires').value) : '';
+    var cmd = $('pxb-cmd').value.trim();
+    var content = $('pxb-content').value.trim();
+    var replaceOld = sw('pxb-replace');
+    var autoTest = sw('pxb-autotest');
+    var imported = [];
+    await withBusy($('pxb-save-btn'), async function () {
+        try {
+            var d = await api('POST', '/api/proxies/bulk_import', {
+                items: bulkProxyPreviewState.valid,
+                category: category,
+                notes: notes,
+                expires_at: expiresAt,
+                replaceOld: replaceOld
+            });
+            imported = d.proxies || [];
+        } catch (e) { err.textContent = e.message; err.classList.add('show'); }
+    });
+    if (!imported.length) return;
+    closeBulkProxyModal();
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') return await serveWebAppManifest(request, env);
+            if (request.method === 'GET' && (url.pathname === '/logo.webp' || url.pathname === '/favicon.ico')) return await serveLogoIcon('webp');
+            if (request.method === 'GET' && url.pathname === '/logo.png') return await serveLogoIcon('png');
+@@@@ SPLIT
+            if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') return await serveWebAppManifest(request, env);
+            if (request.method === 'GET' && url.pathname === '/icon-any.svg') return await serveCircularSvgIcon('any', url.searchParams.get('s'));
+            if (request.method === 'GET' && url.pathname === '/icon-maskable.svg') return await serveCircularSvgIcon('maskable', url.searchParams.get('s'));
+            if (request.method === 'GET' && url.pathname === '/favicon.ico') return await serveCircularSvgIcon('any', '192');
+            if (request.method === 'GET' && url.pathname === '/logo.webp') return await serveLogoIcon('webp');
+            if (request.method === 'GET' && url.pathname === '/logo.png') return await serveLogoIcon('png');
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            if (request.method === 'GET'  && url.pathname === '/api/proxies') return await listProxiesHandler(env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies') return await saveProxyHandler(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/bulk_import') return await bulkImportProxiesHandler(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/delete_offline') return await deleteOfflineProxiesHandler(env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/test') return await testProxyHandler(request, env);
+            if (request.method === 'DELETE' && /^\/api\/proxies\/[0-9]+$/.test(url.pathname)) return await deleteProxyHandler(env, url);
+@@@@ SPLIT
+            if (request.method === 'GET'  && url.pathname === '/api/proxies') return await listProxiesHandler(env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies') return await saveProxyHandler(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/bulk_import') return await bulkImportProxiesHandler(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/bulk_action') return await bulkProxyActionHandler(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/undo') return await undoProxyDeleteHandler(env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/delete_offline') return await deleteOfflineProxiesHandler(env);
+            if (request.method === 'POST' && url.pathname === '/api/proxies/test') return await testProxyHandler(request, env);
+            if (request.method === 'DELETE' && /^\/api\/proxies\/[0-9]+$/.test(url.pathname)) return await deleteProxyHandler(env, url);
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 44;
+@@@@ SPLIT
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 45;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    44: [
+        `INSERT INTO settings (key, value) VALUES ('menu_template_undo_json', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('featured_template_undo_json', '') ON CONFLICT(key) DO NOTHING`,
+    ],
+};
+@@@@ SPLIT
+    44: [
+        `INSERT INTO settings (key, value) VALUES ('menu_template_undo_json', '') ON CONFLICT(key) DO NOTHING`,
+        `INSERT INTO settings (key, value) VALUES ('featured_template_undo_json', '') ON CONFLICT(key) DO NOTHING`,
+    ],
+    45: [
+        `ALTER TABLE proxies ADD COLUMN enabled INTEGER DEFAULT 1`,
+        `ALTER TABLE proxies ADD COLUMN expires_at DATETIME`,
+        `INSERT INTO settings (key, value) VALUES ('proxy_undo_json', '') ON CONFLICT(key) DO NOTHING`,
+    ],
+};
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    proxies: { columns: {
+        id: { type: 'INTEGER', primary: true },
+        label: { type: 'TEXT', default: "''" },
+        kind: { type: 'TEXT', default: "'MTProto'" },
+        server: { type: 'TEXT' },
+        port: { type: 'INTEGER' },
+        secret: { type: 'TEXT', default: "''" },
+        username: { type: 'TEXT', default: "''" },
+        password: { type: 'TEXT', default: "''" },
+        link: { type: 'TEXT', default: "''" },
+        category: { type: 'TEXT', default: "''" },
+        notes: { type: 'TEXT', default: "''" },
+        last_status: { type: 'TEXT', default: "''" },
+        last_ping_ms: { type: 'INTEGER' },
+        country: { type: 'TEXT', default: "''" },
+        country_code: { type: 'TEXT', default: "''" },
+        city: { type: 'TEXT', default: "''" },
+        isp: { type: 'TEXT', default: "''" },
+        last_checked_at: { type: 'DATETIME' },
+        created_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' }
+    }},
+@@@@ SPLIT
+    proxies: { columns: {
+        id: { type: 'INTEGER', primary: true },
+        label: { type: 'TEXT', default: "''" },
+        kind: { type: 'TEXT', default: "'MTProto'" },
+        server: { type: 'TEXT' },
+        port: { type: 'INTEGER' },
+        secret: { type: 'TEXT', default: "''" },
+        username: { type: 'TEXT', default: "''" },
+        password: { type: 'TEXT', default: "''" },
+        link: { type: 'TEXT', default: "''" },
+        category: { type: 'TEXT', default: "''" },
+        notes: { type: 'TEXT', default: "''" },
+        enabled: { type: 'INTEGER', default: '1' },
+        expires_at: { type: 'DATETIME' },
+        last_status: { type: 'TEXT', default: "''" },
+        last_ping_ms: { type: 'INTEGER' },
+        country: { type: 'TEXT', default: "''" },
+        country_code: { type: 'TEXT', default: "''" },
+        city: { type: 'TEXT', default: "''" },
+        isp: { type: 'TEXT', default: "''" },
+        last_checked_at: { type: 'DATETIME' },
+        created_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' }
+    }},
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    // Single-slot undo snapshots (last snapshot per section, overwritten on apply, not unbounded logs)
+    menu_template_undo_json: '',
+    featured_template_undo_json: ''
+};
+@@@@ SPLIT
+    // Single-slot undo snapshots (last snapshot per section, overwritten on apply, not unbounded logs)
+    menu_template_undo_json: '',
+    featured_template_undo_json: '',
+    proxy_undo_json: ''
+};
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    // Repair malformed Business / auto-answer / MCP / menu-override / undo-snapshot JSON settings non-destructively
+    for (const [jsonKey, fallback] of [['dm_auto_answers_json', '{}'], ['biz_auto_answers_json', '{}'], ['biz_away_json', '{}'], ['biz_ai_config_json', '{}'], ['biz_ai_alt_providers', '[]'], ['mcp_scopes', '["core","commands","users","groups","business","content","inbox","ai_memory","system"]'], ['menu_published_overrides_json', '[]'], ['menu_template_undo_json', ''], ['featured_template_undo_json', '']]) {
+@@@@ SPLIT
+    // Repair malformed Business / auto-answer / MCP / menu-override / undo-snapshot JSON settings non-destructively
+    for (const [jsonKey, fallback] of [['dm_auto_answers_json', '{}'], ['biz_auto_answers_json', '{}'], ['biz_away_json', '{}'], ['biz_ai_config_json', '{}'], ['biz_ai_alt_providers', '[]'], ['mcp_scopes', '["core","commands","users","groups","business","content","inbox","ai_memory","system"]'], ['menu_published_overrides_json', '[]'], ['menu_template_undo_json', ''], ['featured_template_undo_json', ''], ['proxy_undo_json', '']]) {
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        if (wants('system_settings') && settings.featured_template_undo_json === undefined) {
+            settings.featured_template_undo_json = '';
+        }
+@@@@ SPLIT
+        if (wants('system_settings') && settings.featured_template_undo_json === undefined) {
+            settings.featured_template_undo_json = '';
+        }
+        if (wants('system_settings') && settings.proxy_undo_json === undefined) {
+            settings.proxy_undo_json = '';
+        }
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function listProxiesHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const rows = await env.DB.prepare('SELECT * FROM proxies ORDER BY id DESC LIMIT 300').all();
+        return apiJson({ proxies: rows.results || [] });
+    } catch (err) { return internalError(err); }
+}
+async function saveProxyHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const b = await request.json();
+        const server = String(b.server || '').trim();
+        const port = parseInt(b.port, 10);
+        const kind = b.kind === 'SOCKS5' ? 'SOCKS5' : 'MTProto';
+        if (!server || !port || port < 1 || port > 65535) return apiJson({ error: 'Valid server and port (1–65535) are required.' }, 400);
+        const secret = String(b.secret || '').trim();
+        const username = String(b.username || '').trim();
+        const password = String(b.password || '').trim();
+        const link = buildProxyLink({ kind, server, port, secret, username, password });
+        const label = String(b.label || `${kind} ${server}`).trim().slice(0, 120);
+        const category = String(b.category || '').trim().slice(0, 60);
+        const notes = String(b.notes || '').trim().slice(0, 500);
+        await initializeDatabase(env.DB);
+        if (b.id) {
+            await env.DB.prepare('UPDATE proxies SET label=?, kind=?, server=?, port=?, secret=?, username=?, password=?, link=?, category=?, notes=? WHERE id=?')
+                .bind(label, kind, server, port, secret, username, password, link, category, notes, parseInt(b.id, 10)).run();
+        } else {
+            await env.DB.prepare('INSERT INTO proxies (label, kind, server, port, secret, username, password, link, category, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                .bind(label, kind, server, port, secret, username, password, link, category, notes).run();
+        }
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+async function deleteProxyHandler(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/').pop(), 10);
+        await initializeDatabase(env.DB);
+        await env.DB.prepare('DELETE FROM proxies WHERE id = ?').bind(id).run();
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+async function deleteOfflineProxiesHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const r = await env.DB.prepare("DELETE FROM proxies WHERE last_status = 'offline'").run();
+        return apiJson({ success: true, deleted: (r && r.meta && r.meta.changes) || 0 });
+    } catch (err) { return internalError(err); }
+}
+async function bulkImportProxiesHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json();
+        const rawLines = String(body.lines || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const category = String(body.category || '').trim().slice(0, 60);
+        const replaceOld = !!body.replaceOld;
+        if (!rawLines.length) return apiJson({ error: 'Paste at least one proxy line.' }, 400);
+        await initializeDatabase(env.DB);
+
+        const parsed = [];
+        for (const line of rawLines) {
+            const spec = parseProxySpec(line);
+            if (!spec) continue;
+            let username = '', password = '';
+            if (/^(https?:\/\/|tg:\/\/)/i.test(line)) {
+                try {
+                    const u = new URL(line.replace(/^tg:\/\//i, 'https://t.me/'));
+                    username = u.searchParams.get('user') || '';
+                    password = u.searchParams.get('pass') || '';
+                } catch (e) {}
+            }
+            const link = buildProxyLink({ kind: spec.kind, server: spec.server, port: spec.port, secret: spec.secret, username, password });
+            const label = `${spec.kind} ${spec.server}`.slice(0, 120);
+            parsed.push({ label, kind: spec.kind, server: spec.server, port: spec.port, secret: spec.secret || '', username, password, link, category });
+        }
+        if (!parsed.length) return apiJson({ error: 'No valid proxy URLs or host:port lines found.' }, 400);
+
+        if (replaceOld) {
+            if (category) await env.DB.prepare('DELETE FROM proxies WHERE category = ?').bind(category).run();
+            else await env.DB.prepare('DELETE FROM proxies').run();
+        }
+
+        const inserted = [];
+        for (const p of parsed) {
+            const r = await env.DB.prepare(
+                'INSERT INTO proxies (label, kind, server, port, secret, username, password, link, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            ).bind(p.label, p.kind, p.server, p.port, p.secret, p.username, p.password, p.link, p.category).run();
+            const id = r && r.meta ? r.meta.last_row_id : null;
+            inserted.push(Object.assign({ id }, p));
+        }
+        return apiJson({ success: true, imported: inserted.length, proxies: inserted });
+    } catch (err) { return internalError(err); }
+}
+@@@@ SPLIT
+function parseProxyLineServer(rawLine) {
+    let s = String(rawLine || '').trim();
+    if (!s || s.startsWith('#') || s.startsWith('//')) return { skip: true };
+    try {
+        if (/^(?:t\.me|telegram\.me|telegram\.dog)\//i.test(s)) s = 'https://' + s;
+        if (/^(?:https?:\/\/|tg:\/\/)/i.test(s) && (s.includes('server=') || /proxy|socks/i.test(s))) {
+            const u = new URL(s.replace(/^tg:\/\//i, 'https://t.me/'));
+            const srv = (u.searchParams.get('server') || '').trim();
+            const prt = parseInt(u.searchParams.get('port') || '', 10);
+            const sec = (u.searchParams.get('secret') || '').trim();
+            const usr = (u.searchParams.get('user') || '').trim();
+            const pwd = (u.searchParams.get('pass') || '').trim();
+            const isSocks = u.pathname.toLowerCase().includes('socks');
+            if (!srv || /\s/.test(srv)) return { error: 'Missing or invalid server' };
+            if (!prt || prt < 1 || prt > 65535) return { error: 'Invalid port (1–65535)' };
+            if (!isSocks && !sec) return { error: 'MTProto link missing secret' };
+            return { kind: isSocks ? 'SOCKS5' : 'MTProto', server: srv, port: prt, secret: sec, username: usr, password: pwd };
+        }
+        if (/^socks5?:\/\//i.test(s)) {
+            const su = new URL(s.replace(/^socks5?:/i, 'http:'));
+            const sp = parseInt(su.port || '1080', 10);
+            if (!su.hostname || !sp || sp < 1 || sp > 65535) return { error: 'Invalid SOCKS URL' };
+            return { kind: 'SOCKS5', server: su.hostname, port: sp, secret: '', username: decodeURIComponent(su.username || ''), password: decodeURIComponent(su.password || '') };
+        }
+        if (s.includes('@') && !s.includes('://')) {
+            const atIdx = s.lastIndexOf('@');
+            const auth = s.slice(0, atIdx);
+            const hp = s.slice(atIdx + 1);
+            const cAuth = auth.indexOf(':');
+            const cHp = hp.lastIndexOf(':');
+            if (cHp <= 0) return { error: 'Missing :port after @host' };
+            const uHost = hp.slice(0, cHp).replace(/^\[|\]$/g, '').trim();
+            const uPort = parseInt(hp.slice(cHp + 1).trim(), 10);
+            if (!uHost || /\s/.test(uHost)) return { error: 'Invalid host' };
+            if (!uPort || uPort < 1 || uPort > 65535) return { error: 'Invalid port (1–65535)' };
+            return { kind: 'SOCKS5', server: uHost, port: uPort, secret: '', username: cAuth >= 0 ? auth.slice(0, cAuth).trim() : auth.trim(), password: cAuth >= 0 ? auth.slice(cAuth + 1).trim() : '' };
+        }
+        const parts = s.split(':');
+        if (parts.length === 2 || parts.length === 3 || parts.length === 4) {
+            const host = parts[0].trim();
+            const port = parseInt(parts[1].trim(), 10);
+            if (!host || /\s/.test(host)) return { error: 'Invalid host' };
+            if (!port || port < 1 || port > 65535) return { error: 'Invalid port (1–65535)' };
+            if (parts.length === 2) return { kind: 'SOCKS5', server: host, port, secret: '', username: '', password: '' };
+            if (parts.length === 3) {
+                const sec3 = parts[2].trim();
+                if (!sec3) return { error: 'Empty secret' };
+                return { kind: 'MTProto', server: host, port, secret: sec3, username: '', password: '' };
+            }
+            return { kind: 'SOCKS5', server: host, port, secret: '', username: parts[2].trim(), password: parts[3].trim() };
+        }
+        return { error: 'Unrecognized proxy format' };
+    } catch (e) { return { error: 'Malformed proxy line' }; }
+}
+async function saveProxyUndoSnapshot(db, rows) {
+    if (!db || !Array.isArray(rows) || !rows.length) return;
+    try {
+        await setSetting(db, 'proxy_undo_json', JSON.stringify({ saved_at: new Date().toISOString(), items: rows.slice(0, 300) }));
+    } catch (e) {}
+}
+async function listProxiesHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const [rows, undoRaw] = await Promise.all([
+            env.DB.prepare('SELECT * FROM proxies ORDER BY id DESC LIMIT 300').all(),
+            getSetting(env.DB, 'proxy_undo_json')
+        ]);
+        return apiJson({ proxies: rows.results || [], has_undo: !!(undoRaw && undoRaw.trim()) });
+    } catch (err) { return internalError(err); }
+}
+async function saveProxyHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const b = await request.json();
+        const server = String(b.server || '').trim();
+        const port = parseInt(b.port, 10);
+        const kind = b.kind === 'SOCKS5' ? 'SOCKS5' : 'MTProto';
+        if (!server || /\s/.test(server) || !port || port < 1 || port > 65535) return apiJson({ error: 'Valid server and port (1–65535) are required.' }, 400);
+        const secret = String(b.secret || '').trim();
+        if (kind === 'MTProto' && !secret) return apiJson({ error: 'MTProto secret is required.' }, 400);
+        const username = String(b.username || '').trim();
+        const password = String(b.password || '').trim();
+        const link = buildProxyLink({ kind, server, port, secret, username, password });
+        const label = String(b.label || `${kind} ${server}`).trim().slice(0, 120);
+        const category = String(b.category || '').trim().slice(0, 60);
+        const notes = String(b.notes || '').trim().slice(0, 500);
+        const enabled = b.enabled === 0 || b.enabled === false ? 0 : 1;
+        const expiresAt = b.expires_at ? String(b.expires_at).trim() : null;
+        await initializeDatabase(env.DB);
+        if (b.id) {
+            await env.DB.prepare('UPDATE proxies SET label=?, kind=?, server=?, port=?, secret=?, username=?, password=?, link=?, category=?, notes=?, enabled=?, expires_at=? WHERE id=?')
+                .bind(label, kind, server, port, secret, username, password, link, category, notes, enabled, expiresAt, parseInt(b.id, 10)).run();
+        } else {
+            await env.DB.prepare('INSERT INTO proxies (label, kind, server, port, secret, username, password, link, category, notes, enabled, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                .bind(label, kind, server, port, secret, username, password, link, category, notes, enabled, expiresAt).run();
+        }
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+async function deleteProxyHandler(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/').pop(), 10);
+        await initializeDatabase(env.DB);
+        const row = await env.DB.prepare('SELECT * FROM proxies WHERE id = ?').bind(id).first();
+        if (row) await saveProxyUndoSnapshot(env.DB, [row]);
+        await env.DB.prepare('DELETE FROM proxies WHERE id = ?').bind(id).run();
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+async function deleteOfflineProxiesHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const rows = await env.DB.prepare("SELECT * FROM proxies WHERE last_status = 'offline'").all();
+        const list = rows.results || [];
+        if (list.length) await saveProxyUndoSnapshot(env.DB, list);
+        const r = await env.DB.prepare("DELETE FROM proxies WHERE last_status = 'offline'").run();
+        return apiJson({ success: true, deleted: (r && r.meta && r.meta.changes) || 0 });
+    } catch (err) { return internalError(err); }
+}
+async function bulkProxyActionHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const b = await request.json();
+        const action = String(b.action || '');
+        const ids = Array.isArray(b.ids) ? b.ids.map(Number).filter(n => n > 0) : [];
+        if (!ids.length) return apiJson({ error: 'No proxies selected.' }, 400);
+        await initializeDatabase(env.DB);
+        const ph = ids.map(() => '?').join(', ');
+        if (action === 'enable' || action === 'disable') {
+            await env.DB.prepare(`UPDATE proxies SET enabled = ? WHERE id IN (${ph})`).bind(action === 'enable' ? 1 : 0, ...ids).run();
+            return apiJson({ success: true, count: ids.length });
+        }
+        if (action === 'set_tag') {
+            const cat = String(b.category || '').trim().slice(0, 60);
+            await env.DB.prepare(`UPDATE proxies SET category = ? WHERE id IN (${ph})`).bind(cat, ...ids).run();
+            return apiJson({ success: true, count: ids.length });
+        }
+        if (action === 'set_expiry') {
+            const exp = b.expires_at ? String(b.expires_at).trim() : null;
+            await env.DB.prepare(`UPDATE proxies SET expires_at = ? WHERE id IN (${ph})`).bind(exp, ...ids).run();
+            return apiJson({ success: true, count: ids.length });
+        }
+        if (action === 'delete') {
+            const rows = await env.DB.prepare(`SELECT * FROM proxies WHERE id IN (${ph})`).bind(...ids).all();
+            if (rows.results && rows.results.length) await saveProxyUndoSnapshot(env.DB, rows.results);
+            await env.DB.prepare(`DELETE FROM proxies WHERE id IN (${ph})`).bind(...ids).run();
+            return apiJson({ success: true, count: ids.length });
+        }
+        return apiJson({ error: 'Unknown proxy bulk action.' }, 400);
+    } catch (err) { return internalError(err); }
+}
+async function undoProxyDeleteHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const raw = await getSetting(env.DB, 'proxy_undo_json');
+        if (!raw) return apiJson({ error: 'Nothing to undo.' }, 400);
+        let parsed = null;
+        try { parsed = JSON.parse(raw); } catch (e) {}
+        const items = parsed && Array.isArray(parsed.items) ? parsed.items : [];
+        if (!items.length) return apiJson({ error: 'Undo snapshot is empty.' }, 400);
+        const stmts = await buildGenericRestoreStmts(env.DB, 'proxies', items, { skip: ['id'] });
+        if (stmts.length) await runBatchChunks(env.DB, stmts);
+        await setSetting(env.DB, 'proxy_undo_json', '');
+        return apiJson({ success: true, restored: items.length });
+    } catch (err) { return internalError(err); }
+}
+async function bulkImportProxiesHandler(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json();
+        const category = String(body.category || '').trim().slice(0, 60);
+        const notes = String(body.notes || '').trim().slice(0, 500);
+        const expiresAt = body.expires_at ? String(body.expires_at).trim() : null;
+        const replaceOld = !!body.replaceOld;
+        await initializeDatabase(env.DB);
+
+        let candidateItems = [];
+        const errors = [];
+        if (Array.isArray(body.items) && body.items.length) {
+            for (const it of body.items) {
+                const srv = String((it && it.server) || '').trim();
+                const prt = parseInt(it && it.port, 10);
+                const kind = (it && it.kind) === 'SOCKS5' ? 'SOCKS5' : 'MTProto';
+                const sec = String((it && it.secret) || '').trim();
+                if (!srv || !prt || prt < 1 || prt > 65535 || (kind === 'MTProto' && !sec)) continue;
+                candidateItems.push({ kind, server: srv, port: prt, secret: sec, username: String((it && it.username) || '').trim(), password: String((it && it.password) || '').trim() });
+            }
+        } else {
+            const rawLines = String(body.lines || '').split(/\r?\n/);
+            for (let i = 0; i < rawLines.length; i++) {
+                const res = parseProxyLineServer(rawLines[i]);
+                if (res.skip) continue;
+                if (res.error) { errors.push({ line: i + 1, error: res.error }); continue; }
+                candidateItems.push(res);
+            }
+        }
+        if (!candidateItems.length) return apiJson({ error: errors.length ? errors[0].error : 'No valid proxies found.' }, 400);
+
+        if (replaceOld) {
+            const oldRows = category
+                ? await env.DB.prepare('SELECT * FROM proxies WHERE category = ?').bind(category).all()
+                : await env.DB.prepare('SELECT * FROM proxies').all();
+            if (oldRows.results && oldRows.results.length) await saveProxyUndoSnapshot(env.DB, oldRows.results);
+            if (category) await env.DB.prepare('DELETE FROM proxies WHERE category = ?').bind(category).run();
+            else await env.DB.prepare('DELETE FROM proxies').run();
+        }
+
+        const existingRows = await env.DB.prepare('SELECT kind, server, port, secret, username FROM proxies').all();
+        const seen = new Set((existingRows.results || []).map(p => `${p.kind}|${String(p.server || '').toLowerCase()}|${p.port}|${p.secret || ''}|${p.username || ''}`));
+        let duplicatesSkipped = 0;
+        const inserted = [];
+        for (const spec of candidateItems) {
+            const sig = `${spec.kind}|${String(spec.server || '').toLowerCase()}|${spec.port}|${spec.secret || ''}|${spec.username || ''}`;
+            if (seen.has(sig)) { duplicatesSkipped++; continue; }
+            seen.add(sig);
+            const link = buildProxyLink(spec);
+            const label = `${spec.kind} ${spec.server}`.slice(0, 120);
+            const r = await env.DB.prepare(
+                'INSERT INTO proxies (label, kind, server, port, secret, username, password, link, category, notes, enabled, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)'
+            ).bind(label, spec.kind, spec.server, spec.port, spec.secret || '', spec.username || '', spec.password || '', link, category, notes, expiresAt).run();
+            const id = r && r.meta ? r.meta.last_row_id : null;
+            inserted.push(Object.assign({ id, label, link, category, notes, enabled: 1, expires_at: expiresAt }, spec));
+        }
+        return apiJson({ success: true, imported: inserted.length, duplicates_skipped: duplicatesSkipped, errors, proxies: inserted });
+    } catch (err) { return internalError(err); }
+}
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    push({ type: 'function', function: {
+        name: 'save_proxy',
+        description: 'Add/update a proxy, or bulk import multiple proxy lines.',
+        parameters: { type: 'object', properties: { id: { type: 'number' }, label: { type: 'string' }, kind: { type: 'string' }, server: { type: 'string' }, port: { type: 'number' }, secret: { type: 'string' }, category: { type: 'string' }, lines: { type: 'string' }, replaceOld: { type: 'boolean' } } }
+    }}, 'write', 'content', false);
+@@@@ SPLIT
+    push({ type: 'function', function: {
+        name: 'save_proxy',
+        description: 'Add/update a proxy (with tag, notes, enabled, expires_at), or bulk import multiple proxy lines.',
+        parameters: { type: 'object', properties: { id: { type: 'number' }, label: { type: 'string' }, kind: { type: 'string' }, server: { type: 'string' }, port: { type: 'number' }, secret: { type: 'string' }, username: { type: 'string' }, password: { type: 'string' }, category: { type: 'string' }, notes: { type: 'string' }, enabled: { type: 'boolean' }, expires_at: { type: 'string' }, lines: { type: 'string' }, replaceOld: { type: 'boolean' } } }
+    }}, 'write', 'content', false);
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        case 'save_proxy':
+            requireWrite();
+            if (args.lines) return await callApi({ path: '/api/proxies/bulk_import', method: 'POST', payload: { lines: args.lines, category: args.category || '', replaceOld: !!args.replaceOld }, handler: async (r, e) => await bulkImportProxiesHandler(r, e) });
+            return await callApi({ path: '/api/proxies', method: 'POST', payload: args, handler: async (r, e) => await saveProxyHandler(r, e) });
+@@@@ SPLIT
+        case 'save_proxy':
+            requireWrite();
+            if (args.lines) return await callApi({ path: '/api/proxies/bulk_import', method: 'POST', payload: { lines: args.lines, category: args.category || '', notes: args.notes || '', expires_at: args.expires_at || '', replaceOld: !!args.replaceOld }, handler: async (r, e) => await bulkImportProxiesHandler(r, e) });
+            return await callApi({ path: '/api/proxies', method: 'POST', payload: args, handler: async (r, e) => await saveProxyHandler(r, e) });
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        case 'get_all_settings': {
+            requireRead();
+            const forbidden = new Set(['bot_token','webhook_secret','admin_password','password_version','cf_api_token','cf_domain_token','cf_account_id','cf_script_name','cf_oauth_access_token','cf_oauth_refresh_token','cf_oauth_expires_at','cf_oauth_scope','cf_oauth_account_id','cf_oauth_script_name','cf_oauth_client_id','cf_oauth_relay_verifier','ai_api_key','ai_alt_providers','mcp_ai_api_key','biz_ai_api_key','biz_ai_alt_providers','mcp_enabled','mcp_categories','mcp_scopes','mcp_lite_mode','vapid_private_jwk','vapid_public_key','game_hmac_secret','schema_version','schema_ready_version','session','last_update_version','webhook_updates_version','menu_published_overrides_json','menu_template_undo_json','featured_template_undo_json']);
+            const rows = await env.DB.prepare('SELECT key, value FROM settings').all();
+            const out = {};
+            for (const r of (rows.results || [])) {
+                if (forbidden.has(r.key) || r.key.startsWith('epoch:') || r.key.startsWith('capt_') || r.key.startsWith('bcfeat_') || r.key.startsWith('cbcmd_') || r.key.startsWith('cbv_')) continue;
+                out[r.key] = r.value;
+            }
+            return { settings: out };
+        }
+
+        case 'update_system_settings': {
+            requireWrite();
+            const forbidden = new Set(['bot_token','webhook_secret','admin_password','password_version','cf_api_token','cf_domain_token','cf_account_id','cf_script_name','cf_oauth_access_token','cf_oauth_refresh_token','cf_oauth_expires_at','cf_oauth_scope','cf_oauth_account_id','cf_oauth_script_name','cf_oauth_client_id','cf_oauth_relay_verifier','ai_api_key','ai_alt_providers','mcp_ai_api_key','biz_ai_api_key','biz_ai_alt_providers','mcp_enabled','mcp_categories','mcp_scopes','mcp_lite_mode','vapid_private_jwk','vapid_public_key','game_hmac_secret','schema_version','schema_ready_version','session','last_update_version','webhook_updates_version','menu_published_overrides_json','menu_template_undo_json','featured_template_undo_json']);
+@@@@ SPLIT
+        case 'get_all_settings': {
+            requireRead();
+            const forbidden = new Set(['bot_token','webhook_secret','admin_password','password_version','cf_api_token','cf_domain_token','cf_account_id','cf_script_name','cf_oauth_access_token','cf_oauth_refresh_token','cf_oauth_expires_at','cf_oauth_scope','cf_oauth_account_id','cf_oauth_script_name','cf_oauth_client_id','cf_oauth_relay_verifier','ai_api_key','ai_alt_providers','mcp_ai_api_key','biz_ai_api_key','biz_ai_alt_providers','mcp_enabled','mcp_categories','mcp_scopes','mcp_lite_mode','vapid_private_jwk','vapid_public_key','game_hmac_secret','schema_version','schema_ready_version','session','last_update_version','webhook_updates_version','menu_published_overrides_json','menu_template_undo_json','featured_template_undo_json','proxy_undo_json']);
+            const rows = await env.DB.prepare('SELECT key, value FROM settings').all();
+            const out = {};
+            for (const r of (rows.results || [])) {
+                if (forbidden.has(r.key) || r.key.startsWith('epoch:') || r.key.startsWith('capt_') || r.key.startsWith('bcfeat_') || r.key.startsWith('cbcmd_') || r.key.startsWith('cbv_')) continue;
+                out[r.key] = r.value;
+            }
+            return { settings: out };
+        }
+
+        case 'update_system_settings': {
+            requireWrite();
+            const forbidden = new Set(['bot_token','webhook_secret','admin_password','password_version','cf_api_token','cf_domain_token','cf_account_id','cf_script_name','cf_oauth_access_token','cf_oauth_refresh_token','cf_oauth_expires_at','cf_oauth_scope','cf_oauth_account_id','cf_oauth_script_name','cf_oauth_client_id','cf_oauth_relay_verifier','ai_api_key','ai_alt_providers','mcp_ai_api_key','biz_ai_api_key','biz_ai_alt_providers','mcp_enabled','mcp_categories','mcp_scopes','mcp_lite_mode','vapid_private_jwk','vapid_public_key','game_hmac_secret','schema_version','schema_ready_version','session','last_update_version','webhook_updates_version','menu_published_overrides_json','menu_template_undo_json','featured_template_undo_json','proxy_undo_json']);
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+const CHAT_HTML = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="description" content="Nyxx AI Support, Bot AI Playground, and MCP Bot Manager chat interface."><title>Nyxx | Chat</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+@@@@ SPLIT
+const CHAT_HTML = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="description" content="Nyxx AI Support, Bot AI Playground, and MCP Bot Manager chat interface."><title>Nyxx | Chat</title>
+<link rel="manifest" href="/manifest.webmanifest?v=${VERSION}">
+<link rel="icon" type="image/svg+xml" href="/icon-any.svg?s=192&v=${VERSION}">
+<link rel="alternate icon" href="/logo.png?v=${VERSION}">
+<link rel="shortcut icon" type="image/svg+xml" href="/icon-any.svg?s=192&v=${VERSION}">
+<link rel="apple-touch-icon" href="/logo.png?v=${VERSION}">
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M18 46V18h7l14 18V18h7v28h-7L25 28v18h-7z" fill="#fff"/></svg>`;
+async function serveWebAppManifest(request, env) {
+    const url = new URL(request.url);
+    let label = '';
+    if (env && env.DB) {
+        try {
+            await initializeDatabase(env.DB);
+            const [botUsername, botName] = await Promise.all([
+                getSetting(env.DB, 'bot_username'),
+                getSetting(env.DB, 'bot_name')
+            ]);
+            if (botUsername) label = '@' + botUsername;
+            else if (botName) label = botName;
+        } catch (e) {}
+    }
+    if (!label) label = (url.hostname || '').split('.')[0] || 'Panel';
+    const cleanLabel = String(label).slice(0, 28);
+    const manifest = {
+        id: url.origin + '/',
+        name: 'Nyxx · ' + cleanLabel,
+        short_name: cleanLabel,
+        description: 'Self-hosted Telegram bot builder and management dashboard for Cloudflare Workers and D1.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#000000',
+        theme_color: '#000000',
+        icons: [
+            { src: '/logo.webp', sizes: '512x512', type: 'image/webp', purpose: 'any' },
+            { src: '/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
+    };
+    return new Response(JSON.stringify(manifest), {
+        status: 200,
+        headers: {
+            ...SECURITY_HEADERS,
+            'Content-Type': 'application/manifest+json; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+        },
+    });
+}
+async function serveLogoIcon(prefer) {
+    const webpUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.webp',
+    ];
+    const pngUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.png',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.png',
+    ];
+    const urls = prefer === 'png' ? pngUrls.concat(webpUrls) : webpUrls.concat(pngUrls);
+    for (const u of urls) {
+        try {
+            const res = await fetch(u, {
+                headers: { 'User-Agent': 'Nyxx-Worker/' + VERSION, 'Accept': 'image/webp,image/png,image/*,*/*;q=0.8' },
+                cf: { cacheEverything: true, cacheTtl: 86400 },
+                signal: AbortSignal.timeout(5000),
+            });
+            const ct = (res && res.headers && res.headers.get('Content-Type')) || '';
+            if (res && res.ok && ct.startsWith('image/')) {
+                const headers = new Headers();
+                headers.set('Content-Type', ct);
+                headers.set('Cache-Control', 'public, max-age=86400');
+                headers.set('X-Content-Type-Options', 'nosniff');
+                return new Response(res.body, { status: 200, headers });
+            }
+        } catch (e) {}
+    }
+    return new Response(FALLBACK_LOGO_SVG, {
+        status: 200,
+        headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    });
+}
+async function handleServiceWorker(request, env) {
+    const originTag = simpleHashStr(new URL(request.url).origin);
+    const sw = `// Nyxx Service Worker v${VERSION}-r45 (${originTag})
+const ORIGIN_TAG = '${originTag}';
+const CACHE = 'nyxx-shell-' + ORIGIN_TAG + '-v${VERSION}-r45';
+const API_CACHE = 'nyxx-api-' + ORIGIN_TAG + '-v${VERSION}-r45';
+const NYXX_ICON = new URL('/logo.png', self.location.origin).href;
+
+self.addEventListener('install', function(event) {
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE).then(function(cache) {
+            return Promise.all([
+                fetch('/', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/logo.webp', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/logo.webp', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/logo.png', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/logo.png', res.clone()).catch(function() {});
+                }).catch(function() {}),
+                fetch('/manifest.webmanifest', { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put('/manifest.webmanifest', res.clone()).catch(function() {});
+                }).catch(function() {})
+            ]);
+        })
+    );
+});
+@@@@ SPLIT
+const FALLBACK_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><path d="M18 46V18h7l14 18V18h7v28h-7L25 28v18h-7z" fill="#fff"/></svg>`;
+async function serveWebAppManifest(request, env) {
+    const url = new URL(request.url);
+    let label = '';
+    if (env && env.DB) {
+        try {
+            await initializeDatabase(env.DB);
+            const [botUsername, botName] = await Promise.all([
+                getSetting(env.DB, 'bot_username'),
+                getSetting(env.DB, 'bot_name')
+            ]);
+            if (botUsername) label = '@' + botUsername;
+            else if (botName) label = botName;
+        } catch (e) {}
+    }
+    if (!label) label = (url.hostname || '').split('.')[0] || 'Panel';
+    const cleanLabel = String(label).slice(0, 28);
+    // Keep id and scope stable ('/' and origin + '/') so already-installed PWAs update cleanly.
+    // Note: Android/Chrome WebAPKs and iOS/macOS App Info sheets display an OS-controlled version
+    // (often shown as "1" or "1.0" by WebAPK minting) and ignore Web App Manifest `version`.
+    const manifest = {
+        id: url.origin + '/',
+        name: 'Nyxx · ' + cleanLabel,
+        short_name: cleanLabel,
+        version: VERSION,
+        description: 'Self-hosted Telegram bot builder and management dashboard for Cloudflare Workers and D1.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#000000',
+        theme_color: '#000000',
+        icons: [
+            { src: '/icon-any.svg?s=192&v=' + VERSION, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+            { src: '/icon-any.svg?s=512&v=' + VERSION, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
+            { src: '/icon-maskable.svg?s=192&v=' + VERSION, sizes: '192x192', type: 'image/svg+xml', purpose: 'maskable' },
+            { src: '/icon-maskable.svg?s=512&v=' + VERSION, sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' },
+        ],
+    };
+    return new Response(JSON.stringify(manifest), {
+        status: 200,
+        headers: {
+            ...SECURITY_HEADERS,
+            'Content-Type': 'application/manifest+json; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+        },
+    });
+}
+async function fetchUpstreamLogoBytes(prefer) {
+    const webpUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.webp',
+    ];
+    const pngUrls = [
+        'https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.png',
+        'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/logo.png',
+    ];
+    const urls = prefer === 'png' ? pngUrls.concat(webpUrls) : webpUrls.concat(pngUrls);
+    for (const u of urls) {
+        try {
+            const res = await fetch(u, {
+                headers: { 'User-Agent': 'Nyxx-Worker/' + VERSION, 'Accept': 'image/webp,image/png,image/*,*/*;q=0.8' },
+                cf: { cacheEverything: true, cacheTtl: 86400 },
+                signal: AbortSignal.timeout(5000),
+            });
+            const ct = (res && res.headers && res.headers.get('Content-Type')) || '';
+            if (res && res.ok && ct.startsWith('image/')) {
+                const buf = new Uint8Array(await res.arrayBuffer());
+                return { bytes: buf, contentType: ct };
+            }
+        } catch (e) {}
+    }
+    return null;
+}
+function bytesToBase64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+}
+async function serveCircularSvgIcon(kind, sizeParam) {
+    const sz = String(sizeParam) === '192' ? 192 : 512;
+    const upstream = await fetchUpstreamLogoBytes('png');
+    let svg;
+    if (upstream && upstream.bytes && upstream.bytes.length) {
+        const dataUri = `data:${upstream.contentType};base64,${bytesToBase64(upstream.bytes)}`;
+        if (kind === 'maskable') {
+            // Centered inside the W3C 80% safe zone (diameter 410 / 512) on brand background
+            svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 512 512">` +
+                `<defs><radialGradient id="bg" cx="50%" cy="20%" r="85%"><stop offset="0%" stop-color="#16233b"/><stop offset="100%" stop-color="#060911"/></radialGradient>` +
+                `<clipPath id="c"><circle cx="256" cy="256" r="205"/></clipPath></defs>` +
+                `<rect width="512" height="512" fill="url(#bg)"/>` +
+                `<image href="${dataUri}" x="51" y="51" width="410" height="410" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/></svg>`;
+        } else {
+            svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 512 512">` +
+                `<defs><clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath></defs>` +
+                `<image href="${dataUri}" x="0" y="0" width="512" height="512" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)"/></svg>`;
+        }
+    } else {
+        if (kind === 'maskable') {
+            svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs><rect width="64" height="64" fill="#060911"/><circle cx="32" cy="32" r="25.6" fill="url(#g)"/><path d="M21 43V21h5.5l11 14V21H43v22h-5.5l-11-14v14H21z" fill="#fff"/></svg>`;
+        } else {
+            svg = FALLBACK_LOGO_SVG.replace('viewBox="0 0 64 64"', `width="${sz}" height="${sz}" viewBox="0 0 64 64"`);
+        }
+    }
+    return new Response(svg, {
+        status: 200,
+        headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=86400',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    });
+}
+async function serveLogoIcon(prefer) {
+    const upstream = await fetchUpstreamLogoBytes(prefer);
+    if (upstream) {
+        return new Response(upstream.bytes, {
+            status: 200,
+            headers: {
+                'Content-Type': upstream.contentType,
+                'Cache-Control': 'public, max-age=86400',
+                'X-Content-Type-Options': 'nosniff',
+            },
+        });
+    }
+    return new Response(FALLBACK_LOGO_SVG, {
+        status: 200,
+        headers: {
+            'Content-Type': 'image/svg+xml; charset=utf-8',
+            'Cache-Control': 'public, max-age=300',
+            'X-Content-Type-Options': 'nosniff',
+        },
+    });
+}
+async function handleServiceWorker(request, env) {
+    const originTag = simpleHashStr(new URL(request.url).origin);
+    const sw = `// Nyxx Service Worker v${VERSION} (${originTag})
+const NYXX_VERSION = '${VERSION}';
+const ORIGIN_TAG = '${originTag}';
+const CACHE = 'nyxx-shell-' + ORIGIN_TAG + '-v${VERSION}';
+const API_CACHE = 'nyxx-api-' + ORIGIN_TAG + '-v${VERSION}';
+const NYXX_ICON = new URL('/logo.png?v=${VERSION}', self.location.origin).href;
+
+self.addEventListener('install', function(event) {
+    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE).then(function(cache) {
+            const urls = [
+                '/',
+                '/icon-any.svg?s=192&v=${VERSION}',
+                '/icon-any.svg?s=512&v=${VERSION}',
+                '/icon-maskable.svg?s=192&v=${VERSION}',
+                '/icon-maskable.svg?s=512&v=${VERSION}',
+                '/logo.png?v=${VERSION}',
+                '/manifest.webmanifest?v=${VERSION}'
+            ];
+            return Promise.all(urls.map(function(u) {
+                return fetch(u, { cache: 'reload' }).then(function(res) {
+                    if (res && res.ok) return cache.put(u, res.clone()).catch(function() {});
+                }).catch(function() {});
+            }));
+        })
+    );
+});
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        if (url.pathname === '/logo.webp' || url.pathname === '/logo.png' || url.pathname === '/favicon.ico' || url.pathname === '/manifest.webmanifest') {
+            event.respondWith(
+                caches.open(CACHE).then(function(cache) {
+                    return cache.match(url.pathname).then(function(cached) {
+                        if (cached) return cached;
+                        return fetch(req).then(function(res) {
+                            if (res && res.ok) cache.put(url.pathname, res.clone()).catch(function() {});
+                            return res;
+                        });
+                    });
+                })
+            );
+            return;
+        }
+
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}-r45') {
+@@@@ SPLIT
+        if (url.pathname === '/logo.webp' || url.pathname === '/logo.png' || url.pathname === '/favicon.ico' || url.pathname === '/manifest.webmanifest' || url.pathname === '/icon-any.svg' || url.pathname === '/icon-maskable.svg') {
+            event.respondWith(
+                caches.open(CACHE).then(function(cache) {
+                    return cache.match(req).then(function(cached) {
+                        if (cached) return cached;
+                        return fetch(req).then(function(res) {
+                            if (res && res.ok) cache.put(req, res.clone()).catch(function() {});
+                            return res;
+                        });
+                    });
+                })
+            );
+            return;
+        }
+
+        // Versioned client modules (/js/*.js?v=...) → cache-first with safe offline fallback
+        if (url.pathname.startsWith('/js/') && url.searchParams.get('v') === '${VERSION}') {
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+<link rel="icon" href="/logo.webp">
+<link rel="alternate icon" href="/logo.png">
+<link rel="shortcut icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<title>__GAMES_TITLE__</title>
+@@@@ SPLIT
+<link rel="icon" type="image/svg+xml" href="/icon-any.svg?s=192&v=${VERSION}">
+<link rel="alternate icon" href="/logo.png?v=${VERSION}">
+<link rel="shortcut icon" type="image/svg+xml" href="/icon-any.svg?s=192&v=${VERSION}">
+<link rel="apple-touch-icon" href="/logo.png?v=${VERSION}">
+<title>__GAMES_TITLE__</title>
+@@@@ END

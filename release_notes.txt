@@ -1,18 +1,21 @@
-## Nyxx v6.4.0
+## Nyxx v6.5.0
 
-Mobile chat preview polish, black & origin-isolated installable PWA support, per-language "All" menu scope, and dedicated JSON tabs in Command and Message modals.
+Per-section JSON backup tools across the entire dashboard, command hiding & `Group admins` gate, group/menu/featured template previews & toggles, Proxy tab overhaul with Compact UI, and circular PWA icons synced to the worker version.
 
 ### ✨ New
-- **All Scope in Telegram Menu Commands (`Messaging → Menu & Featured → Menus`):**
-  - Added an **All** scope next to **Default** for each language tab (`All`, `Persian`, `English`).
-  - Commands defined in the **All** scope for a language are automatically prepended to the top of every other scope (`Default`, `DMs`, `Groups`, `Group admins`) for that language when syncing to Telegram (deduplicating command names and preserving per-scope & per-command permission gates).
-- **Mobile Chat Preview & Action Button Polish:**
-  - Compact, mobile-friendly `.chat` containers, `.bubble` sizing, and wrapped `.b-actions` buttons (`Edit`, `Pin`, `Delete`, `Forward`) so action bars and media previews fit cleanly on small screens without overflowing or cramping.
-- **Black Theme & Multi-Panel PWA Isolation:**
-  - Updated `<meta name="theme-color">` and `/manifest.webmanifest` `theme_color` / `background_color` to `#000000` for an all-black home-screen Web App experience.
-  - Per-origin PWA isolation: dynamic `/manifest.webmanifest` includes unique origin-scoped `id`, distinguishable `name` / `short_name` (using `@bot_username`, `bot_name`, or worker subdomain), and origin-scoped Service Worker caches & notification tags so multiple Nyxx panels installed on the same phone never conflict or overwrite each other.
-- **Dedicated JSON Tab in Command & Message Modals:**
-  - Moved **Import JSON**, **Paste JSON**, **Copy JSON**, and **Export JSON** into a dedicated **JSON** tab inside both the Command (create/edit) and Message (send/edit) modals.
+- **Per-Section JSON Backup (`Copy / Paste / Export / Import`):**
+  - Extended the shared `NyxxJson` module (`nyxx` envelope, validation, diff preview & confirmation, and Media Library `file_id` checks) to every single-instance settings section: **AI Assistant**, **Business**, **Retention**, **Contact Settings**, **Force Join**, **Bot Profile**, **Permissions**, **Broadcast pacing**, **DM Auto-Answers**, **DM Filters & Rules**, **Memory policies**, **General & UI**, **Custom Domain**, **Global Flood Protection**, **Activity Log cleanup**, **Media Storage**, **Mini-Games**, **MCP Tools**, and **Access Policies** (DM / Group / Channel).
+  - Secrets (API keys, tokens, passphrases) are never exported and never blanked on import. Added a **JSON tools** guide in **System → Backup**.
+- **Command Hiding & `Group admins` Gate:**
+  - Added **Hide commands from users without permission** (ON by default in **Menu & Featured → Menus**) to dynamically filter Telegram scoped command menus (`chat` / `chat_administrators` / `chat_member`), inline queries, and inline/reply buttons per user.
+  - Added the **Group admins** access level (evaluated from Telegram group creator/admin status, kept separate from global Nyxx Admins/Moderators) across Commands, Featured Commands, Inline Buttons, Menus, Permissions, and Mini-Games.
+- **Templates with Toggles, Diff Preview & Undo:**
+  - **Groups → Recommended template** opens a modal with 15 toggleable options and live current-vs-template preview.
+  - **Menu & Featured** include **Group template** presets with an overwrite diff modal, optional pre-apply JSON download, and one-step **Undo**.
+- **Proxies Overhaul & Compact UI:**
+  - Added **Compact UI** (ON by default) alongside card view, **Bulk Paste** with live line validation & deduplication, enable/disable stock toggles, tags/plans, expiry dates, multi-format copy (`t.me`, `tg://`, `host:port`) & `.txt` export, **Prune offline**, and one-step **Undo** on delete.
+- **PWA Version & Circular Icons:**
+  - Manifest version stays driven by the worker `VERSION` constant with circular `any` & `maskable` SVG icons (`/icon-any.svg`, `/icon-maskable.svg`).
 
 ### 🗄️ Maintenance
-- **Version & Service Worker:** Bumped version to `v6.4.0`, updated `NYXX_SUPPORT_KB`, `KB.txt`, `README.md`, and `release_notes.txt`, and bumped the Service Worker cache to origin-isolated `v6.4.0-r45`.
+- **Schema v46, Consistency & Service Worker:** Audited and synced schema healing, full/custom backups, restore, factory reset, and MCP tools; bumped `VERSION` to `6.5.0`, `NYXX_SUPPORT_KB` / `KB.txt` / docs, and Service Worker caches to `v6.5.0`.

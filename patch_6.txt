@@ -1,0 +1,152 @@
+@@@@ WRITE KB.txt
+Nyxx KB v6.5.0
+
+RULES
+- Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
+- Short, direct (~6 lines max), bullets/steps, user's language, exact page/button names.
+- Never reveal secrets (masked server-side). Refuse bypassing permissions or disabling safety controls.
+- Install: lead with installer URL; Method 2/3 only if asked/fails. Map symptoms to TROUBLESHOOTING first; end technical answers with one next step. Say "free plan is usually enough", no CF prices.
+- Do NOT claim: needs VPS/Docker/Node; Nyxx stores user data; backups include secrets without passphrase; CF token never leaves browser/worker (OAuth uses relay once); MCP is Nyxx's invention; unshipped items shipped (multi-lang dashboard UI, plugins, analytics, scheduled broadcasts); media deleted from storage chat by default; MIT/OSI open-source license (it uses the Nyxx License).
+
+LINKS & DATA
+Self-hosted CF Workers + D1 Telegram bot builder (single worker.js, free; Nyxx License: source-available, creator credit & Nyxx branding must stay, no rebranding; by Mahan @Mahan07dev).
+Installer: https://mahan07dev.github.io/Nyxx/installer | GitHub: https://github.com/Mahan07dev/Nyxx | Channel: https://t.me/nyxx_official_channel
+Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secrets & AI keys (including Business AI keys) unless an AES-256-GCM passphrase is set.
+
+INSTALL & PAGES
+- Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
+- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Update.
+- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
+
+COMMANDS, MENU & FEATURED
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. Both Command and Message modals have a dedicated JSON tab with Import / Paste / Copy / Export JSON (with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+
+COMMUNITY, CONTENT, INBOX & BUSINESS
+- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history).
+- Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
+- Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
+- Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template modal with 15 toggleable options + live preview, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases.
+- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command.
+- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo), Mini-Games (7 games, /games & direct access OFF default, Group admins gate), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
+
+AI, MCP, SYSTEM, JSON TOOLS & CUSTOM DOMAIN
+- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory & D1 (DM, Group, and Business AI namespaces, storage breakdown, auto-remove).
+- JSON Tools (Portable Export / Import / Copy / Paste): Shared nyxx JSON envelope with validation, diff preview & confirmation, and Media Library file_id checks on every list item and every single-instance settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters/Auto-Answers, Memory policies, General & UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP). Secrets (API keys, tokens, passphrases) are never exported and never blanked on import.
+- System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
+  - Custom Domain: attach CF domain via OAuth/API token (Workers Routes:Edit + Zone:Read) or Save Domain Only after manual CF setup; Test & Verify HTTPS before enabling Primary URL redirect (emergency bypass: *.workers.dev/?fallback=1); sync/restore Telegram webhook.
+  - System language + 14 per-section overrides, Global Flood Protection, Accounts (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
+- Troubleshooting: Custom domain redirect broken → open *.workers.dev/?fallback=1. Update/Domain API fails → reconnect OAuth or use token with Workers Routes:Edit + Zone:Read. Bot silent → Settings → Bot & Webhook → Health check. Schema error → Run auto-heal. /games blocked → enable Games domain.
+@@@@ END
+
+@@@@ FILE README.md
+@@@@ SEARCH
+  <li>Inline and reply keyboards built visually with <b>full row &amp; layout control</b> — add buttons to specific rows, move them left/right/up/down, set <b>per-button colors</b> (blue / green / red), and configure <b>per-button visibility</b> (Everyone / Admins only / Admins + Moderators / Specific users + allow/deny lists; hidden in DMs/reply keyboards and enforced on tap in shared groups/channels) with live preview</li>
+  <li><b>Modal JSON Import / Export / Copy / Paste Tab</b> — dedicated <b>JSON</b> tab inside Command (create/edit) and Message (send/edit) modals to import, paste, copy, and export configurations as validated JSON across modals, with cross-modal ignored-field notices, Media Library <code>file_id</code> checks, and zero secrets exported</li>
+  <li><b>Scoped &amp; localized Telegram menus with "All" scope &amp; permission gates</b> — <b>Menu &amp; Featured</b> is split into <b>Menus</b> and <b>Featured Commands</b> sub-tabs. Manage separate command lists per scope (<b>All</b>, Default, DMs, Groups, Group admins) and language (All, Persian, English) — commands in the <b>All</b> scope are prepended to the top of every other scope for that language — configure <b>per-scope</b> and <b>per-menu-command</b> permission gates (Inherit / Everyone / Admins only / Admins + Moderators / Specific users + allow/deny IDs, where per-scope gates take priority), save locally or sync to Telegram, copy between scopes, and browse in <b>Compact mode</b> (ON by default)</li>
+@@@@ SPLIT
+  <li>Inline and reply keyboards built visually with <b>full row &amp; layout control</b> — add buttons to specific rows, move them left/right/up/down, set <b>per-button colors</b> (blue / green / red), and configure <b>per-button visibility</b> (Everyone / Admins only / Admins + Moderators / <b>Group admins</b> / Specific users + allow/deny lists; hidden in DMs/reply keyboards and enforced on tap in shared groups/channels) with live preview</li>
+  <li><b>Unified JSON Tools (Export / Import / Copy / Paste)</b> — shared <code>nyxx</code> JSON envelope with validation, diff preview &amp; confirmation, and Media Library <code>file_id</code> checks across Command &amp; Message modals, Groups, Channels, Menus, Featured, Auto-Answers, Proxies, Games, Accounts, and <b>every single-instance settings section</b> (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters/Auto-Answers, Memory policies, General &amp; UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Web App, MCP) — secrets are never exported and never blanked on import</li>
+  <li><b>Scoped &amp; localized Telegram menus with "All" scope, Command Hiding &amp; Group Templates</b> — <b>Menu &amp; Featured</b> is split into <b>Menus</b> and <b>Featured Commands</b> sub-tabs. Manage separate command lists per scope (<b>All</b>, Default, DMs, Groups, Group admins) and language (All, Persian, English), toggle <b>Hide commands from users without permission</b> (ON by default, filtering scoped menus, inline queries, and buttons per user), configure <b>per-scope</b> and <b>per-menu-command</b> permission gates including <b>Group admins</b> (using Telegram group creator/admin status, kept separate from global Nyxx Admins/Mods), apply <b>Group template</b> presets with overwrite diff preview &amp; one-step Undo, save locally or sync to Telegram, copy between scopes, and browse in <b>Compact mode</b> (ON by default)</li>
+@@@@ END
+
+@@@@ FILE README.md
+@@@@ SEARCH
+  <li><b>Proxies tab</b> — built for proxy publishers &amp; sellers: paste MTProto/SOCKS5 links, run <b>Paste &amp; Update Cmd</b> to bulk-import, auto-test, and refresh proxy commands hourly, prune dead proxies with <b>Delete not working</b>, and copy/test selected proxies in bulk</li>
+@@@@ SPLIT
+  <li><b>Proxies tab</b> — built for proxy publishers &amp; sellers: <b>Compact UI</b> (ON by default) &amp; card view, <b>Bulk Paste</b> with live line validation &amp; deduplication, enable/disable stock toggle, tags/plans, expiry dates, multi-format copy (<code>t.me</code>, <code>tg://</code>, <code>host:port</code>) &amp; <code>.txt</code> export, <b>Prune offline</b>, one-step <b>Undo</b> on delete, and bulk command publishing</li>
+@@@@ END
+
+@@@@ FILE README.md
+@@@@ SEARCH
+  <li><b>Group templates &amp; chat</b> — save any group's configuration as a starter template for new groups, copy settings between groups, apply to all groups, and send/edit/delete announcements from the Group Chat tab</li>
+@@@@ SPLIT
+  <li><b>Group templates &amp; chat</b> — apply a <b>Recommended template</b> modal with 15 toggleable sections and live current-vs-template preview, save any group's configuration as a starter template for new groups, copy settings between groups, apply to all groups, and send/edit/delete announcements from the Group Chat tab</li>
+@@@@ END
+
+@@@@ FILE README.md
+@@@@ SEARCH
+  <li><b>D1 Storage Breakdown</b> — live database size and per-table row counts inside the Memory tab</li>
+@@@@ SPLIT
+  <li><b>Installable PWA</b> — dynamic <code>manifest.webmanifest</code> driven by the worker version with circular <code>any</code> &amp; <code>maskable</code> SVG icons and origin-isolated caches</li>
+  <li><b>D1 Storage Breakdown</b> — live database size and per-table row counts inside the Memory tab</li>
+@@@@ END
+
+@@@@ FILE README.md
+@@@@ SEARCH
+<p><b>Upgrading to 6.4.0?</b> No database migration beyond schema 42 is required. Adds the prepended <b>All</b> menu scope per language, mobile-polished chat bubbles &amp; action buttons, black PWA theme &amp; origin-isolated installed Web Apps (multiple Nyxx panels installed on the same phone stay independent), and a dedicated <b>JSON</b> tab inside Command and Message modals. Service Worker cache bumps to <code>v6.4.0-r45</code> (origin-isolated).</p>
+</blockquote>
+@@@@ SPLIT
+<p><b>Upgrading to 6.4.0?</b> No database migration beyond schema 42 is required. Adds the prepended <b>All</b> menu scope per language, mobile-polished chat bubbles &amp; action buttons, black PWA theme &amp; origin-isolated installed Web Apps (multiple Nyxx panels installed on the same phone stay independent), and a dedicated <b>JSON</b> tab inside Command and Message modals. Service Worker cache bumps to <code>v6.4.0-r45</code> (origin-isolated).</p>
+<p><b>Upgrading to 6.5.0?</b> The schema moves to version <b>46</b> (adds <code>enabled</code>, <code>expires_at</code>, undo snapshots, and default settings keys via non-destructive migrations). Adds <b>Hide commands from users without permission</b> and the <b>Group admins</b> gate across commands/menus/buttons/games, <b>Menu &amp; Featured</b> group templates with diff preview &amp; Undo, <b>Recommended Group Template</b> per-section toggles, the <b>Proxies</b> overhaul with Compact UI, circular PWA icons synced to the worker version, and <b>Copy / Paste / Export / Import JSON</b> across every single-instance settings section. Service Worker cache bumps to <code>v6.5.0</code> (origin-isolated).</p>
+</blockquote>
+@@@@ END
+
+@@@@ FILE release_notes.txt
+@@@@ SEARCH
+## Nyxx v6.4.0
+
+Mobile chat preview polish, black & origin-isolated installable PWA support, per-language "All" menu scope, and dedicated JSON tabs in Command and Message modals.
+
+### ✨ New
+- **All Scope in Telegram Menu Commands (`Messaging → Menu & Featured → Menus`):**
+  - Added an **All** scope next to **Default** for each language tab (`All`, `Persian`, `English`).
+  - Commands defined in the **All** scope for a language are automatically prepended to the top of every other scope (`Default`, `DMs`, `Groups`, `Group admins`) for that language when syncing to Telegram (deduplicating command names and preserving per-scope & per-command permission gates).
+- **Mobile Chat Preview & Action Button Polish:**
+  - Compact, mobile-friendly `.chat` containers, `.bubble` sizing, and wrapped `.b-actions` buttons (`Edit`, `Pin`, `Delete`, `Forward`) so action bars and media previews fit cleanly on small screens without overflowing or cramping.
+- **Black Theme & Multi-Panel PWA Isolation:**
+  - Updated `<meta name="theme-color">` and `/manifest.webmanifest` `theme_color` / `background_color` to `#000000` for an all-black home-screen Web App experience.
+  - Per-origin PWA isolation: dynamic `/manifest.webmanifest` includes unique origin-scoped `id`, distinguishable `name` / `short_name` (using `@bot_username`, `bot_name`, or worker subdomain), and origin-scoped Service Worker caches & notification tags so multiple Nyxx panels installed on the same phone never conflict or overwrite each other.
+- **Dedicated JSON Tab in Command & Message Modals:**
+  - Moved **Import JSON**, **Paste JSON**, **Copy JSON**, and **Export JSON** into a dedicated **JSON** tab inside both the Command (create/edit) and Message (send/edit) modals.
+
+### 🗄️ Maintenance
+- **Version & Service Worker:** Bumped version to `v6.4.0`, updated `NYXX_SUPPORT_KB`, `KB.txt`, `README.md`, and `release_notes.txt`, and bumped the Service Worker cache to origin-isolated `v6.4.0-r45`.
+@@@@ SPLIT
+## Nyxx v6.5.0
+
+Per-section JSON backup tools across the entire dashboard, command hiding & `Group admins` gate, group/menu/featured template previews & toggles, Proxy tab overhaul with Compact UI, and circular PWA icons synced to the worker version.
+
+### ✨ New
+- **Per-Section JSON Backup (`Copy / Paste / Export / Import`):**
+  - Extended the shared `NyxxJson` module (`nyxx` envelope, validation, diff preview & confirmation, and Media Library `file_id` checks) to every single-instance settings section: **AI Assistant**, **Business**, **Retention**, **Contact Settings**, **Force Join**, **Bot Profile**, **Permissions**, **Broadcast pacing**, **DM Auto-Answers**, **DM Filters & Rules**, **Memory policies**, **General & UI**, **Custom Domain**, **Global Flood Protection**, **Activity Log cleanup**, **Media Storage**, **Mini-Games**, **MCP Tools**, and **Access Policies** (DM / Group / Channel).
+  - Secrets (API keys, tokens, passphrases) are never exported and never blanked on import. Added a **JSON tools** guide in **System → Backup**.
+- **Command Hiding & `Group admins` Gate:**
+  - Added **Hide commands from users without permission** (ON by default in **Menu & Featured → Menus**) to dynamically filter Telegram scoped command menus (`chat` / `chat_administrators` / `chat_member`), inline queries, and inline/reply buttons per user.
+  - Added the **Group admins** access level (evaluated from Telegram group creator/admin status, kept separate from global Nyxx Admins/Moderators) across Commands, Featured Commands, Inline Buttons, Menus, Permissions, and Mini-Games.
+- **Templates with Toggles, Diff Preview & Undo:**
+  - **Groups → Recommended template** opens a modal with 15 toggleable options and live current-vs-template preview.
+  - **Menu & Featured** include **Group template** presets with an overwrite diff modal, optional pre-apply JSON download, and one-step **Undo**.
+- **Proxies Overhaul & Compact UI:**
+  - Added **Compact UI** (ON by default) alongside card view, **Bulk Paste** with live line validation & deduplication, enable/disable stock toggles, tags/plans, expiry dates, multi-format copy (`t.me`, `tg://`, `host:port`) & `.txt` export, **Prune offline**, and one-step **Undo** on delete.
+- **PWA Version & Circular Icons:**
+  - Manifest version stays driven by the worker `VERSION` constant with circular `any` & `maskable` SVG icons (`/icon-any.svg`, `/icon-maskable.svg`).
+
+### 🗄️ Maintenance
+- **Schema v46, Consistency & Service Worker:** Audited and synced schema healing, full/custom backups, restore, factory reset, and MCP tools; bumped `VERSION` to `6.5.0`, `NYXX_SUPPORT_KB` / `KB.txt` / docs, and Service Worker caches to `v6.5.0`.
+@@@@ END
+
+@@@@ FILE version.json
+@@@@ SEARCH
+    "version": "6.4.0",
+    "released": "2026-12-07",
+    "notes": "💼 Mobile chat preview polish, black & origin-isolated installable PWA support and more!",
+@@@@ SPLIT
+    "version": "6.5.0",
+    "released": "2026-12-07",
+    "notes": "🧰 Per-section JSON tools, command hiding & Group admins gate, proxy overhaul, circular PWA icons & more!",
+@@@@ END
+
+@@@@ FILE CONTRIBUTING.md
+@@@@ SEARCH
+- Commands, keyboards, Force Join, Media Library, Broadcast/DM sending, and Telegram Business (Chat Automation)
+- Group moderation, Flood Protection, Channels, and Mini-Games
+- AI Assistant, `/chat`, and the `/mcp` JSON-RPC endpoint
+- Settings, Permissions/Accounts, Retention, Backup/Restore, and Schema auto-heal
+@@@@ SPLIT
+- Commands, keyboards, Force Join, Media Library, Proxies, Web App Host, Broadcast/DM sending, and Telegram Business (Chat Automation)
+- Group moderation, Flood Protection, Channels, and Mini-Games
+- AI Assistant, `/chat`, and the `/mcp` JSON-RPC endpoint
+- Settings, Permissions/Accounts, Retention, Backup/Restore, per-section JSON Import/Export, and Schema auto-heal
+@@@@ END

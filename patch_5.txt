@@ -1,0 +1,1685 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+// NYXX — v6.4.0
+// Nyxx was created by Mahan (https://github.com/Mahan07dev)
+// Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
+// Creator attribution and Nyxx branding must be kept. See LICENSE.
+// Telegram bot builder + management dashboard for Cloudflare Workers + D1.
+// ============================================================================
+const VERSION = '6.4.0';
+@@@@ SPLIT
+// NYXX — v6.5.0
+// Nyxx was created by Mahan (https://github.com/Mahan07dev)
+// Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
+// Creator attribution and Nyxx branding must be kept. See LICENSE.
+// Telegram bot builder + management dashboard for Cloudflare Workers + D1.
+// ============================================================================
+const VERSION = '6.5.0';
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+const NYXX_SUPPORT_KB = `Nyxx KB v6.4.0
+
+RULES
+- Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
+- Short, direct (~6 lines max), bullets/steps, user's language, exact page/button names.
+- Never reveal secrets (masked server-side). Refuse bypassing permissions or disabling safety controls.
+- Install: lead with installer URL; Method 2/3 only if asked/fails. Map symptoms to TROUBLESHOOTING first; end technical answers with one next step. Say "free plan is usually enough", no CF prices.
+- Do NOT claim: needs VPS/Docker/Node; Nyxx stores user data; backups include secrets without passphrase; CF token never leaves browser/worker (OAuth uses relay once); MCP is Nyxx's invention; unshipped items shipped (multi-lang dashboard UI, plugins, analytics, scheduled broadcasts); media deleted from storage chat by default; MIT/OSI open-source license (it uses the Nyxx License).
+
+LINKS & DATA
+Self-hosted CF Workers + D1 Telegram bot builder (single worker.js, free; Nyxx License: source-available, creator credit & Nyxx branding must stay, no rebranding; by Mahan @Mahan07dev).
+Installer: https://mahan07dev.github.io/Nyxx/installer | GitHub: https://github.com/Mahan07dev/Nyxx | Channel: https://t.me/nyxx_official_channel
+Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secrets & AI keys (including Business AI keys) unless an AES-256-GCM passphrase is set.
+
+INSTALL & PAGES
+- Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
+- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Update.
+- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
+
+COMMANDS, MENU & FEATURED
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. Both Command and Message modals have a dedicated JSON tab with Import / Paste / Copy / Export JSON (with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Specific users + allow/deny lists where deny wins) hides buttons in DMs/reply keyboards and enforces on tap in shared groups/channels. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. Compact mode is ON by default. Per-scope and per-menu-command permission gates (Inherit / Everyone / Admins only / Admins + Moderators / Specific users + allow/deny IDs; per-scope gates take priority over per-menu-command gates). Save locally vs Sync to Telegram. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+
+COMMUNITY, CONTENT, INBOX & BUSINESS
+- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and a Forward action on every bubble to forward (with attribution) or copy (no attribution, with file_id/text fallback) to multiple users, groups, and channels, optionally saving the forwarded message into each target's chat history.
+- Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
+- Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs list; non-allowed connections stay inert & log a short entry), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
+- Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template button, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases.
+- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command.
+- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (bulk paste & auto-test), Mini-Games (7 games, /games & direct access OFF default), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
+
+AI, MCP, SYSTEM & CUSTOM DOMAIN
+- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory & D1 (DM, Group, and Business AI namespaces, storage breakdown, auto-remove).
+- System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
+  - Custom Domain: attach CF domain via OAuth/API token (Workers Routes:Edit + Zone:Read) or Save Domain Only after manual CF setup; Test & Verify HTTPS before enabling Primary URL redirect (emergency bypass: *.workers.dev/?fallback=1); sync/restore Telegram webhook.
+  - System language + 14 per-section overrides, Global Flood Protection, Accounts (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
+- Troubleshooting: Custom domain redirect broken → open *.workers.dev/?fallback=1. Update/Domain API fails → reconnect OAuth or use token with Workers Routes:Edit + Zone:Read. Bot silent → Settings → Bot & Webhook → Health check. Schema error → Run auto-heal. /games blocked → enable Games domain.`;
+@@@@ SPLIT
+const NYXX_SUPPORT_KB = `Nyxx KB v6.5.0
+
+RULES
+- Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
+- Short, direct (~6 lines max), bullets/steps, user's language, exact page/button names.
+- Never reveal secrets (masked server-side). Refuse bypassing permissions or disabling safety controls.
+- Install: lead with installer URL; Method 2/3 only if asked/fails. Map symptoms to TROUBLESHOOTING first; end technical answers with one next step. Say "free plan is usually enough", no CF prices.
+- Do NOT claim: needs VPS/Docker/Node; Nyxx stores user data; backups include secrets without passphrase; CF token never leaves browser/worker (OAuth uses relay once); MCP is Nyxx's invention; unshipped items shipped (multi-lang dashboard UI, plugins, analytics, scheduled broadcasts); media deleted from storage chat by default; MIT/OSI open-source license (it uses the Nyxx License).
+
+LINKS & DATA
+Self-hosted CF Workers + D1 Telegram bot builder (single worker.js, free; Nyxx License: source-available, creator credit & Nyxx branding must stay, no rebranding; by Mahan @Mahan07dev).
+Installer: https://mahan07dev.github.io/Nyxx/installer | GitHub: https://github.com/Mahan07dev/Nyxx | Channel: https://t.me/nyxx_official_channel
+Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secrets & AI keys (including Business AI keys) unless an AES-256-GCM passphrase is set.
+
+INSTALL & PAGES
+- Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
+- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Update.
+- Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
+
+COMMANDS, MENU & FEATURED
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. Both Command and Message modals have a dedicated JSON tab with Import / Paste / Copy / Export JSON (with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+
+COMMUNITY, CONTENT, INBOX & BUSINESS
+- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history).
+- Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
+- Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
+- Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template modal with 15 toggleable options + live preview, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases.
+- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command.
+- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo), Mini-Games (7 games, /games & direct access OFF default, Group admins gate), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
+
+AI, MCP, SYSTEM, JSON TOOLS & CUSTOM DOMAIN
+- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory & D1 (DM, Group, and Business AI namespaces, storage breakdown, auto-remove).
+- JSON Tools (Portable Export / Import / Copy / Paste): Shared nyxx JSON envelope with validation, diff preview & confirmation, and Media Library file_id checks on every list item and every single-instance settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters/Auto-Answers, Memory policies, General & UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP). Secrets (API keys, tokens, passphrases) are never exported and never blanked on import.
+- System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
+  - Custom Domain: attach CF domain via OAuth/API token (Workers Routes:Edit + Zone:Read) or Save Domain Only after manual CF setup; Test & Verify HTTPS before enabling Primary URL redirect (emergency bypass: *.workers.dev/?fallback=1); sync/restore Telegram webhook.
+  - System language + 14 per-section overrides, Global Flood Protection, Accounts (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
+- Troubleshooting: Custom domain redirect broken → open *.workers.dev/?fallback=1. Update/Domain API fails → reconnect OAuth or use token with Workers Routes:Edit + Zone:Read. Bot silent → Settings → Bot & Webhook → Health check. Schema error → Run auto-heal. /games blocked → enable Games domain.`;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="sub-tabpane" id="cmd-pane-dm-answers">
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-comment-dots"></i> DM Auto-Answers</div></div>
+@@@@ SPLIT
+                <div class="sub-tabpane" id="cmd-pane-dm-answers">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title c-purple"><i class="fa-solid fa-comment-dots"></i> DM Auto-Answers</div>
+                            <div style="flex:1"></div>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="copyDmAutoAnswersJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDmAutoAnswersJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="exportDmAutoAnswersJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDmAutoAnswersJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                        <div class="card">
+                            <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters &amp; Rules (Private Chats Only)</div></div>
+@@@@ SPLIT
+                        <div class="card">
+                            <div class="card-head">
+                                <div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters &amp; Rules (Private Chats Only)</div>
+                                <div style="flex:1"></div>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="copyDmFiltersJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDmFiltersJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="exportDmFiltersJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDmFiltersJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                            </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-shield-halved"></i> Private DM Access Policy</div></div>
+@@@@ SPLIT
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Private DM Access Policy</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAccessPolicyJson('dm')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('dm',true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAccessPolicyJson('dm')" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('dm',false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-shield-halved"></i> Group Access Policy</div></div>
+@@@@ SPLIT
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Group Access Policy</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAccessPolicyJson('group')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('group',true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAccessPolicyJson('group')" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('group',false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="card">
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-shield-halved"></i> Channel Access Policy</div></div>
+@@@@ SPLIT
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Channel Access Policy</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAccessPolicyJson('channel')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('channel',true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAccessPolicyJson('channel')" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('channel',false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                            <button class="btn btn-gray btn-sm" onclick="saveBroadcastPacing()"><i class="fa-solid fa-check"></i> Save pacing</button>
+                        </div>
+                    </details>
+                </div>
+@@@@ SPLIT
+                            <div class="row" style="gap:6px;flex-wrap:wrap;">
+                                <button class="btn btn-gray btn-sm" onclick="saveBroadcastPacing()"><i class="fa-solid fa-check"></i> Save pacing</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="copyBroadcastSettingsJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> Copy</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openBroadcastSettingsJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> Paste</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="exportBroadcastSettingsJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> Export</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openBroadcastSettingsJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> Import</button>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="sub-tabpane" id="inbox-pane-contact">
+                    <div class="card">
+                        <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-bell"></i> Telegram Admin Notifications</div></div>
+@@@@ SPLIT
+                <div class="sub-tabpane" id="inbox-pane-contact">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title c-green"><i class="fa-solid fa-bell"></i> Telegram Admin Notifications</div>
+                            <div style="flex:1"></div>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="copyContactSettingsJson()" title="Copy Contact Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openContactSettingsJsonImport(true)" title="Paste Contact Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="exportContactSettingsJson()" title="Export Contact Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openContactSettingsJsonImport(false)" title="Import Contact Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <section class="page" id="page-business">
+                <div class="page-head">
+                    <div class="lead"><h1>Business</h1><p>Telegram Business (Chat Automation) — inbox, away schedule, auto-answer rules, and AI auto-reply.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="loadBusinessPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+@@@@ SPLIT
+            <section class="page" id="page-business">
+                <div class="page-head">
+                    <div class="lead"><h1>Business</h1><p>Telegram Business (Chat Automation) — inbox, away schedule, auto-answer rules, and AI auto-reply.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyBusinessSettingsJson()" title="Copy Business Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openBusinessSettingsJsonImport(true)" title="Paste Business Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportBusinessSettingsJson()" title="Export Business Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openBusinessSettingsJsonImport(false)" title="Import Business Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="loadBusinessPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-clock-rotate-left"></i> Auto-remove memory</div></div>
+@@@@ SPLIT
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title c-orange"><i class="fa-solid fa-clock-rotate-left"></i> Auto-remove memory</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyMemorySettingsJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openMemorySettingsJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportMemorySettingsJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openMemorySettingsJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportForceJoinChatsJson()"><i class="fa-solid fa-file-export"></i> Export</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openForceJoinChatsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button class="btn btn-gray btn-sm" onclick="verifyAllForceJoinChats()"><i class="fa-solid fa-stethoscope"></i> Verify bot access</button>
+                        <button class="btn btn-primary btn-sm" onclick="saveForceJoin()"><i class="fa-solid fa-check"></i> Save</button>
+                    </div>
+@@@@ SPLIT
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyForceJoinJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openForceJoinJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportForceJoinJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openForceJoinJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button class="btn btn-gray btn-sm" onclick="verifyAllForceJoinChats()"><i class="fa-solid fa-stethoscope"></i> Verify bot access</button>
+                        <button class="btn btn-primary btn-sm" onclick="saveForceJoin()"><i class="fa-solid fa-check"></i> Save</button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAllGamesJson()"><i class="fa-solid fa-file-export"></i> Export</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAllGamesJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button class="btn btn-gray btn-sm" onclick="loadGamesPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        <button class="btn btn-primary btn-sm" onclick="saveGamesConfig()"><i class="fa-solid fa-check"></i> Save settings</button>
+                    </div>
+@@@@ SPLIT
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyGamesSettingsJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openGamesSettingsJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportGamesSettingsJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openGamesSettingsJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button class="btn btn-gray btn-sm" onclick="loadGamesPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        <button class="btn btn-primary btn-sm" onclick="saveGamesConfig()"><i class="fa-solid fa-check"></i> Save settings</button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                        <div class="switch-row" style="margin-bottom:0;">
+                            <div>
+                                <div class="sw-label">Delete message from storage chat right after upload</div>
+                                <div class="sw-sub"><b>Off by default (recommended):</b> keeps uploaded messages in your storage chat for infinite Telegram archive &amp; visual backup.</div>
+                            </div>
+                            <button class="switch" id="media-delete-after" onclick="toggleMediaDeleteAfter()"></button>
+                        </div>
+                        <div id="media-storage-result" class="small" style="margin-top:8px;"></div>
+                    </div>
+                </div>
+@@@@ SPLIT
+                        <div class="switch-row" style="margin-bottom:0;">
+                            <div>
+                                <div class="sw-label">Delete message from storage chat right after upload</div>
+                                <div class="sw-sub"><b>Off by default (recommended):</b> keeps uploaded messages in your storage chat for infinite Telegram archive &amp; visual backup.</div>
+                            </div>
+                            <button class="switch" id="media-delete-after" onclick="toggleMediaDeleteAfter()"></button>
+                        </div>
+                        <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-gray btn-sm" onclick="copyMediaStorageJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> Copy</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openMediaStorageJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> Paste</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="exportMediaStorageJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> Export</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openMediaStorageJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> Import</button>
+                        </div>
+                        <div id="media-storage-result" class="small" style="margin-top:8px;"></div>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <section class="page" id="page-ai">
+                <div class="page-head">
+                    <div class="lead"><h1>AI</h1><p>Connect an AI provider and shape how your bot replies.</p></div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary btn-sm" onclick="openNyxxChat('bot_ai')"><i class="fa-solid fa-comments"></i> Open Bot AI Chat</button>
+                        <button class="nyxx-ai-btn" style="width:auto;height:32px;padding:0 12px;font-size:13px;" onclick="openNyxxChat('support')"><i class="fa-solid fa-wand-magic-sparkles"></i> Nyxx AI support</button>
+                    </div>
+                </div>
+@@@@ SPLIT
+            <section class="page" id="page-ai">
+                <div class="page-head">
+                    <div class="lead"><h1>AI</h1><p>Connect an AI provider and shape how your bot replies.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAiSettingsJson()" title="Copy AI Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAiSettingsJsonImport(true)" title="Paste AI Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAiSettingsJson()" title="Export AI Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openAiSettingsJsonImport(false)" title="Import AI Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button class="btn btn-primary btn-sm" onclick="openNyxxChat('bot_ai')"><i class="fa-solid fa-comments"></i> Open Bot AI Chat</button>
+                        <button class="nyxx-ai-btn" style="width:auto;height:32px;padding:0 12px;font-size:13px;" onclick="openNyxxChat('support')"><i class="fa-solid fa-wand-magic-sparkles"></i> Nyxx AI support</button>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                        <section class="page" id="page-mcp">
+                <div class="page-head">
+                    <div class="lead"><h1>MCP</h1><p>Model Context Protocol — let AI (Claude Desktop, Cursor, Cline, or the built-in chat below) manage your bot with the tools you enable here.</p></div>
+                    <div class="page-actions"><button class="btn btn-gray btn-sm" onclick="loadMcp(true)"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
+                </div>
+@@@@ SPLIT
+                        <section class="page" id="page-mcp">
+                <div class="page-head">
+                    <div class="lead"><h1>MCP</h1><p>Model Context Protocol — let AI (Claude Desktop, Cursor, Cline, or the built-in chat below) manage your bot with the tools you enable here.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyMcpSettingsJson()" title="Copy MCP Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openMcpSettingsJsonImport(true)" title="Paste MCP Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportMcpSettingsJson()" title="Export MCP Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openMcpSettingsJsonImport(false)" title="Import MCP Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button class="btn btn-gray btn-sm" onclick="loadMcp(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <section class="page" id="page-permissions">
+                <div class="page-head">
+                    <div class="lead"><h1>Admin &amp; Permissions</h1><p>Centralised access control, synced across the whole worker. Applies to bot commands, AI replies, MCP tool calls, featured commands and button taps.</p></div>
+                    <div class="page-actions"><button class="btn btn-gray btn-sm" onclick="loadPermissions(true)"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
+                </div>
+@@@@ SPLIT
+            <section class="page" id="page-permissions">
+                <div class="page-head">
+                    <div class="lead"><h1>Admin &amp; Permissions</h1><p>Centralised access control, synced across the whole worker. Applies to bot commands, AI replies, MCP tool calls, featured commands and button taps.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyPermissionsJson()" title="Copy Permissions JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openPermissionsJsonImport(true)" title="Paste Permissions JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportPermissionsJson()" title="Export Permissions JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openPermissionsJsonImport(false)" title="Import Permissions JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button class="btn btn-gray btn-sm" onclick="loadPermissions(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="sub-tabpane active" id="set-pane-general">
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-green"><i class="fa-solid fa-language"></i> Language</div></div>
+@@@@ SPLIT
+                <div class="sub-tabpane active" id="set-pane-general">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title c-green"><i class="fa-solid fa-language"></i> Language</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyGeneralUiJson()" title="Copy General &amp; UI JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openGeneralUiJsonImport(true)" title="Paste General &amp; UI JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportGeneralUiJson()" title="Export General &amp; UI JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openGeneralUiJsonImport(false)" title="Import General &amp; UI JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                <div class="sub-tabpane" id="set-pane-flood">
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-shield-halved"></i> Global Flood Protection (Default Policy)</div></div>
+@@@@ SPLIT
+                <div class="sub-tabpane" id="set-pane-flood">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title c-orange"><i class="fa-solid fa-shield-halved"></i> Global Flood Protection (Default Policy)</div>
+                        <div style="flex:1"></div>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyGlobalFloodJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openGlobalFloodJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportGlobalFloodJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openGlobalFloodJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                    </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                        <div class="card-head">
+                            <div class="card-title"><i class="fa-solid fa-globe"></i> Custom Domain (Primary Panel URL)</div>
+                            <div style="flex:1"></div>
+                            <span class="badge" id="cd-status-badge">Not configured</span>
+                        </div>
+@@@@ SPLIT
+                        <div class="card-head">
+                            <div class="card-title"><i class="fa-solid fa-globe"></i> Custom Domain (Primary Panel URL)</div>
+                            <div style="flex:1"></div>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="copyCustomDomainJson()" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openCustomDomainJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="exportCustomDomainJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openCustomDomainJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                            <span class="badge" id="cd-status-badge">Not configured</span>
+                        </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <section class="page" id="page-botinfo">
+                <div class="page-head">
+                    <div class="lead"><h1>Bot Profile</h1><p>Live avatar, identity, menu button, and default admin permissions in Telegram.</p></div>
+                    <div class="page-actions">
+                        <button class="btn btn-gray btn-sm" onclick="loadBotInfo(true)"><i class="fa-solid fa-download"></i> Load from Telegram</button>
+                    </div>
+                </div>
+@@@@ SPLIT
+            <section class="page" id="page-botinfo">
+                <div class="page-head">
+                    <div class="lead"><h1>Bot Profile</h1><p>Live avatar, identity, menu button, and default admin permissions in Telegram.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyBotProfileJson()" title="Copy Bot Profile JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openBotProfileJsonImport(true)" title="Paste Bot Profile JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportBotProfileJson()" title="Export Bot Profile JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openBotProfileJsonImport(false)" title="Import Bot Profile JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button class="btn btn-gray btn-sm" onclick="loadBotInfo(true)"><i class="fa-solid fa-download"></i> Load from Telegram</button>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <section class="page" id="page-cron">
+                <div class="page-head"><div class="lead"><h1>Automatic cleanup</h1><p>Optionally prune old data on a schedule.</p></div></div>
+@@@@ SPLIT
+            <section class="page" id="page-cron">
+                <div class="page-head">
+                    <div class="lead"><h1>Automatic cleanup</h1><p>Optionally prune old data on a schedule.</p></div>
+                    <div class="page-actions">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyRetentionJson()" title="Copy Retention JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openRetentionJsonImport(true)" title="Paste Retention JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportRetentionJson()" title="Export Retention JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openRetentionJsonImport(false)" title="Import Retention JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            <section class="page" id="page-backup">
+                <div class="page-head"><div class="lead"><h1>Backup</h1><p>Download or restore a snapshot of your bot.</p></div></div>
+                <div class="hint-banner warn">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>Backups support <b>AES-256-GCM encryption</b>! Provide an encryption passphrase below to encrypt AI API keys and optionally include &amp; encrypt your Bot Token, Webhook Secret, and Cloudflare credentials.</div>
+                </div>
+@@@@ SPLIT
+            <section class="page" id="page-backup">
+                <div class="page-head"><div class="lead"><h1>Backup</h1><p>Download or restore a snapshot of your bot.</p></div></div>
+                <div class="hint-banner">
+                    <i class="fa-solid fa-code"></i>
+                    <div><b>JSON tools:</b> Use <b>Full</b> or <b>Custom backup</b> below for a full bot snapshot. Need to copy or transfer a single area instead? Every settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters &amp; Auto-Answers, Memory policies, General &amp; UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP) and individual items (Commands, Messages, Groups, Channels, Menus, Featured, Proxies, Accounts) include <b>Copy / Paste / Export / Import JSON</b> buttons with validation and preview-before-apply. Secrets are never exported and never blanked on import.</div>
+                </div>
+                <div class="hint-banner warn">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>Backups support <b>AES-256-GCM encryption</b>! Provide an encryption passphrase below to encrypt AI API keys and optionally include &amp; encrypt your Bot Token, Webhook Secret, and Cloudflare credentials.</div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+                    <button class="btn btn-primary btn-sm" onclick="saveLogClean()"><i class="fa-solid fa-check"></i> Save</button>
+                </div>
+@@@@ SPLIT
+                    <div class="row" style="gap:6px;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="saveLogClean()"><i class="fa-solid fa-check"></i> Save</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="copyLogCleanJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> Copy</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openLogCleanJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> Paste</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="exportLogCleanJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> Export</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openLogCleanJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> Import</button>
+                    </div>
+                </div>
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    var MAX_BYTES = 1024 * 1024;
+    var SECRET_RE = /^(?:bot_?token|webhook_?secret|cf_.*token|password_hash|cmd_password|api_?key|apiKey|apiKeyMasked|custom_api_key|mcp_ai_api_key|biz_ai_api_key|vapid_.*|game_hmac_secret|session|csrf_token)$/i;
+    var curCfg = null;
+@@@@ SPLIT
+    var MAX_BYTES = 1024 * 1024;
+    var SECRET_RE = /^(?:bot_?token|webhook_?secret|cf_.*token|cf_oauth_.*|password_hash|cmd_password|admin_password|api_?key|apiKey|apiKeyMasked|ai_api_key|ai_api_key_masked|ai_api_key_set|custom_api_key|custom_api_key_masked|custom_api_key_set|mcp_ai_api_key|mcp_ai_api_key_masked|mcp_ai_api_key_set|biz_ai_api_key|biz_ai_api_key_masked|biz_ai_api_key_set|vapid_.*|game_hmac_secret|session|csrf_token|.*passphrase.*)$/i;
+    var curCfg = null;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        $('json-io-modal').classList.remove('hidden');
+        trackModal('json-io-modal');
+        if (curCfg.autoPaste) pasteFromClipboard(true);
+    }
+@@@@ SPLIT
+        $('json-io-modal').classList.remove('hidden');
+        trackModal('json-io-modal');
+        if (curCfg.autoPaste) pasteFromClipboard(false);
+    }
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+function openMediaMetaJsonImport() {
+    if (!editingMediaItem) return;
+    NyxxJson.openImport({
+        type: 'media_meta', title: 'Import Media Metadata / ACL',
+        currentData: {
+            label: $('me-label').value.trim(), caption: $('me-caption').value,
+            allowed_users: $('me-allowed').value.trim(),
+            disallowed_users: $('me-disallowed') ? $('me-disallowed').value.trim() : '',
+            expires_at: toIsoFromLocalInput($('me-expires').value)
+        },
+        onApply: function (filtered) {
+            if (filtered.label !== undefined) $('me-label').value = filtered.label;
+            if (filtered.caption !== undefined) $('me-caption').value = filtered.caption;
+            if (filtered.allowed_users !== undefined) $('me-allowed').value = filtered.allowed_users;
+            if (filtered.disallowed_users !== undefined && $('me-disallowed')) $('me-disallowed').value = filtered.disallowed_users;
+            if (filtered.expires_at !== undefined) $('me-expires').value = toLocalInputFromIso(filtered.expires_at || '');
+            toast('Applied metadata — click Save.');
+        }
+    });
+}
+
+checkStatus();
+@@@@ SPLIT
+function openMediaMetaJsonImport() {
+    if (!editingMediaItem) return;
+    NyxxJson.openImport({
+        type: 'media_meta', title: 'Import Media Metadata / ACL',
+        currentData: {
+            label: $('me-label').value.trim(), caption: $('me-caption').value,
+            allowed_users: $('me-allowed').value.trim(),
+            disallowed_users: $('me-disallowed') ? $('me-disallowed').value.trim() : '',
+            expires_at: toIsoFromLocalInput($('me-expires').value)
+        },
+        onApply: function (filtered) {
+            if (filtered.label !== undefined) $('me-label').value = filtered.label;
+            if (filtered.caption !== undefined) $('me-caption').value = filtered.caption;
+            if (filtered.allowed_users !== undefined) $('me-allowed').value = filtered.allowed_users;
+            if (filtered.disallowed_users !== undefined && $('me-disallowed')) $('me-disallowed').value = filtered.disallowed_users;
+            if (filtered.expires_at !== undefined) $('me-expires').value = toLocalInputFromIso(filtered.expires_at || '');
+            toast('Applied metadata — click Save.');
+        }
+    });
+}
+
+/* ===== Per-Section Single-Instance JSON Backup Helpers ===== */
+function getDmAutoAnswersJsonData() {
+    return {
+        enabled: sw('dm-aa-enabled'),
+        custom_filters_rules: serializeAutoAnswerRules(dmAutoRules),
+        custom_filters: $('dm-custom-filters') ? $('dm-custom-filters').value : ''
+    };
+}
+function copyDmAutoAnswersJson() { NyxxJson.copy('dm_auto_answers', getDmAutoAnswersJsonData()); }
+function exportDmAutoAnswersJson() { NyxxJson.download('dm_auto_answers', getDmAutoAnswersJsonData(), 'nyxx-dm-auto-answers-' + stamp() + '.json'); }
+function openDmAutoAnswersJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'dm_auto_answers',
+        title: 'Import DM Auto-Answers JSON',
+        autoPaste: !!autoPaste,
+        checkMedia: true,
+        knownKeys: ['enabled', 'custom_filters_rules', 'custom_filters'],
+        currentData: getDmAutoAnswersJsonData(),
+        sections: [
+            { id: 'enabled', label: 'Enable DM Auto-Answers', keys: ['enabled'] },
+            { id: 'rules', label: 'Auto-answer rules', keys: ['custom_filters_rules'], summarize: function (d) { return ((d.custom_filters_rules && d.custom_filters_rules.length) || 0) + ' rule(s)'; } },
+            { id: 'quick', label: 'Quick text filters', keys: ['custom_filters'] }
+        ],
+        onApply: async function (filtered) {
+            var cur = getDmAutoAnswersJsonData();
+            var m = Object.assign({}, cur, filtered);
+            toggleSwitch('dm-aa-enabled', !!m.enabled);
+            dmAutoRules = Array.isArray(m.custom_filters_rules) ? m.custom_filters_rules.map(function (r) { return Object.assign({}, r); }) : [];
+            if ($('dm-custom-filters')) $('dm-custom-filters').value = m.custom_filters || '';
+            renderDmAutoAnswerRules();
+            await saveDmAutoAnswers();
+        }
+    });
+}
+
+function getDmFiltersJsonData() {
+    return {
+        blacklist_enabled: sw('dmf-blacklist-en'),
+        blacklist_words: $('dmf-blacklist-words') ? $('dmf-blacklist-words').value : '',
+        blacklist_action: $('dmf-blacklist-action') ? $('dmf-blacklist-action').value : 'delete',
+        link_filter_enabled: sw('dmf-link-en'),
+        allowed_domains: $('dmf-allowed-domains') ? $('dmf-allowed-domains').value : '',
+        link_filter_scope: $('dmf-link-scope') ? $('dmf-link-scope').value : 'all',
+        max_message_length_enabled: sw('dmf-maxlen-en'),
+        max_message_length: parseInt($('dmf-maxlen') && $('dmf-maxlen').value, 10) || 1000,
+        slow_mode_enabled: sw('dmf-slow-en'),
+        slow_mode_seconds: parseInt($('dmf-slow-sec') && $('dmf-slow-sec').value, 10) || 10,
+        rules_in_private: sw('dmf-rules-en'),
+        rules_text: $('dmf-rules-text') ? $('dmf-rules-text').value : ''
+    };
+}
+function copyDmFiltersJson() { NyxxJson.copy('dm_filters', getDmFiltersJsonData()); }
+function exportDmFiltersJson() { NyxxJson.download('dm_filters', getDmFiltersJsonData(), 'nyxx-dm-filters-' + stamp() + '.json'); }
+async function openDmFiltersJsonImport(autoPaste) {
+    await ensureModule('settings');
+    NyxxJson.openImport({
+        type: 'dm_filters',
+        title: 'Import DM Filters & Rules JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['blacklist_enabled','blacklist_words','blacklist_action','link_filter_enabled','allowed_domains','link_filter_scope','max_message_length_enabled','max_message_length','slow_mode_enabled','slow_mode_seconds','rules_in_private','rules_text'],
+        currentData: getDmFiltersJsonData(),
+        sections: [
+            { id: 'blacklist', label: 'DM Blacklist Filter', keys: ['blacklist_enabled', 'blacklist_words', 'blacklist_action'] },
+            { id: 'links', label: 'DM Link Filter', keys: ['link_filter_enabled', 'allowed_domains', 'link_filter_scope'] },
+            { id: 'limits', label: 'Max Length & Slow Mode', keys: ['max_message_length_enabled', 'max_message_length', 'slow_mode_enabled', 'slow_mode_seconds'] },
+            { id: 'rules', label: 'DM /rules', keys: ['rules_in_private', 'rules_text'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getDmFiltersJsonData(), filtered);
+            toggleSwitch('dmf-blacklist-en', !!m.blacklist_enabled);
+            if ($('dmf-blacklist-words')) $('dmf-blacklist-words').value = m.blacklist_words || '';
+            if ($('dmf-blacklist-action')) $('dmf-blacklist-action').value = ['delete','warn','mute','block'].indexOf(m.blacklist_action) >= 0 ? m.blacklist_action : 'delete';
+            toggleSwitch('dmf-link-en', !!m.link_filter_enabled);
+            if ($('dmf-allowed-domains')) $('dmf-allowed-domains').value = m.allowed_domains || '';
+            if ($('dmf-link-scope')) $('dmf-link-scope').value = m.link_filter_scope === 'telegram_invites_only' ? 'telegram_invites_only' : 'all';
+            toggleSwitch('dmf-maxlen-en', !!m.max_message_length_enabled);
+            if ($('dmf-maxlen')) $('dmf-maxlen').value = m.max_message_length || 1000;
+            toggleSwitch('dmf-slow-en', !!m.slow_mode_enabled);
+            if ($('dmf-slow-sec')) $('dmf-slow-sec').value = m.slow_mode_seconds || 10;
+            toggleSwitch('dmf-rules-en', !!m.rules_in_private);
+            if ($('dmf-rules-text')) $('dmf-rules-text').value = m.rules_text || '';
+            if (window.saveGlobalDefaults) await window.saveGlobalDefaults();
+        }
+    });
+}
+
+function getAccessPolicyMeta(kind) {
+    if (kind === 'group') return { type: 'group_access_policy', seg: 'grp-access-policy', title: 'Group Access Policy', save: saveGroupAccessPolicy };
+    if (kind === 'channel') return { type: 'channel_access_policy', seg: 'ch-access-policy', title: 'Channel Access Policy', save: saveChannelAccessPolicy };
+    return { type: 'dm_access_policy', seg: 'dm-access-policy', title: 'Private DM Access Policy', save: saveDmAccessPolicy };
+}
+function copyAccessPolicyJson(kind) {
+    var m = getAccessPolicyMeta(kind);
+    NyxxJson.copy(m.type, { policy: getSeg(m.seg) || 'open' });
+}
+function exportAccessPolicyJson(kind) {
+    var m = getAccessPolicyMeta(kind);
+    NyxxJson.download(m.type, { policy: getSeg(m.seg) || 'open' }, 'nyxx-' + kind + '-policy-' + stamp() + '.json');
+}
+function openAccessPolicyJsonImport(kind, autoPaste) {
+    var m = getAccessPolicyMeta(kind);
+    NyxxJson.openImport({
+        type: m.type,
+        title: 'Import ' + m.title + ' JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['policy'],
+        currentData: { policy: getSeg(m.seg) || 'open' },
+        sections: [{ id: 'policy', label: m.title, keys: ['policy'] }],
+        onApply: async function (filtered) {
+            var pol = ['open', 'approval', 'owner_only'].indexOf(filtered.policy) >= 0 ? filtered.policy : 'open';
+            await m.save(pol);
+        }
+    });
+}
+
+function getBroadcastSettingsJsonData() {
+    return {
+        batch_size: parseInt($('bc-batch') && $('bc-batch').value, 10) || 25,
+        delay_ms: parseInt($('bc-delay') && $('bc-delay').value, 10) || 0,
+        timeout_ms: parseInt($('bc-timeout') && $('bc-timeout').value, 10) || 10000
+    };
+}
+function copyBroadcastSettingsJson() { NyxxJson.copy('broadcast_settings', getBroadcastSettingsJsonData()); }
+function exportBroadcastSettingsJson() { NyxxJson.download('broadcast_settings', getBroadcastSettingsJsonData(), 'nyxx-broadcast-pacing-' + stamp() + '.json'); }
+function openBroadcastSettingsJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'broadcast_settings',
+        title: 'Import Broadcast Pacing JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['batch_size', 'delay_ms', 'timeout_ms'],
+        currentData: getBroadcastSettingsJsonData(),
+        sections: [
+            { id: 'batch', label: 'Batch Size', keys: ['batch_size'] },
+            { id: 'delay', label: 'Delay Between Batches (ms)', keys: ['delay_ms'] },
+            { id: 'timeout', label: 'Request Timeout (ms)', keys: ['timeout_ms'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getBroadcastSettingsJsonData(), filtered);
+            if ($('bc-batch')) $('bc-batch').value = m.batch_size;
+            if ($('bc-delay')) $('bc-delay').value = m.delay_ms;
+            if ($('bc-timeout')) $('bc-timeout').value = m.timeout_ms;
+            await saveBroadcastPacing();
+        }
+    });
+}
+
+function getContactSettingsJsonData() {
+    return {
+        notify_enabled: sw('ct-notify-toggle'),
+        notify_include_user: sw('ct-notify-user-toggle'),
+        notify_admins: ($('ct-notify-admins') && $('ct-notify-admins').value) || 'all',
+        notify_custom_ids: ($('ct-notify-custom-ids') && $('ct-notify-custom-ids').value) || '',
+        autoreply_enabled: sw('ct-autoreply-toggle'),
+        autoreply_text: ($('ct-autoreply-text') && $('ct-autoreply-text').value) || '',
+        away_enabled: sw('ct-away-toggle'),
+        away_start_hour: parseInt($('ct-away-start') && $('ct-away-start').value, 10) || 0,
+        away_end_hour: parseInt($('ct-away-end') && $('ct-away-end').value, 10) || 0,
+        away_text: ($('ct-away-text') && $('ct-away-text').value) || '',
+        rate_limit: parseInt($('ct-rate-limit') && $('ct-rate-limit').value, 10) || 0
+    };
+}
+function copyContactSettingsJson() { NyxxJson.copy('contact_settings', getContactSettingsJsonData()); }
+function exportContactSettingsJson() { NyxxJson.download('contact_settings', getContactSettingsJsonData(), 'nyxx-contact-settings-' + stamp() + '.json'); }
+function openContactSettingsJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'contact_settings',
+        title: 'Import Contact Settings JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['notify_enabled','notify_include_user','notify_admins','notify_custom_ids','autoreply_enabled','autoreply_text','away_enabled','away_start_hour','away_end_hour','away_text','rate_limit'],
+        currentData: getContactSettingsJsonData(),
+        sections: [
+            { id: 'notify', label: 'Telegram Admin Notifications', keys: ['notify_enabled', 'notify_include_user', 'notify_admins', 'notify_custom_ids'] },
+            { id: 'autoreply', label: 'Auto-Reply', keys: ['autoreply_enabled', 'autoreply_text'] },
+            { id: 'away', label: 'Away Mode (UTC)', keys: ['away_enabled', 'away_start_hour', 'away_end_hour', 'away_text'] },
+            { id: 'rate', label: 'Rate Limit', keys: ['rate_limit'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getContactSettingsJsonData(), filtered);
+            toggleSwitch('ct-notify-toggle', !!m.notify_enabled);
+            toggleSwitch('ct-notify-user-toggle', !!m.notify_include_user);
+            if ($('ct-notify-admins')) $('ct-notify-admins').value = m.notify_admins === 'custom' ? 'custom' : 'all';
+            if ($('ct-notify-custom-ids')) $('ct-notify-custom-ids').value = m.notify_custom_ids || '';
+            show($('ct-notify-custom-wrap'), m.notify_admins === 'custom');
+            toggleSwitch('ct-autoreply-toggle', !!m.autoreply_enabled);
+            if ($('ct-autoreply-text')) $('ct-autoreply-text').value = m.autoreply_text || '';
+            toggleSwitch('ct-away-toggle', !!m.away_enabled);
+            if ($('ct-away-start')) $('ct-away-start').value = m.away_start_hour;
+            if ($('ct-away-end')) $('ct-away-end').value = m.away_end_hour;
+            if ($('ct-away-text')) $('ct-away-text').value = m.away_text || '';
+            if ($('ct-rate-limit')) $('ct-rate-limit').value = m.rate_limit;
+            await saveContactSettings();
+        }
+    });
+}
+
+function getBusinessSettingsJsonData() {
+    var aiRaw = collectBizAiPayload();
+    var cleanAi = Object.assign({}, aiRaw);
+    delete cleanAi.custom_api_key;
+    cleanAi.custom_fallbacks = (cleanAi.custom_fallbacks || []).map(function (a) {
+        return { provider: a.provider || 'openai', model: a.model || '' };
+    });
+    return {
+        biz_enabled: sw('biz-kill-switch'),
+        biz_inbox_enabled: sw('biz-inbox-switch'),
+        connect_access: getSeg('biz-connect-access') || 'everyone',
+        connect_allowed_users: $('biz-connect-allowed-users') ? $('biz-connect-allowed-users').value : '',
+        allow_chats: $('biz-allow-chats') ? $('biz-allow-chats').value : '',
+        deny_chats: $('biz-deny-chats') ? $('biz-deny-chats').value : '',
+        away: {
+            enabled: sw('biz-away-enabled'),
+            start_hour: parseInt($('biz-away-start') && $('biz-away-start').value, 10) || 0,
+            end_hour: parseInt($('biz-away-end') && $('biz-away-end').value, 10) || 0,
+            owner_cooldown_min: parseInt($('biz-away-cooldown') && $('biz-away-cooldown').value, 10) || 30,
+            timezone: ($('biz-away-tz') && $('biz-away-tz').value.trim()) || 'UTC',
+            text: $('biz-away-text') ? $('biz-away-text').value : '',
+            media_items: bizAwayMedia.slice()
+        },
+        auto_answers: {
+            enabled: sw('biz-aa-enabled'),
+            custom_filters_rules: serializeAutoAnswerRules(bizAutoRules),
+            custom_filters: $('biz-custom-filters') ? $('biz-custom-filters').value : ''
+        },
+        ai: cleanAi
+    };
+}
+function copyBusinessSettingsJson() { NyxxJson.copy('business_settings', getBusinessSettingsJsonData(), { excluded: ['custom_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] }); }
+function exportBusinessSettingsJson() { NyxxJson.download('business_settings', getBusinessSettingsJsonData(), 'nyxx-business-settings-' + stamp() + '.json', { excluded: ['custom_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] }); }
+function openBusinessSettingsJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'business_settings',
+        title: 'Import Business Settings JSON',
+        autoPaste: !!autoPaste,
+        checkMedia: true,
+        knownKeys: ['biz_enabled', 'biz_inbox_enabled', 'connect_access', 'connect_allowed_users', 'allow_chats', 'deny_chats', 'away', 'auto_answers', 'ai'],
+        currentData: getBusinessSettingsJsonData(),
+        sections: [
+            { id: 'switches', label: 'Kill Switch & Business Inbox Switch', keys: ['biz_enabled', 'biz_inbox_enabled'] },
+            { id: 'access', label: 'Allowed Users Access Policy', keys: ['connect_access', 'connect_allowed_users'] },
+            { id: 'scope', label: 'Chat Allow / Deny Scope', keys: ['allow_chats', 'deny_chats'] },
+            { id: 'away', label: 'Away Message & Schedule', keys: ['away'] },
+            { id: 'rules', label: 'Business Auto-Answer Rules', keys: ['auto_answers'] },
+            { id: 'ai', label: 'Business AI Auto-Reply (keys preserved)', keys: ['ai'] }
+        ],
+        onApply: async function (filtered) {
+            if (filtered.biz_enabled !== undefined) {
+                await api('POST', '/api/business/config', { section: 'kill_switch', biz_enabled: !!filtered.biz_enabled });
+            }
+            if (filtered.biz_inbox_enabled !== undefined) {
+                await api('POST', '/api/business/config', { section: 'inbox_switch', biz_inbox_enabled: !!filtered.biz_inbox_enabled });
+            }
+            if (filtered.connect_access !== undefined || filtered.connect_allowed_users !== undefined) {
+                await api('POST', '/api/business/config', {
+                    section: 'access',
+                    connect_access: filtered.connect_access !== undefined ? filtered.connect_access : (getSeg('biz-connect-access') || 'everyone'),
+                    connect_allowed_users: filtered.connect_allowed_users !== undefined ? filtered.connect_allowed_users : ($('biz-connect-allowed-users') ? $('biz-connect-allowed-users').value : '')
+                });
+            }
+            if (filtered.allow_chats !== undefined || filtered.deny_chats !== undefined || filtered.away !== undefined || filtered.auto_answers !== undefined) {
+                var cur = getBusinessSettingsJsonData();
+                await api('POST', '/api/business/config', {
+                    section: 'rules_away',
+                    allow_chats: filtered.allow_chats !== undefined ? filtered.allow_chats : cur.allow_chats,
+                    deny_chats: filtered.deny_chats !== undefined ? filtered.deny_chats : cur.deny_chats,
+                    away: filtered.away !== undefined ? filtered.away : cur.away,
+                    auto_answers: filtered.auto_answers !== undefined ? filtered.auto_answers : cur.auto_answers
+                });
+            }
+            if (filtered.ai !== undefined && typeof filtered.ai === 'object') {
+                var curAi = collectBizAiPayload();
+                var inAi = Object.assign({}, filtered.ai);
+                delete inAi.custom_api_key;
+                var nextAi = Object.assign({}, curAi, inAi);
+                nextAi.custom_api_key = KEEP_SENTINEL;
+                if (Array.isArray(inAi.custom_fallbacks)) {
+                    nextAi.custom_fallbacks = inAi.custom_fallbacks.map(function (a, i) {
+                        return { provider: (a && a.provider) || 'openai', model: (a && a.model) || '', apiKey: KEEP_SENTINEL };
+                    });
+                }
+                await api('POST', '/api/business/config', { section: 'ai', ai: nextAi });
+            }
+            await loadBusinessPage(true);
+            toast('Business settings imported!');
+        }
+    });
+}
+
+function getMemorySettingsJsonData() {
+    return {
+        dm_save_private: ($('mem-dm-save') && $('mem-dm-save').value) || 'featured_only',
+        dm_save_featured: sw('mem-save-featured'),
+        auto_remove_enabled: sw('arm-enable'),
+        dm_value: parseInt($('arm-dm-value') && $('arm-dm-value').value, 10) || 30,
+        dm_unit: ($('arm-dm-unit') && $('arm-dm-unit').value) || 'days'
+    };
+}
+function copyMemorySettingsJson() { NyxxJson.copy('memory_settings', getMemorySettingsJsonData()); }
+function exportMemorySettingsJson() { NyxxJson.download('memory_settings', getMemorySettingsJsonData(), 'nyxx-memory-settings-' + stamp() + '.json'); }
+function openMemorySettingsJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'memory_settings',
+        title: 'Import Memory & Auto-Remove JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['dm_save_private', 'dm_save_featured', 'auto_remove_enabled', 'dm_value', 'dm_unit'],
+        currentData: getMemorySettingsJsonData(),
+        sections: [
+            { id: 'save', label: 'What Gets Saved', keys: ['dm_save_private', 'dm_save_featured'] },
+            { id: 'arm', label: 'Auto-Remove Schedule', keys: ['auto_remove_enabled', 'dm_value', 'dm_unit'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getMemorySettingsJsonData(), filtered);
+            if ($('mem-dm-save')) $('mem-dm-save').value = ['auto','always','featured_only'].indexOf(m.dm_save_private) >= 0 ? m.dm_save_private : 'featured_only';
+            toggleSwitch('mem-save-featured', !!m.dm_save_featured);
+            toggleSwitch('arm-enable', !!m.auto_remove_enabled);
+            show($('arm-settings'), !!m.auto_remove_enabled);
+            if ($('arm-dm-value')) $('arm-dm-value').value = m.dm_value || 30;
+            if ($('arm-dm-unit')) $('arm-dm-unit').value = m.dm_unit || 'days';
+            await api('POST', '/api/memory/auto_remove', {
+                enabled: m.auto_remove_enabled ? '1' : '0',
+                dm_value: parseInt(m.dm_value, 10) || 30,
+                dm_unit: m.dm_unit || 'days',
+                dm_save_private: m.dm_save_private || 'featured_only',
+                dm_save_featured: m.dm_save_featured ? '1' : '0'
+            });
+            toast('Memory policies imported!');
+        }
+    });
+}
+
+function getForceJoinJsonData() {
+    return {
+        enabled: sw('fj-enabled'),
+        apply_to_commands: sw('fj-cmd'),
+        apply_to_ai: sw('fj-ai'),
+        apply_to_featured: sw('fj-feat'),
+        apply_to_callbacks: sw('fj-cb'),
+        exempt_admins_mods: sw('fj-exempt'),
+        enforce_in_groups: sw('fj-groups'),
+        message: $('fj-message') ? $('fj-message').value : '',
+        check_label: $('fj-check-label') ? $('fj-check-label').value.trim() : '',
+        not_joined_alert: $('fj-not-joined') ? $('fj-not-joined').value.trim() : '',
+        joined_text: $('fj-joined-text') ? $('fj-joined-text').value.trim() : '',
+        chats: (fjData.chats || []).slice()
+    };
+}
+function copyForceJoinJson() { NyxxJson.copy('force_join', getForceJoinJsonData()); }
+function exportForceJoinJson() { NyxxJson.download('force_join', getForceJoinJsonData(), 'nyxx-force-join-' + stamp() + '.json'); }
+function openForceJoinJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'force_join',
+        title: 'Import Force Join JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['enabled','apply_to_commands','apply_to_ai','apply_to_featured','apply_to_callbacks','exempt_admins_mods','enforce_in_groups','message','check_label','not_joined_alert','joined_text','chats'],
+        currentData: getForceJoinJsonData(),
+        acceptLegacy: function (p) {
+            if (p && p.app === 'nyxx' && p.type === 'force_join_chats' && Array.isArray(p.data)) {
+                return { chats: p.data };
+            }
+            return null;
+        },
+        sections: [
+            { id: 'switches', label: 'Global & Scope Toggles', keys: ['enabled','apply_to_commands','apply_to_ai','apply_to_featured','apply_to_callbacks','exempt_admins_mods','enforce_in_groups'] },
+            { id: 'chats', label: 'Required Channels & Groups', keys: ['chats'], summarize: function (d) { return ((d.chats && d.chats.length) || 0) + ' chat(s)'; } },
+            { id: 'prompts', label: 'Prompt & Button Labels', keys: ['message','check_label','not_joined_alert','joined_text'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getForceJoinJsonData(), filtered);
+            toggleSwitch('fj-enabled', !!m.enabled);
+            toggleSwitch('fj-cmd', m.apply_to_commands !== false);
+            toggleSwitch('fj-ai', m.apply_to_ai !== false);
+            toggleSwitch('fj-feat', m.apply_to_featured !== false);
+            toggleSwitch('fj-cb', m.apply_to_callbacks !== false);
+            toggleSwitch('fj-exempt', m.exempt_admins_mods !== false);
+            toggleSwitch('fj-groups', !!m.enforce_in_groups);
+            if ($('fj-message')) $('fj-message').value = m.message || '';
+            if ($('fj-check-label')) $('fj-check-label').value = m.check_label || '';
+            if ($('fj-not-joined')) $('fj-not-joined').value = m.not_joined_alert || '';
+            if ($('fj-joined-text')) $('fj-joined-text').value = m.joined_text || '';
+            if (Array.isArray(m.chats)) fjData.chats = m.chats;
+            renderForceJoinChats();
+            await saveForceJoin();
+        }
+    });
+}
+
+function getGamesSettingsJsonData() {
+    var trigs = [];
+    if ($('games-edit-trig-inline') && $('games-edit-trig-inline').checked) trigs.push('inline');
+    if ($('games-edit-trig-reply') && $('games-edit-trig-reply').checked) trigs.push('reply');
+    if ($('games-edit-trig-command') && $('games-edit-trig-command').checked) trigs.push('command');
+    return {
+        domain_enabled: $('games-domain-enabled') ? sw('games-domain-enabled') : !!gamesCfg.domain_enabled,
+        allow_direct_access: $('games-direct-access') ? sw('games-direct-access') : !!gamesCfg.allow_direct_access,
+        announce_mode: getSeg('games-announce-mode') || gamesCfg.announce_mode || 'message',
+        announce_cooldown_sec: parseInt($('games-announce-cooldown') && $('games-announce-cooldown').value, 10) || 20,
+        ready_text: $('games-ready-text') ? $('games-ready-text').value.trim() : '',
+        edit_message: $('games-edit-message') ? sw('games-edit-message') : !!gamesCfg.edit_message,
+        edit_triggers: trigs.join(',') || 'inline,reply,command',
+        games: gamesCfg.games || {}
+    };
+}
+function copyGamesSettingsJson() { NyxxJson.copy('games_settings', getGamesSettingsJsonData()); }
+function exportGamesSettingsJson() { NyxxJson.download('games_settings', getGamesSettingsJsonData(), 'nyxx-games-settings-' + stamp() + '.json'); }
+function openGamesSettingsJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'games_settings',
+        title: 'Import Mini-Games Settings JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['domain_enabled','allow_direct_access','announce_mode','announce_cooldown_sec','ready_text','edit_message','edit_triggers','games'],
+        currentData: getGamesSettingsJsonData(),
+        acceptLegacy: function (p) {
+            if (p && p.app === 'nyxx' && p.type === 'games_config' && p.data && typeof p.data === 'object') {
+                return { games: p.data };
+            }
+            return null;
+        },
+        sections: [
+            { id: 'access', label: 'Games Domain & Direct Access', keys: ['domain_enabled', 'allow_direct_access'] },
+            { id: 'delivery', label: 'Score Announcements & Delivery', keys: ['announce_mode', 'announce_cooldown_sec', 'ready_text', 'edit_message', 'edit_triggers'] },
+            { id: 'games', label: 'Per-Game Toggles & Permissions', keys: ['games'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getGamesSettingsJsonData(), filtered);
+            if ($('games-domain-enabled')) toggleSwitch('games-domain-enabled', !!m.domain_enabled);
+            if ($('games-direct-access')) toggleSwitch('games-direct-access', !!m.allow_direct_access);
+            setSeg('games-announce-mode', m.announce_mode || 'message');
+            if ($('games-announce-cooldown')) $('games-announce-cooldown').value = m.announce_cooldown_sec || 20;
+            if ($('games-ready-text')) $('games-ready-text').value = m.ready_text || '';
+            if ($('games-edit-message')) {
+                toggleSwitch('games-edit-message', !!m.edit_message);
+                show($('games-edit-trig-wrap'), !!m.edit_message);
+            }
+            var tSet = new Set(String(m.edit_triggers || 'inline,reply,command').split(',').map(function (s) { return s.trim(); }));
+            if ($('games-edit-trig-inline')) $('games-edit-trig-inline').checked = tSet.has('inline');
+            if ($('games-edit-trig-reply')) $('games-edit-trig-reply').checked = tSet.has('reply');
+            if ($('games-edit-trig-command')) $('games-edit-trig-command').checked = tSet.has('command');
+            if (m.games && typeof m.games === 'object') gamesCfg.games = m.games;
+            renderGamesCards();
+            await saveGamesConfig();
+        }
+    });
+}
+
+function getMediaStorageJsonData() {
+    return {
+        chatId: $('set-media-storage') ? $('set-media-storage').value.trim() : '',
+        deleteAfterUpload: sw('media-delete-after')
+    };
+}
+function copyMediaStorageJson() { NyxxJson.copy('media_storage', getMediaStorageJsonData()); }
+function exportMediaStorageJson() { NyxxJson.download('media_storage', getMediaStorageJsonData(), 'nyxx-media-storage-' + stamp() + '.json'); }
+function openMediaStorageJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'media_storage',
+        title: 'Import Media Storage Config JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['chatId', 'deleteAfterUpload'],
+        currentData: getMediaStorageJsonData(),
+        sections: [
+            { id: 'chat', label: 'Storage Chat ID / @username', keys: ['chatId'] },
+            { id: 'del', label: 'Delete After Upload', keys: ['deleteAfterUpload'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getMediaStorageJsonData(), filtered);
+            if ($('set-media-storage')) $('set-media-storage').value = m.chatId || '';
+            toggleSwitch('media-delete-after', !!m.deleteAfterUpload);
+            await saveMediaStorage();
+        }
+    });
+}
+
+function parseJsonSafe(raw, fallback) {
+    if (typeof raw !== 'string') return raw !== undefined ? raw : fallback;
+    try { return JSON.parse(raw); } catch (e) { return fallback; }
+}
+function getAiSettingsJsonData() {
+    var raw = window.collectAi ? window.collectAi() : {};
+    var out = Object.assign({}, raw);
+    delete out.ai_api_key;
+    var altsArr = parseJsonSafe(out.ai_alt_providers, []);
+    out.ai_alt_providers = (Array.isArray(altsArr) ? altsArr : []).map(function (a) {
+        return { provider: (a && a.provider) || 'openai', model: (a && a.model) || '', baseUrl: (a && a.baseUrl) || '' };
+    });
+    out.ai_knowledge_bases = parseJsonSafe(out.ai_knowledge_bases, []);
+    out.ai_suggested_questions = parseJsonSafe(out.ai_suggested_questions, []);
+    return out;
+}
+async function copyAiSettingsJson() {
+    if (!window.collectAi) await ensureModule('ai');
+    NyxxJson.copy('ai_settings', getAiSettingsJsonData(), { excluded: ['ai_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] });
+}
+async function exportAiSettingsJson() {
+    if (!window.collectAi) await ensureModule('ai');
+    NyxxJson.download('ai_settings', getAiSettingsJsonData(), 'nyxx-ai-settings-' + stamp() + '.json', { excluded: ['ai_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] });
+}
+async function openAiSettingsJsonImport(autoPaste) {
+    if (!window.collectAi) await ensureModule('ai');
+    var cur = getAiSettingsJsonData();
+    NyxxJson.openImport({
+        type: 'ai_settings',
+        title: 'Import AI Settings JSON',
+        autoPaste: !!autoPaste,
+        currentData: cur,
+        acceptLegacy: function (p) {
+            if (p && !p.app && (p.ai_provider !== undefined || p.ai_system_prompt !== undefined)) {
+                var c = Object.assign({}, p);
+                delete c.ai_api_key;
+                if (typeof c.ai_alt_providers === 'string') c.ai_alt_providers = parseJsonSafe(c.ai_alt_providers, []);
+                if (typeof c.ai_knowledge_bases === 'string') c.ai_knowledge_bases = parseJsonSafe(c.ai_knowledge_bases, []);
+                if (typeof c.ai_suggested_questions === 'string') c.ai_suggested_questions = parseJsonSafe(c.ai_suggested_questions, []);
+                return c;
+            }
+            return null;
+        },
+        sections: [
+            { id: 'provider', label: 'Provider & Fallbacks (API keys excluded)', keys: ['ai_enabled', 'ai_provider', 'ai_model', 'ai_base_url', 'ai_custom_headers', 'ai_alt_providers'] },
+            { id: 'shaping', label: 'Response Shaping', keys: ['ai_display_name', 'ai_language', 'ai_style', 'ai_length', 'ai_temperature', 'ai_max_tokens', 'ai_top_p', 'ai_fallback'] },
+            { id: 'prompt', label: 'Instructions, Knowledge Bases & Vars', keys: ['ai_strict_mode', 'ai_rtl_support', 'ai_system_prompt', 'ai_knowledge_bases', 'ai_custom_vars_text'] },
+            { id: 'triggers', label: 'Triggers & Chat Rules', keys: ['ai_trigger', 'ai_trigger_text', 'ai_ignore_prefixes', 'ai_ignore_bots', 'ai_ignore_forwarded', 'ai_private_reply', 'ai_memory', 'ai_group_reply', 'ai_group_trigger', 'ai_group_memory'] },
+            { id: 'mcp', label: 'MCP Tools Integration', keys: ['ai_use_mcp_tools', 'ai_mcp_prompt_mode', 'ai_mcp_categories'] },
+            { id: 'perf', label: 'Performance & Quick Replies', keys: ['ai_rate_limit', 'ai_global_rate_limit', 'ai_global_rate_window', 'ai_response_delay', 'ai_typing_indicator', 'ai_retry_on_failure', 'ai_streaming', 'ai_suggested_questions_enabled', 'ai_suggested_one_time', 'ai_suggested_questions'] }
+        ],
+        onApply: async function (filtered) {
+            var base = window.collectAi ? window.collectAi() : {};
+            var curAlts = parseJsonSafe(base.ai_alt_providers, []);
+            var merged = Object.assign({}, base, filtered);
+            delete merged.ai_api_key;
+            if (Array.isArray(merged.ai_knowledge_bases)) merged.ai_knowledge_bases = JSON.stringify(merged.ai_knowledge_bases);
+            if (Array.isArray(merged.ai_suggested_questions)) merged.ai_suggested_questions = JSON.stringify(merged.ai_suggested_questions);
+            if (Array.isArray(merged.ai_alt_providers)) {
+                var byProv = {};
+                if (Array.isArray(curAlts)) curAlts.forEach(function (a) { if (a && a.provider && a.apiKey) byProv[a.provider] = a.apiKey; });
+                merged.ai_alt_providers = JSON.stringify(merged.ai_alt_providers.slice(0, 5).map(function (a, i) {
+                    var keepKey = (curAlts[i] && curAlts[i].provider === a.provider && curAlts[i].apiKey) ? curAlts[i].apiKey : (byProv[a.provider] || KEEP_SENTINEL);
+                    return { provider: (a && a.provider) || 'openai', model: (a && a.model) || '', baseUrl: (a && a.baseUrl) || '', apiKey: keepKey };
+                }));
+            }
+            var serverInfo = await api('GET', '/api/ai_settings').catch(function () { return {}; });
+            var srv = (serverInfo && serverInfo.settings) || {};
+            merged.ai_api_key_set = !!srv.ai_api_key_set;
+            merged.ai_api_key_masked = srv.ai_api_key_masked || '';
+            var typedKey = $('ai-key') ? $('ai-key').value : '';
+            window.renderAi(merged);
+            if (typedKey && $('ai-key')) $('ai-key').value = typedKey;
+            await api('POST', '/api/ai_settings', window.collectAi());
+            toast('AI settings imported & saved (API keys preserved).');
+            if (window.loadAi) await window.loadAi(true);
+        }
+    });
+}
+
+async function copyMcpSettingsJson() {
+    if (!window.getMcpExportData) await ensureModule('mcp');
+    NyxxJson.copy('mcp_settings', window.getMcpExportData(), { excluded: ['mcp_ai_api_key', 'mcp_tokens', 'bot_token', 'secrets'] });
+}
+async function exportMcpSettingsJson() {
+    if (!window.getMcpExportData) await ensureModule('mcp');
+    NyxxJson.download('mcp_settings', window.getMcpExportData(), 'nyxx-mcp-settings-' + stamp() + '.json', { excluded: ['mcp_ai_api_key', 'mcp_tokens', 'bot_token', 'secrets'] });
+}
+async function openMcpSettingsJsonImport(autoPaste) {
+    if (!window.getMcpExportData) await ensureModule('mcp');
+    NyxxJson.openImport({
+        type: 'mcp_settings',
+        title: 'Import MCP Settings JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['mcp_enabled','mcp_categories','mcp_scopes','mcp_lite_mode','mcp_memory_limit','mcp_memory_ttl_hours','mcp_rate_limit','mcp_rate_limit_window','mcp_ai_provider','mcp_ai_model','mcp_ai_base_url'],
+        currentData: window.getMcpExportData(),
+        sections: [
+            { id: 'endpoint', label: 'Enable MCP & Action Categories', keys: ['mcp_enabled', 'mcp_categories'] },
+            { id: 'scopes', label: 'Feature Scopes & Lite Mode', keys: ['mcp_scopes', 'mcp_lite_mode'] },
+            { id: 'memory', label: 'Session Memory & Rate Limit', keys: ['mcp_memory_limit', 'mcp_memory_ttl_hours', 'mcp_rate_limit', 'mcp_rate_limit_window'] },
+            { id: 'ai', label: 'MCP AI Provider (API key preserved)', keys: ['mcp_ai_provider', 'mcp_ai_model', 'mcp_ai_base_url'] }
+        ],
+        onApply: async function (filtered) {
+            await window.applyMcpImportData(filtered);
+        }
+    });
+}
+
+function getPermissionsJsonData() {
+    return {
+        global_bot_access: {
+            chat_types: getChatTypeCheckboxes('gba-chat-types'),
+            allowed_users: $('gba-allowed-users') ? $('gba-allowed-users').value.trim() : '',
+            disallowed_users: $('gba-disallowed-users') ? $('gba-disallowed-users').value.trim() : '',
+            allowed_chats: $('gba-allowed-chats') ? $('gba-allowed-chats').value.trim() : '',
+            disallowed_chats: $('gba-disallowed-chats') ? $('gba-disallowed-chats').value.trim() : '',
+            premium_only: $('gba-premium-only') ? sw('gba-premium-only') : false,
+            require_username: $('gba-require-username') ? sw('gba-require-username') : false,
+            maintenance_mode: $('gba-maintenance') ? sw('gba-maintenance') : false,
+            deny_message: $('gba-deny-msg') ? $('gba-deny-msg').value.trim() : ''
+        },
+        permissions: Object.assign({}, permState || {}),
+        acl: JSON.parse(JSON.stringify(permAclState || {}))
+    };
+}
+function copyPermissionsJson() { NyxxJson.copy('permissions_settings', getPermissionsJsonData()); }
+function exportPermissionsJson() { NyxxJson.download('permissions_settings', getPermissionsJsonData(), 'nyxx-permissions-' + stamp() + '.json'); }
+function openPermissionsJsonImport(autoPaste) {
+    NyxxJson.openImport({
+        type: 'permissions_settings',
+        title: 'Import Permissions JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['global_bot_access', 'permissions', 'acl'],
+        currentData: getPermissionsJsonData(),
+        sections: [
+            { id: 'gate', label: 'Global Bot Access Gate', keys: ['global_bot_access'] },
+            { id: 'features', label: 'Feature Access Levels', keys: ['permissions'] },
+            { id: 'acl', label: 'Per-Feature User & Chat Gates', keys: ['acl'] }
+        ],
+        onApply: async function (filtered) {
+            var cur = getPermissionsJsonData();
+            if (filtered.global_bot_access && typeof filtered.global_bot_access === 'object') {
+                var g = Object.assign({}, cur.global_bot_access, filtered.global_bot_access);
+                setChatTypeCheckboxes('gba-chat-types', g.chat_types || '');
+                if ($('gba-allowed-users')) $('gba-allowed-users').value = g.allowed_users || '';
+                if ($('gba-disallowed-users')) $('gba-disallowed-users').value = g.disallowed_users || '';
+                if ($('gba-allowed-chats')) $('gba-allowed-chats').value = g.allowed_chats || '';
+                if ($('gba-disallowed-chats')) $('gba-disallowed-chats').value = g.disallowed_chats || '';
+                if ($('gba-premium-only')) toggleSwitch('gba-premium-only', !!g.premium_only);
+                if ($('gba-require-username')) toggleSwitch('gba-require-username', !!g.require_username);
+                if ($('gba-maintenance')) toggleSwitch('gba-maintenance', !!g.maintenance_mode);
+                if ($('gba-deny-msg')) $('gba-deny-msg').value = g.deny_message || '';
+            }
+            if (filtered.permissions && typeof filtered.permissions === 'object') {
+                permState = Object.assign({}, permState, filtered.permissions);
+            }
+            if (filtered.acl && typeof filtered.acl === 'object') {
+                permAclState = Object.assign({}, permAclState, filtered.acl);
+            }
+            renderPermissions();
+            await savePermissions();
+        }
+    });
+}
+
+function getGeneralUiJsonData() {
+    var sections = {};
+    document.querySelectorAll('#sys-lang-sections select[data-lsec]').forEach(function (sel) {
+        sections[sel.dataset.lsec] = sel.value || 'inherit';
+    });
+    return {
+        system_language: getSeg('sys-lang') || 'en',
+        system_language_sections: sections,
+        nav_style: currentNavStyle || 'glass',
+        nav_structure: currentNavStructure || 'topbar'
+    };
+}
+async function copyGeneralUiJson() {
+    await ensureModule('settings');
+    NyxxJson.copy('general_ui_settings', getGeneralUiJsonData());
+}
+async function exportGeneralUiJson() {
+    await ensureModule('settings');
+    NyxxJson.download('general_ui_settings', getGeneralUiJsonData(), 'nyxx-general-ui-' + stamp() + '.json');
+}
+async function openGeneralUiJsonImport(autoPaste) {
+    await ensureModule('settings');
+    NyxxJson.openImport({
+        type: 'general_ui_settings',
+        title: 'Import General & UI Settings JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['system_language', 'system_language_sections', 'nav_style', 'nav_structure'],
+        currentData: getGeneralUiJsonData(),
+        sections: [
+            { id: 'lang', label: 'Global & Section Languages', keys: ['system_language', 'system_language_sections'] },
+            { id: 'nav', label: 'Navigation Style & Structure', keys: ['nav_style', 'nav_structure'] }
+        ],
+        onApply: async function (filtered) {
+            if (filtered.system_language) {
+                var lang = filtered.system_language === 'fa' ? 'fa' : 'en';
+                await api('POST', '/api/settings/system_language', { language: lang });
+                setSeg('sys-lang', lang);
+            }
+            if (filtered.system_language_sections && typeof filtered.system_language_sections === 'object') {
+                await api('POST', '/api/settings/system_language', { sections: filtered.system_language_sections });
+                if (window.renderSystemLanguageSections) window.renderSystemLanguageSections(filtered.system_language_sections);
+            }
+            if (filtered.nav_style || filtered.nav_structure) {
+                await saveNavLayout(filtered.nav_style || currentNavStyle, filtered.nav_structure || currentNavStructure);
+            }
+            toast('General & UI settings imported!');
+        }
+    });
+}
+
+function getGlobalFloodJsonData() {
+    var rawMute = parseInt($('set-gaf-mute') && $('set-gaf-mute').value, 10);
+    return {
+        enabled: sw('set-gaf-enabled'),
+        limit: parseInt($('set-gaf-limit') && $('set-gaf-limit').value, 10) || 30,
+        mute_minutes: isNaN(rawMute) ? 10 : rawMute,
+        action: getSeg('set-gaf-action') || 'mute',
+        kick_after: parseInt($('set-gaf-kick-after') && $('set-gaf-kick-after').value, 10) || 2,
+        ban_after: parseInt($('set-gaf-ban-after') && $('set-gaf-ban-after').value, 10) || 2,
+        exempt: getSeg('set-gaf-exempt') || 'admins_moderators'
+    };
+}
+async function copyGlobalFloodJson() {
+    await ensureModule('settings');
+    NyxxJson.copy('global_flood_settings', getGlobalFloodJsonData());
+}
+async function exportGlobalFloodJson() {
+    await ensureModule('settings');
+    NyxxJson.download('global_flood_settings', getGlobalFloodJsonData(), 'nyxx-flood-settings-' + stamp() + '.json');
+}
+async function openGlobalFloodJsonImport(autoPaste) {
+    await ensureModule('settings');
+    NyxxJson.openImport({
+        type: 'global_flood_settings',
+        title: 'Import Global Flood Protection JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['enabled', 'limit', 'mute_minutes', 'action', 'kick_after', 'ban_after', 'exempt'],
+        currentData: getGlobalFloodJsonData(),
+        sections: [
+            { id: 'enable', label: 'Enable Global Flood Protection', keys: ['enabled'] },
+            { id: 'limits', label: 'Limits & Escalation', keys: ['limit', 'mute_minutes', 'action', 'kick_after', 'ban_after'] },
+            { id: 'exempt', label: 'Exempt Roles', keys: ['exempt'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getGlobalFloodJsonData(), filtered);
+            toggleSwitch('set-gaf-enabled', !!m.enabled);
+            show($('set-gaf-opts'), !!m.enabled);
+            if ($('set-gaf-limit')) $('set-gaf-limit').value = m.limit;
+            if ($('set-gaf-mute')) $('set-gaf-mute').value = m.mute_minutes;
+            setSeg('set-gaf-action', ['mute','kick','ban'].indexOf(m.action) >= 0 ? m.action : 'mute');
+            if ($('set-gaf-kick-after')) $('set-gaf-kick-after').value = m.kick_after;
+            if ($('set-gaf-ban-after')) $('set-gaf-ban-after').value = m.ban_after;
+            setSeg('set-gaf-exempt', ['admins','admins_moderators','none'].indexOf(m.exempt) >= 0 ? m.exempt : 'admins_moderators');
+            if (window.saveGlobalAntiFlood) await window.saveGlobalAntiFlood();
+        }
+    });
+}
+
+function getCustomDomainJsonData() {
+    return {
+        custom_domain: $('cd-hostname') ? $('cd-hostname').value.trim() : '',
+        fallback_workers_url: $('cd-fallback-url') ? $('cd-fallback-url').value.trim() : '',
+        custom_domain_redirect: sw('cd-redirect-toggle')
+    };
+}
+async function copyCustomDomainJson() {
+    await ensureModule('settings');
+    NyxxJson.copy('custom_domain_settings', getCustomDomainJsonData(), { excluded: ['cf_domain_token', 'cf_api_token', 'bot_token', 'secrets'] });
+}
+async function exportCustomDomainJson() {
+    await ensureModule('settings');
+    NyxxJson.download('custom_domain_settings', getCustomDomainJsonData(), 'nyxx-custom-domain-' + stamp() + '.json', { excluded: ['cf_domain_token', 'cf_api_token', 'bot_token', 'secrets'] });
+}
+async function openCustomDomainJsonImport(autoPaste) {
+    await ensureModule('settings');
+    NyxxJson.openImport({
+        type: 'custom_domain_settings',
+        title: 'Import Custom Domain Settings JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['custom_domain', 'fallback_workers_url', 'custom_domain_redirect'],
+        currentData: getCustomDomainJsonData(),
+        sections: [
+            { id: 'host', label: 'Custom Domain Hostname', keys: ['custom_domain'] },
+            { id: 'fallback', label: 'Fallback *.workers.dev URL', keys: ['fallback_workers_url'] },
+            { id: 'redirect', label: 'Auto-Redirect Primary URL', keys: ['custom_domain_redirect'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getCustomDomainJsonData(), filtered);
+            if ($('cd-hostname')) $('cd-hostname').value = m.custom_domain || '';
+            if ($('cd-fallback-url')) $('cd-fallback-url').value = m.fallback_workers_url || '';
+            toggleSwitch('cd-redirect-toggle', !!m.custom_domain_redirect);
+            if (window.saveCustomDomainManual) await window.saveCustomDomainManual();
+        }
+    });
+}
+
+function getBotProfileJsonData() {
+    var mt = $('bi-menu-type') ? $('bi-menu-type').value : 'commands';
+    var menuButton = mt === 'web_app'
+        ? { type: 'web_app', text: ($('bi-menu-text') && $('bi-menu-text').value.trim()) || 'Open App', web_app: { url: ($('bi-menu-url') && $('bi-menu-url').value.trim()) || '' } }
+        : { type: mt };
+    return {
+        name: $('bi-name') ? $('bi-name').value : '',
+        description: $('bi-desc') ? $('bi-desc').value : '',
+        short_description: $('bi-short') ? $('bi-short').value : '',
+        menu_button: menuButton,
+        default_admin_rights_groups: window.readRightsCheckboxes ? window.readRightsCheckboxes('bi-rights-group') : {},
+        default_admin_rights_channels: window.readRightsCheckboxes ? window.readRightsCheckboxes('bi-rights-channel') : {}
+    };
+}
+async function copyBotProfileJson() {
+    await ensureModule('settings');
+    NyxxJson.copy('bot_profile', getBotProfileJsonData());
+}
+async function exportBotProfileJson() {
+    await ensureModule('settings');
+    NyxxJson.download('bot_profile', getBotProfileJsonData(), 'nyxx-bot-profile-' + stamp() + '.json');
+}
+async function openBotProfileJsonImport(autoPaste) {
+    await ensureModule('settings');
+    NyxxJson.openImport({
+        type: 'bot_profile',
+        title: 'Import Bot Profile JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['name', 'description', 'short_description', 'menu_button', 'default_admin_rights_groups', 'default_admin_rights_channels'],
+        currentData: getBotProfileJsonData(),
+        sections: [
+            { id: 'identity', label: 'Name & Descriptions', keys: ['name', 'description', 'short_description'] },
+            { id: 'menu', label: 'DM Menu Button / Mini App', keys: ['menu_button'] },
+            { id: 'rights', label: 'Suggested Default Admin Rights', keys: ['default_admin_rights_groups', 'default_admin_rights_channels'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getBotProfileJsonData(), filtered);
+            if ($('bi-name')) $('bi-name').value = m.name || '';
+            if ($('bi-desc')) $('bi-desc').value = m.description || '';
+            if ($('bi-short')) $('bi-short').value = m.short_description || '';
+            if (m.menu_button && $('bi-menu-type')) {
+                var mt = ['commands', 'default', 'web_app'].indexOf(m.menu_button.type) >= 0 ? m.menu_button.type : 'commands';
+                $('bi-menu-type').value = mt;
+                show($('bi-menu-webapp-wrap'), mt === 'web_app');
+                if ($('bi-menu-text')) $('bi-menu-text').value = m.menu_button.text || '';
+                if ($('bi-menu-url')) $('bi-menu-url').value = (m.menu_button.web_app && m.menu_button.web_app.url) || '';
+            }
+            if (window.applyRightsCheckboxes) {
+                if (m.default_admin_rights_groups) window.applyRightsCheckboxes('bi-rights-group', m.default_admin_rights_groups);
+                if (m.default_admin_rights_channels) window.applyRightsCheckboxes('bi-rights-channel', m.default_admin_rights_channels);
+            }
+            if (window.publishBotInfo) await window.publishBotInfo();
+        }
+    });
+}
+
+function getRetentionJsonData() {
+    var out = { cron_enabled: sw('cron-enable') };
+    (window.CRON_FIELDS || []).forEach(function (f) {
+        var el = $('cf-' + f[0]);
+        if (el) {
+            var n = parseInt(el.value, 10);
+            if (!isNaN(n)) out[f[0]] = n;
+        }
+    });
+    return out;
+}
+async function copyRetentionJson() {
+    await ensureModule('settings');
+    NyxxJson.copy('retention_settings', getRetentionJsonData());
+}
+async function exportRetentionJson() {
+    await ensureModule('settings');
+    NyxxJson.download('retention_settings', getRetentionJsonData(), 'nyxx-retention-' + stamp() + '.json');
+}
+async function openRetentionJsonImport(autoPaste) {
+    await ensureModule('settings');
+    var fields = (window.CRON_FIELDS || []).map(function (f) { return f[0]; });
+    NyxxJson.openImport({
+        type: 'retention_settings',
+        title: 'Import Retention Settings JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['cron_enabled'].concat(fields),
+        currentData: getRetentionJsonData(),
+        sections: [
+            { id: 'enabled', label: 'Enable Automatic Cleanup', keys: ['cron_enabled'] },
+            { id: 'core', label: 'Sessions, Logs, AI, DM & Broadcasts', keys: ['cron_sessions_days','cron_bot_sessions_days','cron_login_attempts_hours','cron_rate_limits_hours','cron_logs_days','cron_ai_messages_days','cron_dm_messages_days','cron_broadcast_days','cron_game_scores_days','cron_inactive_users_days'] },
+            { id: 'biz', label: 'Telegram Business Retention', keys: ['cron_biz_messages_days','cron_biz_history_days','cron_biz_logs_days','cron_biz_drafts_days'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getRetentionJsonData(), filtered);
+            toggleSwitch('cron-enable', !!m.cron_enabled);
+            fields.forEach(function (k) {
+                var el = $('cf-' + k);
+                if (el && m[k] !== undefined) el.value = m[k];
+            });
+            if (window.saveCron) await window.saveCron();
+        }
+    });
+}
+
+function getLogCleanJsonData() {
+    return {
+        enabled: sw('logclean-toggle'),
+        days: parseInt($('logclean-days') && $('logclean-days').value, 10) || 30
+    };
+}
+async function copyLogCleanJson() {
+    await ensureModule('settings');
+    NyxxJson.copy('log_clean_settings', getLogCleanJsonData());
+}
+async function exportLogCleanJson() {
+    await ensureModule('settings');
+    NyxxJson.download('log_clean_settings', getLogCleanJsonData(), 'nyxx-log-cleanup-' + stamp() + '.json');
+}
+async function openLogCleanJsonImport(autoPaste) {
+    await ensureModule('settings');
+    NyxxJson.openImport({
+        type: 'log_clean_settings',
+        title: 'Import Activity Log Cleanup JSON',
+        autoPaste: !!autoPaste,
+        knownKeys: ['enabled', 'days'],
+        currentData: getLogCleanJsonData(),
+        sections: [
+            { id: 'enabled', label: 'Auto-Delete Old Logs', keys: ['enabled'] },
+            { id: 'days', label: 'Retention Days', keys: ['days'] }
+        ],
+        onApply: async function (filtered) {
+            var m = Object.assign({}, getLogCleanJsonData(), filtered);
+            toggleSwitch('logclean-toggle', !!m.enabled);
+            show($('logclean-days-wrap'), !!m.enabled);
+            if ($('logclean-days')) $('logclean-days').value = m.days || 30;
+            if (window.saveLogClean) await window.saveLogClean();
+        }
+    });
+}
+
+checkStatus();
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+window.loadBotInfo           = loadBotInfo;
+window.publishBotInfo        = publishBotInfo;
+@@@@ SPLIT
+window.loadBotInfo           = loadBotInfo;
+window.publishBotInfo        = publishBotInfo;
+window.readRightsCheckboxes  = readRightsCheckboxes;
+window.applyRightsCheckboxes = applyRightsCheckboxes;
+window.CRON_FIELDS           = CRON_FIELDS;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+// ---- Import / export / reset ----
+function exportAi() { downloadJson('nyxx-ai-settings.json', collectAi()); }
+
+function importAi(ev) {
+    var f = ev.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { try { renderAi(JSON.parse(r.result)); toast('Imported — press Save to apply.'); } catch (e) { toast('Invalid JSON.', 'error'); } ev.target.value = ''; };
+    r.readAsText(f);
+}
+@@@@ SPLIT
+// ---- Import / export / reset ----
+function exportAi() {
+    if (window.exportAiSettingsJson) window.exportAiSettingsJson();
+}
+
+function importAi(ev) {
+    var f = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (ev && ev.target) ev.target.value = '';
+    if (!f) {
+        if (window.openAiSettingsJsonImport) window.openAiSettingsJsonImport(false);
+        return;
+    }
+    var r = new FileReader();
+    r.onload = function () {
+        if (window.openAiSettingsJsonImport) {
+            window.openAiSettingsJsonImport(false).then(function () {
+                if ($('jio-textarea')) $('jio-textarea').value = String(r.result || '');
+                if (window.validateModalJsonImport) window.validateModalJsonImport();
+            });
+        }
+    };
+    r.readAsText(f);
+}
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+// ---- Expose to inline callers ----
+window.loadMcp                = loadMcp;
+window.renderMcp              = renderMcp;
+@@@@ SPLIT
+function getMcpExportData() {
+    return {
+        mcp_enabled: sw('mcp-enabled'),
+        mcp_categories: getCurrentMcpCats(),
+        mcp_scopes: Array.isArray(mcpSettings.mcp_scopes) ? mcpSettings.mcp_scopes.slice() : [],
+        mcp_lite_mode: sw('mcp-lite-mode'),
+        mcp_memory_limit: sw('mcp-memory-enabled') ? (parseInt($('mcp-memory-limit') && $('mcp-memory-limit').value, 10) || 10) : 0,
+        mcp_memory_ttl_hours: parseInt($('mcp-memory-ttl') && $('mcp-memory-ttl').value, 10) || 24,
+        mcp_rate_limit: parseInt($('mcp-rate-limit') && $('mcp-rate-limit').value, 10) || 20,
+        mcp_rate_limit_window: ($('mcp-rate-window') && $('mcp-rate-window').value) === 'hour' ? 'hour' : 'minute',
+        mcp_ai_provider: ($('mcp-provider') && $('mcp-provider').value) || 'openai',
+        mcp_ai_model: ($('mcp-model') && $('mcp-model').value.trim()) || '',
+        mcp_ai_base_url: ($('mcp-base') && $('mcp-base').value.trim()) || ''
+    };
+}
+async function applyMcpImportData(filtered) {
+    var payload = {};
+    if (filtered.mcp_enabled !== undefined) payload.mcp_enabled = filtered.mcp_enabled ? '1' : '0';
+    if (Array.isArray(filtered.mcp_categories)) payload.mcp_categories = filtered.mcp_categories;
+    if (Array.isArray(filtered.mcp_scopes)) payload.mcp_scopes = filtered.mcp_scopes;
+    if (filtered.mcp_lite_mode !== undefined) payload.mcp_lite_mode = filtered.mcp_lite_mode ? '1' : '0';
+    if (filtered.mcp_memory_limit !== undefined) payload.mcp_memory_limit = parseInt(filtered.mcp_memory_limit, 10) || 0;
+    if (filtered.mcp_memory_ttl_hours !== undefined) payload.mcp_memory_ttl_hours = parseInt(filtered.mcp_memory_ttl_hours, 10) || 24;
+    if (filtered.mcp_rate_limit !== undefined) payload.mcp_rate_limit = parseInt(filtered.mcp_rate_limit, 10) || 20;
+    if (filtered.mcp_rate_limit_window !== undefined) payload.mcp_rate_limit_window = filtered.mcp_rate_limit_window === 'hour' ? 'hour' : 'minute';
+    if (filtered.mcp_ai_provider !== undefined) payload.mcp_ai_provider = filtered.mcp_ai_provider;
+    if (filtered.mcp_ai_model !== undefined) payload.mcp_ai_model = filtered.mcp_ai_model;
+    if (filtered.mcp_ai_base_url !== undefined) payload.mcp_ai_base_url = filtered.mcp_ai_base_url;
+    await api('POST', '/api/mcp/settings', payload);
+    toast('MCP settings imported & saved (API keys & tokens preserved).');
+    await loadMcp(true);
+}
+
+// ---- Expose to inline callers ----
+window.getMcpExportData       = getMcpExportData;
+window.applyMcpImportData     = applyMcpImportData;
+window.loadMcp                = loadMcp;
+window.renderMcp              = renderMcp;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 45;
+@@@@ SPLIT
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 46;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    45: [
+        `ALTER TABLE proxies ADD COLUMN enabled INTEGER DEFAULT 1`,
+        `ALTER TABLE proxies ADD COLUMN expires_at DATETIME`,
+        `INSERT INTO settings (key, value) VALUES ('proxy_undo_json', '') ON CONFLICT(key) DO NOTHING`,
+    ],
+};
+@@@@ SPLIT
+    45: [
+        `ALTER TABLE proxies ADD COLUMN enabled INTEGER DEFAULT 1`,
+        `ALTER TABLE proxies ADD COLUMN expires_at DATETIME`,
+        `INSERT INTO settings (key, value) VALUES ('proxy_undo_json', '') ON CONFLICT(key) DO NOTHING`,
+    ],
+    46: [],
+};
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+    password_version: '',
+    system_language: 'en',
+    system_language_sections: '{}',
+    group_access_policy: 'approval',
+@@@@ SPLIT
+    password_version: '',
+    system_language: 'en',
+    system_language_sections: '{}',
+    nav_style: 'glass',
+    nav_structure: 'topbar',
+    permissions_json: '{}',
+    permissions_acl_json: '{}',
+    global_bot_access_json: '{}',
+    log_clean_enabled: '0',
+    log_clean_days: '30',
+    broadcast_batch_size: '25',
+    broadcast_delay_ms: '1000',
+    broadcast_timeout_ms: '10000',
+    media_storage_chat_id: '',
+    group_access_policy: 'approval',
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        if (settings.group_defaults_json) settings.group_defaults_json = upgradeAndNormalizeGroupSettingsJson(settings.group_defaults_json);
+        delete settings.session;
+        delete settings.menu_published_overrides_json;
+@@@@ SPLIT
+        if (settings.group_defaults_json) settings.group_defaults_json = upgradeAndNormalizeGroupSettingsJson(settings.group_defaults_json);
+        delete settings.session;
+        delete settings.admin_password;
+        delete settings.password_version;
+        delete settings.schema_version;
+        delete settings.schema_ready_version;
+        delete settings.cf_oauth_account_id;
+        delete settings.cf_oauth_script_name;
+        delete settings.cf_oauth_client_id;
+        delete settings.cf_account_id;
+        delete settings.cf_script_name;
+        delete settings.menu_published_overrides_json;
+        for (const k of Object.keys(settings)) { if (k.startsWith('epoch:')) delete settings[k]; }
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+        for (const [k, v] of Object.entries(settings)) {
+            if (k === 'session' || k === 'schema_version' || k === 'schema_ready_version' || k === 'menu_published_overrides_json' || k.startsWith('epoch:')) continue;
+            if (!decryptedSecrets && SECRET_SETTING_KEYS.includes(k)) continue;
+@@@@ SPLIT
+        for (const [k, v] of Object.entries(settings)) {
+            if (k === 'session' || k === 'admin_password' || k === 'password_version' || k === 'schema_version' || k === 'schema_ready_version' || k === 'menu_published_overrides_json' || k.startsWith('epoch:')) continue;
+            if (!decryptedSecrets && SECRET_SETTING_KEYS.includes(k)) continue;
+@@@@ END

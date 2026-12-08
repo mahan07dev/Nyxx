@@ -76,10 +76,10 @@ Three core files, no build step:
 When testing changes, verify the core flows:
 
 - Setup wizard, login, and dashboard navigation (desktop & mobile, light & dark)
-- Commands, keyboards, Force Join, Media Library, Broadcast/DM sending, and Telegram Business (Chat Automation)
+- Commands, keyboards, Force Join, Media Library, Proxies, Web App Host, Broadcast/DM sending, and Telegram Business (Chat Automation)
 - Group moderation, Flood Protection, Channels, and Mini-Games
 - AI Assistant, `/chat`, and the `/mcp` JSON-RPC endpoint
-- Settings, Permissions/Accounts, Retention, Backup/Restore, and Schema auto-heal
+- Settings, Permissions/Accounts, Retention, Backup/Restore, per-section JSON Import/Export, and Schema auto-heal
 - Installer deploy, Cron Trigger setup, and in-dashboard updates
 
 ---
