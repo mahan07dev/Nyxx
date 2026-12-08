@@ -1,0 +1,15 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+const VERSION = '6.5.0';
+@@@@ SPLIT
+const VERSION = '6.5.0';
+const SCHEMA_VERSION = 46;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+const dbInitCache = new WeakMap();
+const SCHEMA_VERSION = 46;
+@@@@ SPLIT
+const dbInitCache = new WeakMap();
+@@@@ END

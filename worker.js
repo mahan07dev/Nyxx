@@ -7,6 +7,7 @@
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
 const VERSION = '6.5.0';
+const SCHEMA_VERSION = 46;
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
@@ -25134,7 +25135,6 @@ async function demoteAdminHandler(request, env) {
 // DATABASE
 // ============================================================================
 const dbInitCache = new WeakMap();
-const SCHEMA_VERSION = 46;
 
 const MIGRATIONS = {
     2: [
