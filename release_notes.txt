@@ -1,21 +1,21 @@
-## Nyxx v6.5.0
+## Nyxx v6.6.0
 
-Per-section JSON backup tools across the entire dashboard, command hiding & `Group admins` gate, group/menu/featured template previews & toggles, Proxy tab overhaul with Compact UI, and circular PWA icons synced to the worker version.
+Interactive conversation flows, one-button JSON tools, a live aliases list with optional Telegram menu sync, and four new featured commands.
 
 ### ✨ New
-- **Per-Section JSON Backup (`Copy / Paste / Export / Import`):**
-  - Extended the shared `NyxxJson` module (`nyxx` envelope, validation, diff preview & confirmation, and Media Library `file_id` checks) to every single-instance settings section: **AI Assistant**, **Business**, **Retention**, **Contact Settings**, **Force Join**, **Bot Profile**, **Permissions**, **Broadcast pacing**, **DM Auto-Answers**, **DM Filters & Rules**, **Memory policies**, **General & UI**, **Custom Domain**, **Global Flood Protection**, **Activity Log cleanup**, **Media Storage**, **Mini-Games**, **MCP Tools**, and **Access Policies** (DM / Group / Channel).
-  - Secrets (API keys, tokens, passphrases) are never exported and never blanked on import. Added a **JSON tools** guide in **System → Backup**.
-- **Command Hiding & `Group admins` Gate:**
-  - Added **Hide commands from users without permission** (ON by default in **Menu & Featured → Menus**) to dynamically filter Telegram scoped command menus (`chat` / `chat_administrators` / `chat_member`), inline queries, and inline/reply buttons per user.
-  - Added the **Group admins** access level (evaluated from Telegram group creator/admin status, kept separate from global Nyxx Admins/Moderators) across Commands, Featured Commands, Inline Buttons, Menus, Permissions, and Mini-Games.
-- **Templates with Toggles, Diff Preview & Undo:**
-  - **Groups → Recommended template** opens a modal with 15 toggleable options and live current-vs-template preview.
-  - **Menu & Featured** include **Group template** presets with an overwrite diff modal, optional pre-apply JSON download, and one-step **Undo**.
-- **Proxies Overhaul & Compact UI:**
-  - Added **Compact UI** (ON by default) alongside card view, **Bulk Paste** with live line validation & deduplication, enable/disable stock toggles, tags/plans, expiry dates, multi-format copy (`t.me`, `tg://`, `host:port`) & `.txt` export, **Prune offline**, and one-step **Undo** on delete.
-- **PWA Version & Circular Icons:**
-  - Manifest version stays driven by the worker `VERSION` constant with circular `any` & `maskable` SVG icons (`/icon-any.svg`, `/icon-maskable.svg`).
+- **Flow builder (command editor → Flow tab):** multi-step conversations that collect input and branch on it.
+  - Input types: text, number, email, phone, choice buttons, photo, document, video, voice, audio, any media, any message. Includes variable capture (`{{flow.var_name}}`), validation messages, regex, length limits, and timeouts.
+  - Branches are evaluated top to bottom (first match wins) with 10 conditions: `always`, `equals`, `not_equals`, `contains`, `starts_with`, `regex`, `>`, `<`, `>=`, `<=`.
+  - Actions: `send_reply`, `run_command` (recursion and permission checks), `notify` (admins or a chat, with optional media forwarding), `run_ai`, `go_to`, `retry`, `end`.
+  - Choice buttons use compact `FLOW:PICK:<index>` callbacks, so Persian text and long choices stay within Telegram's 64-byte limit.
+- **One JSON button per section:** the separate Export / Import / Copy / Paste buttons are merged into a single button that opens one modal with Export/Copy and Import/Paste modes.
+- **Live `/aliases` command:** lists the group's enabled English and Persian aliases, filtered by the caller's role, with language switch buttons.
+- **Aliases in the Telegram menu (optional, off by default):** appends enabled aliases to the group's command menu. Only names Telegram accepts (`a-z`, `0-9`, `_`, up to 32 characters) are synced; Persian descriptions are used in the `fa` menu.
+- **New featured commands:** Group Report (`report`), ID Card (`id`), Random Picker (`pick`), and Suggestion Box (`suggest`, one vote per user).
+
+### 🔧 Improved
+- **Featured commands:** Buttons (copy and web app buttons, row control), Quick Mod (`@username` targets), User Inspector (group stats), Media Search (pagination), Poll (quiz mode, auto-close), Contact/Anonymous (media forwarding, per-command admin targets), Broadcast (batched sending), AI Transform (fallback providers, temperature and token overrides).
 
 ### 🗄️ Maintenance
-- **Schema v46, Consistency & Service Worker:** Audited and synced schema healing, full/custom backups, restore, factory reset, and MCP tools; bumped `VERSION` to `6.5.0`, `NYXX_SUPPORT_KB` / `KB.txt` / docs, and Service Worker caches to `v6.5.0`.
+- **Schema v47:** adds `commands.flow_json`, `sessions.flow_state`, and the `featured_votes` table (plus a retention setting for it). Backup, restore, schema health, and MCP tools cover them.
+- Bumped `VERSION`, the support knowledge base, and Service Worker caches to `6.6.0`.

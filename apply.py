@@ -84,23 +84,32 @@ def main():
                 writes[n] = m.group(5)
 
     out = {}  # path -> (content, crlf)
+    skipped = []
     for p, blocks in edits.items():
         raw = open(root / p, encoding="utf-8", newline="").read()
         crlf = "\r\n" in raw
         src = raw.replace("\r\n", "\n")
-        ok = True
-        for i, (old, _) in enumerate(blocks, 1):
+        todo, ok = [], True
+        for i, (old, new) in enumerate(blocks, 1):
             c = src.count(old)
-            if c != 1:
-                errs.append(f"{p} block {i}: {c} matches")
+            done = bool(new.strip()) and new in src  # replacement already present
+            if c == 1 and not (done and old in new):
+                todo.append((old, new))
+            elif done and (c == 0 or old in new):
+                skipped.append(f"{p} block {i}: already applied")
+            else:
+                errs.append(f"{p} block {i}: {c} matches" + (", replacement not found either" if c == 0 else ""))
                 ok = False
-        if ok:
-            for old, new in blocks:
+        if ok and todo:
+            for old, new in todo:
                 src = src.replace(old, new, 1)
             out[p] = (src, crlf)
+            edits[p] = todo
 
     if errs:
         sys.exit("Nothing written:\n  " + "\n  ".join(errs))
+    for s in skipped:
+        print(f"{'[dry] ' if a.dry else ''}skip      {s}")
 
     for n, content in writes.items():
         out[n] = (content, False)
@@ -117,7 +126,7 @@ def main():
         if crlf:
             content = content.replace("\n", "\r\n")
         open(path, "w", encoding="utf-8", newline="").write(content)
-    print(f"Done: {len(edits)} files edited, {len(writes)} written")
+    print(f"Done: {len(out) - len(writes)} files edited, {len(writes)} written, {len(skipped)} blocks skipped")
 
 
 main()

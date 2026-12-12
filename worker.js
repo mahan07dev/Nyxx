@@ -1,19 +1,19 @@
 // @ts-nocheck
 
-// NYXX — v6.5.0
+// NYXX — v6.6.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.5.0';
-const SCHEMA_VERSION = 46;
+const VERSION = '6.6.0';
+const SCHEMA_VERSION = 47;
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.5.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.6.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -33,21 +33,21 @@ INSTALL & PAGES
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
-- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder. Both Command and Message modals have a dedicated JSON tab with Import / Paste / Copy / Export JSON (with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
-- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 13 Featured kinds: DM, Buttons, Anonymous, Poll, Media Search, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Both Command and Message modals have a dedicated JSON tab that opens the unified JSON Data Transfer modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history).
 - Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
 - Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
 - Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
-- Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template modal with 15 toggleable options + live preview, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases.
+- Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template modal with 15 toggleable options + live preview, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases and live /aliases generator command.
 - Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command.
 - Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo), Mini-Games (7 games, /games & direct access OFF default, Group admins gate), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
 
 AI, MCP, SYSTEM, JSON TOOLS & CUSTOM DOMAIN
 - AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory & D1 (DM, Group, and Business AI namespaces, storage breakdown, auto-remove).
-- JSON Tools (Portable Export / Import / Copy / Paste): Shared nyxx JSON envelope with validation, diff preview & confirmation, and Media Library file_id checks on every list item and every single-instance settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters/Auto-Answers, Memory policies, General & UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP). Secrets (API keys, tokens, passphrases) are never exported and never blanked on import.
+- JSON Tools (Unified Data Transfer): A single JSON button opens the unified Export/Copy & Import/Paste modal with a shared nyxx JSON envelope, validation, diff preview & confirmation, and Media Library file_id checks on every list item and every single-instance settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters/Auto-Answers, Memory policies, General & UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP). Secrets (API keys, tokens, passphrases) are never exported and never blanked on import.
 - System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
   - Custom Domain: attach CF domain via OAuth/API token (Workers Routes:Edit + Zone:Read) or Save Domain Only after manual CF setup; Test & Verify HTTPS before enabling Primary URL redirect (emergency bypass: *.workers.dev/?fallback=1); sync/restore Telegram webhook.
   - System language + 14 per-section overrides, Global Flood Protection, Accounts (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
@@ -79,6 +79,64 @@ const CF_OAUTH_KEYS = {
   client_id:     'cf_oauth_client_id',
   pkce:          'cf_oauth_pkce',
 };
+
+const LOCK_NAMES_EN = {
+    all: 'lock_all_non_admins', edits: 'block_edits', links: 'link_filter', forwards: 'anti_forward', bots: 'anti_bot',
+    files: 'block_files', apk: 'block_apk', photos: 'block_photos', voice: 'block_voice', audio: 'block_audio',
+    video: 'block_video', video_note: 'block_video_note', stickers: 'block_stickers', gifs: 'block_gifs',
+    polls: 'block_polls', mentions: 'block_mentions', channels: 'block_channels', forward_channels: 'block_forward_from_channels',
+    hyperlinks: 'block_hyperlinks', usernames: 'block_usernames', hashtags: 'block_hashtags', commands: 'block_commands',
+    phone: 'block_phone', contacts: 'block_contacts', location: 'block_location', replies: 'block_replies',
+    inline_buttons: 'block_inline_buttons', games: 'block_games', dice: 'block_dice', emoji: 'block_emoji',
+    bold: 'block_bold', italic: 'block_italic', code: 'block_code', english: 'block_english',
+    persian: 'block_persian', text_only: 'block_text_only'
+};
+const LOCK_NAMES_FA = {
+    'همه': 'lock_all_non_admins', 'ویرایش': 'block_edits', 'لینک': 'link_filter', 'فوروارد': 'anti_forward', 'ربات': 'anti_bot',
+    'فایل': 'block_files', 'اپ': 'block_apk', 'عکس': 'block_photos', 'ویس': 'block_voice', 'صوت': 'block_audio',
+    'ویدیو': 'block_video', 'ویدیومسیج': 'block_video_note', 'استیکر': 'block_stickers', 'گیف': 'block_gifs',
+    'نظرسنجی': 'block_polls', 'منشن': 'block_mentions', 'کانال': 'block_channels', 'فوروارد_کانال': 'block_forward_from_channels',
+    'هایپرلینک': 'block_hyperlinks', 'یوزرنیم': 'block_usernames', 'هشتگ': 'block_hashtags', 'دستور': 'block_commands',
+    'شماره': 'block_phone', 'مخاطب': 'block_contacts', 'موقعیت': 'block_location', 'ریپلای': 'block_replies',
+    'دکمه': 'block_inline_buttons', 'بازی': 'block_games', 'تاس': 'block_dice', 'ایموجی': 'block_emoji',
+    'بولد': 'block_bold', 'ایتالیک': 'block_italic', 'کد': 'block_code', 'انگلیسی': 'block_english',
+    'فارسی': 'block_persian', 'متن': 'block_text_only'
+};
+const LOCK_NAME_MAP = Object.assign({}, LOCK_NAMES_EN, LOCK_NAMES_FA);
+const ALL_LOCK_SETTING_KEYS = [
+    ['lock_all_non_admins', 'all'], ['block_edits', 'edits'], ['link_filter', 'links'], ['anti_forward', 'forwards'], ['anti_bot', 'bots'],
+    ['block_files', 'files'], ['block_apk', 'apk'], ['block_photos', 'photos'], ['block_voice', 'voice'], ['block_audio', 'audio'],
+    ['block_video', 'video'], ['block_video_note', 'video_note'], ['block_stickers', 'stickers'], ['block_gifs', 'gifs'],
+    ['block_polls', 'polls'], ['block_mentions', 'mentions'], ['block_channels', 'channels'], ['block_forward_from_channels', 'forward_channels'],
+    ['block_hyperlinks', 'hyperlinks'], ['block_usernames', 'usernames'], ['block_hashtags', 'hashtags'], ['block_commands', 'commands'],
+    ['block_phone', 'phone'], ['block_contacts', 'contacts'], ['block_location', 'location'], ['block_replies', 'replies'],
+    ['block_inline_buttons', 'inline_buttons'], ['block_games', 'games'], ['block_dice', 'dice'], ['block_emoji', 'emoji'],
+    ['block_bold', 'bold'], ['block_italic', 'italic'], ['block_code', 'code'], ['block_english', 'english'],
+    ['block_persian', 'persian'], ['block_text_only', 'text_only']
+];
+const GROUP_ALIAS_DEFS = [
+    { cmd: '/ban',        en: 'ban',        fa: 'بن',            mode: 'target',         enDesc: 'Ban user (reply, ID, or @user)',            faDesc: 'مسدود کردن کاربر (با ریپلای، آیدی یا @یوزرنیم)' },
+    { cmd: '/unban',      en: 'unban',      fa: 'رفع مسدودیت',  mode: 'target',         enDesc: 'Unban user',                                faDesc: 'آزاد کردن کاربر مسدودشده' },
+    { cmd: '/mute',       en: 'mute',       fa: 'سکوت',          mode: 'target',         bareMinutes: true, enDesc: 'Mute user (e.g. mute 10 for 10 min)', faDesc: 'سکوت کاربر (مثلاً سکوت 10 برای ۱۰ دقیقه)' },
+    { cmd: '/unmute',     en: 'unmute',     fa: 'لغو سکوت',      mode: 'target',         enDesc: 'Unmute user',                               faDesc: 'برداشتن سکوت کاربر' },
+    { cmd: '/kick',       en: 'kick',       fa: 'اخراج',         mode: 'target',         enDesc: 'Kick user from group',                      faDesc: 'اخراج کاربر از گروه' },
+    { cmd: '/warn',       en: 'warn',       fa: 'اخطار',         mode: 'target',         enDesc: 'Add a warning strike',                      faDesc: 'ثبت یک اخطار برای کاربر' },
+    { cmd: '/unwarn',     en: 'unwarn',     fa: 'کسر اخطار',     mode: 'target',         enDesc: 'Remove 1 warning strike',                   faDesc: 'کم کردن ۱ اخطار از کاربر' },
+    { cmd: '/resetwarns', en: 'resetwarns', fa: 'حذف اخطارها',   mode: 'target',         enDesc: 'Reset all warnings to 0',                   faDesc: 'صفر کردن همه اخطارهای کاربر' },
+    { cmd: '/warns',      en: 'warns',      fa: 'اخطارها',       mode: 'self_or_target', enDesc: 'Check warning count',                       faDesc: 'مشاهده تعداد اخطارها' },
+    { cmd: '/banlist',    en: 'banlist',    fa: 'لیست مسدودها',  mode: 'exact',          enDesc: 'List banned users',                         faDesc: 'نمایش لیست کاربران بن‌شده' },
+    { cmd: '/mutelist',   en: 'mutelist',   fa: 'لیست سکوت',     mode: 'exact',          enDesc: 'List actively muted users',                 faDesc: 'نمایش لیست کاربران در سکوت' },
+    { cmd: '/unmuteall',  en: 'unmuteall',  fa: 'لغو سکوت همه',  mode: 'exact',          enDesc: 'Unmute all muted users',                    faDesc: 'برداشتن سکوت همه کاربران' },
+    { cmd: '/purge',      en: 'purge',      fa: 'پاکسازی',       mode: 'purge',          enDesc: 'Bulk delete messages (reply or count)',     faDesc: 'حذف گروهی پیام‌ها (با ریپلای یا تعداد)' },
+    { cmd: '/lock',       en: 'lock',       fa: 'قفل',           mode: 'lock',           enDesc: 'Enable a lock (e.g. lock links)',           faDesc: 'فعال کردن قفل (مثلاً قفل لینک یا قفل)' },
+    { cmd: '/unlock',     en: 'unlock',     fa: 'بازکردن',       mode: 'lock',           enDesc: 'Disable a lock (e.g. unlock links)',        faDesc: 'غیرفعال کردن قفل (مثلاً بازکردن لینک)' },
+    { cmd: '/locks',      en: 'locks',      fa: 'قفل‌ها',        mode: 'exact',          enDesc: 'Show active locks',                         faDesc: 'نمایش قفل‌های فعال گروه' },
+    { cmd: '/special',    en: 'special',    fa: 'ویژه',          mode: 'target',         enDesc: 'Exempt user from all locks & filters',      faDesc: 'معاف کردن کاربر از همه قفل‌ها و فیلترها' },
+    { cmd: '/unspecial',  en: 'unspecial',  fa: 'عزل ویژه',      mode: 'target',         enDesc: 'Remove special exemption',                  faDesc: 'حذف کاربر از لیست ویژه' },
+    { cmd: '/specials',   en: 'specials',   fa: 'لیست ویژه',     mode: 'exact',          enDesc: 'List special users',                        faDesc: 'نمایش لیست کاربران ویژه' },
+    { cmd: '/tag',        en: 'tag',        fa: 'تگ',            mode: 'reply_exact',    enDesc: 'Reply to a message to tag all group users', faDesc: 'ریپلای روی پیام برای تگ کردن همه اعضای گروه' },
+    { cmd: '/echo',       en: 'echo',       fa: 'اکو',           mode: 'args',           defaultDeleteMsg: true, enDesc: 'Repeat your message (supports multiline)', faDesc: 'ارسال دوباره متن شما (پشتیبانی از چند خط)' },
+];
 
 const DASHBOARD_HTML = `<!DOCTYPE html>
 <html lang="en" data-theme="auto">
@@ -2187,8 +2245,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="lead"><h1>Commands</h1><p>Build nested replies, multi-file bundles, protected media, keyboards, and DM auto-answers.</p></div>
                     <div class="page-actions">
                         <button class="btn btn-gray btn-sm" onclick="openCmdTemplatesModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Templates</button>
-                        <button class="btn btn-gray btn-sm" onclick="exportCommandPack()"><i class="fa-solid fa-file-export"></i> Export</button>
-                        <button class="btn btn-gray btn-sm" onclick="importCommandPackOpen()"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('commands')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-primary btn-sm" onclick="openCommandModal()"><i class="fa-solid fa-plus"></i> New command</button>
                     </div>
                 </div>
@@ -2202,7 +2259,6 @@ details.help.danger > summary { color: var(--red); }
                         <summary><i class="fa-solid fa-lightbulb"></i> Tips: commands, bundles, arguments &amp; access control</summary>
                         <div>Create exact argument commands like <code>/help 123</code> or <code>/start vip</code> (works with Telegram deep links <code>t.me/bot?start=vip</code>) alongside base commands like <code>/help</code>. You can also attach <b>multiple documents or media</b> to a single command, gate access by user ID or expiration, and enable <b>Protect content</b> to block forwarding.</div>
                     </details>
-                    <input type="file" id="pack-file" accept=".json" class="hidden" onchange="importCommandPack(event)">
                     <div class="toolbar">
                         <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="cmd-search" placeholder="Search all commands by name or content…" oninput="debouncedCommands()"></div>
                         <button class="btn btn-gray btn-sm" onclick="commands=[];loadCommands(true)" aria-label="Refresh commands"><i class="fa-solid fa-rotate"></i> Refresh</button>
@@ -2233,10 +2289,7 @@ details.help.danger > summary { color: var(--red); }
                         <div class="card-head">
                             <div class="card-title c-purple"><i class="fa-solid fa-comment-dots"></i> DM Auto-Answers</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="copyDmAutoAnswersJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDmAutoAnswersJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportDmAutoAnswersJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDmAutoAnswersJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_auto_answers')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         </div>
                         <div class="hint-banner">
                             <i class="fa-solid fa-circle-info"></i>
@@ -2250,8 +2303,7 @@ details.help.danger > summary { color: var(--red); }
                         <div id="dm-cf-rules-list" style="margin-bottom:8px;"></div>
                         <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="addDmAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportAutoRulesListJson('dm-cf-rules-list','dmAutoRules',saveDmAutoAnswers)"><i class="fa-solid fa-file-export"></i> Export rules</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openAutoRulesListJsonImport('dm-cf-rules-list','dmAutoRules',saveDmAutoAnswers)"><i class="fa-solid fa-file-import"></i> Import rules</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'dm-cf-rules-list',globalName:'dmAutoRules',saveFn:saveDmAutoAnswers})"><i class="fa-solid fa-code"></i> Rules JSON</button>
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label">Quick text filters (<code>keyword =&gt; reply</code>)</label>
@@ -2270,10 +2322,7 @@ details.help.danger > summary { color: var(--red); }
                             <div class="card-head">
                                 <div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters &amp; Rules (Private Chats Only)</div>
                                 <div style="flex:1"></div>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="copyDmFiltersJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openDmFiltersJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="exportDmFiltersJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openDmFiltersJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_filters')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                             </div>
                             <div class="hint-banner">
                                 <i class="fa-solid fa-circle-info"></i>
@@ -2326,8 +2375,7 @@ details.help.danger > summary { color: var(--red); }
                         <div style="flex:1"></div>
                         <button type="button" class="btn btn-gray btn-sm hidden" id="menu-undo-tpl-btn" onclick="undoMenuGroupTemplate()" title="Restore previous menu settings"><i class="fa-solid fa-rotate-left"></i> Undo</button>
                         <button type="button" class="btn btn-gray btn-sm" id="menu-group-tpl-btn" onclick="openMenuGroupTemplateModal()" title="Apply ready-made menu template for groups"><i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hide-mobile">Group template</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAllMenuScopesJson()" title="Export all menu scopes JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export all</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAllMenuScopesJsonImport()" title="Import menu scopes JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('menu_scopes')" title="All menu scopes JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">All JSON</span></button>
                         <button type="button" class="btn btn-gray btn-sm" id="menu-compact-btn" onclick="toggleMenuCompactMode()" title="Toggle compact layout"><i class="fa-solid fa-compress"></i> <span class="hide-mobile">Compact mode</span></button>
                         <button class="btn btn-gray btn-sm" onclick="loadMenu(true)" aria-label="Refresh menu"><i class="fa-solid fa-rotate"></i></button>
                     </div>
@@ -2390,9 +2438,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
                         <select class="input" id="menu-copy-from" style="max-width:250px;height:32px;font-size:13px;"><option value="">Copy from another scope…</option></select>
                         <button type="button" class="btn btn-gray btn-sm" onclick="copyMenuFromScope()"><i class="fa-regular fa-copy"></i> Copy from…</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyMenuScopeJson()"><i class="fa-solid fa-code"></i> Copy JSON</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportMenuScopeJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openMenuScopeJsonImport()"><i class="fa-solid fa-file-import"></i> Paste / Import</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('menu_scope')"><i class="fa-solid fa-code"></i> Scope JSON</button>
                         <button type="button" class="btn btn-danger btn-sm" onclick="resetCurrentMenuScope()"><i class="fa-solid fa-eraser"></i> Reset scope</button>
                     </div>
                     <div id="menu-all-prepend-note" class="hint-banner hidden" style="margin-bottom:10px;padding:9px 12px;"></div>
@@ -2413,8 +2459,7 @@ details.help.danger > summary { color: var(--red); }
                         <div class="fr-toolbar-actions">
                             <button type="button" class="btn btn-gray btn-sm hidden" id="fr-undo-tpl-btn" onclick="undoFeaturedGroupTemplate()" title="Restore previous featured commands"><i class="fa-solid fa-rotate-left"></i> Undo</button>
                             <button type="button" class="btn btn-gray btn-sm" id="fr-group-tpl-btn" onclick="openFeaturedGroupTemplateModal()" title="Apply ready-made featured commands for groups"><i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hide-mobile">Group template</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportAllFeaturedJson()" title="Export all featured commands"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openAllFeaturedJsonImport()" title="Import featured commands"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('featured_list')" title="Featured commands JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                             <button class="btn btn-gray btn-sm" onclick="loadFeatured(true)" aria-label="Refresh"><i class="fa-solid fa-rotate"></i><span class="hide-mobile"> Refresh</span></button>
                             <button class="btn btn-primary btn-sm" onclick="openFeaturedPickerModal()"><i class="fa-solid fa-plus"></i> New featured command</button>
                         </div>
@@ -2423,19 +2468,23 @@ details.help.danger > summary { color: var(--red); }
                         <summary><i class="fa-solid fa-circle-question"></i> Featured command types &amp; syntax guide</summary>
                         <div>
                             <b>Messaging &amp; Community:</b><br>
-                            • <b>DM</b> (<code>/contact hello</code>): Sends to Contact Inbox &amp; notifies admins.<br>
-                            • <b>Buttons</b> (<code>/menu Hi | Google:https://google.com | Info:alert:Popup!</code>): Builds inline keyboards on the fly; supports <code>[blue]</code>/<code>[green]</code>/<code>[red]</code> prefixes and <code>alert:</code> / <code>toast:</code>.<br>
-                            • <b>Anonymous</b> (<code>/anon secret note</code>): Strips sender identity and forwards to admins or a target channel/group.<br>
-                            • <b>Poll</b> (<code>/poll Question? | Opt 1 | Opt 2</code>): Creates a native Telegram poll.<br><br>
+                            • <b>DM</b> (<code>/contact hello</code>): Sends text or media (caption/reply) to Contact Inbox &amp; notifies admins (or custom <code>target_admin_ids</code>).<br>
+                            • <b>Buttons</b> (<code>/menu Hi | Google:https://google.com | Copy:copy:CODE || App:webapp:https://… | Info:alert:Popup!</code>): Builds inline keyboards with <code>||</code>/newline row breaks, <code>[blue]</code>/<code>[green]</code>/<code>[red]</code>, <code>copy:</code>, <code>webapp:</code>, <code>alert:</code> &amp; <code>toast:</code>.<br>
+                            • <b>Anonymous</b> (<code>/anon secret note</code>): Strips sender identity and delivers text or media to admins, <code>target_admin_ids</code>, or a target chat.<br>
+                            • <b>Report</b> (<code>/report spam</code>): Reply or pass reason to report messages/users to admins with quick-mod actions.<br>
+                            • <b>Suggestion Box</b> (<code>/suggest Dark mode</code>): Posts a suggestion card with live 👍/👎 voting (1 vote per user) and admin Accept/Reject.<br>
+                            • <b>Poll</b> (<code>/poll Question? | Opt 1 | *Opt 2</code>): Native polls or quizzes (mark correct option with <code>*</code>, optional <code>open_period</code> &amp; <code>protect_content</code>).<br><br>
                             <b>Content &amp; Utilities:</b><br>
-                            • <b>Media Search</b> (<code>/get guide</code> or <code>/get type:pdf invoice</code>): Searches your Media Library by keyword/type, respects per-file access &amp; expiration, and sends matches or clickable buttons.<br>
+                            • <b>Media Search</b> (<code>/get guide</code> or <code>/get type:pdf invoice</code>): Searches Media Library with live pagination buttons, ACL &amp; expiry checks.<br>
+                            • <b>ID Lookup</b> (<code>/id</code>): Shows your User ID, Chat ID, Thread ID &amp; replied/forwarded IDs with one-tap copy buttons.<br>
+                            • <b>Random Picker</b> (<code>/pick Pizza | Burger</code>, <code>/pick 1-100</code>, <code>/pick member</code>): Picks random winners with Reroll button.<br>
                             • <b>Proxy Tester</b> (<code>/checkproxy t.me/proxy?…</code>): Live ping, country, ISP &amp; Connect button.<br>
-                            • <b>AI Transform</b> (<code>/translate …</code> or reply with <code>/tldr</code>): One-shot AI prompt without saving to conversation memory.<br>
+                            • <b>AI Transform</b> (<code>/translate …</code> or reply with <code>/tldr</code>): One-shot AI prompt with optional temperature, max tokens &amp; fallback providers.<br>
                             • <b>Temp Message</b> (<code>/temp 20s Secret code</code>): Protected self-destructing message with Delete button.<br><br>
                             <b>Moderation &amp; Admin:</b><br>
-                            • <b>Quick Mod</b> (<code>/warn</code>, <code>/mute 10m</code>, <code>/kick</code>, <code>/ban</code>): Reply or pass user ID in groups.<br>
-                            • <b>User Inspector</b> (<code>/whois 123456</code> or reply): Inspects user stats/role with admin action buttons.<br>
-                            • <b>Chat Broadcast</b> (<code>/announce text</code>) · <b>Channel Post</b> (<code>/post @ch | text</code>) · <b>MCP Agent</b> (<code>/mcp prompt</code>).
+                            • <b>Quick Mod</b> (<code>/warn</code>, <code>/mute 10m</code>, <code>/kick</code>, <code>/ban</code>): Reply, pass user ID, or pass <code>@username</code> in groups.<br>
+                            • <b>User Inspector</b> (<code>/whois 123456</code> or reply): Inspects user profile, group stats &amp; role with admin action buttons.<br>
+                            • <b>Chat Broadcast</b> (<code>/announce text</code>, batched cursor delivery) · <b>Channel Post</b> (<code>/post @ch | text</code>) · <b>MCP Agent</b> (<code>/mcp prompt</code>).
                         </div>
                     </details>
                     <div class="toolbar" style="margin-bottom:10px;">
@@ -2470,10 +2519,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Private DM Access Policy</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAccessPolicyJson('dm')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('dm',true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAccessPolicyJson('dm')" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('dm',false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_access_policy')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> Control who can message or start this bot in private DMs</summary>
@@ -2573,8 +2619,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Groups</h1><p>Configure how the bot behaves in each group and supergroup.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAllGroupsJson()"><i class="fa-solid fa-file-export"></i> Export all</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAllGroupsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('groups')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-gray btn-sm" onclick="loadGroups(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                 </div>
@@ -2582,10 +2627,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Group Access Policy</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAccessPolicyJson('group')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('group',true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAccessPolicyJson('group')" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('group',false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('group_access_policy')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> Control who is allowed to add your bot to Telegram groups</summary>
@@ -2648,9 +2690,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <select class="input" id="gm-copy-source" style="max-width:260px;height:32px;font-size:13px;"><option value="">Copy settings from another group…</option></select>
                         <button class="btn btn-gray btn-sm" onclick="copyGroupSettingsFrom()"><i class="fa-regular fa-copy"></i> Copy settings</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyGroupJson()"><i class="fa-solid fa-code"></i> Copy JSON</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportGroupJson()"><i class="fa-solid fa-file-export"></i> Export JSON</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openGroupJsonImport()"><i class="fa-solid fa-file-import"></i> Paste / Import JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('group')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-success btn-sm hidden" id="gm-approve-btn" onclick="approveGroup(manageGroup.id)"><i class="fa-solid fa-check"></i> Approve</button>
                         <button class="btn btn-danger btn-sm hidden" id="gm-leave-btn" onclick="leaveGroup(manageGroup.id)"><i class="fa-solid fa-right-from-bracket"></i> Leave</button>
                     </div>
@@ -3171,14 +3211,14 @@ details.help.danger > summary { color: var(--red); }
                         <div><div class="sw-label">English word aliases (no slash)</div><div class="sw-sub">Lets moderators type <code>ban</code>, <code>unban</code>, <code>mute 10</code>, <code>unmute</code>, <code>warn</code>, <code>unwarn</code>, <code>kick</code>, <code>lock links</code>, <code>unlock links</code>, <code>locks</code>, <code>special</code>, <code>purge 20</code>.</div></div>
                         <div class="row" style="gap:8px;flex-shrink:0;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="openAliasCmdModal('en')"><i class="fa-solid fa-terminal"></i> Create command</button>
-                            <button type="button" class="switch on" id="gm-mod-english" onclick="toggleSwitch('gm-mod-english')"></button>
+                            <button type="button" class="switch on" id="gm-mod-english" onclick="toggleSwitch('gm-mod-english');updateGmAliasMenuHint()"></button>
                         </div>
                     </div>
                     <div class="switch-row" style="flex-wrap: wrap;">
                         <div><div class="sw-label">Persian word aliases (no slash)</div><div class="sw-sub">Lets moderators type <code>بن</code>, <code>رفع مسدودیت</code>, <code>سکوت 10</code>, <code>لغو سکوت</code>, <code>اخطار</code>, <code>کسر اخطار</code>, <code>اخراج</code>, <code>قفل لینک</code>, <code>بازکردن لینک</code>, <code>قفل‌ها</code>, <code>ویژه</code>, <code>عزل ویژه</code>, <code>لیست ویژه</code>.</div></div>
                         <div class="row" style="gap:8px;flex-shrink:0;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="openAliasCmdModal('fa')"><i class="fa-solid fa-terminal"></i> Create command</button>
-                            <button type="button" class="switch on" id="gm-mod-persian" onclick="toggleSwitch('gm-mod-persian')"></button>
+                            <button type="button" class="switch on" id="gm-mod-persian" onclick="toggleSwitch('gm-mod-persian');updateGmAliasMenuHint()"></button>
                         </div>
                     </div>
                     <div class="switch-row">
@@ -3189,10 +3229,17 @@ details.help.danger > summary { color: var(--red); }
                         <div><div class="sw-label">Menu command aliases in this group (no slash)</div><div class="sw-sub">Optionally allow exact words <code>rules</code> / <code>قوانین</code>, <code>games</code> / <code>بازی‌ها</code>, and <code>top</code> / <code>برترین‌ها</code> to open those features without a slash (follows English &amp; Persian toggles above).</div></div>
                         <button type="button" class="switch" id="gm-menu-aliases" onclick="toggleSwitch('gm-menu-aliases')"></button>
                     </div>
+                    <div class="switch-row">
+                        <div>
+                            <div class="sw-label">Sync qualifying aliases to Telegram <code>/</code> menu</div>
+                            <div class="sw-sub">Appends valid <code>a-z0-9_</code> aliases after manual menu commands per user role/ACL (max 100 commands). <span id="gm-sync-alias-hint" class="muted"></span></div>
+                        </div>
+                        <button type="button" class="switch" id="gm-sync-aliases-menu" onclick="toggleSwitch('gm-sync-aliases-menu');updateGmAliasMenuHint()"></button>
+                    </div>
                     <div class="field">
                         <label class="field-label">Custom word aliases <span class="muted small">(optional)</span></label>
-                        <textarea class="textarea mono" id="gm-mod-custom-aliases" rows="2" placeholder="silence => /mute&#10;remove => /kick&#10;خفه => /mute"></textarea>
-                        <span class="field-hint">Add your own shortcut words mapped to any built-in mod command (<code>word =&gt; /command</code>, one per line).</span>
+                        <textarea class="textarea mono" id="gm-mod-custom-aliases" rows="2" placeholder="silence => /mute&#10;remove => /kick&#10;خفه => /mute" oninput="updateGmAliasMenuHint()"></textarea>
+                        <span class="field-hint">Add your own shortcut words mapped to any built-in mod command (<code>word =&gt; /command</code>, one per line). Users can also run live <code>/aliases</code> in this group.</span>
                     </div>
                     <details class="perm-acl-details" style="margin-bottom:12px;">
                         <summary><i class="fa-solid fa-sliders"></i> Per-alias enable &amp; access control (21 English + 21 Persian)</summary>
@@ -3225,7 +3272,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head"><div class="card-title c-red"><i class="fa-solid fa-gavel"></i> Warns, Probation, Night Mode &amp; Filters</div></div>
                     <div class="switch-row">
                         <div><div class="sw-label">Warn system (/warn, /warns, /unwarn)</div><div class="sw-sub">Track strikes per member and auto-punish when the warn limit is reached.</div></div>
-                        <button type="button" class="switch on" id="gm-warn-toggle" onclick="toggleSwitch('gm-warn-toggle');show($('gm-warn-opts'),sw('gm-warn-toggle'))"></button>
+                        <button type="button" class="switch on" id="gm-warn-toggle" onclick="toggleSwitch('gm-warn-toggle');show($('gm-warn-opts'),sw('gm-warn-toggle'));updateGmAliasMenuHint()"></button>
                     </div>
                     <div id="gm-warn-opts" class="grid grid-3" style="margin-bottom:14px;">
                         <div class="field" style="margin-bottom:0;">
@@ -3366,8 +3413,7 @@ details.help.danger > summary { color: var(--red); }
                     <div id="gm-cf-rules-list" style="margin-bottom:8px;"></div>
                     <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-gray btn-sm" onclick="addGroupAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAutoRulesListJson('gm-cf-rules-list','gmAutoRules',saveGroupSettings)"><i class="fa-solid fa-file-export"></i> Export rules</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAutoRulesListJsonImport('gm-cf-rules-list','gmAutoRules',saveGroupSettings)"><i class="fa-solid fa-file-import"></i> Import rules</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'gm-cf-rules-list',globalName:'gmAutoRules',saveFn:saveGroupSettings})"><i class="fa-solid fa-code"></i> Rules JSON</button>
                     </div>
                     <div class="field" style="margin-bottom:0;">
                         <label class="field-label">Quick text filters (Rose <code>/filter</code> style)</label>
@@ -3413,8 +3459,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Channels</h1><p>Publish posts, automate footers &amp; buttons, and auto-capture media from your Telegram channels.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAllChannelsJson()"><i class="fa-solid fa-file-export"></i> Export all</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAllChannelsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channels')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-gray btn-sm" onclick="loadChannels(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                 </div>
@@ -3422,10 +3467,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Channel Access Policy</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAccessPolicyJson('channel')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('channel',true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAccessPolicyJson('channel')" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAccessPolicyJsonImport('channel',false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channel_access_policy')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> Control who is allowed to add your bot to Telegram channels</summary>
@@ -3476,9 +3518,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="row" style="gap:8px;flex-wrap:wrap;">
                         <button class="btn btn-gray btn-sm" onclick="syncChannel()"><i class="fa-solid fa-rotate"></i> Sync with Telegram</button>
                         <button class="btn btn-gray btn-sm" id="chm-set-storage-btn" onclick="setChannelAsMediaStorage()"><i class="fa-solid fa-database"></i> Use as Media Storage</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyChannelJson()"><i class="fa-solid fa-code"></i> Copy JSON</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportChannelJson()"><i class="fa-solid fa-file-export"></i> Export JSON</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openChannelJsonImport()"><i class="fa-solid fa-file-import"></i> Paste / Import JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channel')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-success btn-sm hidden" id="chm-approve-btn" onclick="approveChannel(manageChannel.id)"><i class="fa-solid fa-check"></i> Approve</button>
                         <button class="btn btn-danger btn-sm hidden" id="chm-leave-btn" onclick="leaveChannel(manageChannel.id)"><i class="fa-solid fa-right-from-bracket"></i> Leave</button>
                         <div style="flex:1"></div>
@@ -3591,8 +3631,7 @@ details.help.danger > summary { color: var(--red); }
                     <div id="chm-cf-rules-list" style="margin-bottom:8px;"></div>
                     <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-gray btn-sm" onclick="addChannelAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAutoRulesListJson('chm-cf-rules-list','chmAutoRules',saveChannelSettings)"><i class="fa-solid fa-file-export"></i> Export rules</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAutoRulesListJsonImport('chm-cf-rules-list','chmAutoRules',saveChannelSettings)"><i class="fa-solid fa-file-import"></i> Import rules</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'chm-cf-rules-list',globalName:'chmAutoRules',saveFn:saveChannelSettings})"><i class="fa-solid fa-code"></i> Rules JSON</button>
                     </div>
                     <div class="field" style="margin-bottom:0;">
                         <label class="field-label">Quick text filters (<code>keyword =&gt; reply</code>)</label>
@@ -3701,10 +3740,7 @@ details.help.danger > summary { color: var(--red); }
                             </div>
                             <div class="row" style="gap:6px;flex-wrap:wrap;">
                                 <button class="btn btn-gray btn-sm" onclick="saveBroadcastPacing()"><i class="fa-solid fa-check"></i> Save pacing</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="copyBroadcastSettingsJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> Copy</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openBroadcastSettingsJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> Paste</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="exportBroadcastSettingsJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> Export</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openBroadcastSettingsJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> Import</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('broadcast_settings')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> JSON</button>
                             </div>
                         </div>
                     </details>
@@ -3769,10 +3805,7 @@ details.help.danger > summary { color: var(--red); }
                         <div class="card-head">
                             <div class="card-title c-green"><i class="fa-solid fa-bell"></i> Telegram Admin Notifications</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="copyContactSettingsJson()" title="Copy Contact Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openContactSettingsJsonImport(true)" title="Paste Contact Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportContactSettingsJson()" title="Export Contact Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openContactSettingsJsonImport(false)" title="Import Contact Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('contact_settings')" title="Contact Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         </div>
                         <div class="switch-row">
                             <div><div class="sw-label">Notify admins of new messages</div><div class="sw-sub">Sends a Telegram DM to admins whenever a user contacts you.</div></div>
@@ -3888,10 +3921,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Business</h1><p>Telegram Business (Chat Automation) — inbox, away schedule, auto-answer rules, and AI auto-reply.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyBusinessSettingsJson()" title="Copy Business Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openBusinessSettingsJsonImport(true)" title="Paste Business Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportBusinessSettingsJson()" title="Export Business Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openBusinessSettingsJsonImport(false)" title="Import Business Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('business_settings')" title="Business Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="loadBusinessPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                 </div>
@@ -4008,8 +4038,7 @@ details.help.danger > summary { color: var(--red); }
                         <div id="biz-cf-rules-list" style="margin-bottom:8px;"></div>
                         <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="addBizAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportAutoRulesListJson('biz-cf-rules-list','bizAutoRules',saveBizRulesAndAway)"><i class="fa-solid fa-file-export"></i> Export rules</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openAutoRulesListJsonImport('biz-cf-rules-list','bizAutoRules',saveBizRulesAndAway)"><i class="fa-solid fa-file-import"></i> Import rules</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'biz-cf-rules-list',globalName:'bizAutoRules',saveFn:saveBizRulesAndAway})"><i class="fa-solid fa-code"></i> Rules JSON</button>
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label">Quick text filters (<code>keyword =&gt; reply</code>)</label>
@@ -4081,8 +4110,7 @@ details.help.danger > summary { color: var(--red); }
                             <div id="biz-ai-alts"></div>
                             <div class="row" style="gap:6px;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-gray btn-sm" id="biz-add-alt-btn" onclick="addBizAltProvider()"><i class="fa-solid fa-plus"></i> Add fallback model</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="exportBizAltsJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openBizAltsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('biz_fallbacks')"><i class="fa-solid fa-code"></i> JSON</button>
                             </div>
                         </div>
                         <div class="field">
@@ -4094,8 +4122,7 @@ details.help.danger > summary { color: var(--red); }
                             <div id="biz-ai-kb-list"></div>
                             <div class="row" style="gap:6px;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-gray btn-sm" onclick="addBizKb()"><i class="fa-solid fa-plus"></i> Add knowledge base</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="exportBizKbsJson()"><i class="fa-solid fa-file-export"></i> Export all</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openBizKbsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('biz_kbs')"><i class="fa-solid fa-code"></i> JSON</button>
                             </div>
                         </div>
                     </div>
@@ -4245,10 +4272,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head">
                         <div class="card-title c-orange"><i class="fa-solid fa-clock-rotate-left"></i> Auto-remove memory</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyMemorySettingsJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openMemorySettingsJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportMemorySettingsJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openMemorySettingsJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('memory_settings')" title="Memory Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                     </div>
                     <details class="help warn">
                         <summary><i class="fa-solid fa-triangle-exclamation"></i> Requires a Cron Trigger &amp; how retention sync works</summary>
@@ -4340,10 +4364,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Force Join</h1><p>Require users to join selected channels or groups before using your bot, AI, or specific commands.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyForceJoinJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openForceJoinJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportForceJoinJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openForceJoinJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('force_join')" title="Force Join JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button class="btn btn-gray btn-sm" onclick="verifyAllForceJoinChats()"><i class="fa-solid fa-stethoscope"></i> Verify bot access</button>
                         <button class="btn btn-primary btn-sm" onclick="saveForceJoin()"><i class="fa-solid fa-check"></i> Save</button>
                     </div>
@@ -4420,8 +4441,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="page-actions">
                         <button type="button" class="btn btn-gray btn-sm hidden" id="proxy-undo-btn" onclick="undoProxyDelete()"><i class="fa-solid fa-rotate-left"></i> Undo</button>
                         <button class="btn btn-primary btn-sm" onclick="openBulkProxyModal()"><i class="fa-solid fa-bolt"></i> Bulk Paste</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAllProxiesJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAllProxiesJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('proxies')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-gray btn-sm" onclick="testAllProxies()"><i class="fa-solid fa-gauge-high"></i> Test all</button>
                         <button class="btn btn-gray btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-layer-group"></i> Build / Update Cmd</button>
                         <button class="btn btn-danger btn-sm" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Prune offline</button>
@@ -4500,10 +4520,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Mini-Games</h1><p>Interactive web mini-games with per-chat leaderboards, score announcements, and role-based permissions.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyGamesSettingsJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openGamesSettingsJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportGamesSettingsJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openGamesSettingsJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('games_settings')" title="Mini-Games Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button class="btn btn-gray btn-sm" onclick="loadGamesPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                         <button class="btn btn-primary btn-sm" onclick="saveGamesConfig()"><i class="fa-solid fa-check"></i> Save settings</button>
                     </div>
@@ -4658,10 +4675,7 @@ details.help.danger > summary { color: var(--red); }
                             <button class="switch" id="media-delete-after" onclick="toggleMediaDeleteAfter()"></button>
                         </div>
                         <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-gray btn-sm" onclick="copyMediaStorageJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> Copy</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openMediaStorageJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> Paste</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportMediaStorageJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> Export</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openMediaStorageJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> Import</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('media_storage')" title="Media Storage JSON"><i class="fa-solid fa-code"></i> JSON</button>
                         </div>
                         <div id="media-storage-result" class="small" style="margin-top:8px;"></div>
                     </div>
@@ -4778,10 +4792,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>AI</h1><p>Connect an AI provider and shape how your bot replies.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyAiSettingsJson()" title="Copy AI Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAiSettingsJsonImport(true)" title="Paste AI Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAiSettingsJson()" title="Export AI Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAiSettingsJsonImport(false)" title="Import AI Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_settings')" title="AI Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button class="btn btn-primary btn-sm" onclick="openNyxxChat('bot_ai')"><i class="fa-solid fa-comments"></i> Open Bot AI Chat</button>
                         <button class="nyxx-ai-btn" style="width:auto;height:32px;padding:0 12px;font-size:13px;" onclick="openNyxxChat('support')"><i class="fa-solid fa-wand-magic-sparkles"></i> Nyxx AI support</button>
                     </div>
@@ -4844,8 +4855,7 @@ details.help.danger > summary { color: var(--red); }
                     <div id="ai-alts"></div>
                     <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px;">
                         <button class="btn btn-gray btn-sm" id="add-alt-provider-btn" onclick="addAltProvider()"><i class="fa-solid fa-plus"></i> Add fallback provider</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAiAltsJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAiAltsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_fallbacks')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-primary btn-sm" onclick="testAi()"><i class="fa-solid fa-plug"></i> Test connections</button>
                     </div>
                     <div id="ai-test-result" class="small" style="margin-top:10px;"></div>
@@ -4914,8 +4924,7 @@ details.help.danger > summary { color: var(--red); }
                         <div id="kb-list"></div>
                         <div class="row" style="gap:6px;flex-wrap:wrap;">
                             <button class="btn btn-gray btn-sm" onclick="addKb()"><i class="fa-solid fa-plus"></i> Add knowledge base</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportAiKbsJson()"><i class="fa-solid fa-file-export"></i> Export all</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openAiKbsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('knowledge_bases')"><i class="fa-solid fa-code"></i> JSON</button>
                         </div>
                         <span class="field-hint">Free text the AI can reference. Toggle each one on or off.</span>
                     </div>
@@ -5049,8 +5058,7 @@ details.help.danger > summary { color: var(--red); }
                     </div>
                     <div id="sq-list"></div>
                     <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportAiSqsJson()"><i class="fa-solid fa-file-export"></i> Export quick replies</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openAiSqsJsonImport()"><i class="fa-solid fa-file-import"></i> Import quick replies</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('quick_replies')"><i class="fa-solid fa-code"></i> Quick Replies JSON</button>
                     </div>
                 </div>
 
@@ -5073,9 +5081,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="row" style="justify-content:space-between;">
                         <span class="memory-pill"><i class="fa-solid fa-memory"></i> <span id="mem-count">…</span></span>
                         <div class="row">
-                            <button class="btn btn-gray btn-sm" onclick="exportAi()" title="Export AI settings" aria-label="Export AI settings"><i class="fa-solid fa-download"></i></button>
-                            <button class="btn btn-gray btn-sm" onclick="document.getElementById('ai-import').click()" title="Import AI settings" aria-label="Import AI settings"><i class="fa-solid fa-upload"></i></button>
-                            <input type="file" id="ai-import" class="hidden" accept=".json" onchange="importAi(event)">
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_settings')" title="AI Settings JSON" aria-label="AI Settings JSON"><i class="fa-solid fa-code"></i></button>
                             <button class="btn btn-danger btn-sm" onclick="clearAllAiMemory()" title="Clear every AI conversation" aria-label="Clear every AI conversation"><i class="fa-solid fa-eraser"></i></button>
                             <button class="btn btn-gray btn-sm" onclick="resetAi()" title="Reset AI settings to defaults" aria-label="Reset AI settings"><i class="fa-solid fa-rotate-left"></i></button>
                         </div>
@@ -5093,10 +5099,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>MCP</h1><p>Model Context Protocol — let AI (Claude Desktop, Cursor, Cline, or the built-in chat below) manage your bot with the tools you enable here.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyMcpSettingsJson()" title="Copy MCP Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openMcpSettingsJsonImport(true)" title="Paste MCP Settings JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportMcpSettingsJson()" title="Export MCP Settings JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openMcpSettingsJsonImport(false)" title="Import MCP Settings JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('mcp_settings')" title="MCP Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button class="btn btn-gray btn-sm" onclick="loadMcp(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                 </div>
@@ -5291,10 +5294,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Admin &amp; Permissions</h1><p>Centralised access control, synced across the whole worker. Applies to bot commands, AI replies, MCP tool calls, featured commands and button taps.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyPermissionsJson()" title="Copy Permissions JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openPermissionsJsonImport(true)" title="Paste Permissions JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportPermissionsJson()" title="Export Permissions JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openPermissionsJsonImport(false)" title="Import Permissions JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('permissions_settings')" title="Permissions JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button class="btn btn-gray btn-sm" onclick="loadPermissions(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                 </div>
@@ -5391,10 +5391,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head">
                         <div class="card-title c-green"><i class="fa-solid fa-language"></i> Language</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyGeneralUiJson()" title="Copy General &amp; UI JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openGeneralUiJsonImport(true)" title="Paste General &amp; UI JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportGeneralUiJson()" title="Export General &amp; UI JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openGeneralUiJsonImport(false)" title="Import General &amp; UI JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('general_ui_settings')" title="General &amp; UI JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> What system language affects</summary>
@@ -5515,10 +5512,7 @@ details.help.danger > summary { color: var(--red); }
                     <div class="card-head">
                         <div class="card-title c-orange"><i class="fa-solid fa-shield-halved"></i> Global Flood Protection (Default Policy)</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyGlobalFloodJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openGlobalFloodJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportGlobalFloodJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openGlobalFloodJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('global_flood_settings')" title="Flood Protection JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                     </div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-circle-info"></i>
@@ -5604,10 +5598,7 @@ details.help.danger > summary { color: var(--red); }
                         <div class="card-head">
                             <div class="card-title"><i class="fa-solid fa-globe"></i> Custom Domain (Primary Panel URL)</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="copyCustomDomainJson()" title="Copy JSON"><i class="fa-solid fa-code"></i></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openCustomDomainJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportCustomDomainJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openCustomDomainJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('custom_domain_settings')" title="Custom Domain JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                             <span class="badge" id="cd-status-badge">Not configured</span>
                         </div>
                         <details class="help">
@@ -5689,8 +5680,7 @@ details.help.danger > summary { color: var(--red); }
                         <div class="card-head">
                             <div class="card-title c-purple"><i class="fa-solid fa-users-gear"></i> Panel Accounts Manager</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="exportAccountsJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openAccountsJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('accounts_permissions')"><i class="fa-solid fa-code"></i> JSON</button>
                             <button type="button" class="btn btn-primary btn-sm" onclick="openAccountModal()"><i class="fa-solid fa-user-plus"></i> New account</button>
                         </div>
                         <div class="hint-banner">
@@ -5706,10 +5696,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Bot Profile</h1><p>Live avatar, identity, menu button, and default admin permissions in Telegram.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyBotProfileJson()" title="Copy Bot Profile JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openBotProfileJsonImport(true)" title="Paste Bot Profile JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportBotProfileJson()" title="Export Bot Profile JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openBotProfileJsonImport(false)" title="Import Bot Profile JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('bot_profile')" title="Bot Profile JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button class="btn btn-gray btn-sm" onclick="loadBotInfo(true)"><i class="fa-solid fa-download"></i> Load from Telegram</button>
                     </div>
                 </div>
@@ -5908,10 +5895,8 @@ details.help.danger > summary { color: var(--red); }
                             <option value="store">🛍️ Digital Storefront / Link Hub</option>
                         </select>
                         <button type="button" class="btn btn-gray btn-sm" onclick="applySelectedWebAppTemplate()"><i class="fa-solid fa-wand-magic-sparkles"></i> Apply template</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportWebAppJson()"><i class="fa-solid fa-file-export"></i> Export JSON</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('wa-import-json').click()"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('webapp_files')"><i class="fa-solid fa-code"></i> JSON</button>
                         <input type="file" id="wa-upload-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.txt" class="hidden" onchange="uploadWebAppLocalFiles(this.files)">
-                        <input type="file" id="wa-import-json" accept=".json" class="hidden" onchange="importWebAppJson(event)">
                     </div>
                 </div>
 
@@ -5933,10 +5918,7 @@ details.help.danger > summary { color: var(--red); }
                 <div class="page-head">
                     <div class="lead"><h1>Automatic cleanup</h1><p>Optionally prune old data on a schedule.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyRetentionJson()" title="Copy Retention JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Copy</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openRetentionJsonImport(true)" title="Paste Retention JSON"><i class="fa-regular fa-paste"></i> <span class="hide-mobile">Paste</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportRetentionJson()" title="Export Retention JSON"><i class="fa-solid fa-file-export"></i> <span class="hide-mobile">Export</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openRetentionJsonImport(false)" title="Import Retention JSON"><i class="fa-solid fa-file-import"></i> <span class="hide-mobile">Import</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('retention_settings')" title="Retention Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                     </div>
                 </div>
                 <details class="help warn">
@@ -6030,10 +6012,7 @@ crons = ["0 3 * * *"]</code></pre>
                     </div>
                     <div class="row" style="gap:6px;flex-wrap:wrap;">
                         <button class="btn btn-primary btn-sm" onclick="saveLogClean()"><i class="fa-solid fa-check"></i> Save</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyLogCleanJson()" title="Copy JSON"><i class="fa-solid fa-code"></i> Copy</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openLogCleanJsonImport(true)" title="Paste JSON"><i class="fa-regular fa-paste"></i> Paste</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="exportLogCleanJson()" title="Export JSON"><i class="fa-solid fa-file-export"></i> Export</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openLogCleanJsonImport(false)" title="Import JSON"><i class="fa-solid fa-file-import"></i> Import</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('log_clean_settings')" title="Log Cleanup JSON"><i class="fa-solid fa-code"></i> JSON</button>
                     </div>
                 </div>
                 <div class="toolbar">
@@ -6275,6 +6254,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             <div class="tabbar cmd-tabbar" id="cmd-tabs">
                 <button type="button" class="active" data-ctab="content" onclick="cmdModalSetTab('content')"><i class="fa-regular fa-file-lines"></i> Content</button>
                 <button type="button" data-ctab="keyboards" onclick="cmdModalSetTab('keyboards')"><i class="fa-regular fa-keyboard"></i> Keyboards</button>
+                <button type="button" data-ctab="flow" onclick="cmdModalSetTab('flow')"><i class="fa-solid fa-diagram-project"></i> Flow</button>
                 <button type="button" data-ctab="behavior" onclick="cmdModalSetTab('behavior')"><i class="fa-solid fa-sliders"></i> Behavior</button>
                 <button type="button" data-ctab="access" onclick="cmdModalSetTab('access')"><i class="fa-solid fa-shield-halved"></i> Access</button>
                 <button type="button" data-ctab="json" onclick="cmdModalSetTab('json')"><i class="fa-solid fa-code"></i> JSON</button>
@@ -6595,17 +6575,59 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 </div>
             </div>
 
+            <div class="cmd-tabpane" id="cmd-pane-flow">
+                <div class="switch-row">
+                    <div>
+                        <div class="sw-label">Enable multi-step conversation flow</div>
+                        <div class="sw-sub">Guides the user through sequential steps, collects inputs into variables, evaluates branches, and executes actions.</div>
+                    </div>
+                    <button type="button" class="switch" id="flow-enabled" onclick="toggleFlowEnabled()"></button>
+                </div>
+                <div id="flow-config-body" class="hidden">
+                    <div id="flow-summary-bar" class="hint-banner" style="margin-bottom:12px;"></div>
+                    <div class="grid grid-2">
+                        <div class="field">
+                            <label class="field-label tiny">Session timeout (seconds, 30–86400)</label>
+                            <input type="number" class="input" id="flow-timeout" min="30" max="86400" value="600" oninput="updateFlowSummary()">
+                            <span class="field-hint">Time allowed without user reply before flow expires.</span>
+                        </div>
+                        <div class="field">
+                            <label class="field-label tiny">Cancel keywords <span class="muted">(comma-separated)</span></label>
+                            <input class="input" id="flow-cancel-words" value="cancel, /cancel" oninput="updateFlowSummary()">
+                            <span class="field-hint">User sending any of these aborts the active conversation.</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="field">
+                            <label class="field-label tiny">Custom cancel message <span class="muted">(optional)</span></label>
+                            <input class="input" id="flow-cancel-msg" placeholder="❌ Conversation cancelled.">
+                        </div>
+                        <div class="field">
+                            <label class="field-label tiny">Custom expired message <span class="muted">(optional)</span></label>
+                            <input class="input" id="flow-expired-msg" placeholder="⏳ Conversation expired.">
+                        </div>
+                    </div>
+                    <div class="switch-row" style="margin-bottom:14px;">
+                        <div>
+                            <div class="sw-label">Capture initial command arguments</div>
+                            <div class="sw-sub">Initial text after trigger (e.g. <code>/order vip</code>) is saved into <code>{{flow.args}}</code>.</div>
+                        </div>
+                        <button type="button" class="switch on" id="flow-save-args"></button>
+                    </div>
+                    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <span class="section-title" style="margin:0;"><i class="fa-solid fa-list-ol"></i> Conversation Steps</span>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="addFlowStep()"><i class="fa-solid fa-plus"></i> Add step</button>
+                    </div>
+                    <div id="flow-steps-list"></div>
+                </div>
+            </div>
+
             <div class="cmd-tabpane" id="cmd-pane-json">
                 <div class="hint-banner">
                     <i class="fa-solid fa-code"></i>
-                    <div>Import, paste, copy, or export this command's full configuration as <code>nyxx-item</code> JSON (attachments, buttons, visibility, permissions &amp; options; secrets excluded).</div>
+                    <div>Export, copy, paste, or import this command's full configuration as Nyxx JSON (attachments, buttons, visibility, permissions &amp; options; secrets excluded).</div>
                 </div>
-                <div class="grid grid-2" style="gap:10px;">
-                    <button type="button" class="btn btn-gray" onclick="openModalJsonImport('cmd')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
-                    <button type="button" class="btn btn-gray" onclick="pasteModalJson('cmd')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
-                    <button type="button" class="btn btn-gray" onclick="copyModalJson('cmd')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
-                    <button type="button" class="btn btn-primary" onclick="exportModalJson('cmd')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
-                </div>
+                <button type="button" class="btn btn-primary btn-block" onclick="openDataTransfer('command')"><i class="fa-solid fa-code"></i> Open JSON Data Transfer</button>
             </div>
 
             <div class="err-box" id="cmd-error"></div>
@@ -6796,14 +6818,9 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             <div class="cmd-tabpane" id="msg-pane-json">
                 <div class="hint-banner">
                     <i class="fa-solid fa-code"></i>
-                    <div>Import, paste, copy, or export this message's full configuration as <code>nyxx-item</code> JSON (attachments, buttons, visibility &amp; options). Command-only fields are safely ignored when importing into a message.</div>
+                    <div>Export, copy, paste, or import this message's full configuration as Nyxx JSON (attachments, buttons, visibility &amp; options). Command-only fields are safely ignored when importing into a message.</div>
                 </div>
-                <div class="grid grid-2" style="gap:10px;">
-                    <button type="button" class="btn btn-gray" onclick="openModalJsonImport('msg')"><i class="fa-solid fa-file-import"></i> Import JSON</button>
-                    <button type="button" class="btn btn-gray" onclick="pasteModalJson('msg')"><i class="fa-regular fa-paste"></i> Paste JSON</button>
-                    <button type="button" class="btn btn-gray" onclick="copyModalJson('msg')"><i class="fa-regular fa-copy"></i> Copy JSON</button>
-                    <button type="button" class="btn btn-primary" onclick="exportModalJson('msg')"><i class="fa-solid fa-file-export"></i> Export JSON</button>
-                </div>
+                <button type="button" class="btn btn-primary btn-block" onclick="openDataTransfer('message')"><i class="fa-solid fa-code"></i> Open JSON Data Transfer</button>
             </div>
             <div class="err-box" id="msg-error"></div>
         </div>
@@ -6823,9 +6840,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <span class="tiny muted" style="font-weight:700;text-transform:uppercase;">Type</span>
                 <span class="badge blue" id="featured-kind-badge">DM</span>
                 <div style="flex:1"></div>
-                <button type="button" class="btn btn-gray btn-sm" onclick="copyFeaturedModalJson()"><i class="fa-solid fa-code"></i> Copy JSON</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="exportFeaturedModalJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="openFeaturedModalJsonImport()"><i class="fa-solid fa-file-import"></i> Import</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('featured')"><i class="fa-solid fa-code"></i> JSON</button>
                 <button type="button" class="btn btn-gray btn-sm" onclick="switchFeaturedKindFromEditor()"><i class="fa-solid fa-repeat"></i> Change type</button>
             </div>
             <div class="field">
@@ -7039,8 +7054,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;">
                 <button type="button" class="btn btn-gray btn-sm" onclick="validateEditingMedia()"><i class="fa-regular fa-square-check"></i> Validate file_id</button>
                 <button type="button" class="btn btn-gray btn-sm" onclick="testSendEditingMedia()"><i class="fa-solid fa-paper-plane"></i> Test send</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="copyMediaMetaJson()"><i class="fa-solid fa-code"></i> Copy JSON</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="openMediaMetaJsonImport()"><i class="fa-solid fa-file-import"></i> Import JSON</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('media_meta')"><i class="fa-solid fa-code"></i> JSON</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="createCommandFromEditingMedia()"><i class="fa-solid fa-terminal"></i> Create command</button>
             </div>
             <div id="me-status" class="small" style="margin-top:8px;"></div>
@@ -7153,9 +7167,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             </div>
             <div class="switch-row"><div><div class="sw-label">Enabled</div><div class="sw-sub">Disabled proxies stay in inventory and are excluded from active stock.</div></div><button type="button" class="switch on" id="px-enabled" onclick="toggleSwitch('px-enabled')"></button></div>
             <div class="row" style="gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-gray btn-sm" onclick="copyProxyModalJson()"><i class="fa-solid fa-code"></i> Copy JSON</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="exportProxyModalJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="openProxyModalJsonImport()"><i class="fa-solid fa-file-import"></i> Import / Paste</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('proxy')"><i class="fa-solid fa-code"></i> JSON</button>
             </div>
             <div class="err-box" id="proxy-error"></div>
         </div>
@@ -7428,9 +7440,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <textarea class="textarea mono" id="ge-chat-ids" rows="2" placeholder="-1001234567890, @mygroup"></textarea>
             </div>
             <div class="row" style="gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-gray btn-sm" onclick="copyGameModalJson()"><i class="fa-solid fa-code"></i> Copy JSON</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="exportGameModalJson()"><i class="fa-solid fa-file-export"></i> Export</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="openGameModalJsonImport()"><i class="fa-solid fa-file-import"></i> Import / Paste</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('game_config')"><i class="fa-solid fa-code"></i> JSON</button>
             </div>
         </div>
     </div>
@@ -7590,26 +7600,49 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     <div class="modal-bg" onclick="closeModalJsonImport()"></div>
     <div class="sheet">
         <div class="sheet-head">
-            <button type="button" class="btn btn-plain" onclick="closeModalJsonImport()">Cancel</button>
-            <div class="sheet-title" id="jio-title">Import JSON</div>
-            <button type="button" class="btn btn-plain" id="jio-action-btn" onclick="validateModalJsonImport()">Preview</button>
+            <button type="button" class="btn btn-plain" onclick="closeModalJsonImport()">Close</button>
+            <div class="sheet-title" id="jio-title">JSON Data Transfer</div>
+            <button type="button" class="btn btn-plain hidden" id="jio-action-btn" onclick="validateModalJsonImport()">Preview</button>
         </div>
         <div class="sheet-body">
-            <div class="hint-banner">
-                <i class="fa-solid fa-code"></i>
-                <div id="jio-hint-text">Paste exported Nyxx JSON below or upload a <code>.json</code> file. Identity fields and secrets are excluded automatically.</div>
+            <div id="jio-loader" class="spinner-page hidden"><span class="mini-spinner"></span></div>
+            <div id="jio-main">
+                <div class="segmented hidden" id="jio-mode-seg" style="width:100%;margin-bottom:14px;">
+                    <button type="button" class="active" data-v="export" onclick="NyxxJson.setMode('export')" style="flex:1;"><i class="fa-solid fa-file-export"></i> Export / Copy</button>
+                    <button type="button" data-v="import" onclick="NyxxJson.setMode('import')" style="flex:1;"><i class="fa-solid fa-file-import"></i> Import / Paste</button>
+                </div>
+                <div id="jio-export-pane" class="hidden">
+                    <div class="hint-banner">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <div id="jio-export-hint">Secrets and instance IDs are excluded automatically.</div>
+                    </div>
+                    <div class="field" style="margin-bottom:12px;">
+                        <label class="field-label tiny">Exported JSON envelope</label>
+                        <textarea class="textarea mono" id="jio-export-textarea" rows="10" readonly onclick="this.select()"></textarea>
+                    </div>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-gray" id="jio-copy-btn" onclick="NyxxJson.copyCurrentExport()"><i class="fa-regular fa-copy"></i> Copy JSON</button>
+                        <button type="button" class="btn btn-primary" id="jio-download-btn" onclick="NyxxJson.downloadCurrentExport()"><i class="fa-solid fa-download"></i> Download .json</button>
+                    </div>
+                </div>
+                <div id="jio-import-pane">
+                    <div class="hint-banner">
+                        <i class="fa-solid fa-code"></i>
+                        <div id="jio-hint-text">Paste exported Nyxx JSON below or upload a <code>.json</code> file. Identity fields and secrets are excluded automatically.</div>
+                    </div>
+                    <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;" id="jio-input-bar">
+                        <input type="file" id="jio-file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(event)">
+                        <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('jio-file').click()"><i class="fa-solid fa-upload"></i> Upload .json</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="pasteIntoJsonImportModal()"><i class="fa-regular fa-paste"></i> Paste</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="$('jio-textarea').value='';resetJsonImportPreview()"><i class="fa-solid fa-eraser"></i> Clear</button>
+                    </div>
+                    <div class="field">
+                        <label class="field-label tiny">JSON payload</label>
+                        <textarea class="textarea mono" id="jio-textarea" rows="7" placeholder='{"app":"nyxx","type":"...","version":"${VERSION}","schema":${SCHEMA_VERSION},"data":{...}}' oninput="resetJsonImportPreview()"></textarea>
+                    </div>
+                    <div id="jio-preview-box" class="hidden" style="margin-top:12px;"></div>
+                </div>
             </div>
-            <div class="row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;" id="jio-input-bar">
-                <input type="file" id="jio-file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(event)">
-                <button type="button" class="btn btn-gray btn-sm" onclick="document.getElementById('jio-file').click()"><i class="fa-solid fa-upload"></i> Upload .json</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="pasteIntoJsonImportModal()"><i class="fa-regular fa-paste"></i> Paste</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="$('jio-textarea').value='';resetJsonImportPreview()"><i class="fa-solid fa-eraser"></i> Clear</button>
-            </div>
-            <div class="field">
-                <label class="field-label tiny">JSON payload</label>
-                <textarea class="textarea mono" id="jio-textarea" rows="7" placeholder='{"app":"nyxx","type":"...","version":"${VERSION}","schema":${SCHEMA_VERSION},"data":{...}}' oninput="resetJsonImportPreview()"></textarea>
-            </div>
-            <div id="jio-preview-box" class="hidden" style="margin-top:12px;"></div>
             <div class="err-box" id="jio-error"></div>
         </div>
         <div class="sheet-foot hidden" id="jio-apply-foot">
@@ -7915,14 +7948,21 @@ function skeletonRows(n) {
 var openModals = [];
 function trackModal(id) {
     var el = $(id); if (!el) return;
-    if (openModals.indexOf(id) < 0) openModals.push(id);
+    var idx = openModals.indexOf(id);
+    if (idx < 0) {
+        openModals.push(id);
+        idx = openModals.length - 1;
+    }
+    el.style.zIndex = String(200 + idx * 10);
     document.body.style.overflow = 'hidden';
     setTimeout(function () {
-        var first = el.querySelector('input, textarea, select, button');
+        var first = el.querySelector('input:not([type="file"]):not(.hidden), textarea:not(.hidden), select:not(.hidden), button:not(.hidden)');
         if (first) try { first.focus(); } catch (e) {}
     }, 60);
 }
 function untrackModal(id) {
+    var el = $(id);
+    if (el) el.style.zIndex = '';
     var idx = openModals.indexOf(id);
     if (idx >= 0) openModals.splice(idx, 1);
     if (!openModals.length) document.body.style.overflow = '';
@@ -8364,17 +8404,21 @@ async function tryFetchStatus() { return await api('GET', '/api/status'); }
    FEATURED COMMANDS — ALL 13 KINDS, PICKER UI & ACL
    ============================================================ */
 var FEATURED_TYPE_META = [
-    { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects messages into Inbox, runs Auto-reply / Away mode, and notifies admins.', hint: 'Example: <code>/contact hello boss</code>' },
-    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards on the fly with [blue]/[green]/[red] and alert:/toast:.', hint: 'Syntax: <code>/menu Hi | Google:https://google.com | Info:alert:Popup!</code>' },
-    { kind: 'anonymous',   group: 'messaging', title: 'Anonymous Box',   ex: '/anon',       icon: 'fa-solid fa-user-secret',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Strips sender identity completely and forwards notes to admins or a channel/group.', hint: 'Example: <code>/anon your anonymous message</code>' },
-    { kind: 'poll',        group: 'messaging', title: 'Poll / Vote',     ex: '/poll',       icon: 'fa-solid fa-square-poll-vertical', icls: 'dm',  badge: 'blue',   defAcc: 'everyone', desc: 'Creates native Telegram polls using pipe-separated options.', hint: 'Syntax: <code>/poll Best time? | Morning | Afternoon | Evening</code>' },
-    { kind: 'media',       group: 'utilities', title: 'Media Search',    ex: '/get',        icon: 'fa-solid fa-magnifying-glass', icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Searches Media Library by keyword/type, enforces file ACL & expiry, and delivers files.', hint: 'Syntax: <code>/get invoice</code> or <code>/get type:document guide</code>' },
+    { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects text or media into Inbox, runs Auto-reply / Away mode, and notifies admins.', hint: 'Example: <code>/contact hello boss</code> (or send/reply with media)' },
+    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, and || row breaks.', hint: 'Syntax: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>' },
+    { kind: 'anonymous',   group: 'messaging', title: 'Anonymous Box',   ex: '/anon',       icon: 'fa-solid fa-user-secret',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Strips sender identity completely and forwards text or media to admins or a target chat.', hint: 'Example: <code>/anon your anonymous message</code> (or send/reply with media)' },
+    { kind: 'report',      group: 'messaging', title: 'Report to Admins',ex: '/report',     icon: 'fa-solid fa-flag',             icls: 'mod',     badge: 'red',    defAcc: 'everyone', desc: 'Lets members report a message or issue to admins with optional quick-mod action buttons.', hint: 'Reply to a message with <code>/report [reason]</code> or type <code>/report reason</code>' },
+    { kind: 'suggest',     group: 'messaging', title: 'Suggestion Box',  ex: '/suggest',    icon: 'fa-regular fa-lightbulb',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Posts community suggestions with 👍/👎 voting (1 vote per user) and admin Accept/Reject.', hint: 'Syntax: <code>/suggest Add dark mode to the bot</code>' },
+    { kind: 'poll',        group: 'messaging', title: 'Poll / Vote',     ex: '/poll',       icon: 'fa-solid fa-square-poll-vertical', icls: 'dm',  badge: 'blue',   defAcc: 'everyone', desc: 'Creates native Telegram polls or quizzes with optional auto-close timer & content protection.', hint: 'Syntax: <code>/poll Best time? | Morning | *Afternoon | Evening</code> (prefix <code>*</code> marks quiz answer)' },
+    { kind: 'media',       group: 'utilities', title: 'Media Search',    ex: '/get',        icon: 'fa-solid fa-magnifying-glass', icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Searches Media Library with live pagination, enforces file ACL & expiry, and delivers files.', hint: 'Syntax: <code>/get invoice</code> or <code>/get type:document guide</code>' },
+    { kind: 'id',          group: 'utilities', title: 'ID Lookup',       ex: '/id',         icon: 'fa-solid fa-fingerprint',      icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Shows your User ID, current Chat ID, Thread ID, and replied/forwarded IDs with copy buttons.', hint: 'Send <code>/id</code> or reply to any message with <code>/id</code>' },
+    { kind: 'pick',        group: 'utilities', title: 'Random Picker',   ex: '/pick',       icon: 'fa-solid fa-dice',             icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Picks random item(s) from options, a number range (1-100), or group members with Reroll.', hint: 'Syntax: <code>/pick Pizza | Burger | Sushi</code> or <code>/pick 1-100</code>' },
     { kind: 'proxy_check', group: 'utilities', title: 'Proxy Tester',    ex: '/checkproxy', icon: 'fa-solid fa-network-wired',    icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Checks live ping, IP, country, ISP & secret type for MTProto/SOCKS5 proxies.', hint: 'Example: <code>/checkproxy https://t.me/proxy?server=…</code>' },
-    { kind: 'ai_prompt',   group: 'utilities', title: 'AI Transform',    ex: '/translate',  icon: 'fa-solid fa-language',         icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Runs a dedicated one-shot AI prompt (translate, summarize, rewrite) without saving memory.', hint: 'Type <code>/translate text</code> or reply to any message with the command.' },
+    { kind: 'ai_prompt',   group: 'utilities', title: 'AI Transform',    ex: '/translate',  icon: 'fa-solid fa-language',         icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Runs a dedicated one-shot AI prompt with fallback providers, temperature & max_tokens without saving memory.', hint: 'Type <code>/translate text</code> or reply to any message with the command.' },
     { kind: 'temp',        group: 'utilities', title: 'Temp Message',    ex: '/temp',       icon: 'fa-solid fa-hourglass-half',   icls: 'util',    badge: 'green',  defAcc: 'moderator',desc: 'Sends a protected message with a Delete button & optional auto-delete timer (≤25s).', hint: 'Syntax: <code>/temp 20s One-time code: 4829</code>' },
-    { kind: 'mod',         group: 'admin',     title: 'Quick Mod',       ex: '/warn',       icon: 'fa-solid fa-gavel',            icls: 'mod',     badge: 'red',    defAcc: 'moderator',desc: 'Warn, mute, unmute, kick, ban, or unban group members by reply or user ID.', hint: 'Reply to a user or pass ID: <code>/warn reason</code> or <code>/mod mute 15m</code>' },
-    { kind: 'whois',       group: 'admin',     title: 'User Inspector',  ex: '/whois',      icon: 'fa-solid fa-id-card',          icls: 'mod',     badge: 'red',    defAcc: 'moderator',desc: 'Inspects user profile, role, reachability & memory with quick admin buttons.', hint: 'Reply to a user or type <code>/whois 123456789</code> or <code>/whois @user</code>' },
-    { kind: 'broadcast',   group: 'admin',     title: 'Chat Broadcast',  ex: '/announce',   icon: 'fa-solid fa-bullhorn',         icls: 'mcp',     badge: 'orange', defAcc: 'admin',    desc: 'Previews recipient count and sends broadcasts to reachable users from chat.', hint: 'Example: <code>/announce Maintenance starts in 10 minutes!</code>' },
+    { kind: 'mod',         group: 'admin',     title: 'Quick Mod',       ex: '/warn',       icon: 'fa-solid fa-gavel',            icls: 'mod',     badge: 'red',    defAcc: 'moderator',desc: 'Warn, mute, unmute, kick, ban, or unban group members by reply, user ID, or @username.', hint: 'Reply or pass ID/@user: <code>/warn @user reason</code> or <code>/mod mute @user 15m</code>' },
+    { kind: 'whois',       group: 'admin',     title: 'User Inspector',  ex: '/whois',      icon: 'fa-solid fa-id-card',          icls: 'mod',     badge: 'red',    defAcc: 'moderator',desc: 'Inspects user profile, group stats, role, reachability & memory with quick admin buttons.', hint: 'Reply to a user or type <code>/whois 123456789</code> or <code>/whois @user</code>' },
+    { kind: 'broadcast',   group: 'admin',     title: 'Chat Broadcast',  ex: '/announce',   icon: 'fa-solid fa-bullhorn',         icls: 'mcp',     badge: 'orange', defAcc: 'admin',    desc: 'Previews recipient count and sends batched cursor-paginated broadcasts from chat.', hint: 'Example: <code>/announce Maintenance starts in 10 minutes!</code>' },
     { kind: 'post',        group: 'admin',     title: 'Channel Post',    ex: '/post',       icon: 'fa-solid fa-tower-broadcast',  icls: 'mcp',     badge: 'orange', defAcc: 'admin',    desc: 'Publishes posts to a connected channel with its saved footer, buttons & pin rules.', hint: 'Syntax: <code>/post @channel | Post text | Button:https://…</code>' },
     { kind: 'mcp',         group: 'admin',     title: 'MCP Agent',       ex: '/mcp',        icon: 'fa-solid fa-plug',             icls: 'mcp',     badge: 'orange', defAcc: 'admin',    desc: 'Runs enabled MCP bot-management tools directly from Telegram chat.', hint: 'Example: <code>/mcp list active groups</code>' }
 ];
@@ -8474,37 +8518,90 @@ function renderFeaturedExtraFields(kind, extra) {
     var box = $('featured-extra-wrap');
     if (!box) return;
     var html = '';
-    if (kind === 'poll') {
-        html = '<div class="switch-row"><div><div class="sw-label">Anonymous votes</div><div class="sw-sub">Hide who voted (always required in channels).</div></div><button type="button" class="switch ' + (extra.poll_anonymous !== false ? 'on' : '') + '" id="fx-poll-anon" onclick="toggleSwitch(\\'fx-poll-anon\\')"></button></div>' +
-               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow multiple answers</div><div class="sw-sub">Users can pick more than one option.</div></div><button type="button" class="switch ' + (extra.poll_multiple ? 'on' : '') + '" id="fx-poll-multi" onclick="toggleSwitch(\\'fx-poll-multi\\')"></button></div>';
+    if (kind === 'text') {
+        html = '<div class="field"><label class="field-label tiny">Target admin user IDs override <span class="muted">(optional)</span></label><input class="input mono" id="fx-text-admins" value="' + esc(extra.target_admin_ids || '') + '" placeholder="Leave blank to use Contact Settings admins (e.g. 123456, 789012)"></div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow media forwarding</div><div class="sw-sub">Forward photos, documents, videos, voice, or stickers sent with caption or reply.</div></div><button type="button" class="switch ' + (extra.allow_media !== false ? 'on' : '') + '" id="fx-text-media" onclick="toggleSwitch(\\'fx-text-media\\')"></button></div>';
+    } else if (kind === 'buttons') {
+        html = '<div class="field"><label class="field-label tiny">Buttons per row (when no || / newline row break is used)</label><input type="number" class="input" id="fx-btn-perrow" min="1" max="8" value="' + (parseInt(extra.buttons_per_row) || 3) + '"></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Allow <code>copy:</code> buttons</div><div class="sw-sub">Create Telegram copy-to-clipboard buttons via <code>Label:copy:Text</code>.</div></div><button type="button" class="switch ' + (extra.allow_copy_text !== false ? 'on' : '') + '" id="fx-btn-copy" onclick="toggleSwitch(\\'fx-btn-copy\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Allow <code>webapp:</code> buttons</div><div class="sw-sub">Create Telegram Mini App buttons via <code>Label:webapp:https://…</code> (uses URL fallback in groups).</div></div><button type="button" class="switch ' + (extra.allow_web_app !== false ? 'on' : '') + '" id="fx-btn-webapp" onclick="toggleSwitch(\\'fx-btn-webapp\\')"></button></div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding or saving the generated message.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-btn-protect" onclick="toggleSwitch(\\'fx-btn-protect\\')"></button></div>';
+    } else if (kind === 'poll') {
+        var isQuiz = extra.poll_type === 'quiz';
+        html = '<div class="grid grid-3" style="margin-bottom:10px;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Poll type</label><select class="input" id="fx-poll-type" onchange="show($(\\'fx-poll-quiz-opt\\'),this.value===\\'quiz\\')"><option value="regular">Regular poll</option><option value="quiz">Quiz (1 correct answer)</option></select></div>' +
+            '<div class="field' + (isQuiz ? '' : ' hidden') + '" id="fx-poll-quiz-opt" style="margin-bottom:0;"><label class="field-label tiny">Default correct option #</label><input type="number" class="input" id="fx-poll-correct" min="1" max="10" value="' + (parseInt(extra.quiz_correct_option) || 1) + '" title="Overridden if an option starts with *"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Auto-close timer (s, 0 or 5–600)</label><input type="number" class="input" id="fx-poll-open" min="0" max="600" value="' + (parseInt(extra.poll_open_period) || 0) + '"></div>' +
+        '</div>' +
+        '<div class="switch-row"><div><div class="sw-label">Anonymous votes</div><div class="sw-sub">Hide who voted (always required in channels).</div></div><button type="button" class="switch ' + (extra.poll_anonymous !== false ? 'on' : '') + '" id="fx-poll-anon" onclick="toggleSwitch(\\'fx-poll-anon\\')"></button></div>' +
+        '<div class="switch-row"><div><div class="sw-label">Allow multiple answers</div><div class="sw-sub">Regular polls only (ignored in Quiz mode).</div></div><button type="button" class="switch ' + (extra.poll_multiple ? 'on' : '') + '" id="fx-poll-multi" onclick="toggleSwitch(\\'fx-poll-multi\\')"></button></div>' +
+        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding the poll.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-poll-protect" onclick="toggleSwitch(\\'fx-poll-protect\\')"></button></div>';
     } else if (kind === 'media') {
         html = '<div class="grid grid-2">' +
-            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max results shown</label><input type="number" class="input" id="fx-media-max" min="1" max="15" value="' + (parseInt(extra.max_results) || 8) + '"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Results per page</label><input type="number" class="input" id="fx-media-max" min="1" max="15" value="' + (parseInt(extra.max_results) || 8) + '"></div>' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Restrict to media type (optional)</label><select class="input" id="fx-media-type">' +
                 '<option value="">All types</option><option value="document">Documents</option><option value="photo">Photos</option><option value="video">Videos</option><option value="audio">Audio</option><option value="voice">Voice</option><option value="animation">GIFs</option>' +
             '</select></div></div>' +
             '<div class="switch-row" style="margin-top:10px;"><div><div class="sw-label">Auto-send if only 1 file matches</div><div class="sw-sub">Otherwise shows clickable search result buttons.</div></div><button type="button" class="switch ' + (extra.auto_send_single !== false ? 'on' : '') + '" id="fx-media-autosend" onclick="toggleSwitch(\\'fx-media-autosend\\')"></button></div>' +
+            '<div class="switch-row"><div><div class="sw-label">Paginate results (Prev / Next buttons)</div><div class="sw-sub">Adds Prev / Next page navigation when matches exceed page size.</div></div><button type="button" class="switch ' + (extra.enable_pagination !== false ? 'on' : '') + '" id="fx-media-page" onclick="toggleSwitch(\\'fx-media-page\\')"></button></div>' +
             '<div class="switch-row"><div><div class="sw-label">Allow empty query (list latest files)</div><div class="sw-sub">When OFF, sending the command alone shows Usage hint.</div></div><button type="button" class="switch ' + (extra.allow_empty_list ? 'on' : '') + '" id="fx-media-empty" onclick="toggleSwitch(\\'fx-media-empty\\')"></button></div>' +
             '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding or saving delivered files.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-media-protect" onclick="toggleSwitch(\\'fx-media-protect\\')"></button></div>';
     } else if (kind === 'mod') {
-        html = '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default moderation action</label><select class="input" id="fx-mod-action">' +
-            '<option value="auto">Auto (first word: warn / mute / unmute / kick / ban / unban)</option>' +
-            '<option value="warn">Always Warn (records strike)</option>' +
-            '<option value="mute">Always Mute (optional duration e.g. 10m)</option>' +
-            '<option value="unmute">Always Unmute</option>' +
-            '<option value="kick">Always Kick</option>' +
-            '<option value="ban">Always Ban</option>' +
-            '<option value="unban">Always Unban</option>' +
-        '</select></div>';
+        html = '<div class="grid grid-2" style="margin-bottom:10px;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default moderation action</label><select class="input" id="fx-mod-action">' +
+                '<option value="auto">Auto (first word: warn / mute / unmute / kick / ban / unban)</option>' +
+                '<option value="warn">Always Warn (records strike)</option>' +
+                '<option value="mute">Always Mute (optional duration e.g. 10m)</option>' +
+                '<option value="unmute">Always Unmute</option>' +
+                '<option value="kick">Always Kick</option>' +
+                '<option value="ban">Always Ban</option>' +
+                '<option value="unban">Always Unban</option>' +
+            '</select></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default mute duration (minutes)</label><input type="number" class="input" id="fx-mod-mutemin" min="1" max="525600" value="' + (parseInt(extra.default_mute_min) || 10) + '"></div>' +
+        '</div>' +
+        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Enforce group warn limit &amp; auto-punishment</div><div class="sw-sub">When ON, /warn triggers the group\\'s warn limit (auto-mute/kick/ban).</div></div><button type="button" class="switch ' + (extra.respect_warn_limit ? 'on' : '') + '" id="fx-mod-warnlim" onclick="toggleSwitch(\\'fx-mod-warnlim\\')"></button></div>';
+    } else if (kind === 'whois') {
+        html = '<div class="switch-row"><div><div class="sw-label">Include group stats</div><div class="sw-sub">Show group message count, join date, reputation, warns, adds &amp; special status.</div></div><button type="button" class="switch ' + (extra.show_group_stats !== false ? 'on' : '') + '" id="fx-whois-grp" onclick="toggleSwitch(\\'fx-whois-grp\\')"></button></div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Show admin quick-action buttons</div><div class="sw-sub">Include Block / Unblock / Promote / Demote buttons for bot admins.</div></div><button type="button" class="switch ' + (extra.show_admin_buttons !== false ? 'on' : '') + '" id="fx-whois-btns" onclick="toggleSwitch(\\'fx-whois-btns\\')"></button></div>';
     } else if (kind === 'anonymous') {
-        html = '<div class="grid grid-2">' +
-            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Target chat ID (optional)</label><input class="input mono" id="fx-anon-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="Leave blank for all admins"></div>' +
+        html = '<div class="grid grid-2" style="margin-bottom:10px;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Target chat ID (optional)</label><input class="input mono" id="fx-anon-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="Leave blank for admins"></div>' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Rate limit / hour (0 = inherit)</label><input type="number" class="input" id="fx-anon-rate" min="0" max="100" value="' + (parseInt(extra.rate_limit) || 0) + '"></div>' +
-        '</div>';
+        '</div>' +
+        '<div class="field"><label class="field-label tiny">Target admin user IDs override <span class="muted">(optional, used when target chat is blank)</span></label><input class="input mono" id="fx-anon-admins" value="' + esc(extra.target_admin_ids || '') + '" placeholder="123456, 789012"></div>' +
+        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow anonymous media</div><div class="sw-sub">Strip sender identity and deliver attached/replied media anonymously.</div></div><button type="button" class="switch ' + (extra.allow_media !== false ? 'on' : '') + '" id="fx-anon-media" onclick="toggleSwitch(\\'fx-anon-media\\')"></button></div>';
+    } else if (kind === 'report') {
+        html = '<div class="grid grid-2" style="margin-bottom:10px;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Target chat ID <span class="muted">(optional)</span></label><input class="input mono" id="fx-rpt-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="Leave blank for admins"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Rate limit / hour (0 = inherit)</label><input type="number" class="input" id="fx-rpt-rate" min="0" max="100" value="' + (parseInt(extra.rate_limit) || 0) + '"></div>' +
+        '</div>' +
+        '<div class="field"><label class="field-label tiny">Target admin user IDs override <span class="muted">(optional)</span></label><input class="input mono" id="fx-rpt-admins" value="' + esc(extra.target_admin_ids || '') + '" placeholder="123456, 789012"></div>' +
+        '<div class="switch-row"><div><div class="sw-label">Require replying to a message</div><div class="sw-sub">When ON, /report must be sent as a reply to an offending message.</div></div><button type="button" class="switch ' + (extra.require_reply ? 'on' : '') + '" id="fx-rpt-reply" onclick="toggleSwitch(\\'fx-rpt-reply\\')"></button></div>' +
+        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Attach quick-mod buttons for admins</div><div class="sw-sub">Adds Delete Msg, Mute 10m, Ban &amp; Dismiss buttons to the report notification.</div></div><button type="button" class="switch ' + (extra.include_mod_buttons !== false ? 'on' : '') + '" id="fx-rpt-modbtns" onclick="toggleSwitch(\\'fx-rpt-modbtns\\')"></button></div>';
+    } else if (kind === 'id') {
+        html = '<div class="switch-row"><div><div class="sw-label">Show current Chat &amp; Thread ID</div><div class="sw-sub">Include the group/DM chat ID (and forum topic ID when applicable).</div></div><button type="button" class="switch ' + (extra.show_chat_id !== false ? 'on' : '') + '" id="fx-id-chat" onclick="toggleSwitch(\\'fx-id-chat\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Show replied / forwarded IDs</div><div class="sw-sub">Inspect the replied user/message ID or forwarded origin ID.</div></div><button type="button" class="switch ' + (extra.show_reply_info !== false ? 'on' : '') + '" id="fx-id-reply" onclick="toggleSwitch(\\'fx-id-reply\\')"></button></div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Attach Copy ID buttons</div><div class="sw-sub">Add one-tap Telegram copy_text buttons for User ID &amp; Chat ID.</div></div><button type="button" class="switch ' + (extra.copy_buttons !== false ? 'on' : '') + '" id="fx-id-copy" onclick="toggleSwitch(\\'fx-id-copy\\')"></button></div>';
+    } else if (kind === 'pick') {
+        html = '<div class="field"><label class="field-label tiny">Default number of winners to pick (1–10)</label><input type="number" class="input" id="fx-pick-cnt" min="1" max="10" value="' + (parseInt(extra.default_count) || 1) + '"></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Include Reroll button</div><div class="sw-sub">Adds a 🎲 Reroll inline button under the result.</div></div><button type="button" class="switch ' + (extra.allow_reroll !== false ? 'on' : '') + '" id="fx-pick-reroll" onclick="toggleSwitch(\\'fx-pick-reroll\\')"></button></div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow picking random group members</div><div class="sw-sub">Lets <code>/pick member</code> select from tracked active members in the group.</div></div><button type="button" class="switch ' + (extra.allow_member_pick !== false ? 'on' : '') + '" id="fx-pick-members" onclick="toggleSwitch(\\'fx-pick-members\\')"></button></div>';
+    } else if (kind === 'suggest') {
+        html = '<div class="field"><label class="field-label tiny">Target channel/group ID <span class="muted">(optional — blank posts in current chat)</span></label><input class="input mono" id="fx-sug-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="-1001234567890 or @suggestions"></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Allow downvotes (👎)</div><div class="sw-sub">Turn off for upvote-only (👍) suggestions.</div></div><button type="button" class="switch ' + (extra.allow_downvote !== false ? 'on' : '') + '" id="fx-sug-down" onclick="toggleSwitch(\\'fx-sug-down\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Hide author name (anonymous suggestions)</div><div class="sw-sub">Do not show the submitter\\'s name on the posted suggestion card.</div></div><button type="button" class="switch ' + (extra.anonymous_author ? 'on' : '') + '" id="fx-sug-anon" onclick="toggleSwitch(\\'fx-sug-anon\\')"></button></div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Admin Accept / Reject buttons</div><div class="sw-sub">Admins can tap ✅ or ❌ to mark a suggestion status and close voting.</div></div><button type="button" class="switch ' + (extra.show_admin_status_buttons !== false ? 'on' : '') + '" id="fx-sug-admin" onclick="toggleSwitch(\\'fx-sug-admin\\')"></button></div>';
+    } else if (kind === 'broadcast') {
+        html = '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Batch size per tap (5–35)</label><input type="number" class="input" id="fx-bc-batch" min="5" max="35" value="' + (parseInt(extra.batch_size) || 25) + '"><span class="field-hint">Uses cursor pagination so large broadcasts never hit subrequest limits.</span></div>';
     } else if (kind === 'post') {
         html = '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default channel @username or -100… ID (optional)</label><input class="input mono" id="fx-post-channel" value="' + esc(extra.default_channel || '') + '" placeholder="Leave blank to pass @channel before |"></div>';
     } else if (kind === 'ai_prompt') {
-        html = '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Dedicated AI system prompt</label><textarea class="textarea" id="fx-ai-prompt" rows="3" placeholder="e.g. Translate the user text cleanly into natural English. Output only the translation.">' + esc(extra.ai_prompt || '') + '</textarea><span class="field-hint">Runs one-shot using your AI tab provider without saving to user memory.</span></div>';
+        html = '<div class="field"><label class="field-label tiny">Dedicated AI system prompt</label><textarea class="textarea" id="fx-ai-prompt" rows="3" placeholder="e.g. Translate the user text cleanly into natural English. Output only the translation.">' + esc(extra.ai_prompt || '') + '</textarea></div>' +
+               '<div class="grid grid-2" style="margin-bottom:10px;">' +
+                   '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Temperature override <span class="muted">(blank = inherit)</span></label><input type="number" class="input" id="fx-ai-temp" step="0.1" min="0" max="2" value="' + (extra.temperature !== undefined && extra.temperature !== '' ? esc(String(extra.temperature)) : '') + '" placeholder="0.7"></div>' +
+                   '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max tokens override <span class="muted">(blank = inherit)</span></label><input type="number" class="input" id="fx-ai-maxtok" min="1" max="8192" value="' + (extra.max_tokens ? parseInt(extra.max_tokens) : '') + '" placeholder="1024"></div>' +
+               '</div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Use fallback providers on failure</div><div class="sw-sub">Automatically try your AI tab fallback models if the main provider fails.</div></div><button type="button" class="switch ' + (extra.use_fallbacks !== false ? 'on' : '') + '" id="fx-ai-fallbacks" onclick="toggleSwitch(\\'fx-ai-fallbacks\\')"></button></div>';
     } else if (kind === 'temp') {
         html = '<div class="field"><label class="field-label tiny">Default auto-delete seconds (max 25s auto, or 0 for manual button only)</label><input type="number" class="input" id="fx-temp-ttl" min="0" max="25" value="' + (extra.default_ttl_sec !== undefined ? parseInt(extra.default_ttl_sec) : 20) + '"></div>' +
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Disable forwarding &amp; saving on the temporary reply.</div></div><button type="button" class="switch ' + (extra.protect_content !== false ? 'on' : '') + '" id="fx-temp-protect" onclick="toggleSwitch(\\'fx-temp-protect\\')"></button></div>';
@@ -8513,23 +8610,88 @@ function renderFeaturedExtraFields(kind, extra) {
     show(box, !!html);
     if (kind === 'media' && $('fx-media-type')) $('fx-media-type').value = extra.media_type || '';
     if (kind === 'mod' && $('fx-mod-action')) $('fx-mod-action').value = extra.mod_action || 'auto';
+    if (kind === 'poll' && $('fx-poll-type')) $('fx-poll-type').value = extra.poll_type === 'quiz' ? 'quiz' : 'regular';
 }
 function collectFeaturedExtraFields(kind) {
-    if (kind === 'poll') return { poll_anonymous: sw('fx-poll-anon'), poll_multiple: sw('fx-poll-multi') };
+    if (kind === 'text') return {
+        target_admin_ids: ($('fx-text-admins') && $('fx-text-admins').value.trim()) || '',
+        allow_media: sw('fx-text-media')
+    };
+    if (kind === 'buttons') return {
+        buttons_per_row: Math.min(Math.max(parseInt($('fx-btn-perrow') && $('fx-btn-perrow').value) || 3, 1), 8),
+        allow_copy_text: sw('fx-btn-copy'),
+        allow_web_app: sw('fx-btn-webapp'),
+        protect_content: sw('fx-btn-protect')
+    };
+    if (kind === 'poll') return {
+        poll_type: ($('fx-poll-type') && $('fx-poll-type').value === 'quiz') ? 'quiz' : 'regular',
+        quiz_correct_option: Math.min(Math.max(parseInt($('fx-poll-correct') && $('fx-poll-correct').value) || 1, 1), 10),
+        poll_open_period: (function(){ var v = parseInt($('fx-poll-open') && $('fx-poll-open').value) || 0; return (v >= 5 && v <= 600) ? v : 0; })(),
+        poll_anonymous: sw('fx-poll-anon'),
+        poll_multiple: sw('fx-poll-multi'),
+        protect_content: sw('fx-poll-protect')
+    };
     if (kind === 'media') return {
         max_results: Math.min(Math.max(parseInt($('fx-media-max') && $('fx-media-max').value) || 8, 1), 15),
         media_type: ($('fx-media-type') && $('fx-media-type').value) || '',
         auto_send_single: sw('fx-media-autosend'),
+        enable_pagination: sw('fx-media-page'),
         allow_empty_list: sw('fx-media-empty'),
         protect_content: sw('fx-media-protect')
     };
-    if (kind === 'mod') return { mod_action: ($('fx-mod-action') && $('fx-mod-action').value) || 'auto' };
+    if (kind === 'mod') return {
+        mod_action: ($('fx-mod-action') && $('fx-mod-action').value) || 'auto',
+        default_mute_min: Math.min(Math.max(parseInt($('fx-mod-mutemin') && $('fx-mod-mutemin').value) || 10, 1), 525600),
+        respect_warn_limit: sw('fx-mod-warnlim')
+    };
+    if (kind === 'whois') return {
+        show_group_stats: sw('fx-whois-grp'),
+        show_admin_buttons: sw('fx-whois-btns')
+    };
     if (kind === 'anonymous') return {
         target_chat_id: ($('fx-anon-target') && $('fx-anon-target').value.trim()) || '',
-        rate_limit: parseInt($('fx-anon-rate') && $('fx-anon-rate').value) || 0
+        rate_limit: parseInt($('fx-anon-rate') && $('fx-anon-rate').value) || 0,
+        target_admin_ids: ($('fx-anon-admins') && $('fx-anon-admins').value.trim()) || '',
+        allow_media: sw('fx-anon-media')
+    };
+    if (kind === 'report') return {
+        target_chat_id: ($('fx-rpt-target') && $('fx-rpt-target').value.trim()) || '',
+        rate_limit: parseInt($('fx-rpt-rate') && $('fx-rpt-rate').value) || 0,
+        target_admin_ids: ($('fx-rpt-admins') && $('fx-rpt-admins').value.trim()) || '',
+        require_reply: sw('fx-rpt-reply'),
+        include_mod_buttons: sw('fx-rpt-modbtns')
+    };
+    if (kind === 'id') return {
+        show_chat_id: sw('fx-id-chat'),
+        show_reply_info: sw('fx-id-reply'),
+        copy_buttons: sw('fx-id-copy')
+    };
+    if (kind === 'pick') return {
+        default_count: Math.min(Math.max(parseInt($('fx-pick-cnt') && $('fx-pick-cnt').value) || 1, 1), 10),
+        allow_reroll: sw('fx-pick-reroll'),
+        allow_member_pick: sw('fx-pick-members')
+    };
+    if (kind === 'suggest') return {
+        target_chat_id: ($('fx-sug-target') && $('fx-sug-target').value.trim()) || '',
+        allow_downvote: sw('fx-sug-down'),
+        anonymous_author: sw('fx-sug-anon'),
+        show_admin_status_buttons: sw('fx-sug-admin')
+    };
+    if (kind === 'broadcast') return {
+        batch_size: Math.min(Math.max(parseInt($('fx-bc-batch') && $('fx-bc-batch').value) || 25, 5), 35)
     };
     if (kind === 'post') return { default_channel: ($('fx-post-channel') && $('fx-post-channel').value.trim()) || '' };
-    if (kind === 'ai_prompt') return { ai_prompt: ($('fx-ai-prompt') && $('fx-ai-prompt').value.trim()) || '' };
+    if (kind === 'ai_prompt') {
+        var out = {
+            ai_prompt: ($('fx-ai-prompt') && $('fx-ai-prompt').value.trim()) || '',
+            use_fallbacks: sw('fx-ai-fallbacks')
+        };
+        var tRaw = $('fx-ai-temp') ? $('fx-ai-temp').value.trim() : '';
+        if (tRaw !== '' && !isNaN(parseFloat(tRaw))) out.temperature = Math.min(Math.max(parseFloat(tRaw), 0), 2);
+        var mRaw = $('fx-ai-maxtok') ? $('fx-ai-maxtok').value.trim() : '';
+        if (mRaw !== '' && !isNaN(parseInt(mRaw, 10))) out.max_tokens = Math.min(Math.max(parseInt(mRaw, 10), 1), 8192);
+        return out;
+    }
     if (kind === 'temp') return {
         default_ttl_sec: Math.min(Math.max(parseInt($('fx-temp-ttl') && $('fx-temp-ttl').value) || 0, 0), 25),
         protect_content: sw('fx-temp-protect')
@@ -8643,7 +8805,7 @@ renderFeatured = function () {
             '</div>' +
             '<div class="fr-actions">' +
                 '<button class="btn btn-gray btn-sm" onclick="editFeatured(' + f.id + ')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
-                '<button class="btn btn-gray btn-sm" onclick="copyFeaturedRowJson(' + f.id + ')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>' +
+                '<button class="btn btn-gray btn-sm" onclick="openDataTransfer(\\'featured\\',{id:' + f.id + '})" title="Featured JSON"><i class="fa-solid fa-code"></i></button>' +
                 '<button class="btn btn-danger btn-sm" onclick="deleteFeatured(' + f.id + ')"><i class="fa-regular fa-trash-can"></i> Delete</button>' +
             '</div></div>';
     }).join('') + '</div>';
@@ -9058,6 +9220,7 @@ function renderCommands() {
         if (kids) subParts.push(kids + ' sub');
         var lvl = commandAccessLevel(c);
         var tags = [];
+        if (c.has_flow || (c.flow_json && c.flow_json.length > 5)) tags.push('<span class="cm-tag purple" title="Has interactive flow"><i class="fa-solid fa-diagram-project"></i> Flow</span>');
         if (c.edit_message) tags.push('<span class="cm-tag accent" title="Edits message in place"><i class="fa-regular fa-pen-to-square"></i> Edit</span>');
         if (c.inline_enabled) tags.push('<span class="cm-tag accent" title="Available in @bot inline queries">@</span>');
         if (c.allowed_chat_types || c.allowed_chat_ids) tags.push('<span class="cm-tag warn" title="Chat gate active"><i class="fa-solid fa-filter"></i></span>');
@@ -9065,7 +9228,7 @@ function renderCommands() {
         if (c.cmd_password) tags.push('<span class="cm-tag purple" title="Password protected"><i class="fa-solid fa-key"></i></span>');
         if (lvl !== 'everyone') tags.push('<span class="cm-tag purple" title="Restricted: ' + esc(lvl) + '"><i class="fa-solid fa-lock"></i> ' + (lvl === 'admin' ? 'Admin' : lvl === 'moderator' ? 'Mod+' : lvl === 'group_admins' ? 'Grp Admins' : 'Specific') + '</span>');
         if (c.allowed_users && String(c.allowed_users).trim()) {
-            var ucnt = String(c.allowed_users).trim().split(/[\\s,;]+/).filter(Boolean).length;
+            var ucnt = String(c.allowed_users).trim().split(/[\s,;]+/).filter(Boolean).length;
             if (ucnt) tags.push('<span class="cm-tag accent">' + ucnt + 'u</span>');
         }
         if (c.expires_at) {
@@ -9086,7 +9249,7 @@ function renderCommands() {
                     (!searchingAll ? '<button class="icon-btn" onclick="moveCmd(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up" title="Move up"><i class="fa-solid fa-arrow-up"></i></button>' : '') +
                     (!searchingAll ? '<button class="icon-btn" onclick="moveCmd(' + i + ',1)" ' + (i === list.length - 1 ? 'disabled' : '') + ' aria-label="Move down" title="Move down"><i class="fa-solid fa-arrow-down"></i></button>' : '') +
                     '<button class="icon-btn" onclick="copyCommandLink(\\'' + cmdEsc + '\\')" aria-label="Copy link or command" title="Copy command / deep link"><i class="fa-regular fa-copy"></i></button>' +
-                    '<button class="icon-btn" onclick="copyCommandRowJson(\\'' + cmdEsc + '\\')" aria-label="Copy JSON" title="Copy JSON"><i class="fa-solid fa-code"></i></button>' +
+                    '<button class="icon-btn" onclick="openDataTransfer(\\'command\\',{command:\\'' + cmdEsc + '\\'})" aria-label="Command JSON" title="Command JSON"><i class="fa-solid fa-code"></i></button>' +
                     '<button class="icon-btn" onclick="duplicateCommand(\\'' + cmdEsc + '\\')" aria-label="Duplicate" title="Clone command"><i class="fa-regular fa-clone"></i></button>' +
                     '<button class="icon-btn" onclick="openCommandModal(null, \\'' + cmdEsc + '\\')" aria-label="Add sub-command" title="Add sub-command"><i class="fa-solid fa-plus"></i></button>' +
                     '<button class="icon-btn" onclick="editCommand(\\'' + cmdEsc + '\\')" aria-label="Edit" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>' +
@@ -9098,7 +9261,7 @@ function renderCommands() {
                         (!searchingAll ? '<button onclick="moveCmd(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i> Move up</button>' : '') +
                         (!searchingAll ? '<button onclick="moveCmd(' + i + ',1)" ' + (i === list.length - 1 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i> Move down</button>' : '') +
                         '<button onclick="copyCommandLink(\\'' + cmdEsc + '\\')"><i class="fa-regular fa-copy"></i> Copy link / command</button>' +
-                        '<button onclick="copyCommandRowJson(\\'' + cmdEsc + '\\')"><i class="fa-solid fa-code"></i> Copy JSON</button>' +
+                        '<button onclick="openDataTransfer(\\'command\\',{command:\\'' + cmdEsc + '\\'})"><i class="fa-solid fa-code"></i> JSON</button>' +
                         '<button onclick="duplicateCommand(\\'' + cmdEsc + '\\')"><i class="fa-regular fa-clone"></i> Clone command</button>' +
                         '<button onclick="openCommandModal(null, \\'' + cmdEsc + '\\')"><i class="fa-solid fa-plus"></i> Add sub-command</button>' +
                         '<button onclick="editCommand(\\'' + cmdEsc + '\\')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
@@ -9455,7 +9618,350 @@ function cmdModalSetTab(tab) {
     document.querySelectorAll('#cmd-modal .cmd-tabpane').forEach(function (p) { p.classList.remove('active'); });
     var pane = $('cmd-pane-' + tab);
     if (pane) pane.classList.add('active');
+    if (tab === 'flow') updateFlowSummary();
     if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('cmd-tabs')); });
+}
+
+/* ===== Command Flow Builder State & Functions ===== */
+var flowDataState = { enabled: false, timeout_sec: 600, cancel_words: 'cancel, /cancel', cancel_message: '', expired_message: '', save_args: true, steps: [] };
+
+function toggleFlowEnabled(force) {
+    var on = typeof force === 'boolean' ? force : toggleSwitch('flow-enabled');
+    if (typeof force === 'boolean') toggleSwitch('flow-enabled', on);
+    show($('flow-config-body'), on);
+    flowDataState.enabled = on;
+    updateFlowSummary();
+}
+
+function updateFlowSummary() {
+    var bar = $('flow-summary-bar');
+    if (!bar) return;
+    if (!sw('flow-enabled')) {
+        bar.innerHTML = '<i class="fa-solid fa-circle-info"></i><div>Flow is <b>Disabled</b>. The command responds with its standard Content &amp; Keyboards.</div>';
+        return;
+    }
+    var steps = flowDataState.steps || [];
+    var stepCount = steps.length;
+    var branchCount = 0;
+    steps.forEach(function (s) { branchCount += (s.branches ? s.branches.length : 0); });
+    var toVal = $('flow-timeout') ? (parseInt($('flow-timeout').value, 10) || 600) : 600;
+    var cWords = $('flow-cancel-words') ? $('flow-cancel-words').value.trim() : 'cancel, /cancel';
+    bar.innerHTML = '<i class="fa-solid fa-diagram-project" style="color:var(--accent);"></i><div><b>Interactive Flow Active:</b> ' +
+        stepCount + ' step(s) · ' + branchCount + ' branch(es) · ' + toVal + 's timeout · Cancel: <code>' + esc(cWords) + '</code>. ' +
+        (stepCount ? ('Initial prompt: <i>"' + esc(steps[0].prompt ? steps[0].prompt.slice(0, 48) : steps[0].id) + '…"</i>') : '<b style="color:var(--orange)">Add at least 1 step below!</b>') +
+    '</div>';
+}
+
+function renderFlowSteps() {
+    var box = $('flow-steps-list');
+    if (!box) return;
+    var steps = flowDataState.steps || [];
+    if (!steps.length) {
+        box.innerHTML = '<div class="empty" style="padding:18px;"><i class="fa-solid fa-diagram-project"></i>No steps yet.<div class="empty-hint">Click "+ Add step" above to start your interactive conversation.</div></div>';
+        updateFlowSummary();
+        return;
+    }
+    var inputTypeOptions = [
+        ['text', 'Text'], ['number', 'Number'], ['email', 'Email'], ['phone', 'Phone Number'],
+        ['choice', 'Choice Buttons'], ['photo', 'Photo'], ['document', 'Document / File'],
+        ['video', 'Video'], ['voice', 'Voice Note'], ['audio', 'Audio / Music'],
+        ['any_media', 'Any Media File'], ['any', 'Any Message / Media']
+    ];
+    var condOptions = [
+        ['always', 'Always (Else)'], ['equals', 'Equals'], ['not_equals', 'Not Equals'],
+        ['contains', 'Contains'], ['starts_with', 'Starts With'], ['regex', 'Regex Match'],
+        ['gt', 'Greater Than (>)'], ['lt', 'Less Than (<)'], ['gte', 'Greater or Equal (>=)'], ['lte', 'Less or Equal (<=)']
+    ];
+
+    box.innerHTML = steps.map(function (s, si) {
+        var choices = s.choices || [];
+        var branches = s.branches || [];
+        var elseActions = s.else_actions || [];
+
+        var choicesHtml = choices.map(function (c, ci) {
+            return '<div class="row nowrap" style="gap:6px;margin-bottom:6px;">' +
+                '<input class="input" style="flex:1;" placeholder="Button Label" value="' + esc(c.label || '') + '" oninput="flowDataState.steps[' + si + '].choices[' + ci + '].label=this.value">' +
+                '<input class="input" style="flex:1;" placeholder="Value (or same as label)" value="' + esc(c.value !== undefined ? c.value : '') + '" oninput="flowDataState.steps[' + si + '].choices[' + ci + '].value=this.value">' +
+                '<select class="input" style="width:auto;" onchange="flowDataState.steps[' + si + '].choices[' + ci + '].style=this.value">' +
+                    '<option value=""' + (!c.style ? ' selected' : '') + '>Default</option><option value="primary"' + (c.style === 'primary' ? ' selected' : '') + '>Blue</option><option value="success"' + (c.style === 'success' ? ' selected' : '') + '>Green</option><option value="danger"' + (c.style === 'danger' ? ' selected' : '') + '>Red</option>' +
+                '</select>' +
+                '<button type="button" class="icon-btn danger" onclick="removeFlowChoice(' + si + ',' + ci + ')" title="Remove choice"><i class="fa-solid fa-xmark"></i></button>' +
+            '</div>';
+        }).join('');
+
+        var renderActionRow = function (actListRef, actArr, ai, prefixLabel) {
+            var a = actArr[ai] || {};
+            var actTypes = [
+                ['send_reply', 'Send Reply (Text)'], ['run_command', 'Run Command (/...)'],
+                ['notify', 'Notify Admins / Chat'], ['run_ai', 'Run AI Prompt'],
+                ['go_to', 'Go to Step'], ['retry', 'Retry Current Step'], ['end', 'End Flow']
+            ];
+            var typeSelect = '<select class="input" style="flex:1 1 150px;min-width:130px;height:32px;font-size:12px;" onchange="' + actListRef + '[' + ai + '].type=this.value;renderFlowSteps()">' +
+                actTypes.map(function (t) { return '<option value="' + t[0] + '"' + (a.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') +
+            '</select>';
+
+            var fieldHtml = '';
+            if (a.type === 'send_reply') {
+                fieldHtml = '<input class="input" style="flex:2 1 180px;height:32px;font-size:12px;" placeholder="Reply text (supports {{flow.var_name}} and HTML)" value="' + esc(a.text || '') + '" oninput="' + actListRef + '[' + ai + '].text=this.value">';
+            } else if (a.type === 'run_command') {
+                fieldHtml = '<input class="input mono" style="flex:2 1 160px;height:32px;font-size:12px;" placeholder="/menu or /order" value="' + esc(a.command || '') + '" oninput="' + actListRef + '[' + ai + '].command=this.value">';
+            } else if (a.type === 'notify') {
+                fieldHtml = '<input class="input mono" style="flex:1 1 110px;height:32px;font-size:12px;" placeholder="Target: admins or chat_id" value="' + esc(a.chat_id || '') + '" oninput="' + actListRef + '[' + ai + '].chat_id=this.value">' +
+                            '<input class="input" style="flex:2 1 160px;height:32px;font-size:12px;" placeholder="Notification text..." value="' + esc(a.text || '') + '" oninput="' + actListRef + '[' + ai + '].text=this.value">';
+            } else if (a.type === 'run_ai') {
+                fieldHtml = '<input class="input" style="flex:2 1 160px;height:32px;font-size:12px;" placeholder="AI prompt instruction..." value="' + esc(a.prompt || '') + '" oninput="' + actListRef + '[' + ai + '].prompt=this.value">' +
+                            '<input class="input mono" style="flex:1 1 100px;height:32px;font-size:12px;" placeholder="save_var (opt)" value="' + esc(a.save_var || '') + '" oninput="' + actListRef + '[' + ai + '].save_var=this.value">';
+            } else if (a.type === 'go_to') {
+                var stepOpts = steps.map(function (st) { return '<option value="' + esc(st.id) + '"' + (a.step_id === st.id ? ' selected' : '') + '>' + esc(st.id) + '</option>'; }).join('');
+                fieldHtml = '<select class="input mono" style="flex:1 1 140px;height:32px;font-size:12px;" onchange="' + actListRef + '[' + ai + '].step_id=this.value">' + stepOpts + '</select>';
+            } else if (a.type === 'retry' || a.type === 'end') {
+                fieldHtml = '<input class="input" style="flex:2 1 180px;height:32px;font-size:12px;" placeholder="' + (a.type === 'retry' ? 'Optional retry message...' : 'Optional completion message...') + '" value="' + esc(a.text || '') + '" oninput="' + actListRef + '[' + ai + '].text=this.value">';
+            }
+
+            return '<div class="row nowrap" style="gap:6px;margin-bottom:6px;align-items:center;">' +
+                '<span class="tiny muted" style="min-width:18px;">' + (ai + 1) + '.</span>' +
+                typeSelect + fieldHtml +
+                '<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:11px;" onclick="' + actListRef + '.splice(' + ai + ',1);renderFlowSteps()" title="Remove action"><i class="fa-solid fa-xmark"></i></button>' +
+            '</div>';
+        };
+
+        var branchesHtml = branches.map(function (b, bi) {
+            var branchActRef = 'flowDataState.steps[' + si + '].branches[' + bi + '].actions';
+            var bActionsHtml = (b.actions || []).map(function (ba, bai) { return renderActionRow(branchActRef, b.actions, bai, 'Branch'); }).join('');
+            return '<div class="card compact" style="margin-bottom:8px;background:var(--surface);border:1px dashed var(--hairline);">' +
+                '<div class="row" style="justify-content:space-between;margin-bottom:6px;">' +
+                    '<strong class="tiny"><i class="fa-solid fa-code-branch" style="color:var(--accent);"></i> Branch ' + (bi + 1) + '</strong>' +
+                    '<div class="row" style="gap:4px;">' +
+                        '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',-1)" ' + (bi === 0 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i></button>' +
+                        '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',1)" ' + (bi === branches.length - 1 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i></button>' +
+                        '<button type="button" class="icon-btn danger" style="width:24px;height:24px;font-size:10px;" onclick="removeFlowBranch(' + si + ',' + bi + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="grid grid-2" style="margin-bottom:6px;">' +
+                    '<select class="input" style="height:32px;font-size:12px;" onchange="flowDataState.steps[' + si + '].branches[' + bi + '].cond=this.value;renderFlowSteps()">' +
+                        condOptions.map(function (co) { return '<option value="' + co[0] + '"' + (b.cond === co[0] ? ' selected' : '') + '>' + co[1] + '</option>'; }).join('') +
+                    '</select>' +
+                    (b.cond !== 'always' ? '<input class="input" style="height:32px;font-size:12px;" placeholder="Match value / text / number / regex" value="' + esc(b.value || '') + '" oninput="flowDataState.steps[' + si + '].branches[' + bi + '].value=this.value">' : '<div class="tiny muted" style="display:flex;align-items:center;">Always matches</div>') +
+                '</div>' +
+                '<div style="margin-top:6px;">' +
+                    '<div class="row" style="justify-content:space-between;margin-bottom:4px;"><span class="tiny muted" style="font-weight:700;">Branch Actions:</span><button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowBranchAction(' + si + ',' + bi + ')">+ Action</button></div>' +
+                    bActionsHtml +
+                '</div>' +
+            '</div>';
+        }).join('');
+
+        var elseActRef = 'flowDataState.steps[' + si + '].else_actions';
+        var elseActionsHtml = elseActions.map(function (ea, eai) { return renderActionRow(elseActRef, elseActions, eai, 'Else'); }).join('');
+
+        return '<div class="card compact" style="margin-bottom:12px;background:var(--surface-2);border:1.5px solid var(--hairline);">' +
+            '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">' +
+                '<div style="display:flex;align-items:center;gap:8px;">' +
+                    '<span class="badge blue">Step ' + (si + 1) + '</span>' +
+                    '<input class="input mono" style="width:130px;height:30px;font-size:12px;font-weight:700;" value="' + esc(s.id) + '" placeholder="step_id" oninput="flowDataState.steps[' + si + '].id=this.value;updateFlowSummary()">' +
+                '</div>' +
+                '<div class="row" style="gap:4px;">' +
+                    '<button type="button" class="icon-btn" onclick="moveFlowStep(' + si + ',-1)" ' + (si === 0 ? 'disabled' : '') + ' title="Move step up"><i class="fa-solid fa-arrow-up"></i></button>' +
+                    '<button type="button" class="icon-btn" onclick="moveFlowStep(' + si + ',1)" ' + (si === steps.length - 1 ? 'disabled' : '') + ' title="Move step down"><i class="fa-solid fa-arrow-down"></i></button>' +
+                    '<button type="button" class="icon-btn danger" onclick="removeFlowStep(' + si + ')" title="Delete step"><i class="fa-regular fa-trash-can"></i></button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="field" style="margin-bottom:8px;">' +
+                '<label class="field-label tiny">Prompt Message (sent by bot to request input — Telegram HTML allowed)</label>' +
+                '<textarea class="textarea" rows="2" placeholder="e.g. Please enter your email address:" oninput="flowDataState.steps[' + si + '].prompt=this.value;updateFlowSummary()">' + esc(s.prompt || '') + '</textarea>' +
+            '</div>' +
+            '<div class="grid grid-2" style="margin-bottom:8px;">' +
+                '<div class="field" style="margin-bottom:0;">' +
+                    '<label class="field-label tiny">Expected Input Type</label>' +
+                    '<select class="input" onchange="flowDataState.steps[' + si + '].input_type=this.value;renderFlowSteps()">' +
+                        inputTypeOptions.map(function (it) { return '<option value="' + it[0] + '"' + (s.input_type === it[0] ? ' selected' : '') + '>' + it[1] + '</option>'; }).join('') +
+                    '</select>' +
+                '</div>' +
+                '<div class="field" style="margin-bottom:0;">' +
+                    '<label class="field-label tiny">Store Response in Variable</label>' +
+                    '<div class="input-with-btn">' +
+                        '<span class="mono" style="align-self:center;font-size:12px;color:var(--text-3);padding-right:4px;">flow.</span>' +
+                        '<input class="input mono" placeholder="var_name" value="' + esc(s.var_name || s.id) + '" oninput="flowDataState.steps[' + si + '].var_name=this.value">' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="field" style="margin-bottom:8px;">' +
+                '<label class="field-label tiny">Validation Error Message <span class="muted">(sent if user sends invalid input)</span></label>' +
+                '<input class="input" placeholder="e.g. Please enter a valid email address:" value="' + esc(s.invalid_message || '') + '" oninput="flowDataState.steps[' + si + '].invalid_message=this.value">' +
+            '</div>' +
+            (s.input_type === 'choice' || choices.length ? '<div style="margin-bottom:10px;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--hairline);">' +
+                '<div class="row" style="justify-content:space-between;margin-bottom:6px;"><span class="tiny muted" style="font-weight:700;"><i class="fa-solid fa-list-check"></i> Choice Buttons (inline):</span><button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowChoice(' + si + ')">+ Choice</button></div>' +
+                choicesHtml +
+            '</div>' : '') +
+            '<details class="perm-acl-details" style="margin-bottom:10px;">' +
+                '<summary><i class="fa-solid fa-sliders"></i> Advanced validation rules &amp; cancel button</summary>' +
+                '<div class="grid grid-2" style="margin-top:6px;gap:8px;">' +
+                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Custom Regex (optional, max 200 chars)</label><input class="input mono" placeholder="^\\d{5}$" value="' + esc(s.regex || '') + '" oninput="flowDataState.steps[' + si + '].regex=this.value"></div>' +
+                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max text characters</label><input type="number" class="input" min="1" max="4096" value="' + (s.max_length || 2000) + '" oninput="flowDataState.steps[' + si + '].max_length=parseInt(this.value,10)||2000"></div>' +
+                '</div>' +
+                '<div class="switch-row" style="margin-top:8px;margin-bottom:0;"><div><div class="sw-label">Include ❌ Cancel inline button on prompt</div></div><button type="button" class="switch ' + (s.include_cancel_button !== false ? 'on' : '') + '" onclick="flowDataState.steps[' + si + '].include_cancel_button=(flowDataState.steps[' + si + '].include_cancel_button===false);renderFlowSteps()"></button></div>' +
+            '</details>' +
+            '<div style="margin-top:8px;">' +
+                '<div class="row" style="justify-content:space-between;margin-bottom:6px;"><span class="tiny muted" style="font-weight:700;"><i class="fa-solid fa-code-branch"></i> Ordered Branches (first match runs):</span><button type="button" class="btn btn-gray btn-sm" style="height:24px;font-size:11px;padding:0 8px;" onclick="addFlowBranch(' + si + ')">+ Add Branch</button></div>' +
+                branchesHtml +
+            '</div>' +
+            '<div class="card compact" style="margin-top:6px;margin-bottom:0;background:var(--surface);border:1px dashed var(--hairline);">' +
+                '<div class="row" style="justify-content:space-between;margin-bottom:4px;"><strong class="tiny"><i class="fa-solid fa-arrow-turn-down" style="color:var(--text-3);"></i> Else (if no branch matches):</strong><button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowElseAction(' + si + ')">+ Action</button></div>' +
+                elseActionsHtml +
+            '</div>' +
+        '</div>';
+    }).join('');
+    updateFlowSummary();
+}
+
+function addFlowStep() {
+    var steps = flowDataState.steps || [];
+    var sid = 'step_' + (steps.length + 1);
+    steps.push({
+        id: sid,
+        prompt: '',
+        input_type: 'text',
+        var_name: sid,
+        save_var: true,
+        choices: [],
+        include_cancel_button: true,
+        invalid_message: '',
+        regex: '',
+        max_length: 2000,
+        branches: [],
+        else_actions: steps.length ? [] : [{ type: 'end', text: '' }]
+    });
+    flowDataState.steps = steps;
+    renderFlowSteps();
+}
+function removeFlowStep(si) {
+    if (!flowDataState.steps) return;
+    flowDataState.steps.splice(si, 1);
+    renderFlowSteps();
+}
+function moveFlowStep(si, dir) {
+    var j = si + dir;
+    var steps = flowDataState.steps || [];
+    if (j < 0 || j >= steps.length) return;
+    var t = steps[si]; steps[si] = steps[j]; steps[j] = t;
+    renderFlowSteps();
+}
+function addFlowChoice(si) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    if (!s.choices) s.choices = [];
+    s.choices.push({ label: 'Option ' + (s.choices.length + 1), value: '', style: '' });
+    renderFlowSteps();
+}
+function removeFlowChoice(si, ci) {
+    var s = flowDataState.steps[si];
+    if (s && s.choices) { s.choices.splice(ci, 1); renderFlowSteps(); }
+}
+function addFlowBranch(si) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    if (!s.branches) s.branches = [];
+    s.branches.push({ cond: 'equals', value: '', actions: [{ type: 'send_reply', text: '' }] });
+    renderFlowSteps();
+}
+function removeFlowBranch(si, bi) {
+    var s = flowDataState.steps[si];
+    if (s && s.branches) { s.branches.splice(bi, 1); renderFlowSteps(); }
+}
+function moveFlowBranch(si, bi, dir) {
+    var s = flowDataState.steps[si];
+    if (!s || !s.branches) return;
+    var j = bi + dir;
+    if (j < 0 || j >= s.branches.length) return;
+    var t = s.branches[bi]; s.branches[bi] = s.branches[j]; s.branches[j] = t;
+    renderFlowSteps();
+}
+function addFlowBranchAction(si, bi) {
+    var b = flowDataState.steps[si] && flowDataState.steps[si].branches[bi];
+    if (!b) return;
+    if (!b.actions) b.actions = [];
+    b.actions.push({ type: 'send_reply', text: '' });
+    renderFlowSteps();
+}
+function addFlowElseAction(si) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    if (!s.else_actions) s.else_actions = [];
+    s.else_actions.push({ type: 'send_reply', text: '' });
+    renderFlowSteps();
+}
+
+function loadFlowJsonToUi(flowJsonStr) {
+    flowDataState = { enabled: false, timeout_sec: 600, cancel_words: 'cancel, /cancel', cancel_message: '', expired_message: '', save_args: true, steps: [] };
+    if (!flowJsonStr) {
+        toggleFlowEnabled(false);
+        renderFlowSteps();
+        return;
+    }
+    var parsed = null;
+    try { parsed = typeof flowJsonStr === 'string' ? JSON.parse(flowJsonStr) : flowJsonStr; } catch (e) {}
+    if (!parsed || typeof parsed !== 'object') {
+        toggleFlowEnabled(false);
+        renderFlowSteps();
+        return;
+    }
+    flowDataState.enabled = parsed.enabled !== false;
+    flowDataState.timeout_sec = parseInt(parsed.timeout_sec, 10) || 600;
+    if (Array.isArray(parsed.cancel_words)) flowDataState.cancel_words = parsed.cancel_words.join(', ');
+    else if (typeof parsed.cancel_words === 'string') flowDataState.cancel_words = parsed.cancel_words;
+    flowDataState.cancel_message = parsed.cancel_message || '';
+    flowDataState.expired_message = parsed.expired_message || '';
+    flowDataState.save_args = parsed.save_args !== false;
+    flowDataState.steps = Array.isArray(parsed.steps) ? parsed.steps : [];
+
+    if ($('flow-timeout')) $('flow-timeout').value = flowDataState.timeout_sec;
+    if ($('flow-cancel-words')) $('flow-cancel-words').value = flowDataState.cancel_words;
+    if ($('flow-cancel-msg')) $('flow-cancel-msg').value = flowDataState.cancel_message;
+    if ($('flow-expired-msg')) $('flow-expired-msg').value = flowDataState.expired_message;
+    if ($('flow-save-args')) toggleSwitch('flow-save-args', flowDataState.save_args);
+
+    toggleFlowEnabled(flowDataState.enabled);
+    renderFlowSteps();
+}
+
+function collectFlowJsonFromUi() {
+    var on = sw('flow-enabled');
+    if (!on) return '';
+    var steps = flowDataState.steps || [];
+    if (!steps.length) return '';
+    var timeout = $('flow-timeout') ? (parseInt($('flow-timeout').value, 10) || 600) : 600;
+    var cwRaw = $('flow-cancel-words') ? $('flow-cancel-words').value : 'cancel, /cancel';
+    var cWords = cwRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    var obj = {
+        v: 1,
+        enabled: true,
+        timeout_sec: timeout,
+        cancel_words: cWords,
+        cancel_message: ($('flow-cancel-msg') && $('flow-cancel-msg').value.trim()) || '',
+        expired_message: ($('flow-expired-msg') && $('flow-expired-msg').value.trim()) || '',
+        save_args: $('flow-save-args') ? sw('flow-save-args') : true,
+        entry_step: steps[0].id,
+        steps: steps
+    };
+    return JSON.stringify(obj);
+}
+
+function validateFlowClient() {
+    var on = sw('flow-enabled');
+    if (!on) return { ok: true, json: '' };
+    var steps = flowDataState.steps || [];
+    if (!steps.length) return { ok: false, error: 'Interactive flow is enabled but has no steps. Add at least 1 step or turn Flow off.' };
+    var seen = new Set();
+    for (var i = 0; i < steps.length; i++) {
+        var s = steps[i];
+        var sid = String(s.id || '').trim();
+        if (!/^[a-zA-Z0-9_-]{1,40}$/.test(sid)) return { ok: false, error: 'Step #' + (i + 1) + ' ID must be 1–40 chars (a-z, 0-9, _, -).' };
+        if (seen.has(sid)) return { ok: false, error: 'Duplicate step ID "' + sid + '".' };
+        seen.add(sid);
+        if (s.regex) {
+            try { new RegExp(s.regex); } catch (e) { return { ok: false, error: 'Step "' + sid + '" invalid regex: ' + e.message }; }
+        }
+    }
+    return { ok: true, json: collectFlowJsonFromUi() };
 }
 function applyEditTriggersUi(raw) {
     var set = {};
@@ -9531,6 +10037,7 @@ async function openCommandModal(cmd, parent, cloneMode) {
         toggleSwitch('cmd-remove-reply', !!srcCmd.remove_reply_keyboard && !srcCmd.show_reply_keyboard);
         if (srcCmd.buttons_json) { kbCmd.loadInline(srcCmd.buttons_json); toggleSwitch('cmd-inline-toggle', true); show($('cmd-inline-section'), true); }
         if (srcCmd.show_reply_keyboard) { kbCmd.loadReply(srcCmd.reply_keyboard_json); toggleSwitch('cmd-reply-toggle', true); show($('cmd-reply-section'), true); }
+        loadFlowJsonToUi(srcCmd.flow_json || '');
     } else {
         $('cmd-modal-title').textContent = 'New command';
         $('cmd-name').value = ''; $('cmd-type').value = 'text';
@@ -9563,6 +10070,7 @@ async function openCommandModal(cmd, parent, cloneMode) {
         setSeg('cmd-media-source', 'url');
         parentSel.value = parent || currentParent || '';
         setSeg('cmd-access', 'everyone'); toggleSwitch('cmd-enabled', true);
+        loadFlowJsonToUi('');
     }
     onCmdAccessChange();
     updateCmdGroupAdminVis();
@@ -9631,11 +10139,20 @@ async function saveCommand() {
     var fileId = primary ? (primary.file_id || '') : '';
     var mediaMeta = primary && primary.media_meta ? (typeof primary.media_meta === 'string' ? primary.media_meta : JSON.stringify(primary.media_meta)) : '';
 
+    var flowValidation = validateFlowClient();
+    if (!flowValidation.ok) {
+        cmdModalSetTab('flow');
+        err.textContent = flowValidation.error;
+        err.classList.add('show');
+        return;
+    }
+
     if (mediaType !== 'text' && !finalItems.length) {
         err.textContent = 'Attach at least one file or URL, or switch Reply type to Text.';
         err.classList.add('show');
         return;
     }
+    var hasActiveFlowClient = sw('flow-enabled') && (flowDataState.steps || []).length > 0;
 
     var payload = {
         command: $('cmd-name').value.trim(),
@@ -9674,8 +10191,9 @@ async function saveCommand() {
         back_label: $('cmd-back-label') ? $('cmd-back-label').value.trim() : '',
         remove_reply_keyboard: sw('cmd-remove-reply') ? 1 : 0
     };
+    payload.flow_json = flowValidation.json || '';
     if (!payload.command) { err.textContent = 'Command is required.'; err.classList.add('show'); return; }
-    if (mediaType === 'text' && !payload.content) { err.textContent = 'Content is required for text responses.'; err.classList.add('show'); return; }
+    if (mediaType === 'text' && !payload.content && !hasActiveFlowClient) { err.textContent = 'Content is required for text responses (or configure an interactive flow).'; err.classList.add('show'); return; }
     if (mediaType !== 'text' && !payload.content && !finalItems.length) { err.textContent = 'Provide a caption or attach media.'; err.classList.add('show'); return; }
     if (editingCmd && editingCmd.version !== undefined) payload.expectedVersion = editingCmd.version;
     var btn = $('cmd-save');
@@ -9697,24 +10215,30 @@ async function deleteCommand(name) {
         catch (e) { toast(e.message, 'error'); }
     });
 }
-async function exportCommandPack() {
-    await withSelfBusy(async function () {
-        try {
-            var d = await api('GET', '/api/commands/export');
-            var payload = { commands: (d.data && d.data.commands) || [], menu: (d.data && d.data.menu) || [], menu_scopes: (d.data && d.data.menu_scopes) || [] };
-            NyxxJson.download('commands', payload, 'nyxx-commands-' + stamp() + '.json', { excluded: ['bot_token', 'cmd_password', 'secrets'] });
-        } catch (e) { toast(e.message, 'error'); }
-    });
+function buildCommandRowPayload(c) {
+    return {
+        command: c.command, parent: c.parent || '', response_type: c.response_type || 'text',
+        content: c.content || '', media_url: c.media_url || '', attachments: parseStoredMediaItems(c),
+        flow_json: c.flow_json || '',
+        inline_buttons: (c.buttons_json ? (JSON.parse(c.buttons_json).inline || []) : []),
+        inline_access: { access_level: c.inline_access_level || 'everyone', allowed_users: c.inline_allowed_users || '', disallowed_users: c.inline_disallowed_users || '' },
+        reply_keyboard: (c.reply_keyboard_json ? (JSON.parse(c.reply_keyboard_json).reply || null) : null),
+        remove_reply_keyboard: !!c.remove_reply_keyboard, protect_content: !!c.protect_content,
+        inline_enabled: !!c.inline_enabled, edit_message: !!c.edit_message, edit_triggers: c.edit_triggers || 'inline,reply,command',
+        inline_auto_back: !!c.inline_auto_back, inline_back_label: c.inline_back_label || '',
+        auto_back: c.auto_back !== 0, back_label: c.back_label || '', enabled: c.enabled !== 0,
+        access_level: commandAccessLevel(c), allowed_users: c.allowed_users || '', disallowed_users: c.disallowed_users || '',
+        allowed_chat_types: c.allowed_chat_types || '', allowed_chat_ids: c.allowed_chat_ids || '',
+        force_join_mode: c.force_join_mode || 'inherit', password_prompt: c.password_prompt || '', password_dismiss_label: c.password_dismiss_label || '', expires_at: c.expires_at || ''
+    };
 }
-async function importCommandPackOpen() {
-    var currentData = { commands: [], menu: [], menu_scopes: [] };
-    try { var d = await api('GET', '/api/commands/export'); currentData = { commands: (d.data && d.data.commands) || [], menu: (d.data && d.data.menu) || [], menu_scopes: (d.data && d.data.menu_scopes) || [] }; } catch (e) {}
-    NyxxJson.openImport({
+function getCommandPackImportCfg(currentData) {
+    return {
         type: 'commands',
         title: 'Import Commands Pack',
         isList: true,
         checkMedia: true,
-        currentData: currentData,
+        currentData: currentData || { commands: [], menu: [], menu_scopes: [] },
         acceptLegacy: function (p) {
             if (p && p.app === 'nyxx-command-pack' && Array.isArray(p.commands)) {
                 return { commands: p.commands, menu: p.menu || [], menu_scopes: p.menu_scopes || [] };
@@ -9736,35 +10260,9 @@ async function importCommandPackOpen() {
             loadCommands(true);
             toast('Imported ' + list.length + ' command(s) (' + opts.mode + ').');
         }
-    });
+    };
 }
-function importCommandPack(ev) {
-    var f = ev.target.files[0]; if (!f) return;
-    ev.target.value = '';
-    importCommandPackOpen();
-}
-async function copyCommandRowJson(name) {
-    try {
-        var d = await api('GET', '/api/commands/' + encodeURIComponent(name));
-        if (!d || !d.command) return;
-        var c = d.command;
-        var payload = {
-            command: c.command, parent: c.parent || '', response_type: c.response_type || 'text',
-            content: c.content || '', media_url: c.media_url || '', attachments: parseStoredMediaItems(c),
-            inline_buttons: (c.buttons_json ? (JSON.parse(c.buttons_json).inline || []) : []),
-            inline_access: { access_level: c.inline_access_level || 'everyone', allowed_users: c.inline_allowed_users || '', disallowed_users: c.inline_disallowed_users || '' },
-            reply_keyboard: (c.reply_keyboard_json ? (JSON.parse(c.reply_keyboard_json).reply || null) : null),
-            remove_reply_keyboard: !!c.remove_reply_keyboard, protect_content: !!c.protect_content,
-            inline_enabled: !!c.inline_enabled, edit_message: !!c.edit_message, edit_triggers: c.edit_triggers || 'inline,reply,command',
-            inline_auto_back: !!c.inline_auto_back, inline_back_label: c.inline_back_label || '',
-            auto_back: c.auto_back !== 0, back_label: c.back_label || '', enabled: c.enabled !== 0,
-            access_level: commandAccessLevel(c), allowed_users: c.allowed_users || '', disallowed_users: c.disallowed_users || '',
-            allowed_chat_types: c.allowed_chat_types || '', allowed_chat_ids: c.allowed_chat_ids || '',
-            force_join_mode: c.force_join_mode || 'inherit', password_prompt: c.password_prompt || '', password_dismiss_label: c.password_dismiss_label || '', expires_at: c.expires_at || ''
-        };
-        NyxxJson.copy('command', payload, { excluded: ['cmd_password', 'bot_token', 'secrets'] });
-    } catch (e) { toast(e.message, 'error'); }
-}
+
 function stamp() { return new Date().toISOString().slice(0, 10); }
 function downloadJson(name, obj) {
     var a = document.createElement('a');
@@ -10260,6 +10758,7 @@ async function syncMenuScope() {
                     : (v.clean.length ? 'Synced to Telegram (setMyCommands).' : 'Cleared scope on Telegram (deleteMyCommands).');
                 $('menu-result').innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-check"></i> ' + esc(msg) + '</span>';
                 toast(msg);
+                if (d && d.menu_sync_remaining > 0) drainMenuSyncPending(d.menu_sync_remaining);
             }
         } catch (e) { $('menu-result').innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>'; }
     });
@@ -12208,13 +12707,16 @@ async function submitForwardMessages() {
 var NYXX_APP_VERSION = '${VERSION}';
 var NYXX_SCHEMA_VERSION = ${SCHEMA_VERSION};
 var MODAL_JSON_SHARED_KEYS = ['response_type', 'content', 'media_url', 'attachments', 'inline_buttons', 'inline_access', 'reply_keyboard', 'remove_reply_keyboard', 'protect_content'];
-var MODAL_JSON_CMD_KEYS = ['command', 'parent', 'enabled', 'inline_enabled', 'edit_message', 'edit_triggers', 'inline_auto_back', 'inline_back_label', 'auto_back', 'back_label', 'access_level', 'allowed_users', 'disallowed_users', 'allowed_chat_types', 'allowed_chat_ids', 'force_join_mode', 'password_prompt', 'password_dismiss_label', 'expires_at'];
+var MODAL_JSON_CMD_KEYS = ['command', 'parent', 'enabled', 'inline_enabled', 'edit_message', 'edit_triggers', 'inline_auto_back', 'inline_back_label', 'auto_back', 'back_label', 'access_level', 'allowed_users', 'disallowed_users', 'allowed_chat_types', 'allowed_chat_ids', 'force_join_mode', 'password_prompt', 'password_dismiss_label', 'expires_at', 'flow_json'];
 
 window.NyxxJson = (function () {
     var MAX_BYTES = 1024 * 1024;
     var SECRET_RE = /^(?:bot_?token|webhook_?secret|cf_.*token|cf_oauth_.*|password_hash|cmd_password|admin_password|api_?key|apiKey|apiKeyMasked|ai_api_key|ai_api_key_masked|ai_api_key_set|custom_api_key|custom_api_key_masked|custom_api_key_set|mcp_ai_api_key|mcp_ai_api_key_masked|mcp_ai_api_key_set|biz_ai_api_key|biz_ai_api_key_masked|biz_ai_api_key_set|vapid_.*|game_hmac_secret|session|csrf_token|.*passphrase.*)$/i;
     var curCfg = null;
+    var curExport = null;
     var curValidated = null;
+    var curMode = 'import';
+    var transferSeq = 0;
 
     function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
     function stripSecrets(obj, extraStrip, excludedOut) {
@@ -12274,19 +12776,64 @@ window.NyxxJson = (function () {
             toast('Exported ' + type + ' JSON file.');
         }
     }
+    function populateExportUi(type, data, filename, opts) {
+        opts = opts || {};
+        var env = buildEnvelope(type, data, opts);
+        curExport = { type: type, data: data, filename: filename || ('nyxx-' + type + '-' + stamp() + '.json'), opts: opts, envelope: env };
+        if ($('jio-export-textarea')) $('jio-export-textarea').value = JSON.stringify(env, null, 2);
+        if ($('jio-export-hint')) {
+            var exText = (env.excluded && env.excluded.length) ? env.excluded.join(', ') : 'none';
+            $('jio-export-hint').innerHTML = 'Excluded automatically: <code>' + esc(exText) + '</code>. Copy or download as <code>.json</code>.';
+        }
+        return env;
+    }
+    function setMode(mode) {
+        if (mode === 'export' && !curExport) mode = 'import';
+        if (mode === 'import' && !curCfg) mode = 'export';
+        curMode = mode === 'export' ? 'export' : 'import';
+        var seg = $('jio-mode-seg');
+        if (seg) seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.dataset.v === curMode); });
+        show($('jio-export-pane'), curMode === 'export');
+        show($('jio-import-pane'), curMode === 'import');
+        show($('jio-action-btn'), curMode === 'import' && !!curCfg);
+        show($('jio-apply-foot'), curMode === 'import' && !!curValidated);
+        if ($('jio-error')) $('jio-error').classList.remove('show');
+    }
+    function copyCurrentExport() {
+        if (!curExport) return;
+        var env = curExport.envelope || buildEnvelope(curExport.type, curExport.data, curExport.opts);
+        var txt = JSON.stringify(env, null, 2);
+        try { sessionStorage.setItem('nyxx-last-json-' + curExport.type, txt); } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+                toast('Copied ' + curExport.type + ' JSON to clipboard.');
+            }).catch(function () {
+                if ($('jio-export-textarea')) { $('jio-export-textarea').focus(); $('jio-export-textarea').select(); }
+                toast('Clipboard blocked — press Ctrl+C / Cmd+C to copy.', 'info');
+            });
+        } else {
+            if ($('jio-export-textarea')) { $('jio-export-textarea').focus(); $('jio-export-textarea').select(); }
+            toast('Press Ctrl+C / Cmd+C to copy.', 'info');
+        }
+    }
+    function downloadCurrentExport() {
+        if (!curExport) return;
+        var env = curExport.envelope || buildEnvelope(curExport.type, curExport.data, curExport.opts);
+        var fname = curExport.filename || ('nyxx-' + curExport.type + '-' + stamp() + '.json');
+        downloadJson(fname, env);
+        toast('Downloaded ' + fname);
+    }
     function openExport(type, data, opts) {
         opts = opts || {};
-        curCfg = { mode: 'export', type: type };
+        transferSeq++;
+        curCfg = null;
         curValidated = null;
-        var env = buildEnvelope(type, data, opts);
+        populateExportUi(type, data, opts.filename, opts);
         $('jio-title').textContent = opts.title || ('Export ' + type + ' JSON');
-        $('jio-hint-text').textContent = 'Secrets and instance IDs were stripped (' + env.excluded.join(', ') + '). Copy or save this JSON.';
-        show($('jio-input-bar'), false);
-        show($('jio-action-btn'), false);
-        $('jio-textarea').value = JSON.stringify(env, null, 2);
-        $('jio-preview-box').classList.add('hidden');
-        $('jio-error').classList.remove('show');
-        $('jio-apply-foot').classList.add('hidden');
+        show($('jio-loader'), false);
+        show($('jio-main'), true);
+        show($('jio-mode-seg'), false);
+        setMode('export');
         $('json-io-modal').classList.remove('hidden');
         trackModal('json-io-modal');
     }
@@ -12334,18 +12881,72 @@ window.NyxxJson = (function () {
         return s.length > 48 ? (s.slice(0, 48) + '…') : s;
     }
     function openImport(cfg) {
+        transferSeq++;
+        curExport = null;
         curCfg = Object.assign({ mode: 'import' }, cfg || {});
         curValidated = null;
         $('jio-title').textContent = curCfg.title || ('Import ' + curCfg.type + ' JSON');
         $('jio-hint-text').innerHTML = curCfg.hintHtml || 'Paste exported Nyxx JSON below or upload a <code>.json</code> file. Identity fields &amp; secrets are safely stripped.';
+        show($('jio-loader'), false);
+        show($('jio-main'), true);
+        show($('jio-mode-seg'), false);
         show($('jio-input-bar'), true);
-        show($('jio-action-btn'), true);
         $('jio-textarea').value = '';
         if ($('jio-file')) $('jio-file').value = '';
         resetPreview();
+        setMode('import');
         $('json-io-modal').classList.remove('hidden');
         trackModal('json-io-modal');
         if (curCfg.autoPaste) pasteFromClipboard(false);
+    }
+    async function openTransfer(title, loaderFn, initialMode, autoPaste) {
+        var mySeq = ++transferSeq;
+        curCfg = null;
+        curExport = null;
+        curValidated = null;
+        $('jio-title').textContent = title || 'JSON Data Transfer';
+        show($('jio-loader'), true);
+        show($('jio-main'), false);
+        show($('jio-action-btn'), false);
+        show($('jio-apply-foot'), false);
+        if ($('jio-error')) $('jio-error').classList.remove('show');
+        $('json-io-modal').classList.remove('hidden');
+        trackModal('json-io-modal');
+        try {
+            var res = await loaderFn();
+            if (mySeq !== transferSeq || $('json-io-modal').classList.contains('hidden')) return;
+            var exp = res && res.exportSpec ? res.exportSpec : null;
+            var imp = res && res.importCfg ? res.importCfg : null;
+            if (!exp && !imp) throw new Error('Nothing available to export or import here.');
+            if (res && res.title) $('jio-title').textContent = res.title;
+            if (exp) populateExportUi(exp.type, exp.data, exp.filename, exp.opts);
+            if (imp) {
+                curCfg = Object.assign({ mode: 'import' }, imp);
+                $('jio-hint-text').innerHTML = curCfg.hintHtml || 'Paste exported Nyxx JSON below or upload a <code>.json</code> file. Identity fields &amp; secrets are safely stripped.';
+                show($('jio-input-bar'), true);
+                $('jio-textarea').value = '';
+                if ($('jio-file')) $('jio-file').value = '';
+                resetPreview();
+            }
+            show($('jio-loader'), false);
+            show($('jio-main'), true);
+            show($('jio-mode-seg'), !!(curExport && curCfg));
+            var startMode = (initialMode === 'import' && curCfg) ? 'import'
+                : (initialMode === 'export' && curExport) ? 'export'
+                : (curExport ? 'export' : 'import');
+            setMode(startMode);
+            if (startMode === 'import' && autoPaste && curCfg) {
+                await pasteFromClipboard(false);
+            }
+        } catch (e) {
+            if (mySeq !== transferSeq || $('json-io-modal').classList.contains('hidden')) return;
+            show($('jio-loader'), false);
+            show($('jio-main'), false);
+            if ($('jio-error')) {
+                $('jio-error').textContent = (e && e.message) || 'Failed to load data transfer.';
+                $('jio-error').classList.add('show');
+            }
+        }
     }
     function resetPreview() {
         curValidated = null;
@@ -12354,9 +12955,11 @@ window.NyxxJson = (function () {
         if ($('jio-error')) $('jio-error').classList.remove('show');
     }
     function close() {
+        transferSeq++;
         $('json-io-modal').classList.add('hidden');
         untrackModal('json-io-modal');
         curCfg = null;
+        curExport = null;
         curValidated = null;
     }
     async function pasteFromClipboard(silentFail) {
@@ -12364,8 +12967,11 @@ window.NyxxJson = (function () {
         if (navigator.clipboard && navigator.clipboard.readText) {
             try { got = await navigator.clipboard.readText(); } catch (e) { got = ''; }
         }
-        if (!got && curCfg && curCfg.type) {
-            try { got = sessionStorage.getItem('nyxx-last-json-' + curCfg.type) || ''; } catch (e) {}
+        if (!got && curCfg) {
+            var tryTypes = [curCfg.type].concat(curCfg.acceptTypes || []).filter(Boolean);
+            for (var i = 0; i < tryTypes.length && !got; i++) {
+                try { got = sessionStorage.getItem('nyxx-last-json-' + tryTypes[i]) || ''; } catch (e) {}
+            }
         }
         if (!got || !String(got).trim()) {
             if (!silentFail) toast('Clipboard is empty or blocked — paste manually with Ctrl+V / Cmd+V.', 'info');
@@ -12632,6 +13238,10 @@ window.NyxxJson = (function () {
         download: download,
         openExport: openExport,
         openImport: openImport,
+        openTransfer: openTransfer,
+        setMode: setMode,
+        copyCurrentExport: copyCurrentExport,
+        downloadCurrentExport: downloadCurrentExport,
         resetPreview: resetPreview,
         close: close,
         pasteFromClipboard: pasteFromClipboard,
@@ -12677,6 +13287,7 @@ function buildExportPayloadFromModal(target) {
             inline_back_label: $('cmd-inline-back-label') ? $('cmd-inline-back-label').value.trim() : '',
             auto_back: sw('cmd-auto-back'),
             back_label: $('cmd-back-label') ? $('cmd-back-label').value.trim() : '',
+            flow_json: collectFlowJsonFromUi(),
             enabled: sw('cmd-enabled'),
             access_level: getSeg('cmd-access') || 'everyone',
             allowed_users: $('cmd-allowed-users') ? $('cmd-allowed-users').value.trim() : '',
@@ -12713,23 +13324,13 @@ function buildExportPayloadFromModal(target) {
         protect_content: sw('msg-protect')
     };
 }
-function copyModalJson(target) {
-    NyxxJson.copy(target === 'cmd' ? 'command' : 'message', buildExportPayloadFromModal(target), { excluded: ['cmd_password', 'bot_token', 'secrets'] });
-}
-function exportModalJson(target) {
-    var data = buildExportPayloadFromModal(target);
-    var fname = target === 'cmd'
-        ? ('nyxx-cmd-' + ((data.command || 'draft').replace(/[^a-zA-Z0-9_-]/g, '') || 'draft') + '.json')
-        : ('nyxx-message-' + stamp() + '.json');
-    NyxxJson.download(target === 'cmd' ? 'command' : 'message', data, fname, { excluded: ['cmd_password', 'bot_token', 'secrets'] });
-}
-function openModalJsonImport(target, autoPaste) {
+
+function buildModalJsonImportCfg(target) {
     var knownKeys = target === 'cmd' ? MODAL_JSON_SHARED_KEYS.concat(MODAL_JSON_CMD_KEYS) : MODAL_JSON_SHARED_KEYS;
-    NyxxJson.openImport({
+    return {
         type: target === 'cmd' ? 'command' : 'message',
         acceptTypes: ['command', 'message'],
         title: target === 'cmd' ? 'Import Command JSON' : 'Import Message JSON',
-        autoPaste: !!autoPaste,
         checkMedia: true,
         knownKeys: knownKeys,
         currentData: buildExportPayloadFromModal(target),
@@ -12789,6 +13390,7 @@ function openModalJsonImport(target, autoPaste) {
                 if (d.password_prompt !== undefined && $('cmd-pw-prompt')) $('cmd-pw-prompt').value = String(d.password_prompt || '');
                 if (d.password_dismiss_label !== undefined && $('cmd-pw-dismiss')) $('cmd-pw-dismiss').value = String(d.password_dismiss_label || '');
                 if (d.expires_at !== undefined && $('cmd-expires-at')) $('cmd-expires-at').value = toLocalInputFromIso(d.expires_at || '');
+                if (d.flow_json !== undefined) loadFlowJsonToUi(d.flow_json || '');
                 onCmdAccessChange();
                 updateCmdGroupAdminVis();
             } else {
@@ -12821,9 +13423,9 @@ function openModalJsonImport(target, autoPaste) {
             }
             toast('Applied JSON into modal.');
         }
-    });
+    };
 }
-function pasteModalJson(target) { openModalJsonImport(target, true); }
+
 function pasteIntoJsonImportModal() { return NyxxJson.pasteFromClipboard(false); }
 function resetJsonImportPreview() { return NyxxJson.resetPreview(); }
 function closeModalJsonImport() { return NyxxJson.close(); }
@@ -13193,31 +13795,9 @@ var gmAutoRules = [];
 var gmBotRights = null;
 var gmAliasConfig = {};
 var gmAliasLangTab = 'en';
-var GM_ALIAS_ITEMS = [
-    { cmd: '/ban',        en: 'ban',        fa: 'بن',            enDesc: 'Ban user (reply, ID, or @user)',         faDesc: 'مسدود کردن کاربر (با ریپلای، آیدی یا @یوزرنیم)' },
-    { cmd: '/unban',      en: 'unban',      fa: 'رفع مسدودیت',  enDesc: 'Unban user',                             faDesc: 'آزاد کردن کاربر مسدودشده' },
-    { cmd: '/mute',       en: 'mute',       fa: 'سکوت',          enDesc: 'Mute user (e.g. mute 10 for 10 min)',    faDesc: 'سکوت کاربر (مثلاً سکوت 10 برای ۱۰ دقیقه)' },
-    { cmd: '/unmute',     en: 'unmute',     fa: 'لغو سکوت',      enDesc: 'Unmute user',                            faDesc: 'برداشتن سکوت کاربر' },
-    { cmd: '/kick',       en: 'kick',       fa: 'اخراج',         enDesc: 'Kick user from group',                   faDesc: 'اخراج کاربر از گروه' },
-    { cmd: '/warn',       en: 'warn',       fa: 'اخطار',         enDesc: 'Add a warning strike',                   faDesc: 'ثبت یک اخطار برای کاربر' },
-    { cmd: '/unwarn',     en: 'unwarn',     fa: 'کسر اخطار',     enDesc: 'Remove 1 warning strike',                faDesc: 'کم کردن ۱ اخطار از کاربر' },
-    { cmd: '/resetwarns', en: 'resetwarns', fa: 'حذف اخطارها',   enDesc: 'Reset all warnings to 0',                faDesc: 'صفر کردن همه اخطارهای کاربر' },
-    { cmd: '/warns',      en: 'warns',      fa: 'اخطارها',       enDesc: 'Check warning count',                    faDesc: 'مشاهده تعداد اخطارها' },
-    { cmd: '/banlist',    en: 'banlist',    fa: 'لیست مسدودها',  enDesc: 'List banned users',                      faDesc: 'نمایش لیست کاربران بن‌شده' },
-    { cmd: '/mutelist',   en: 'mutelist',   fa: 'لیست سکوت',     enDesc: 'List actively muted users',              faDesc: 'نمایش لیست کاربران در سکوت' },
-    { cmd: '/unmuteall',  en: 'unmuteall',  fa: 'لغو سکوت همه',  enDesc: 'Unmute all muted users',                 faDesc: 'برداشتن سکوت همه کاربران' },
-    { cmd: '/purge',      en: 'purge',      fa: 'پاکسازی',       enDesc: 'Bulk delete messages (reply or count)',  faDesc: 'حذف گروهی پیام‌ها (با ریپلای یا تعداد)' },
-    { cmd: '/lock',       en: 'lock',       fa: 'قفل',           enDesc: 'Enable a lock (e.g. lock links)',        faDesc: 'فعال کردن قفل (مثلاً قفل لینک یا قفل)' },
-    { cmd: '/unlock',     en: 'unlock',     fa: 'بازکردن',       enDesc: 'Disable a lock (e.g. unlock links)',     faDesc: 'غیرفعال کردن قفل (مثلاً بازکردن لینک)' },
-    { cmd: '/locks',      en: 'locks',      fa: 'قفل‌ها',        enDesc: 'Show active locks',                      faDesc: 'نمایش قفل‌های فعال گروه' },
-    { cmd: '/special',    en: 'special',    fa: 'ویژه',          enDesc: 'Exempt user from all locks & filters',   faDesc: 'معاف کردن کاربر از همه قفل‌ها و فیلترها' },
-    { cmd: '/unspecial',  en: 'unspecial',  fa: 'عزل ویژه',      enDesc: 'Remove special exemption',               faDesc: 'حذف کاربر از لیست ویژه' },
-    { cmd: '/specials',   en: 'specials',   fa: 'لیست ویژه',     enDesc: 'List special users',                     faDesc: 'نمایش لیست کاربران ویژه' },
-    { cmd: '/tag',        en: 'tag',        fa: 'تگ',            enDesc: 'Reply to a message to tag all group users', faDesc: 'ریپلای روی پیام برای تگ کردن همه اعضای گروه' },
-    { cmd: '/echo',       en: 'echo',       fa: 'اکو',           enDesc: 'Repeat your message (supports multiline)', faDesc: 'ارسال دوباره متن شما (پشتیبانی از چند خط)', defaultDeleteMsg: true }
-];
-var GM_LOCK_LABELS_EN = ['all','edits','links','forwards','bots','files','apk','photos','voice','audio','video','video_note','stickers','gifs','polls','mentions','channels','forward_channels','hyperlinks','usernames','hashtags','commands','phone','contacts','location','replies','inline_buttons','games','dice','emoji','bold','italic','code','english','persian','text_only'];
-var GM_LOCK_LABELS_FA = ['همه','ویرایش','لینک','فوروارد','ربات','فایل','اپ','عکس','ویس','صوت','ویدیو','ویدیومسیج','استیکر','گیف','نظرسنجی','منشن','کانال','فوروارد_کانال','هایپرلینک','یوزرنیم','هشتگ','دستور','شماره','مخاطب','موقعیت','ریپلای','دکمه','بازی','تاس','ایموجی','بولد','ایتالیک','کد','انگلیسی','فارسی','متن'];
+var GM_ALIAS_ITEMS = ${JSON.stringify(GROUP_ALIAS_DEFS)};
+var GM_LOCK_LABELS_EN = ${JSON.stringify(Object.keys(LOCK_NAMES_EN))};
+var GM_LOCK_LABELS_FA = ${JSON.stringify(Object.keys(LOCK_NAMES_FA))};
 function openAliasCmdModal(defaultLang) {
     $('acmd-error').classList.remove('show');
     var lang = ['en', 'fa', 'both'].indexOf(defaultLang) >= 0 ? defaultLang : 'en';
@@ -13400,6 +13980,48 @@ function updateGmAliasRule(key, field, value) {
     var cur = getGmAliasRule(key);
     cur[field] = value;
     gmAliasConfig[key] = cur;
+    updateGmAliasMenuHint();
+}
+function updateGmAliasMenuHint() {
+    var el = $('gm-sync-alias-hint');
+    if (!el) return;
+    var enOn = $('gm-mod-english') ? sw('gm-mod-english') : true;
+    var warnOn = $('gm-warn-toggle') ? sw('gm-warn-toggle') : true;
+    var qual = 0;
+    var nonQual = 0;
+    GM_ALIAS_ITEMS.forEach(function (it) {
+        if (it.cmd === '/warn' && !warnOn) return;
+        if (enOn && /^[a-z0-9_]{1,32}$/.test(it.en)) {
+            var r = getGmAliasRule('en:' + it.cmd);
+            if (r.enabled !== false) qual++;
+        }
+        nonQual++;
+    });
+    var rawCustom = ($('gm-mod-custom-aliases') && $('gm-mod-custom-aliases').value) || '';
+    rawCustom.split('\\n').forEach(function (line) {
+        var idx = line.indexOf('=>');
+        if (idx <= 0) return;
+        var word = line.slice(0, idx).trim();
+        var target = line.slice(idx + 2).trim().toLowerCase();
+        if (!word || !target.startsWith('/')) return;
+        if (target === '/warn' && !warnOn) return;
+        if (/^[a-z0-9_]{1,32}$/.test(word)) qual++;
+        else nonQual++;
+    });
+    el.textContent = qual + ' alias(es) qualify for the / menu right now; ' + nonQual + ' Persian/non-ASCII alias(es) are omitted from the / menu (still listed by /aliases).';
+}
+async function drainMenuSyncPending(initialRemaining) {
+    var rem = initialRemaining || 0;
+    for (var round = 0; round < 5 && rem > 0; round++) {
+        try {
+            var r = await api('POST', '/api/menu_commands/sync_pending', {});
+            rem = (r && r.remaining) || 0;
+            if (r && r.rate_limited) break;
+        } catch (e) { break; }
+    }
+    if (rem > 0) {
+        toast('Menu sync partially complete — ' + rem + ' group override(s) queued to finish in background.', 'info');
+    }
 }
 function renderGroupAliasControls() {
     var box = $('gm-alias-list');
@@ -13534,7 +14156,7 @@ function renderGroups() {
                 '<div class="lr-title">' + esc(g.title || 'Group ' + g.id) + '</div>' +
                 '<div class="lr-sub">' + esc(subLbl) + ' · ' + (g.member_count ? g.member_count + ' members · ' : '') + 'last active ' + fmtTime(g.last_active) + '</div>' +
             '</div>' + pendingBadge + subBadge + ai + (g.is_active == 1 ? '' : '<span class="badge red">Removed</span>') +
-            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="copyGroupRowJson(' + g.id + ')" title="Copy group settings JSON" aria-label="Copy JSON"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openGroup(' + g.id + ')" aria-label="Open group"><i class="fa-solid fa-chevron-right"></i></button></div>' +
+            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="openDataTransfer(\\'group\\',{id:' + g.id + '})" title="Group settings JSON" aria-label="Group JSON"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openGroup(' + g.id + ')" aria-label="Open group"><i class="fa-solid fa-chevron-right"></i></button></div>' +
             '</div>';
     }).join('') + '</div>';
 }
@@ -13688,8 +14310,7 @@ function renderAutoAnswerRulesEditor(boxId, rulesArr, globalName) {
                 '<div class="rule-att-box">' +
                     '<div class="row" style="gap:6px;flex-wrap:wrap;">' +
                         '<button type="button" class="btn btn-gray btn-sm" onclick="openRuleMediaPicker(\\'' + boxId + '\\',\\'' + globalName + '\\',' + i + ')"><i class="fa-solid fa-photo-film"></i> Attach media' + (items.length ? ' (' + items.length + ')' : ' · Text only') + '</button>' +
-                        '<button type="button" class="btn btn-gray btn-sm" onclick="copyAutoRuleJson(\\'' + globalName + '\\',' + i + ')" title="Copy rule JSON"><i class="fa-solid fa-code"></i></button>' +
-                        '<button type="button" class="btn btn-gray btn-sm" onclick="openAutoRuleJsonImport(\\'' + boxId + '\\',\\'' + globalName + '\\',' + i + ')" title="Paste/Import rule JSON"><i class="fa-solid fa-file-import"></i></button>' +
+                        '<button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer(\\'auto_answer_rule\\',{boxId:\\'' + boxId + '\\',globalName:\\'' + globalName + '\\',idx:' + i + '})" title="Rule JSON"><i class="fa-solid fa-code"></i></button>' +
                         '<button type="button" class="btn btn-danger btn-sm" onclick="' + globalName + '.splice(' + i + ',1);renderAutoAnswerRulesEditor(\\'' + boxId + '\\',' + globalName + ',\\'' + globalName + '\\')"><i class="fa-regular fa-trash-can"></i> Remove</button>' +
                     '</div>' +
                     chipsHtml +
@@ -14004,6 +14625,7 @@ async function applyGroupDefaultsToAll() {
     try {
         var d = await api('POST', '/api/groups/' + manageGroup.id + '/apply_to_all', {});
         toast('Applied settings to ' + (d.updated || 0) + ' group(s).');
+        if (d && d.menu_sync_remaining > 0) drainMenuSyncPending(d.menu_sync_remaining);
     } catch (e) { toast(e.message, 'error'); }
 }
 async function copyGroupSettingsFrom() {
@@ -14060,9 +14682,11 @@ function applyGroupSettings(s) {
     if ($('gm-mod-persian')) toggleSwitch('gm-mod-persian', s.mod_persian_aliases !== false);
     if ($('gm-mod-delete-msg')) toggleSwitch('gm-mod-delete-msg', !!s.mod_alias_delete_user_message);
     if ($('gm-menu-aliases')) toggleSwitch('gm-menu-aliases', !!s.group_menu_aliases);
+    if ($('gm-sync-aliases-menu')) toggleSwitch('gm-sync-aliases-menu', !!s.sync_aliases_to_menu);
     if ($('gm-mod-custom-aliases')) $('gm-mod-custom-aliases').value = s.mod_custom_aliases || '';
     gmAliasConfig = (s.mod_alias_config && typeof s.mod_alias_config === 'object') ? JSON.parse(JSON.stringify(s.mod_alias_config)) : {};
     renderGroupAliasControls();
+    updateGmAliasMenuHint();
     toggleSwitch('gm-link-toggle', !!s.link_filter);
     setSeg('gm-link-level', s.link_filter_level || 'admins');
     if ($('gm-link-scope')) $('gm-link-scope').value = s.link_filter_scope === 'telegram_invites_only' ? 'telegram_invites_only' : 'all';
@@ -14178,6 +14802,7 @@ function collectGroupSettingsUi() {
         mod_persian_aliases: $('gm-mod-persian') ? sw('gm-mod-persian') : true,
         mod_alias_delete_user_message: $('gm-mod-delete-msg') ? sw('gm-mod-delete-msg') : false,
         group_menu_aliases: $('gm-menu-aliases') ? sw('gm-menu-aliases') : false,
+        sync_aliases_to_menu: $('gm-sync-aliases-menu') ? sw('gm-sync-aliases-menu') : false,
         mod_custom_aliases: $('gm-mod-custom-aliases') ? $('gm-mod-custom-aliases').value : '',
         mod_alias_config: gmAliasConfig || {},
         commands_permission: getSeg('gm-commands-perm') || 'inherit',
@@ -14311,6 +14936,7 @@ async function saveGroupSettings() {
             groupSettings = Object.assign({}, groupSettings, body);
             renderGroupRightsWarning(gmBotRights, groupSettings);
             toast('Group settings saved.');
+            if (res && res.menu_sync_remaining > 0) drainMenuSyncPending(res.menu_sync_remaining);
         }
         catch (e) { toast(e.message, 'error'); }
     });
@@ -17339,7 +17965,7 @@ function renderChannels() {
                 '<div class="lr-sub">' + (c.username ? '@' + esc(c.username) + ' · ' : '') + 'ID ' + esc(c.id) + (c.member_count ? ' · ' + c.member_count + ' subscribers' : '') + '</div>' +
             '</div>' +
             badges +
-            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="copyChannelRowJson(' + c.id + ')" title="Copy channel JSON" aria-label="Copy JSON"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openChannel(' + c.id + ')" aria-label="Open channel"><i class="fa-solid fa-chevron-right"></i></button></div>' +
+            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="openDataTransfer(\\'channel\\',{id:' + c.id + '})" title="Channel JSON" aria-label="Channel JSON"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openChannel(' + c.id + ')" aria-label="Open channel"><i class="fa-solid fa-chevron-right"></i></button></div>' +
         '</div>';
     }).join('') + '</div>';
 }
@@ -17825,7 +18451,7 @@ function renderForceJoinChats() {
                 '<div class="lr-sub mono">' + esc(c.id) + (c.invite_link ? ' · ' + esc(c.invite_link) : ' · ⚠️ Missing invite link') + '</div>' +
             '</div>' +
             '<div class="lr-actions">' +
-                '<button class="icon-btn" onclick="copyFjChatJson(' + i + ')" title="Copy chat JSON"><i class="fa-solid fa-code"></i></button>' +
+                '<button class="icon-btn" onclick="openDataTransfer(\\'force_join_chat\\',{idx:' + i + '})" title="Chat JSON"><i class="fa-solid fa-code"></i></button>' +
                 '<button class="icon-btn" onclick="editFjLink(' + i + ')" title="Edit invite link"><i class="fa-regular fa-pen-to-square"></i></button>' +
                 '<button class="icon-btn danger" onclick="removeForceJoinChat(' + i + ')" title="Remove"><i class="fa-regular fa-trash-can"></i></button>' +
             '</div>' +
@@ -18181,7 +18807,7 @@ function renderProxies() {
                         '<button type="button" class="icon-btn hide-sm" onclick="testSingleProxy(' + p.id + ',this)" title="Test"><i class="fa-solid fa-gauge-high"></i></button>' +
                         '<button type="button" class="icon-btn hide-sm" onclick="openProxyModal(' + p.id + ')" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>' +
                         '<button type="button" class="icon-btn danger hide-sm" onclick="deleteProxy(' + p.id + ')" title="Delete"><i class="fa-regular fa-trash-can"></i></button>' +
-                        '<button type="button" class="icon-btn hide-sm" onclick="copyProxyRowJson(' + p.id + ')" title="Copy JSON"><i class="fa-solid fa-code"></i></button>' +
+                        '<button type="button" class="icon-btn hide-sm" onclick="openDataTransfer(\\'proxy\\',{id:' + p.id + '})" title="Proxy JSON"><i class="fa-solid fa-code"></i></button>' +
                         '<button type="button" class="icon-btn" onclick="toggleProxyExpand(' + p.id + ')" title="Expand details"><i class="fa-solid fa-chevron-' + (exp ? 'up' : 'down') + '"></i></button>' +
                     '</div>' +
                 '</div>' +
@@ -19184,7 +19810,7 @@ function renderBizKbs() {
             '<div class="row" style="margin-bottom:6px;">' +
                 '<button type="button" class="switch ' + (kb.enabled !== false ? 'on' : '') + '" onclick="bizAiKbs[' + i + '].enabled=(bizAiKbs[' + i + '].enabled===false);renderBizKbs()"></button>' +
                 '<input class="input" value="' + esc(kb.label || '') + '" placeholder="Label (e.g. Pricing / FAQ)" oninput="bizAiKbs[' + i + '].label=this.value" style="flex:1;">' +
-                '<button type="button" class="icon-btn" onclick="NyxxJson.copy(\\'knowledge_base\\',bizAiKbs[' + i + '])" title="Copy KB JSON"><i class="fa-solid fa-code"></i></button>' +
+                '<button type="button" class="icon-btn" onclick="openDataTransfer(\\'biz_kb\\',{index:' + i + '})" title="KB JSON"><i class="fa-solid fa-code"></i></button>' +
                 '<button type="button" class="icon-btn danger" onclick="bizAiKbs.splice(' + i + ',1);renderBizKbs()"><i class="fa-regular fa-trash-can"></i></button>' +
             '</div>' +
             '<textarea class="textarea" rows="3" placeholder="Knowledge text…" oninput="bizAiKbs[' + i + '].content=this.value">' + esc(kb.content || '') + '</textarea>' +
@@ -19192,9 +19818,8 @@ function renderBizKbs() {
     }).join('');
 }
 function addBizKb() { bizAiKbs.push({ enabled: true, label: '', content: '' }); renderBizKbs(); }
-function exportBizKbsJson() { NyxxJson.download('knowledge_bases', bizAiKbs, 'nyxx-biz-kb-' + stamp() + '.json'); }
-function openBizKbsJsonImport() {
-    NyxxJson.openImport({
+function getBizKbsImportCfg() {
+    return {
         type: 'knowledge_bases', title: 'Import Business Knowledge Bases', isList: true, currentData: bizAiKbs,
         acceptLegacy: function (p) { if (p && p.app === 'nyxx' && p.type === 'knowledge_base' && p.data) return [p.data]; return null; },
         summarizeList: function (arr) { return (Array.isArray(arr) ? arr : []).map(function (k) { return (k.label || 'Untitled') + ' (' + String(k.content || '').length + ' chars)'; }); },
@@ -19205,11 +19830,10 @@ function openBizKbsJsonImport() {
             renderBizKbs();
             toast('Applied ' + list.length + ' KB(s) — click Save AI Settings.');
         }
-    });
+    };
 }
-function exportBizAltsJson() { NyxxJson.download('ai_fallbacks', bizAiAlts, 'nyxx-biz-fallbacks-' + stamp() + '.json', { stripKeys: ['apiKey', 'apiKeyMasked'], excluded: ['apiKey', 'apiKeyMasked', 'secrets'] }); }
-function openBizAltsJsonImport() {
-    NyxxJson.openImport({
+function getBizAltsImportCfg() {
+    return {
         type: 'ai_fallbacks', title: 'Import Business Fallback Models', isList: true, currentData: bizAiAlts,
         summarizeList: function (arr) { return (Array.isArray(arr) ? arr : []).map(function (a) { return (a.provider || 'openai') + ' · ' + (a.model || ''); }); },
         onApply: function (arr, opts) {
@@ -19219,8 +19843,9 @@ function openBizAltsJsonImport() {
             renderBizAiAlts();
             toast('Imported fallback models (add API keys & save).');
         }
-    });
+    };
 }
+
 
 async function loadBusinessPage(force) {
     if (!mediaLibrary.length) {
@@ -19717,25 +20342,17 @@ var GROUP_JSON_SECTIONS = [
     { id: 'mod', label: 'Moderation, Warns, Slow & Night Mode', keys: ['trust_tg_admins', 'warn_enabled', 'warn_limit', 'warn_action', 'warn_mute_minutes', 'slow_mode_enabled', 'slow_mode_seconds', 'timezone', 'night_mode_enabled', 'night_mode_start_hour', 'night_mode_end_hour', 'night_mode_media_only', 'night_mode_windows', 'probation_minutes', 'probation_block', 'probation_first_msg_action', 'forced_join_groups', 'forced_add_count', 'reputation_enabled', 'reputation_cooldown_sec', 'max_message_length', 'purge_max_limit', 'link_filter', 'link_filter_level', 'link_filter_scope', 'allowed_domains', 'anti_forward', 'anti_forward_level', 'blacklist_words', 'blacklist_level', 'blacklist_action', 'anti_bot', 'anti_bot_mode', 'auto_delete_service', 'track_members'] },
     { id: 'locks', label: 'Content & Media Locks', keys: ['media_exempt_level', 'lock_action', 'lock_all_non_admins', 'block_edits', 'block_files', 'block_apk', 'block_photos', 'block_voice', 'block_audio', 'block_video', 'block_video_note', 'block_stickers', 'block_gifs', 'block_polls', 'block_mentions', 'block_channels', 'block_forward_from_channels', 'block_hyperlinks', 'block_usernames', 'block_hashtags', 'block_commands', 'block_phone', 'block_contacts', 'block_location', 'block_replies', 'block_inline_buttons', 'block_games', 'block_dice', 'block_emoji', 'block_bold', 'block_italic', 'block_code', 'block_english', 'block_persian', 'block_text_only'] },
     { id: 'rules', label: 'Auto-Answers & Filters', keys: ['custom_filters_rules', 'custom_filters'] },
-    { id: 'aliases', label: 'Moderation Aliases', keys: ['mod_english_aliases', 'mod_persian_aliases', 'mod_alias_delete_user_message', 'group_menu_aliases', 'mod_custom_aliases', 'mod_alias_config'] }
+    { id: 'aliases', label: 'Moderation Aliases', keys: ['mod_english_aliases', 'mod_persian_aliases', 'mod_alias_delete_user_message', 'group_menu_aliases', 'sync_aliases_to_menu', 'mod_custom_aliases', 'mod_alias_config'] }
 ];
 var GROUP_EXCLUDED_FIELDS = ['id', 'title', 'username', 'type', 'chat_subtype', 'linked_chat_id', 'member_count', 'added_at', 'last_active', 'is_active', 'approved', 'bot_token', 'secrets'];
-function copyGroupJson() { NyxxJson.copy('group', collectGroupSettingsUi(), { excluded: GROUP_EXCLUDED_FIELDS }); }
-function exportGroupJson() { NyxxJson.download('group', collectGroupSettingsUi(), 'nyxx-group-settings-' + stamp() + '.json', { excluded: GROUP_EXCLUDED_FIELDS }); }
-async function copyGroupRowJson(gid) {
-    try {
-        var d = await api('GET', '/api/groups/' + gid);
-        NyxxJson.copy('group', d.settings || {}, { excluded: GROUP_EXCLUDED_FIELDS });
-    } catch (e) { toast(e.message, 'error'); }
-}
-function openGroupJsonImport() {
-    if (!manageGroup) return;
-    var cur = collectGroupSettingsUi();
-    NyxxJson.openImport({
+
+function getGroupImportCfg() {
+    if (!manageGroup) return null;
+    return {
         type: 'group',
         title: 'Import Group Settings JSON',
         checkMedia: true,
-        currentData: cur,
+        currentData: collectGroupSettingsUi(),
         sections: GROUP_JSON_SECTIONS,
         onApply: async function (filtered) {
             var merged = Object.assign({}, collectGroupSettingsUi(), filtered);
@@ -19743,27 +20360,23 @@ function openGroupJsonImport() {
             renderGroupRightsWarning(gmBotRights, merged);
             await saveGroupSettings();
         }
+    };
+}
+
+function getAllGroupsData() {
+    return groups.map(function (g) {
+        var s = {};
+        try { s = g.settings_json ? JSON.parse(g.settings_json) : {}; } catch (e) {}
+        return { id: g.id, title: g.title || ('Group ' + g.id), settings: s };
     });
 }
-async function exportAllGroupsJson() {
-    await withSelfBusy(async function () {
-        var items = [];
-        for (var i = 0; i < groups.length; i++) {
-            var g = groups[i];
-            var s = {};
-            try { s = g.settings_json ? JSON.parse(g.settings_json) : {}; } catch (e) {}
-            items.push({ id: g.id, title: g.title || ('Group ' + g.id), settings: s });
-        }
-        NyxxJson.download('groups', items, 'nyxx-groups-' + stamp() + '.json', { excluded: ['bot_token', 'secrets'] });
-    });
-}
-function openAllGroupsJsonImport() {
-    NyxxJson.openImport({
+function getAllGroupsImportCfg() {
+    return {
         type: 'groups',
         title: 'Import Groups Settings',
         isList: true,
         checkMedia: true,
-        currentData: groups.map(function (g) { var s = {}; try { s = g.settings_json ? JSON.parse(g.settings_json) : {}; } catch (e) {} return { id: g.id, title: g.title || '', settings: s }; }),
+        currentData: getAllGroupsData(),
         acceptLegacy: function (p) {
             if (p && p.app === 'nyxx' && p.type === 'group' && p.data) return groups.map(function (g) { return { id: g.id, title: g.title || '', settings: p.data }; });
             return null;
@@ -19782,8 +20395,9 @@ function openAllGroupsJsonImport() {
             loadGroups(true);
             toast('Applied settings to ' + updated + ' matching group(s).');
         }
-    });
+    };
 }
+
 
 var CHANNEL_EXCLUDED_FIELDS = ['id', 'title', 'username', 'member_count', 'added_at', 'last_active', 'is_active', 'approved', 'bot_token', 'secrets'];
 function collectChannelSettingsUi() {
@@ -19804,49 +20418,42 @@ function collectChannelSettingsUi() {
         custom_filters: $('chm-custom-filters') ? $('chm-custom-filters').value : ''
     };
 }
-function copyChannelJson() { NyxxJson.copy('channel', collectChannelSettingsUi(), { excluded: CHANNEL_EXCLUDED_FIELDS }); }
-function exportChannelJson() { NyxxJson.download('channel', collectChannelSettingsUi(), 'nyxx-channel-settings-' + stamp() + '.json', { excluded: CHANNEL_EXCLUDED_FIELDS }); }
-async function copyChannelRowJson(cid) {
-    try {
-        var d = await api('GET', '/api/channels/' + cid);
-        NyxxJson.copy('channel', d.settings || {}, { excluded: CHANNEL_EXCLUDED_FIELDS });
-    } catch (e) { toast(e.message, 'error'); }
-}
-function openChannelJsonImport() {
-    if (!manageChannel) return;
-    var cur = collectChannelSettingsUi();
-    NyxxJson.openImport({
+
+var CHANNEL_JSON_SECTIONS = [
+    { id: 'capture', label: 'Language, Capture, Pin & HTML', keys: ['language', 'auto_capture_media', 'auto_pin_posts', 'parse_html_posts'] },
+    { id: 'sig', label: 'Footer & Inline Buttons', keys: ['auto_signature_enabled', 'auto_signature_text', 'auto_buttons_enabled', 'auto_buttons_json'] },
+    { id: 'defaults', label: 'Post Defaults', keys: ['silent_by_default', 'protect_by_default'] },
+    { id: 'rules', label: 'Auto-Answers & Filters', keys: ['auto_answers_enabled', 'custom_filters_rules', 'custom_filters'] }
+];
+function getChannelImportCfg() {
+    if (!manageChannel) return null;
+    return {
         type: 'channel',
         title: 'Import Channel Automation JSON',
         checkMedia: true,
-        currentData: cur,
-        sections: [
-            { id: 'capture', label: 'Language, Capture, Pin & HTML', keys: ['language', 'auto_capture_media', 'auto_pin_posts', 'parse_html_posts'] },
-            { id: 'sig', label: 'Footer & Inline Buttons', keys: ['auto_signature_enabled', 'auto_signature_text', 'auto_buttons_enabled', 'auto_buttons_json'] },
-            { id: 'defaults', label: 'Post Defaults', keys: ['silent_by_default', 'protect_by_default'] },
-            { id: 'rules', label: 'Auto-Answers & Filters', keys: ['auto_answers_enabled', 'custom_filters_rules', 'custom_filters'] }
-        ],
+        currentData: collectChannelSettingsUi(),
+        sections: CHANNEL_JSON_SECTIONS,
         onApply: async function (filtered) {
             var merged = Object.assign({}, collectChannelSettingsUi(), filtered);
             applyChannelSettings(merged);
             await saveChannelSettings();
         }
-    });
+    };
 }
-function exportAllChannelsJson() {
-    var items = channels.map(function (c) {
+
+function getAllChannelsData() {
+    return channels.map(function (c) {
         var s = {}; try { s = c.settings_json ? JSON.parse(c.settings_json) : {}; } catch (e) {}
         return { id: c.id, title: c.title || ('Channel ' + c.id), settings: s };
     });
-    NyxxJson.download('channels', items, 'nyxx-channels-' + stamp() + '.json', { excluded: ['bot_token', 'secrets'] });
 }
-function openAllChannelsJsonImport() {
-    NyxxJson.openImport({
+function getAllChannelsImportCfg() {
+    return {
         type: 'channels',
         title: 'Import Channels Automation',
         isList: true,
         checkMedia: true,
-        currentData: channels.map(function (c) { var s = {}; try { s = c.settings_json ? JSON.parse(c.settings_json) : {}; } catch (e) {} return { id: c.id, title: c.title || '', settings: s }; }),
+        currentData: getAllChannelsData(),
         summarizeList: function (arr) { return (Array.isArray(arr) ? arr : []).map(function (x) { return (x.title || ('Channel ' + x.id)) + ' (ID ' + x.id + ')'; }); },
         onApply: async function (arr) {
             var list = Array.isArray(arr) ? arr : [];
@@ -19861,8 +20468,9 @@ function openAllChannelsJsonImport() {
             loadChannels(true);
             toast('Applied automation to ' + updated + ' matching channel(s).');
         }
-    });
+    };
 }
+
 
 function getCurrentMenuScopeExport() {
     var scObj = ensureCurrentScopeObj();
@@ -19880,14 +20488,12 @@ function getCurrentMenuScopeExport() {
         })
     };
 }
-function copyMenuScopeJson() { NyxxJson.copy('menu_scope', getCurrentMenuScopeExport(), { excluded: ['last_synced_at', 'bot_token', 'secrets'] }); }
-function exportMenuScopeJson() { NyxxJson.download('menu_scope', getCurrentMenuScopeExport(), 'nyxx-menu-' + menuScope + (menuLang ? '-' + menuLang : '') + '-' + stamp() + '.json'); }
-function openMenuScopeJsonImport() {
-    var cur = getCurrentMenuScopeExport();
-    NyxxJson.openImport({
+
+function getMenuScopeImportCfg() {
+    return {
         type: 'menu_scope',
         title: 'Import Menu Scope JSON (' + menuScope + ')',
-        currentData: cur,
+        currentData: getCurrentMenuScopeExport(),
         sections: [
             { id: 'gate', label: 'Scope Permission Gate', keys: ['access_level', 'allowed_users', 'disallowed_users'] },
             { id: 'cmds', label: 'Menu Commands List', keys: ['commands'] }
@@ -19914,19 +20520,15 @@ function openMenuScopeJsonImport() {
             renderMenu();
             await saveMenuLocal();
         }
-    });
+    };
 }
-function exportAllMenuScopesJson() {
-    var snap = buildMenuSnapshotObject();
-    NyxxJson.download('menu_scopes', snap, 'nyxx-menus-all-' + stamp() + '.json', { excluded: ['last_synced_at', 'bot_token', 'secrets'] });
-}
-function openAllMenuScopesJsonImport() {
-    var curSnap = buildMenuSnapshotObject();
-    NyxxJson.openImport({
+
+function getAllMenuScopesImportCfg() {
+    return {
         type: 'menu_scopes',
         title: 'Import All Menu Scopes',
         isList: true,
-        currentData: curSnap,
+        currentData: buildMenuSnapshotObject(),
         acceptLegacy: function (p) {
             if (p && p.app === 'nyxx-menu-snapshot' && Array.isArray(p.scopes)) return p;
             return null;
@@ -19950,8 +20552,9 @@ function openAllMenuScopesJsonImport() {
             await loadMenu(true);
             toast('Imported ' + scopes.length + ' menu scope(s).');
         }
-    });
+    };
 }
+
 
 function buildFeaturedModalData() {
     var access = getSeg('featured-access') || 'everyone';
@@ -19973,13 +20576,10 @@ function buildFeaturedModalData() {
         button_style: featuredKind === 'buttons' ? ($('featured-style').value || '') : ''
     };
 }
-function copyFeaturedModalJson() { NyxxJson.copy('featured', buildFeaturedModalData(), { excluded: ['id', 'version', 'created_at', 'bot_token', 'secrets'] }); }
-function exportFeaturedModalJson() { NyxxJson.download('featured', buildFeaturedModalData(), 'nyxx-featured-' + stamp() + '.json', { excluded: ['id', 'version', 'created_at', 'bot_token', 'secrets'] }); }
-function copyFeaturedRowJson(id) {
-    var f = featured.find(function (x) { return x.id === id; });
-    if (!f) return;
+
+function buildFeaturedRowPayload(f) {
     var ex = {}; try { ex = JSON.parse(f.extra_config || '{}') || {}; } catch (e) {}
-    NyxxJson.copy('featured', {
+    return {
         command: f.command, kind: f.kind || 'text', content: f.content || '',
         success_text: f.success_text || '', failure_text: f.failure_text || '',
         access_level: f.access_level || (f.admin_only ? 'admin' : 'everyone'),
@@ -19987,10 +20587,11 @@ function copyFeaturedRowJson(id) {
         allowed_chat_types: f.allowed_chat_types || '', allowed_chat_ids: f.allowed_chat_ids || '',
         extra_config: ex, delete_user_message: f.delete_user_message !== 0 ? 1 : 0,
         inline_enabled: f.inline_enabled ? 1 : 0, enabled: f.enabled ? 1 : 0, button_style: f.button_style || ''
-    }, { excluded: ['id', 'version', 'created_at', 'bot_token', 'secrets'] });
+    };
 }
-function openFeaturedModalJsonImport() {
-    NyxxJson.openImport({
+
+function getFeaturedModalImportCfg() {
+    return {
         type: 'featured',
         title: 'Import Featured Command JSON',
         canCreateNew: !!featuredEditing,
@@ -20028,25 +20629,11 @@ function openFeaturedModalJsonImport() {
             updateFeaturedGroupAdminVis();
             toast('Applied into Featured modal.');
         }
-    });
+    };
 }
-function exportAllFeaturedJson() {
-    var list = featured.map(function (f) {
-        var ex = {}; try { ex = JSON.parse(f.extra_config || '{}') || {}; } catch (e) {}
-        return {
-            command: f.command, kind: f.kind || 'text', content: f.content || '',
-            success_text: f.success_text || '', failure_text: f.failure_text || '',
-            access_level: f.access_level || (f.admin_only ? 'admin' : 'everyone'),
-            allowed_users: f.allowed_users || '', disallowed_users: f.disallowed_users || '',
-            allowed_chat_types: f.allowed_chat_types || '', allowed_chat_ids: f.allowed_chat_ids || '',
-            extra_config: ex, delete_user_message: f.delete_user_message !== 0 ? 1 : 0,
-            inline_enabled: f.inline_enabled ? 1 : 0, enabled: f.enabled ? 1 : 0, button_style: f.button_style || ''
-        };
-    });
-    NyxxJson.download('featured_list', list, 'nyxx-featured-' + stamp() + '.json', { excluded: ['id', 'version', 'created_at', 'bot_token', 'secrets'] });
-}
-function openAllFeaturedJsonImport() {
-    NyxxJson.openImport({
+function getAllFeaturedData() { return featured.map(buildFeaturedRowPayload); }
+function getAllFeaturedImportCfg() {
+    return {
         type: 'featured_list',
         title: 'Import Featured Commands',
         isList: true,
@@ -20072,20 +20659,23 @@ function openAllFeaturedJsonImport() {
             loadFeatured(true);
             toast('Imported ' + list.length + ' featured command(s).');
         }
-    });
+    };
 }
 
-function copyAutoRuleJson(globalName, idx) {
-    var arr = window[globalName] || [];
-    var r = arr[idx];
-    if (!r) return;
-    var clean = serializeAutoAnswerRules([r])[0] || r;
-    NyxxJson.copy('auto_answer_rule', clean);
+
+function resolveAutoRulesSaveFn(globalName, saveFn) {
+    if (typeof saveFn === 'function') return saveFn;
+    if (globalName === 'gmAutoRules') return saveGroupSettings;
+    if (globalName === 'chmAutoRules') return saveChannelSettings;
+    if (globalName === 'dmAutoRules') return saveDmAutoAnswers;
+    if (globalName === 'bizAutoRules') return saveBizRulesAndAway;
+    return null;
 }
-function openAutoRuleJsonImport(boxId, globalName, idx) {
+
+function getAutoRuleImportCfg(boxId, globalName, idx) {
     var arr = window[globalName] || [];
     var cur = arr[idx] || {};
-    NyxxJson.openImport({
+    return {
         type: 'auto_answer_rule',
         title: 'Import Auto-Answer Rule',
         canCreateNew: true,
@@ -20098,15 +20688,13 @@ function openAutoRuleJsonImport(boxId, globalName, idx) {
             renderAutoAnswerRulesEditor(boxId, arr, globalName);
             toast(opts.createNew ? 'Added rule to list — remember to Save.' : 'Updated rule — remember to Save.');
         }
-    });
+    };
 }
-function exportAutoRulesListJson(boxId, globalName) {
-    var arr = serializeAutoAnswerRules(window[globalName] || []);
-    NyxxJson.download('auto_answer_rules', arr, 'nyxx-auto-answers-' + stamp() + '.json');
-}
-function openAutoRulesListJsonImport(boxId, globalName, saveFn) {
+
+function getAutoRulesListImportCfg(boxId, globalName, saveFn) {
     var arr = window[globalName] || [];
-    NyxxJson.openImport({
+    var effSave = resolveAutoRulesSaveFn(globalName, saveFn);
+    return {
         type: 'auto_answer_rules',
         title: 'Import Auto-Answer Rules',
         isList: true,
@@ -20119,11 +20707,12 @@ function openAutoRulesListJsonImport(boxId, globalName, saveFn) {
             if (opts.mode === 'replace') window[globalName] = incoming;
             else window[globalName] = arr.concat(incoming);
             renderAutoAnswerRulesEditor(boxId, window[globalName], globalName);
-            if (typeof saveFn === 'function') await saveFn();
+            if (typeof effSave === 'function') await effSave();
             else toast('Rules imported — click Save.');
         }
-    });
+    };
 }
+
 
 var PROXY_EXCLUDED_FIELDS = ['id', 'last_status', 'last_ping_ms', 'country', 'country_code', 'city', 'isp', 'last_checked_at', 'created_at', 'bot_token', 'secrets'];
 function getProxyModalData() {
@@ -20136,19 +20725,17 @@ function getProxyModalData() {
         enabled: $('px-enabled') ? (sw('px-enabled') ? 1 : 0) : 1
     };
 }
-function copyProxyModalJson() { NyxxJson.copy('proxy', getProxyModalData(), { excluded: PROXY_EXCLUDED_FIELDS }); }
-function exportProxyModalJson() { NyxxJson.download('proxy', getProxyModalData(), 'nyxx-proxy-' + stamp() + '.json', { excluded: PROXY_EXCLUDED_FIELDS }); }
-function copyProxyRowJson(id) {
-    var p = proxiesList.find(function (x) { return x.id === id; });
-    if (!p) return;
-    NyxxJson.copy('proxy', {
+
+function buildProxyRowPayload(p) {
+    return {
         label: p.label || '', kind: p.kind || 'MTProto', server: p.server, port: p.port,
         secret: p.secret || '', username: p.username || '', password: p.password || '',
         category: p.category || '', notes: p.notes || '', expires_at: p.expires_at || '', enabled: p.enabled !== 0 ? 1 : 0
-    }, { excluded: PROXY_EXCLUDED_FIELDS });
+    };
 }
-function openProxyModalJsonImport() {
-    NyxxJson.openImport({
+
+function getProxyModalImportCfg() {
+    return {
         type: 'proxy',
         title: 'Import Proxy JSON',
         canCreateNew: !!editingProxy,
@@ -20174,20 +20761,11 @@ function openProxyModalJsonImport() {
             if (merged.enabled !== undefined && $('px-enabled')) toggleSwitch('px-enabled', !!merged.enabled);
             toast('Applied into Proxy modal.');
         }
-    });
+    };
 }
-function exportAllProxiesJson() {
-    var list = proxiesList.map(function (p) {
-        return {
-            label: p.label || '', kind: p.kind || 'MTProto', server: p.server, port: p.port,
-            secret: p.secret || '', username: p.username || '', password: p.password || '',
-            category: p.category || '', notes: p.notes || '', expires_at: p.expires_at || '', enabled: p.enabled !== 0 ? 1 : 0
-        };
-    });
-    NyxxJson.download('proxies', list, 'nyxx-proxies-' + stamp() + '.json', { excluded: PROXY_EXCLUDED_FIELDS });
-}
-function openAllProxiesJsonImport() {
-    NyxxJson.openImport({
+function getAllProxiesData() { return proxiesList.map(buildProxyRowPayload); }
+function getAllProxiesImportCfg() {
+    return {
         type: 'proxies',
         title: 'Import Proxies JSON',
         isList: true,
@@ -20204,17 +20782,11 @@ function openAllProxiesJsonImport() {
             loadProxies();
             toast('Imported ' + list.length + ' proxy(s)!');
         }
-    });
+    };
 }
 
-function copyFjChatJson(idx) {
-    var c = (fjData.chats || [])[idx];
-    if (!c) return;
-    NyxxJson.copy('force_join_chat', c);
-}
-function exportForceJoinChatsJson() { NyxxJson.download('force_join_chats', fjData.chats || [], 'nyxx-forcejoin-' + stamp() + '.json'); }
-function openForceJoinChatsJsonImport() {
-    NyxxJson.openImport({
+function getForceJoinChatsImportCfg() {
+    return {
         type: 'force_join_chats',
         title: 'Import Force Join Chats',
         isList: true,
@@ -20231,9 +20803,8 @@ function openForceJoinChatsJsonImport() {
             renderForceJoinChats();
             await saveForceJoin();
         }
-    });
+    };
 }
-
 function getGameModalData() {
     return {
         enabled: sw('ge-enabled'), inline_enabled: sw('ge-inline'),
@@ -20242,10 +20813,8 @@ function getGameModalData() {
         chat_types: getChatTypeCheckboxes('ge-chat-types'), chat_ids: $('ge-chat-ids').value.trim()
     };
 }
-function copyGameModalJson() { NyxxJson.copy('game_config', getGameModalData()); }
-function exportGameModalJson() { NyxxJson.download('game_config', getGameModalData(), 'nyxx-game-' + (editingGameId || 'config') + '-' + stamp() + '.json'); }
-function openGameModalJsonImport() {
-    NyxxJson.openImport({
+function getGameModalImportCfg() {
+    return {
         type: 'game_config', title: 'Import Game Config JSON', currentData: getGameModalData(),
         onApply: function (filtered) {
             var m = Object.assign({}, getGameModalData(), filtered);
@@ -20259,11 +20828,10 @@ function openGameModalJsonImport() {
             updateGameGroupAdminVis();
             toast('Applied into Game modal.');
         }
-    });
+    };
 }
-function exportAllGamesJson() { NyxxJson.download('games_config', gamesCfg.games || {}, 'nyxx-games-config-' + stamp() + '.json'); }
-function openAllGamesJsonImport() {
-    NyxxJson.openImport({
+function getAllGamesImportCfg() {
+    return {
         type: 'games_config', title: 'Import All Mini-Games Config', isList: true, currentData: gamesCfg.games || {},
         summarizeList: function (obj) { return Object.keys(obj || {}).map(function (k) { var g = obj[k] || {}; return k + ': ' + (g.enabled !== false ? 'On' : 'Off') + ' (' + (g.access || 'everyone') + ')'; }); },
         onApply: async function (obj, opts) {
@@ -20272,28 +20840,23 @@ function openAllGamesJsonImport() {
             renderGamesCards();
             await saveGamesConfig();
         }
-    });
+    };
 }
 
-function copyMediaMetaJson() {
-    if (!editingMediaItem) return;
-    NyxxJson.copy('media_meta', {
+
+function getMediaMetaJsonData() {
+    return {
         label: $('me-label').value.trim(), caption: $('me-caption').value,
         allowed_users: $('me-allowed').value.trim(),
         disallowed_users: $('me-disallowed') ? $('me-disallowed').value.trim() : '',
         expires_at: toIsoFromLocalInput($('me-expires').value)
-    }, { excluded: ['id', 'file_id', 'storage_chat_id', 'storage_message_id', 'bot_token', 'secrets'] });
+    };
 }
-function openMediaMetaJsonImport() {
-    if (!editingMediaItem) return;
-    NyxxJson.openImport({
+function getMediaMetaImportCfg() {
+    if (!editingMediaItem) return null;
+    return {
         type: 'media_meta', title: 'Import Media Metadata / ACL',
-        currentData: {
-            label: $('me-label').value.trim(), caption: $('me-caption').value,
-            allowed_users: $('me-allowed').value.trim(),
-            disallowed_users: $('me-disallowed') ? $('me-disallowed').value.trim() : '',
-            expires_at: toIsoFromLocalInput($('me-expires').value)
-        },
+        currentData: getMediaMetaJsonData(),
         onApply: function (filtered) {
             if (filtered.label !== undefined) $('me-label').value = filtered.label;
             if (filtered.caption !== undefined) $('me-caption').value = filtered.caption;
@@ -20302,8 +20865,9 @@ function openMediaMetaJsonImport() {
             if (filtered.expires_at !== undefined) $('me-expires').value = toLocalInputFromIso(filtered.expires_at || '');
             toast('Applied metadata — click Save.');
         }
-    });
+    };
 }
+
 
 /* ===== Per-Section Single-Instance JSON Backup Helpers ===== */
 function getDmAutoAnswersJsonData() {
@@ -20313,13 +20877,10 @@ function getDmAutoAnswersJsonData() {
         custom_filters: $('dm-custom-filters') ? $('dm-custom-filters').value : ''
     };
 }
-function copyDmAutoAnswersJson() { NyxxJson.copy('dm_auto_answers', getDmAutoAnswersJsonData()); }
-function exportDmAutoAnswersJson() { NyxxJson.download('dm_auto_answers', getDmAutoAnswersJsonData(), 'nyxx-dm-auto-answers-' + stamp() + '.json'); }
-function openDmAutoAnswersJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getDmAutoAnswersImportCfg() {
+    return {
         type: 'dm_auto_answers',
         title: 'Import DM Auto-Answers JSON',
-        autoPaste: !!autoPaste,
         checkMedia: true,
         knownKeys: ['enabled', 'custom_filters_rules', 'custom_filters'],
         currentData: getDmAutoAnswersJsonData(),
@@ -20337,8 +20898,9 @@ function openDmAutoAnswersJsonImport(autoPaste) {
             renderDmAutoAnswerRules();
             await saveDmAutoAnswers();
         }
-    });
+    };
 }
+
 
 function getDmFiltersJsonData() {
     return {
@@ -20356,14 +20918,10 @@ function getDmFiltersJsonData() {
         rules_text: $('dmf-rules-text') ? $('dmf-rules-text').value : ''
     };
 }
-function copyDmFiltersJson() { NyxxJson.copy('dm_filters', getDmFiltersJsonData()); }
-function exportDmFiltersJson() { NyxxJson.download('dm_filters', getDmFiltersJsonData(), 'nyxx-dm-filters-' + stamp() + '.json'); }
-async function openDmFiltersJsonImport(autoPaste) {
-    await ensureModule('settings');
-    NyxxJson.openImport({
+function getDmFiltersImportCfg() {
+    return {
         type: 'dm_filters',
         title: 'Import DM Filters & Rules JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['blacklist_enabled','blacklist_words','blacklist_action','link_filter_enabled','allowed_domains','link_filter_scope','max_message_length_enabled','max_message_length','slow_mode_enabled','slow_mode_seconds','rules_in_private','rules_text'],
         currentData: getDmFiltersJsonData(),
         sections: [
@@ -20388,28 +20946,20 @@ async function openDmFiltersJsonImport(autoPaste) {
             if ($('dmf-rules-text')) $('dmf-rules-text').value = m.rules_text || '';
             if (window.saveGlobalDefaults) await window.saveGlobalDefaults();
         }
-    });
+    };
 }
+
 
 function getAccessPolicyMeta(kind) {
     if (kind === 'group') return { type: 'group_access_policy', seg: 'grp-access-policy', title: 'Group Access Policy', save: saveGroupAccessPolicy };
     if (kind === 'channel') return { type: 'channel_access_policy', seg: 'ch-access-policy', title: 'Channel Access Policy', save: saveChannelAccessPolicy };
     return { type: 'dm_access_policy', seg: 'dm-access-policy', title: 'Private DM Access Policy', save: saveDmAccessPolicy };
 }
-function copyAccessPolicyJson(kind) {
+function getAccessPolicyImportCfg(kind) {
     var m = getAccessPolicyMeta(kind);
-    NyxxJson.copy(m.type, { policy: getSeg(m.seg) || 'open' });
-}
-function exportAccessPolicyJson(kind) {
-    var m = getAccessPolicyMeta(kind);
-    NyxxJson.download(m.type, { policy: getSeg(m.seg) || 'open' }, 'nyxx-' + kind + '-policy-' + stamp() + '.json');
-}
-function openAccessPolicyJsonImport(kind, autoPaste) {
-    var m = getAccessPolicyMeta(kind);
-    NyxxJson.openImport({
+    return {
         type: m.type,
         title: 'Import ' + m.title + ' JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['policy'],
         currentData: { policy: getSeg(m.seg) || 'open' },
         sections: [{ id: 'policy', label: m.title, keys: ['policy'] }],
@@ -20417,8 +20967,9 @@ function openAccessPolicyJsonImport(kind, autoPaste) {
             var pol = ['open', 'approval', 'owner_only'].indexOf(filtered.policy) >= 0 ? filtered.policy : 'open';
             await m.save(pol);
         }
-    });
+    };
 }
+
 
 function getBroadcastSettingsJsonData() {
     return {
@@ -20427,13 +20978,10 @@ function getBroadcastSettingsJsonData() {
         timeout_ms: parseInt($('bc-timeout') && $('bc-timeout').value, 10) || 10000
     };
 }
-function copyBroadcastSettingsJson() { NyxxJson.copy('broadcast_settings', getBroadcastSettingsJsonData()); }
-function exportBroadcastSettingsJson() { NyxxJson.download('broadcast_settings', getBroadcastSettingsJsonData(), 'nyxx-broadcast-pacing-' + stamp() + '.json'); }
-function openBroadcastSettingsJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getBroadcastSettingsImportCfg() {
+    return {
         type: 'broadcast_settings',
         title: 'Import Broadcast Pacing JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['batch_size', 'delay_ms', 'timeout_ms'],
         currentData: getBroadcastSettingsJsonData(),
         sections: [
@@ -20448,8 +20996,9 @@ function openBroadcastSettingsJsonImport(autoPaste) {
             if ($('bc-timeout')) $('bc-timeout').value = m.timeout_ms;
             await saveBroadcastPacing();
         }
-    });
+    };
 }
+
 
 function getContactSettingsJsonData() {
     return {
@@ -20466,13 +21015,10 @@ function getContactSettingsJsonData() {
         rate_limit: parseInt($('ct-rate-limit') && $('ct-rate-limit').value, 10) || 0
     };
 }
-function copyContactSettingsJson() { NyxxJson.copy('contact_settings', getContactSettingsJsonData()); }
-function exportContactSettingsJson() { NyxxJson.download('contact_settings', getContactSettingsJsonData(), 'nyxx-contact-settings-' + stamp() + '.json'); }
-function openContactSettingsJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getContactSettingsImportCfg() {
+    return {
         type: 'contact_settings',
         title: 'Import Contact Settings JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['notify_enabled','notify_include_user','notify_admins','notify_custom_ids','autoreply_enabled','autoreply_text','away_enabled','away_start_hour','away_end_hour','away_text','rate_limit'],
         currentData: getContactSettingsJsonData(),
         sections: [
@@ -20497,8 +21043,9 @@ function openContactSettingsJsonImport(autoPaste) {
             if ($('ct-rate-limit')) $('ct-rate-limit').value = m.rate_limit;
             await saveContactSettings();
         }
-    });
+    };
 }
+
 
 function getBusinessSettingsJsonData() {
     var aiRaw = collectBizAiPayload();
@@ -20531,13 +21078,10 @@ function getBusinessSettingsJsonData() {
         ai: cleanAi
     };
 }
-function copyBusinessSettingsJson() { NyxxJson.copy('business_settings', getBusinessSettingsJsonData(), { excluded: ['custom_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] }); }
-function exportBusinessSettingsJson() { NyxxJson.download('business_settings', getBusinessSettingsJsonData(), 'nyxx-business-settings-' + stamp() + '.json', { excluded: ['custom_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] }); }
-function openBusinessSettingsJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getBusinessSettingsImportCfg() {
+    return {
         type: 'business_settings',
         title: 'Import Business Settings JSON',
-        autoPaste: !!autoPaste,
         checkMedia: true,
         knownKeys: ['biz_enabled', 'biz_inbox_enabled', 'connect_access', 'connect_allowed_users', 'allow_chats', 'deny_chats', 'away', 'auto_answers', 'ai'],
         currentData: getBusinessSettingsJsonData(),
@@ -20589,8 +21133,9 @@ function openBusinessSettingsJsonImport(autoPaste) {
             await loadBusinessPage(true);
             toast('Business settings imported!');
         }
-    });
+    };
 }
+
 
 function getMemorySettingsJsonData() {
     return {
@@ -20601,13 +21146,10 @@ function getMemorySettingsJsonData() {
         dm_unit: ($('arm-dm-unit') && $('arm-dm-unit').value) || 'days'
     };
 }
-function copyMemorySettingsJson() { NyxxJson.copy('memory_settings', getMemorySettingsJsonData()); }
-function exportMemorySettingsJson() { NyxxJson.download('memory_settings', getMemorySettingsJsonData(), 'nyxx-memory-settings-' + stamp() + '.json'); }
-function openMemorySettingsJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getMemorySettingsImportCfg() {
+    return {
         type: 'memory_settings',
         title: 'Import Memory & Auto-Remove JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['dm_save_private', 'dm_save_featured', 'auto_remove_enabled', 'dm_value', 'dm_unit'],
         currentData: getMemorySettingsJsonData(),
         sections: [
@@ -20631,8 +21173,9 @@ function openMemorySettingsJsonImport(autoPaste) {
             });
             toast('Memory policies imported!');
         }
-    });
+    };
 }
+
 
 function getForceJoinJsonData() {
     return {
@@ -20650,13 +21193,10 @@ function getForceJoinJsonData() {
         chats: (fjData.chats || []).slice()
     };
 }
-function copyForceJoinJson() { NyxxJson.copy('force_join', getForceJoinJsonData()); }
-function exportForceJoinJson() { NyxxJson.download('force_join', getForceJoinJsonData(), 'nyxx-force-join-' + stamp() + '.json'); }
-function openForceJoinJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getForceJoinImportCfg() {
+    return {
         type: 'force_join',
         title: 'Import Force Join JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['enabled','apply_to_commands','apply_to_ai','apply_to_featured','apply_to_callbacks','exempt_admins_mods','enforce_in_groups','message','check_label','not_joined_alert','joined_text','chats'],
         currentData: getForceJoinJsonData(),
         acceptLegacy: function (p) {
@@ -20687,8 +21227,9 @@ function openForceJoinJsonImport(autoPaste) {
             renderForceJoinChats();
             await saveForceJoin();
         }
-    });
+    };
 }
+
 
 function getGamesSettingsJsonData() {
     var trigs = [];
@@ -20706,13 +21247,10 @@ function getGamesSettingsJsonData() {
         games: gamesCfg.games || {}
     };
 }
-function copyGamesSettingsJson() { NyxxJson.copy('games_settings', getGamesSettingsJsonData()); }
-function exportGamesSettingsJson() { NyxxJson.download('games_settings', getGamesSettingsJsonData(), 'nyxx-games-settings-' + stamp() + '.json'); }
-function openGamesSettingsJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getGamesSettingsImportCfg() {
+    return {
         type: 'games_settings',
         title: 'Import Mini-Games Settings JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['domain_enabled','allow_direct_access','announce_mode','announce_cooldown_sec','ready_text','edit_message','edit_triggers','games'],
         currentData: getGamesSettingsJsonData(),
         acceptLegacy: function (p) {
@@ -20745,8 +21283,9 @@ function openGamesSettingsJsonImport(autoPaste) {
             renderGamesCards();
             await saveGamesConfig();
         }
-    });
+    };
 }
+
 
 function getMediaStorageJsonData() {
     return {
@@ -20754,13 +21293,10 @@ function getMediaStorageJsonData() {
         deleteAfterUpload: sw('media-delete-after')
     };
 }
-function copyMediaStorageJson() { NyxxJson.copy('media_storage', getMediaStorageJsonData()); }
-function exportMediaStorageJson() { NyxxJson.download('media_storage', getMediaStorageJsonData(), 'nyxx-media-storage-' + stamp() + '.json'); }
-function openMediaStorageJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getMediaStorageImportCfg() {
+    return {
         type: 'media_storage',
         title: 'Import Media Storage Config JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['chatId', 'deleteAfterUpload'],
         currentData: getMediaStorageJsonData(),
         sections: [
@@ -20773,8 +21309,9 @@ function openMediaStorageJsonImport(autoPaste) {
             toggleSwitch('media-delete-after', !!m.deleteAfterUpload);
             await saveMediaStorage();
         }
-    });
+    };
 }
+
 
 function parseJsonSafe(raw, fallback) {
     if (typeof raw !== 'string') return raw !== undefined ? raw : fallback;
@@ -20792,22 +21329,11 @@ function getAiSettingsJsonData() {
     out.ai_suggested_questions = parseJsonSafe(out.ai_suggested_questions, []);
     return out;
 }
-async function copyAiSettingsJson() {
-    if (!window.collectAi) await ensureModule('ai');
-    NyxxJson.copy('ai_settings', getAiSettingsJsonData(), { excluded: ['ai_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] });
-}
-async function exportAiSettingsJson() {
-    if (!window.collectAi) await ensureModule('ai');
-    NyxxJson.download('ai_settings', getAiSettingsJsonData(), 'nyxx-ai-settings-' + stamp() + '.json', { excluded: ['ai_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] });
-}
-async function openAiSettingsJsonImport(autoPaste) {
-    if (!window.collectAi) await ensureModule('ai');
-    var cur = getAiSettingsJsonData();
-    NyxxJson.openImport({
+function getAiSettingsImportCfg() {
+    return {
         type: 'ai_settings',
         title: 'Import AI Settings JSON',
-        autoPaste: !!autoPaste,
-        currentData: cur,
+        currentData: getAiSettingsJsonData(),
         acceptLegacy: function (p) {
             if (p && !p.app && (p.ai_provider !== undefined || p.ai_system_prompt !== undefined)) {
                 var c = Object.assign({}, p);
@@ -20853,23 +21379,14 @@ async function openAiSettingsJsonImport(autoPaste) {
             toast('AI settings imported & saved (API keys preserved).');
             if (window.loadAi) await window.loadAi(true);
         }
-    });
+    };
 }
 
-async function copyMcpSettingsJson() {
-    if (!window.getMcpExportData) await ensureModule('mcp');
-    NyxxJson.copy('mcp_settings', window.getMcpExportData(), { excluded: ['mcp_ai_api_key', 'mcp_tokens', 'bot_token', 'secrets'] });
-}
-async function exportMcpSettingsJson() {
-    if (!window.getMcpExportData) await ensureModule('mcp');
-    NyxxJson.download('mcp_settings', window.getMcpExportData(), 'nyxx-mcp-settings-' + stamp() + '.json', { excluded: ['mcp_ai_api_key', 'mcp_tokens', 'bot_token', 'secrets'] });
-}
-async function openMcpSettingsJsonImport(autoPaste) {
-    if (!window.getMcpExportData) await ensureModule('mcp');
-    NyxxJson.openImport({
+
+function getMcpSettingsImportCfg() {
+    return {
         type: 'mcp_settings',
         title: 'Import MCP Settings JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['mcp_enabled','mcp_categories','mcp_scopes','mcp_lite_mode','mcp_memory_limit','mcp_memory_ttl_hours','mcp_rate_limit','mcp_rate_limit_window','mcp_ai_provider','mcp_ai_model','mcp_ai_base_url'],
         currentData: window.getMcpExportData(),
         sections: [
@@ -20881,8 +21398,9 @@ async function openMcpSettingsJsonImport(autoPaste) {
         onApply: async function (filtered) {
             await window.applyMcpImportData(filtered);
         }
-    });
+    };
 }
+
 
 function getPermissionsJsonData() {
     return {
@@ -20901,13 +21419,10 @@ function getPermissionsJsonData() {
         acl: JSON.parse(JSON.stringify(permAclState || {}))
     };
 }
-function copyPermissionsJson() { NyxxJson.copy('permissions_settings', getPermissionsJsonData()); }
-function exportPermissionsJson() { NyxxJson.download('permissions_settings', getPermissionsJsonData(), 'nyxx-permissions-' + stamp() + '.json'); }
-function openPermissionsJsonImport(autoPaste) {
-    NyxxJson.openImport({
+function getPermissionsImportCfg() {
+    return {
         type: 'permissions_settings',
         title: 'Import Permissions JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['global_bot_access', 'permissions', 'acl'],
         currentData: getPermissionsJsonData(),
         sections: [
@@ -20938,8 +21453,9 @@ function openPermissionsJsonImport(autoPaste) {
             renderPermissions();
             await savePermissions();
         }
-    });
+    };
 }
+
 
 function getGeneralUiJsonData() {
     var sections = {};
@@ -20953,20 +21469,10 @@ function getGeneralUiJsonData() {
         nav_structure: currentNavStructure || 'topbar'
     };
 }
-async function copyGeneralUiJson() {
-    await ensureModule('settings');
-    NyxxJson.copy('general_ui_settings', getGeneralUiJsonData());
-}
-async function exportGeneralUiJson() {
-    await ensureModule('settings');
-    NyxxJson.download('general_ui_settings', getGeneralUiJsonData(), 'nyxx-general-ui-' + stamp() + '.json');
-}
-async function openGeneralUiJsonImport(autoPaste) {
-    await ensureModule('settings');
-    NyxxJson.openImport({
+function getGeneralUiImportCfg() {
+    return {
         type: 'general_ui_settings',
         title: 'Import General & UI Settings JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['system_language', 'system_language_sections', 'nav_style', 'nav_structure'],
         currentData: getGeneralUiJsonData(),
         sections: [
@@ -20988,8 +21494,9 @@ async function openGeneralUiJsonImport(autoPaste) {
             }
             toast('General & UI settings imported!');
         }
-    });
+    };
 }
+
 
 function getGlobalFloodJsonData() {
     var rawMute = parseInt($('set-gaf-mute') && $('set-gaf-mute').value, 10);
@@ -21003,20 +21510,10 @@ function getGlobalFloodJsonData() {
         exempt: getSeg('set-gaf-exempt') || 'admins_moderators'
     };
 }
-async function copyGlobalFloodJson() {
-    await ensureModule('settings');
-    NyxxJson.copy('global_flood_settings', getGlobalFloodJsonData());
-}
-async function exportGlobalFloodJson() {
-    await ensureModule('settings');
-    NyxxJson.download('global_flood_settings', getGlobalFloodJsonData(), 'nyxx-flood-settings-' + stamp() + '.json');
-}
-async function openGlobalFloodJsonImport(autoPaste) {
-    await ensureModule('settings');
-    NyxxJson.openImport({
+function getGlobalFloodImportCfg() {
+    return {
         type: 'global_flood_settings',
         title: 'Import Global Flood Protection JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['enabled', 'limit', 'mute_minutes', 'action', 'kick_after', 'ban_after', 'exempt'],
         currentData: getGlobalFloodJsonData(),
         sections: [
@@ -21036,8 +21533,9 @@ async function openGlobalFloodJsonImport(autoPaste) {
             setSeg('set-gaf-exempt', ['admins','admins_moderators','none'].indexOf(m.exempt) >= 0 ? m.exempt : 'admins_moderators');
             if (window.saveGlobalAntiFlood) await window.saveGlobalAntiFlood();
         }
-    });
+    };
 }
+
 
 function getCustomDomainJsonData() {
     return {
@@ -21046,20 +21544,10 @@ function getCustomDomainJsonData() {
         custom_domain_redirect: sw('cd-redirect-toggle')
     };
 }
-async function copyCustomDomainJson() {
-    await ensureModule('settings');
-    NyxxJson.copy('custom_domain_settings', getCustomDomainJsonData(), { excluded: ['cf_domain_token', 'cf_api_token', 'bot_token', 'secrets'] });
-}
-async function exportCustomDomainJson() {
-    await ensureModule('settings');
-    NyxxJson.download('custom_domain_settings', getCustomDomainJsonData(), 'nyxx-custom-domain-' + stamp() + '.json', { excluded: ['cf_domain_token', 'cf_api_token', 'bot_token', 'secrets'] });
-}
-async function openCustomDomainJsonImport(autoPaste) {
-    await ensureModule('settings');
-    NyxxJson.openImport({
+function getCustomDomainImportCfg() {
+    return {
         type: 'custom_domain_settings',
         title: 'Import Custom Domain Settings JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['custom_domain', 'fallback_workers_url', 'custom_domain_redirect'],
         currentData: getCustomDomainJsonData(),
         sections: [
@@ -21074,8 +21562,9 @@ async function openCustomDomainJsonImport(autoPaste) {
             toggleSwitch('cd-redirect-toggle', !!m.custom_domain_redirect);
             if (window.saveCustomDomainManual) await window.saveCustomDomainManual();
         }
-    });
+    };
 }
+
 
 function getBotProfileJsonData() {
     var mt = $('bi-menu-type') ? $('bi-menu-type').value : 'commands';
@@ -21091,20 +21580,10 @@ function getBotProfileJsonData() {
         default_admin_rights_channels: window.readRightsCheckboxes ? window.readRightsCheckboxes('bi-rights-channel') : {}
     };
 }
-async function copyBotProfileJson() {
-    await ensureModule('settings');
-    NyxxJson.copy('bot_profile', getBotProfileJsonData());
-}
-async function exportBotProfileJson() {
-    await ensureModule('settings');
-    NyxxJson.download('bot_profile', getBotProfileJsonData(), 'nyxx-bot-profile-' + stamp() + '.json');
-}
-async function openBotProfileJsonImport(autoPaste) {
-    await ensureModule('settings');
-    NyxxJson.openImport({
+function getBotProfileImportCfg() {
+    return {
         type: 'bot_profile',
         title: 'Import Bot Profile JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['name', 'description', 'short_description', 'menu_button', 'default_admin_rights_groups', 'default_admin_rights_channels'],
         currentData: getBotProfileJsonData(),
         sections: [
@@ -21130,8 +21609,9 @@ async function openBotProfileJsonImport(autoPaste) {
             }
             if (window.publishBotInfo) await window.publishBotInfo();
         }
-    });
+    };
 }
+
 
 function getRetentionJsonData() {
     var out = { cron_enabled: sw('cron-enable') };
@@ -21144,26 +21624,16 @@ function getRetentionJsonData() {
     });
     return out;
 }
-async function copyRetentionJson() {
-    await ensureModule('settings');
-    NyxxJson.copy('retention_settings', getRetentionJsonData());
-}
-async function exportRetentionJson() {
-    await ensureModule('settings');
-    NyxxJson.download('retention_settings', getRetentionJsonData(), 'nyxx-retention-' + stamp() + '.json');
-}
-async function openRetentionJsonImport(autoPaste) {
-    await ensureModule('settings');
+function getRetentionImportCfg() {
     var fields = (window.CRON_FIELDS || []).map(function (f) { return f[0]; });
-    NyxxJson.openImport({
+    return {
         type: 'retention_settings',
         title: 'Import Retention Settings JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['cron_enabled'].concat(fields),
         currentData: getRetentionJsonData(),
         sections: [
             { id: 'enabled', label: 'Enable Automatic Cleanup', keys: ['cron_enabled'] },
-            { id: 'core', label: 'Sessions, Logs, AI, DM & Broadcasts', keys: ['cron_sessions_days','cron_bot_sessions_days','cron_login_attempts_hours','cron_rate_limits_hours','cron_logs_days','cron_ai_messages_days','cron_dm_messages_days','cron_broadcast_days','cron_game_scores_days','cron_inactive_users_days'] },
+            { id: 'core', label: 'Sessions, Logs, AI, DM & Broadcasts', keys: ['cron_sessions_days','cron_bot_sessions_days','cron_login_attempts_hours','cron_rate_limits_hours','cron_logs_days','cron_ai_messages_days','cron_dm_messages_days','cron_broadcast_days','cron_game_scores_days','cron_featured_votes_days','cron_inactive_users_days'] },
             { id: 'biz', label: 'Telegram Business Retention', keys: ['cron_biz_messages_days','cron_biz_history_days','cron_biz_logs_days','cron_biz_drafts_days'] }
         ],
         onApply: async function (filtered) {
@@ -21175,8 +21645,9 @@ async function openRetentionJsonImport(autoPaste) {
             });
             if (window.saveCron) await window.saveCron();
         }
-    });
+    };
 }
+
 
 function getLogCleanJsonData() {
     return {
@@ -21184,20 +21655,10 @@ function getLogCleanJsonData() {
         days: parseInt($('logclean-days') && $('logclean-days').value, 10) || 30
     };
 }
-async function copyLogCleanJson() {
-    await ensureModule('settings');
-    NyxxJson.copy('log_clean_settings', getLogCleanJsonData());
-}
-async function exportLogCleanJson() {
-    await ensureModule('settings');
-    NyxxJson.download('log_clean_settings', getLogCleanJsonData(), 'nyxx-log-cleanup-' + stamp() + '.json');
-}
-async function openLogCleanJsonImport(autoPaste) {
-    await ensureModule('settings');
-    NyxxJson.openImport({
+function getLogCleanImportCfg() {
+    return {
         type: 'log_clean_settings',
         title: 'Import Activity Log Cleanup JSON',
-        autoPaste: !!autoPaste,
         knownKeys: ['enabled', 'days'],
         currentData: getLogCleanJsonData(),
         sections: [
@@ -21211,8 +21672,374 @@ async function openLogCleanJsonImport(autoPaste) {
             if ($('logclean-days')) $('logclean-days').value = m.days || 30;
             if (window.saveLogClean) await window.saveLogClean();
         }
-    });
+    };
 }
+
+
+/* ============================================================
+   UNIFIED DATA TRANSFER REGISTRY
+   ============================================================ */
+var DATA_TRANSFER_REGISTRY = {
+    commands: {
+        title: 'Commands Pack JSON',
+        prepare: async function () {
+            var d = await api('GET', '/api/commands/export');
+            return { commands: (d.data && d.data.commands) || [], menu: (d.data && d.data.menu) || [], menu_scopes: (d.data && d.data.menu_scopes) || [] };
+        },
+        getExport: function (ctx, prep) {
+            return { type: 'commands', data: prep, filename: 'nyxx-commands-' + stamp() + '.json', opts: { excluded: ['bot_token', 'cmd_password', 'secrets'] } };
+        },
+        getImport: function (ctx, prep) { return getCommandPackImportCfg(prep); }
+    },
+    command: {
+        title: function (ctx) { return (ctx && ctx.command) ? ('Command ' + ctx.command + ' JSON') : 'Command JSON'; },
+        prepare: async function (ctx) {
+            if (ctx && ctx.command) {
+                var d = await api('GET', '/api/commands/' + encodeURIComponent(ctx.command));
+                if (!d || !d.command) throw new Error('Command not found.');
+                return d.command;
+            }
+            return null;
+        },
+        getExport: function (ctx, prep) {
+            var data = prep ? buildCommandRowPayload(prep) : buildExportPayloadFromModal('cmd');
+            var fname = 'nyxx-cmd-' + ((data.command || 'draft').replace(/[^a-zA-Z0-9_-]/g, '') || 'draft') + '.json';
+            return { type: 'command', data: data, filename: fname, opts: { excluded: ['cmd_password', 'bot_token', 'secrets'] } };
+        },
+        getImport: function (ctx, prep) {
+            if (ctx && ctx.command && prep) return null;
+            return buildModalJsonImportCfg('cmd');
+        }
+    },
+    message: {
+        title: 'Message JSON',
+        getExport: function () {
+            return { type: 'message', data: buildExportPayloadFromModal('msg'), filename: 'nyxx-message-' + stamp() + '.json', opts: { excluded: ['cmd_password', 'bot_token', 'secrets'] } };
+        },
+        getImport: function () { return buildModalJsonImportCfg('msg'); }
+    },
+    dm_auto_answers: {
+        title: 'DM Auto-Answers JSON',
+        getExport: function () { return { type: 'dm_auto_answers', data: getDmAutoAnswersJsonData(), filename: 'nyxx-dm-auto-answers-' + stamp() + '.json' }; },
+        getImport: function () { return getDmAutoAnswersImportCfg(); }
+    },
+    dm_filters: {
+        title: 'DM Filters & Rules JSON',
+        modules: ['settings'],
+        getExport: function () { return { type: 'dm_filters', data: getDmFiltersJsonData(), filename: 'nyxx-dm-filters-' + stamp() + '.json' }; },
+        getImport: function () { return getDmFiltersImportCfg(); }
+    },
+    auto_answer_rules: {
+        title: 'Auto-Answer Rules JSON',
+        getExport: function (ctx) {
+            var arr = serializeAutoAnswerRules(window[ctx && ctx.globalName] || []);
+            return { type: 'auto_answer_rules', data: arr, filename: 'nyxx-auto-answers-' + stamp() + '.json' };
+        },
+        getImport: function (ctx) {
+            if (!ctx || !ctx.globalName) return null;
+            return getAutoRulesListImportCfg(ctx.boxId, ctx.globalName, ctx.saveFn);
+        }
+    },
+    auto_answer_rule: {
+        title: 'Auto-Answer Rule JSON',
+        getExport: function (ctx) {
+            var arr = window[ctx && ctx.globalName] || [];
+            var r = arr[ctx ? ctx.idx : -1];
+            if (!r) return null;
+            return { type: 'auto_answer_rule', data: serializeAutoAnswerRules([r])[0] || r, filename: 'nyxx-auto-answer-rule-' + stamp() + '.json' };
+        },
+        getImport: function (ctx) {
+            if (!ctx || !ctx.globalName) return null;
+            return getAutoRuleImportCfg(ctx.boxId, ctx.globalName, ctx.idx);
+        }
+    },
+    menu_scope: {
+        title: function () { return 'Menu Scope JSON (' + menuScope + ')'; },
+        getExport: function () {
+            return { type: 'menu_scope', data: getCurrentMenuScopeExport(), filename: 'nyxx-menu-' + menuScope + (menuLang ? '-' + menuLang : '') + '-' + stamp() + '.json', opts: { excluded: ['last_synced_at', 'bot_token', 'secrets'] } };
+        },
+        getImport: function () { return getMenuScopeImportCfg(); }
+    },
+    menu_scopes: {
+        title: 'All Menu Scopes JSON',
+        prepare: async function () { if (!menuLoaded) await loadMenu(true); },
+        getExport: function () {
+            return { type: 'menu_scopes', data: buildMenuSnapshotObject(), filename: 'nyxx-menus-all-' + stamp() + '.json', opts: { excluded: ['last_synced_at', 'bot_token', 'secrets'] } };
+        },
+        getImport: function () { return getAllMenuScopesImportCfg(); }
+    },
+    featured: {
+        title: 'Featured Command JSON',
+        getExport: function (ctx) {
+            var data = (ctx && ctx.id) ? (function () { var f = featured.find(function (x) { return x.id === ctx.id; }); return f ? buildFeaturedRowPayload(f) : null; })() : buildFeaturedModalData();
+            if (!data) return null;
+            return { type: 'featured', data: data, filename: 'nyxx-featured-' + stamp() + '.json', opts: { excluded: ['id', 'version', 'created_at', 'bot_token', 'secrets'] } };
+        },
+        getImport: function (ctx) { return (ctx && ctx.id) ? null : getFeaturedModalImportCfg(); }
+    },
+    featured_list: {
+        title: 'Featured Commands JSON',
+        getExport: function () {
+            return { type: 'featured_list', data: getAllFeaturedData(), filename: 'nyxx-featured-' + stamp() + '.json', opts: { excluded: ['id', 'version', 'created_at', 'bot_token', 'secrets'] } };
+        },
+        getImport: function () { return getAllFeaturedImportCfg(); }
+    },
+    access_policy: {
+        title: function (ctx) { return getAccessPolicyMeta(ctx && ctx.kind).title + ' JSON'; },
+        getExport: function (ctx) {
+            var m = getAccessPolicyMeta(ctx && ctx.kind);
+            return { type: m.type, data: { policy: getSeg(m.seg) || 'open' }, filename: 'nyxx-' + ((ctx && ctx.kind) || 'dm') + '-policy-' + stamp() + '.json' };
+        },
+        getImport: function (ctx) { return getAccessPolicyImportCfg(ctx && ctx.kind); }
+    },
+    dm_access_policy: {
+        title: 'Private DM Access Policy JSON',
+        getExport: function () { return DATA_TRANSFER_REGISTRY.access_policy.getExport({ kind: 'dm' }); },
+        getImport: function () { return getAccessPolicyImportCfg('dm'); }
+    },
+    group_access_policy: {
+        title: 'Group Access Policy JSON',
+        getExport: function () { return DATA_TRANSFER_REGISTRY.access_policy.getExport({ kind: 'group' }); },
+        getImport: function () { return getAccessPolicyImportCfg('group'); }
+    },
+    channel_access_policy: {
+        title: 'Channel Access Policy JSON',
+        getExport: function () { return DATA_TRANSFER_REGISTRY.access_policy.getExport({ kind: 'channel' }); },
+        getImport: function () { return getAccessPolicyImportCfg('channel'); }
+    },
+    group: {
+        title: 'Group Settings JSON',
+        prepare: async function (ctx) {
+            if (ctx && ctx.id) {
+                var d = await api('GET', '/api/groups/' + ctx.id);
+                return (d && d.settings) || {};
+            }
+            return null;
+        },
+        getExport: function (ctx, prep) {
+            return { type: 'group', data: prep || collectGroupSettingsUi(), filename: 'nyxx-group-settings-' + stamp() + '.json', opts: { excluded: GROUP_EXCLUDED_FIELDS } };
+        },
+        getImport: function (ctx) { return (ctx && ctx.id) ? null : getGroupImportCfg(); }
+    },
+    groups: {
+        title: 'All Groups Settings JSON',
+        getExport: function () { return { type: 'groups', data: getAllGroupsData(), filename: 'nyxx-groups-' + stamp() + '.json', opts: { excluded: ['bot_token', 'secrets'] } }; },
+        getImport: function () { return getAllGroupsImportCfg(); }
+    },
+    channel: {
+        title: 'Channel Automation JSON',
+        prepare: async function (ctx) {
+            if (ctx && ctx.id) {
+                var d = await api('GET', '/api/channels/' + ctx.id);
+                return (d && d.settings) || {};
+            }
+            return null;
+        },
+        getExport: function (ctx, prep) {
+            return { type: 'channel', data: prep || collectChannelSettingsUi(), filename: 'nyxx-channel-settings-' + stamp() + '.json', opts: { excluded: CHANNEL_EXCLUDED_FIELDS } };
+        },
+        getImport: function (ctx) { return (ctx && ctx.id) ? null : getChannelImportCfg(); }
+    },
+    channels: {
+        title: 'All Channels Automation JSON',
+        getExport: function () { return { type: 'channels', data: getAllChannelsData(), filename: 'nyxx-channels-' + stamp() + '.json', opts: { excluded: ['bot_token', 'secrets'] } }; },
+        getImport: function () { return getAllChannelsImportCfg(); }
+    },
+    broadcast_settings: {
+        title: 'Broadcast Pacing JSON',
+        getExport: function () { return { type: 'broadcast_settings', data: getBroadcastSettingsJsonData(), filename: 'nyxx-broadcast-pacing-' + stamp() + '.json' }; },
+        getImport: function () { return getBroadcastSettingsImportCfg(); }
+    },
+    contact_settings: {
+        title: 'Contact Settings JSON',
+        getExport: function () { return { type: 'contact_settings', data: getContactSettingsJsonData(), filename: 'nyxx-contact-settings-' + stamp() + '.json' }; },
+        getImport: function () { return getContactSettingsImportCfg(); }
+    },
+    business_settings: {
+        title: 'Business Settings JSON',
+        getExport: function () { return { type: 'business_settings', data: getBusinessSettingsJsonData(), filename: 'nyxx-business-settings-' + stamp() + '.json', opts: { excluded: ['custom_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] } }; },
+        getImport: function () { return getBusinessSettingsImportCfg(); }
+    },
+    biz_kbs: {
+        title: 'Business Knowledge Bases JSON',
+        getExport: function () { return { type: 'knowledge_bases', data: bizAiKbs, filename: 'nyxx-biz-kb-' + stamp() + '.json' }; },
+        getImport: function () { return getBizKbsImportCfg(); }
+    },
+    biz_kb: {
+        title: 'Business Knowledge Base JSON',
+        getExport: function (ctx) {
+            var item = bizAiKbs[ctx ? ctx.index : -1];
+            return item ? { type: 'knowledge_base', data: item, filename: 'nyxx-biz-kb-item-' + stamp() + '.json' } : null;
+        },
+        getImport: null
+    },
+    biz_fallbacks: {
+        title: 'Business Fallback Models JSON',
+        getExport: function () { return { type: 'ai_fallbacks', data: bizAiAlts, filename: 'nyxx-biz-fallbacks-' + stamp() + '.json', opts: { stripKeys: ['apiKey', 'apiKeyMasked'], excluded: ['apiKey', 'apiKeyMasked', 'secrets'] } }; },
+        getImport: function () { return getBizAltsImportCfg(); }
+    },
+    memory_settings: {
+        title: 'Memory & Auto-Remove JSON',
+        getExport: function () { return { type: 'memory_settings', data: getMemorySettingsJsonData(), filename: 'nyxx-memory-settings-' + stamp() + '.json' }; },
+        getImport: function () { return getMemorySettingsImportCfg(); }
+    },
+    force_join: {
+        title: 'Force Join Settings JSON',
+        getExport: function () { return { type: 'force_join', data: getForceJoinJsonData(), filename: 'nyxx-force-join-' + stamp() + '.json' }; },
+        getImport: function () { return getForceJoinImportCfg(); }
+    },
+    force_join_chats: {
+        title: 'Force Join Chats JSON',
+        getExport: function () { return { type: 'force_join_chats', data: fjData.chats || [], filename: 'nyxx-forcejoin-' + stamp() + '.json' }; },
+        getImport: function () { return getForceJoinChatsImportCfg(); }
+    },
+    proxy: {
+        title: 'Proxy JSON',
+        getExport: function (ctx) {
+            var data = (ctx && ctx.id) ? (function () { var p = proxiesList.find(function (x) { return x.id === ctx.id; }); return p ? buildProxyRowPayload(p) : null; })() : getProxyModalData();
+            return data ? { type: 'proxy', data: data, filename: 'nyxx-proxy-' + stamp() + '.json', opts: { excluded: PROXY_EXCLUDED_FIELDS } } : null;
+        },
+        getImport: function (ctx) { return (ctx && ctx.id) ? null : getProxyModalImportCfg(); }
+    },
+    proxies: {
+        title: 'Proxies JSON',
+        getExport: function () { return { type: 'proxies', data: getAllProxiesData(), filename: 'nyxx-proxies-' + stamp() + '.json', opts: { excluded: PROXY_EXCLUDED_FIELDS } }; },
+        getImport: function () { return getAllProxiesImportCfg(); }
+    },
+    games_settings: {
+        title: 'Mini-Games Settings JSON',
+        getExport: function () { return { type: 'games_settings', data: getGamesSettingsJsonData(), filename: 'nyxx-games-settings-' + stamp() + '.json' }; },
+        getImport: function () { return getGamesSettingsImportCfg(); }
+    },
+    game_config: {
+        title: 'Mini-Game Config JSON',
+        getExport: function () { return { type: 'game_config', data: getGameModalData(), filename: 'nyxx-game-' + (editingGameId || 'config') + '-' + stamp() + '.json' }; },
+        getImport: function () { return getGameModalImportCfg(); }
+    },
+    media_storage: {
+        title: 'Media Storage Config JSON',
+        getExport: function () { return { type: 'media_storage', data: getMediaStorageJsonData(), filename: 'nyxx-media-storage-' + stamp() + '.json' }; },
+        getImport: function () { return getMediaStorageImportCfg(); }
+    },
+    media_meta: {
+        title: 'Media Metadata / ACL JSON',
+        getExport: function () { return editingMediaItem ? { type: 'media_meta', data: getMediaMetaJsonData(), filename: 'nyxx-media-meta-' + stamp() + '.json', opts: { excluded: ['id', 'file_id', 'storage_chat_id', 'storage_message_id', 'bot_token', 'secrets'] } } : null; },
+        getImport: function () { return getMediaMetaImportCfg(); }
+    },
+    webapp_files: {
+        title: 'Web App Host Files JSON',
+        modules: ['settings'],
+        getExport: function () { return window.getWebAppExportSpec ? window.getWebAppExportSpec() : null; },
+        getImport: function () { return window.getWebAppImportCfg ? window.getWebAppImportCfg() : null; }
+    },
+    ai_settings: {
+        title: 'AI Settings JSON',
+        modules: ['ai'],
+        getExport: function () { return { type: 'ai_settings', data: getAiSettingsJsonData(), filename: 'nyxx-ai-settings-' + stamp() + '.json', opts: { excluded: ['ai_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] } }; },
+        getImport: function () { return getAiSettingsImportCfg(); }
+    },
+    knowledge_base: {
+        title: 'Knowledge Base JSON',
+        modules: ['ai'],
+        getExport: function (ctx) { return window.getAiKbItemExportSpec ? window.getAiKbItemExportSpec(ctx ? ctx.index : 0) : null; },
+        getImport: null
+    },
+    knowledge_bases: {
+        title: 'Knowledge Bases JSON',
+        modules: ['ai'],
+        getExport: function () { return window.getAiKbsExportSpec ? window.getAiKbsExportSpec() : null; },
+        getImport: function () { return window.getAiKbsImportCfg ? window.getAiKbsImportCfg() : null; }
+    },
+    ai_fallbacks: {
+        title: 'AI Fallback Providers JSON',
+        modules: ['ai'],
+        getExport: function () { return window.getAiAltsExportSpec ? window.getAiAltsExportSpec() : null; },
+        getImport: function () { return window.getAiAltsImportCfg ? window.getAiAltsImportCfg() : null; }
+    },
+    quick_replies: {
+        title: 'AI Quick Replies JSON',
+        modules: ['ai'],
+        getExport: function () { return window.getAiSqsExportSpec ? window.getAiSqsExportSpec() : null; },
+        getImport: function () { return window.getAiSqsImportCfg ? window.getAiSqsImportCfg() : null; }
+    },
+    mcp_settings: {
+        title: 'MCP Settings JSON',
+        modules: ['mcp'],
+        getExport: function () { return { type: 'mcp_settings', data: window.getMcpExportData(), filename: 'nyxx-mcp-settings-' + stamp() + '.json', opts: { excluded: ['mcp_ai_api_key', 'mcp_tokens', 'bot_token', 'secrets'] } }; },
+        getImport: function () { return getMcpSettingsImportCfg(); }
+    },
+    permissions_settings: {
+        title: 'Permissions JSON',
+        getExport: function () { return { type: 'permissions_settings', data: getPermissionsJsonData(), filename: 'nyxx-permissions-' + stamp() + '.json' }; },
+        getImport: function () { return getPermissionsImportCfg(); }
+    },
+    general_ui_settings: {
+        title: 'General & UI Settings JSON',
+        modules: ['settings'],
+        getExport: function () { return { type: 'general_ui_settings', data: getGeneralUiJsonData(), filename: 'nyxx-general-ui-' + stamp() + '.json' }; },
+        getImport: function () { return getGeneralUiImportCfg(); }
+    },
+    global_flood_settings: {
+        title: 'Global Flood Protection JSON',
+        modules: ['settings'],
+        getExport: function () { return { type: 'global_flood_settings', data: getGlobalFloodJsonData(), filename: 'nyxx-flood-settings-' + stamp() + '.json' }; },
+        getImport: function () { return getGlobalFloodImportCfg(); }
+    },
+    custom_domain_settings: {
+        title: 'Custom Domain Settings JSON',
+        modules: ['settings'],
+        getExport: function () { return { type: 'custom_domain_settings', data: getCustomDomainJsonData(), filename: 'nyxx-custom-domain-' + stamp() + '.json', opts: { excluded: ['cf_domain_token', 'cf_api_token', 'bot_token', 'secrets'] } }; },
+        getImport: function () { return getCustomDomainImportCfg(); }
+    },
+    account_permissions: {
+        title: 'Account Permissions JSON',
+        modules: ['settings'],
+        getExport: function (ctx) { return window.getAccountExportSpec ? window.getAccountExportSpec(ctx ? ctx.id : 0) : null; },
+        getImport: null
+    },
+    accounts_permissions: {
+        title: 'Sub-Admin Accounts Permissions JSON',
+        modules: ['settings'],
+        getExport: function () { return window.getAccountsExportSpec ? window.getAccountsExportSpec() : null; },
+        getImport: function () { return window.getAccountsImportCfg ? window.getAccountsImportCfg() : null; }
+    },
+    bot_profile: {
+        title: 'Bot Profile JSON',
+        modules: ['settings'],
+        getExport: function () { return { type: 'bot_profile', data: getBotProfileJsonData(), filename: 'nyxx-bot-profile-' + stamp() + '.json' }; },
+        getImport: function () { return getBotProfileImportCfg(); }
+    },
+    retention_settings: {
+        title: 'Retention Settings JSON',
+        modules: ['settings'],
+        getExport: function () { return { type: 'retention_settings', data: getRetentionJsonData(), filename: 'nyxx-retention-' + stamp() + '.json' }; },
+        getImport: function () { return getRetentionImportCfg(); }
+    },
+    log_clean_settings: {
+        title: 'Activity Log Cleanup JSON',
+        modules: ['settings'],
+        getExport: function () { return { type: 'log_clean_settings', data: getLogCleanJsonData(), filename: 'nyxx-log-cleanup-' + stamp() + '.json' }; },
+        getImport: function () { return getLogCleanImportCfg(); }
+    }
+};
+
+function openDataTransfer(key, ctx) {
+    ctx = ctx || {};
+    var entry = DATA_TRANSFER_REGISTRY[key];
+    if (!entry) { toast('Unknown data transfer key: ' + key, 'error'); return; }
+    var title = typeof entry.title === 'function' ? entry.title(ctx) : entry.title;
+    return NyxxJson.openTransfer(title, async function () {
+        if (Array.isArray(entry.modules) && entry.modules.length) {
+            await Promise.all(entry.modules.map(function (m) { return ensureModule(m); }));
+        }
+        var prep = entry.prepare ? await entry.prepare(ctx) : null;
+        var exportSpec = entry.getExport ? await entry.getExport(ctx, prep) : null;
+        var importCfg = entry.getImport ? await entry.getImport(ctx, prep) : null;
+        return { title: title, exportSpec: exportSpec, importCfg: importCfg };
+    }, ctx.mode, !!ctx.autoPaste);
+}
+window.DATA_TRANSFER_REGISTRY = DATA_TRANSFER_REGISTRY;
+window.openDataTransfer = openDataTransfer;
 
 checkStatus();
 
@@ -22371,12 +23198,15 @@ async function uploadWebAppLocalFiles(fileList) {
     renderWebAppFiles();
     toast('Loaded ' + files.length + ' file(s). Click Save & Publish.');
 }
-function exportWebAppJson() {
-    window.NyxxJson.download('webapp_files', { files: webappFiles, enabled: $('wa-enabled') ? sw('wa-enabled') : true, spa_fallback: $('wa-spa') ? sw('wa-spa') : false }, 'nyxx-webapp-' + stamp() + '.json');
+function getWebAppExportSpec() {
+    return {
+        type: 'webapp_files',
+        data: { files: webappFiles, enabled: $('wa-enabled') ? sw('wa-enabled') : true, spa_fallback: $('wa-spa') ? sw('wa-spa') : false },
+        filename: 'nyxx-webapp-' + stamp() + '.json'
+    };
 }
-function importWebAppJson(ev) {
-    if (ev && ev.target) ev.target.value = '';
-    window.NyxxJson.openImport({
+function getWebAppImportCfg() {
+    return {
         type: 'webapp_files',
         title: 'Import Web App Host Files',
         isList: true,
@@ -22398,8 +23228,9 @@ function importWebAppJson(ev) {
             renderWebAppFiles();
             await saveWebAppAll();
         }
-    });
+    };
 }
+
 function copyWebAppUrl() {
     var url = window.location.origin + '/app';
     navigator.clipboard.writeText(url).then(function () { toast('Copied: ' + url); });
@@ -22483,6 +23314,7 @@ var CRON_FIELDS = [
     ['cron_dm_messages_days', 'Direct messages', 'days (0 = keep forever; synced with Memory tab)'],
     ['cron_broadcast_days', 'Broadcast history', 'days (0 = keep forever)'],
     ['cron_game_scores_days', 'Mini-game leaderboard scores', 'days (0 = keep forever)'],
+    ['cron_featured_votes_days', 'Suggestion votes', 'days (0 = keep forever)'],
     ['cron_biz_messages_days', 'Business inbox messages', 'days (0 = keep forever)'],
     ['cron_biz_history_days', 'Business edited/deleted history', 'days (0 = keep forever)'],
     ['cron_biz_logs_days', 'Business activity log', 'days (0 = keep forever)'],
@@ -22590,6 +23422,7 @@ async function runCustomBackup() {
                 selected: checked,
                 commands: checked.indexOf('commands') >= 0 ? (full.commands || []) : [],
                 featured: checked.indexOf('featured') >= 0 ? (full.featured || []) : [],
+                featured_votes: checked.indexOf('featured') >= 0 ? (full.featured_votes || []) : [],
                 media_library: checked.indexOf('media_library') >= 0 ? (full.media_library || []) : [],
                 users: checked.indexOf('users') >= 0 ? (full.users || []) : [],
                 groups: checked.indexOf('groups') >= 0 ? (full.groups || []) : [],
@@ -22664,6 +23497,7 @@ function restoreBackup(ev) {
             var sections = [
                 ['Commands', Array.isArray(parsed.commands) ? parsed.commands.length : 0],
                 ['Featured commands', Array.isArray(parsed.featured) ? parsed.featured.length : 0],
+                ['Suggestion votes', Array.isArray(parsed.featured_votes) ? parsed.featured_votes.length : 0],
                 ['Media library', Array.isArray(parsed.media_library) ? parsed.media_library.length : 0],
                 ['Users', Array.isArray(parsed.users) ? parsed.users.length : 0],
                 ['Groups', Array.isArray(parsed.groups) ? parsed.groups.length : 0],
@@ -22974,8 +23808,7 @@ window.deleteWebAppFile      = deleteWebAppFile;
 window.insertWebAppSnippet   = insertWebAppSnippet;
 window.applySelectedWebAppTemplate = applySelectedWebAppTemplate;
 window.uploadWebAppLocalFiles = uploadWebAppLocalFiles;
-window.exportWebAppJson      = exportWebAppJson;
-window.importWebAppJson      = importWebAppJson;
+
 window.copyWebAppUrl         = copyWebAppUrl;
 window.toggleWebAppPreview   = toggleWebAppPreview;
 window.setWebAppPreviewMode  = setWebAppPreviewMode;
@@ -23023,7 +23856,7 @@ async function loadAccounts() {
                 '<div class="lr-main"><div class="lr-title">' + esc(a.username) + (isOwner ? ' <span class="badge purple">Owner</span>' : ' <span class="badge blue">Sub-admin</span>') + (a.enabled ? '' : ' <span class="badge red">Disabled</span>') + '</div>' +
                 '<div class="lr-sub">' + esc(areaLbl) + (a.last_login_at ? ' · last login ' + fmtTime(a.last_login_at) : '') + '</div></div>' +
                 '<div class="lr-actions">' +
-                    '<button class="icon-btn" onclick="copyAccountJson(' + a.id + ')" title="Copy permissions JSON"><i class="fa-solid fa-code"></i></button>' +
+                    '<button class="icon-btn" onclick="openDataTransfer(\\'account_permissions\\',{id:' + a.id + '})" title="Permissions JSON"><i class="fa-solid fa-code"></i></button>' +
                     '<button class="icon-btn" onclick="openAccountModal(' + a.id + ')" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>' +
                     (!isOwner ? '<button class="icon-btn danger" onclick="deleteAccount(' + a.id + ')" title="Delete"><i class="fa-regular fa-trash-can"></i></button>' : '') +
                 '</div></div>';
@@ -23171,25 +24004,35 @@ async function saveGlobalDefaults() {
 }
 window.loadGlobalDefaults    = loadGlobalDefaults;
 window.saveGlobalDefaults    = saveGlobalDefaults;
-function copyAccountJson(id) {
+function getAccountExportSpec(id) {
     var a = accountsCache.find(function (x) { return x.id === id; });
-    if (!a) return;
+    if (!a) return null;
     var areas = []; try { areas = JSON.parse(a.allowed_areas || '[]'); } catch (e) {}
-    window.NyxxJson.copy('account_permissions', { username: a.username, allowed_areas: areas, enabled: !!a.enabled }, { excluded: ['id', 'password_hash', 'version', 'last_login_at', 'bot_token', 'secrets'] });
+    return {
+        type: 'account_permissions',
+        data: { username: a.username, allowed_areas: areas, enabled: !!a.enabled },
+        filename: 'nyxx-account-' + (a.username || id) + '-' + stamp() + '.json',
+        opts: { excluded: ['id', 'password_hash', 'version', 'last_login_at', 'bot_token', 'secrets'] }
+    };
 }
-function exportAccountsJson() {
+function getAccountsExportSpec() {
     var list = accountsCache.filter(function (a) { return a.role !== 'owner'; }).map(function (a) {
         var areas = []; try { areas = JSON.parse(a.allowed_areas || '[]'); } catch (e) {}
         return { username: a.username, allowed_areas: areas, enabled: !!a.enabled };
     });
-    window.NyxxJson.download('accounts_permissions', list, 'nyxx-accounts-' + stamp() + '.json', { excluded: ['id', 'password_hash', 'version', 'last_login_at', 'bot_token', 'secrets'] });
+    return {
+        type: 'accounts_permissions',
+        data: list,
+        filename: 'nyxx-accounts-' + stamp() + '.json',
+        opts: { excluded: ['id', 'password_hash', 'version', 'last_login_at', 'bot_token', 'secrets'] }
+    };
 }
-function openAccountsJsonImport() {
-    window.NyxxJson.openImport({
+function getAccountsImportCfg() {
+    return {
         type: 'accounts_permissions',
         title: 'Import Sub-Admin Permissions',
         isList: true,
-        currentData: accountsCache.filter(function (a) { return a.role !== 'owner'; }).map(function (a) { var areas = []; try { areas = JSON.parse(a.allowed_areas || '[]'); } catch (e) {} return { username: a.username, allowed_areas: areas, enabled: !!a.enabled }; }),
+        currentData: getAccountsExportSpec().data,
         acceptLegacy: function (p) { if (p && p.app === 'nyxx' && p.type === 'account_permissions' && p.data) return [p.data]; return null; },
         summarizeList: function (arr) { return (Array.isArray(arr) ? arr : []).map(function (a) { return a.username + ' (' + ((a.allowed_areas && a.allowed_areas.length) || 0) + ' areas)'; }); },
         onApply: async function (arr, opts) {
@@ -23218,11 +24061,13 @@ function openAccountsJsonImport() {
             loadAccounts();
             toast('Accounts imported: ' + updated + ' updated, ' + created + ' created.');
         }
-    });
+    };
 }
-window.copyAccountJson       = copyAccountJson;
-window.exportAccountsJson    = exportAccountsJson;
-window.openAccountsJsonImport = openAccountsJsonImport;
+window.getWebAppExportSpec    = getWebAppExportSpec;
+window.getWebAppImportCfg     = getWebAppImportCfg;
+window.getAccountExportSpec   = getAccountExportSpec;
+window.getAccountsExportSpec  = getAccountsExportSpec;
+window.getAccountsImportCfg   = getAccountsImportCfg;
 window.loadAccounts          = loadAccounts;
 window.openAccountModal      = openAccountModal;
 window.closeAccountModal     = closeAccountModal;
@@ -23377,7 +24222,7 @@ function renderKbs() {
             '<div class="row" style="margin-bottom:8px;">' +
             '<button class="switch ' + (kb.enabled !== false ? 'on' : '') + '" onclick="toggleKb(' + i + ')" title="Enable" aria-label="Toggle"></button>' +
             '<input class="input" value="' + esc(kb.label || '') + '" placeholder="Label (e.g. FAQ)" oninput="setKbLabel(' + i + ', this.value)" style="flex:1;">' +
-            '<button type="button" class="icon-btn" onclick="copyKbJson(' + i + ')" title="Copy KB JSON"><i class="fa-solid fa-code"></i></button>' +
+            '<button type="button" class="icon-btn" onclick="openDataTransfer(\\'knowledge_base\\',{index:' + i + '})" title="KB JSON"><i class="fa-solid fa-code"></i></button>' +
             '<button class="icon-btn danger" onclick="delKb(' + i + ')" aria-label="Remove"><i class="fa-regular fa-trash-can"></i></button></div>' +
             '<textarea class="textarea" rows="4" placeholder="Paste your facts, documentation, FAQ…" oninput="setKbContent(' + i + ', this.value)">' + esc(kb.content || '') + '</textarea></div>';
     }).join('');
@@ -23387,10 +24232,14 @@ function delKb(i) { kbs.splice(i, 1); renderKbs(); }
 function toggleKb(i) { kbs[i].enabled = kbs[i].enabled === false; renderKbs(); }
 function setKbLabel(i, v) { if (kbs[i]) kbs[i].label = v; }
 function setKbContent(i, v) { if (kbs[i]) kbs[i].content = v; }
-function copyKbJson(i) { if (kbs[i]) window.NyxxJson.copy('knowledge_base', kbs[i]); }
-function exportAiKbsJson() { window.NyxxJson.download('knowledge_bases', kbs, 'nyxx-ai-kb-' + window.stamp() + '.json'); }
-function openAiKbsJsonImport() {
-    window.NyxxJson.openImport({
+function getAiKbItemExportSpec(i) {
+    return kbs[i] ? { type: 'knowledge_base', data: kbs[i], filename: 'nyxx-ai-kb-item-' + window.stamp() + '.json' } : null;
+}
+function getAiKbsExportSpec() {
+    return { type: 'knowledge_bases', data: kbs, filename: 'nyxx-ai-kb-' + window.stamp() + '.json' };
+}
+function getAiKbsImportCfg() {
+    return {
         type: 'knowledge_bases', title: 'Import Knowledge Bases', isList: true, currentData: kbs,
         acceptLegacy: function (p) { if (p && p.app === 'nyxx' && p.type === 'knowledge_base' && p.data) return [p.data]; return null; },
         summarizeList: function (arr) { return (Array.isArray(arr) ? arr : []).map(function (k) { return (k.label || 'Untitled') + ' (' + String(k.content || '').length + ' chars)'; }); },
@@ -23400,11 +24249,13 @@ function openAiKbsJsonImport() {
             renderKbs();
             toast('Applied ' + list.length + ' KB(s) — click Save AI settings.');
         }
-    });
+    };
 }
-function exportAiAltsJson() { window.NyxxJson.download('ai_fallbacks', alts, 'nyxx-ai-fallbacks-' + window.stamp() + '.json', { stripKeys: ['apiKey', 'apiKeyMasked'], excluded: ['apiKey', 'apiKeyMasked', 'secrets'] }); }
-function openAiAltsJsonImport() {
-    window.NyxxJson.openImport({
+function getAiAltsExportSpec() {
+    return { type: 'ai_fallbacks', data: alts, filename: 'nyxx-ai-fallbacks-' + window.stamp() + '.json', opts: { stripKeys: ['apiKey', 'apiKeyMasked'], excluded: ['apiKey', 'apiKeyMasked', 'secrets'] } };
+}
+function getAiAltsImportCfg() {
+    return {
         type: 'ai_fallbacks', title: 'Import Fallback Providers', isList: true, currentData: alts,
         summarizeList: function (arr) { return (Array.isArray(arr) ? arr : []).map(function (a) { return (a.provider || 'openai') + ' · ' + (a.model || ''); }); },
         onApply: function (arr, opts) {
@@ -23413,11 +24264,13 @@ function openAiAltsJsonImport() {
             renderAlts();
             toast('Imported fallback providers (add API keys & save).');
         }
-    });
+    };
 }
-function exportAiSqsJson() { window.NyxxJson.download('quick_replies', sqs, 'nyxx-quick-replies-' + window.stamp() + '.json'); }
-function openAiSqsJsonImport() {
-    window.NyxxJson.openImport({
+function getAiSqsExportSpec() {
+    return { type: 'quick_replies', data: sqs, filename: 'nyxx-quick-replies-' + window.stamp() + '.json' };
+}
+function getAiSqsImportCfg() {
+    return {
         type: 'quick_replies', title: 'Import Quick Replies', isList: true, currentData: sqs,
         summarizeList: function (arr) { return (Array.isArray(arr) ? arr : []).map(function (q) { return (q.label || '') + ' → ' + (q.value || ''); }); },
         onApply: function (arr, opts) {
@@ -23426,8 +24279,9 @@ function openAiSqsJsonImport() {
             renderSqs();
             toast('Imported ' + list.length + ' quick repl(ies) — click Save AI settings.');
         }
-    });
+    };
 }
+
 
 // ---- Fallback providers ----
 function renderAlts() {
@@ -23600,29 +24454,7 @@ async function sendPlayground() {
 
 function clearPlayground() { pgHistory = []; $('pg').innerHTML = '<div class="empty">Playground cleared.</div>'; }
 
-// ---- Import / export / reset ----
-function exportAi() {
-    if (window.exportAiSettingsJson) window.exportAiSettingsJson();
-}
-
-function importAi(ev) {
-    var f = ev && ev.target && ev.target.files && ev.target.files[0];
-    if (ev && ev.target) ev.target.value = '';
-    if (!f) {
-        if (window.openAiSettingsJsonImport) window.openAiSettingsJsonImport(false);
-        return;
-    }
-    var r = new FileReader();
-    r.onload = function () {
-        if (window.openAiSettingsJsonImport) {
-            window.openAiSettingsJsonImport(false).then(function () {
-                if ($('jio-textarea')) $('jio-textarea').value = String(r.result || '');
-                if (window.validateModalJsonImport) window.validateModalJsonImport();
-            });
-        }
-    };
-    r.readAsText(f);
-}
+// ---- Reset / memory ----
 
 async function clearAllAiMemory() {
     var ok = await confirmDialog('Clear every stored AI conversation?', 'Clear AI memory');
@@ -23660,13 +24492,13 @@ window.delKb                 = delKb;
 window.toggleKb              = toggleKb;
 window.setKbLabel            = setKbLabel;
 window.setKbContent          = setKbContent;
-window.copyKbJson            = copyKbJson;
-window.exportAiKbsJson       = exportAiKbsJson;
-window.openAiKbsJsonImport   = openAiKbsJsonImport;
-window.exportAiAltsJson      = exportAiAltsJson;
-window.openAiAltsJsonImport  = openAiAltsJsonImport;
-window.exportAiSqsJson       = exportAiSqsJson;
-window.openAiSqsJsonImport   = openAiSqsJsonImport;
+window.getAiKbItemExportSpec = getAiKbItemExportSpec;
+window.getAiKbsExportSpec    = getAiKbsExportSpec;
+window.getAiKbsImportCfg     = getAiKbsImportCfg;
+window.getAiAltsExportSpec   = getAiAltsExportSpec;
+window.getAiAltsImportCfg    = getAiAltsImportCfg;
+window.getAiSqsExportSpec    = getAiSqsExportSpec;
+window.getAiSqsImportCfg     = getAiSqsImportCfg;
 window.renderAlts            = renderAlts;
 window.addAltProvider        = addAltProvider;
 window.delAlt                = delAlt;
@@ -23684,8 +24516,7 @@ window.testAi                = testAi;
 window.refreshMemoryCount    = refreshMemoryCount;
 window.sendPlayground        = sendPlayground;
 window.clearPlayground       = clearPlayground;
-window.exportAi              = exportAi;
-window.importAi              = importAi;
+
 window.clearAllAiMemory      = clearAllAiMemory;
 window.resetAi               = resetAi;
 window.applyTemplate         = applyTemplate;
@@ -24321,6 +25152,7 @@ export default {
                 if (request.method === 'DELETE') return await deleteMenuCommandsScope(request, env, url);
             }
             if (request.method === 'POST' && url.pathname === '/api/menu_commands/sync') return await syncMenuCommandsHandler(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/menu_commands/sync_pending') return await syncPendingMenuCommandsHandler(env);
             if (request.method === 'POST' && url.pathname === '/api/settings/hide_unauthorized_commands') return await saveHideUnauthorizedCommandsHandler(request, env);
             if (request.method === 'GET' && url.pathname === '/api/dm/auto_answers') return await getDmAutoAnswersHandler(env);
             if (request.method === 'POST' && url.pathname === '/api/dm/auto_answers') return await saveDmAutoAnswersHandler(request, env);
@@ -24572,6 +25404,7 @@ const CRON_DEFAULTS = {
     cron_ai_messages_days: 0,
     cron_broadcast_days: 30,
     cron_game_scores_days: 0,
+    cron_featured_votes_days: 0,
     cron_biz_messages_days: 7,
     cron_biz_history_days: 7,
     cron_biz_logs_days: 7,
@@ -24582,7 +25415,7 @@ const CRON_DEFAULTS = {
 const CRON_BOUNDS = {
     cron_sessions_days: [0, 365], cron_bot_sessions_days: [0, 3650],
     cron_login_attempts_hours: [0, 720], cron_rate_limits_hours: [0, 2160], cron_logs_days: [0, 3650],
-    cron_ai_messages_days: [0, 3650], cron_broadcast_days: [0, 3650], cron_game_scores_days: [0, 3650],
+    cron_ai_messages_days: [0, 3650], cron_broadcast_days: [0, 3650], cron_game_scores_days: [0, 3650], cron_featured_votes_days: [0, 3650],
     cron_biz_messages_days: [0, 3650], cron_biz_history_days: [0, 3650], cron_biz_logs_days: [0, 3650], cron_biz_drafts_days: [0, 3650],
     cron_inactive_users_days: [0, 3650], cron_dm_messages_days: [0, 3650],
 };
@@ -24617,7 +25450,7 @@ async function runScheduledCleanup(env) {
     try {
         await initializeDatabase(env.DB);
         cfg = await getCronSettingsFromDb(env);
-        armCfg = await getAutoRemoveSettingsFromDb(env);
+        armCfg = await getAutoRemoveSettingsFromDb(env.DB);
     } catch (e) { console.error('Cron init failed:', e); return null; }
     if (cfg.cron_enabled !== '1' && !armCfg.enabled) return null;
     try {
@@ -24659,6 +25492,9 @@ async function runScheduledCleanup(env) {
             if (cfg.cron_game_scores_days > 0) {
                 summary.game_scores = await changes(db.prepare(`DELETE FROM game_scores WHERE updated_at <= datetime('now', '-${cfg.cron_game_scores_days} day')`));
             }
+            if (cfg.cron_featured_votes_days > 0) {
+                summary.featured_votes = await changes(db.prepare(`DELETE FROM featured_votes WHERE created_at <= datetime('now', '-${cfg.cron_featured_votes_days} day')`));
+            }
             if (cfg.cron_biz_messages_days > 0) {
                 summary.business_messages = await changes(db.prepare(`DELETE FROM business_messages WHERE created_at <= datetime('now', '-${cfg.cron_biz_messages_days} day')`));
             }
@@ -24691,6 +25527,13 @@ async function runScheduledCleanup(env) {
                 }
             }
         }
+        try {
+            const st = await readPublishedOverridesState(db);
+            if (st.pending) {
+                const ms = await syncAllMenusAndOverrides(env);
+                if (ms && ms.apiOps) summary.menu_sync_ops = ms.apiOps;
+            }
+        } catch (e) {}
         try { await setSetting(db, 'cron_last_run', JSON.stringify({ at: new Date().toISOString(), summary })); } catch (e) {}
         await logAction(db, null, 'Scheduled cleanup: ' + JSON.stringify(summary));
         return summary;
@@ -25506,6 +26349,19 @@ const MIGRATIONS = {
         `INSERT INTO settings (key, value) VALUES ('proxy_undo_json', '') ON CONFLICT(key) DO NOTHING`,
     ],
     46: [],
+    47: [
+        `CREATE TABLE IF NOT EXISTS featured_votes (
+            chat_id INTEGER NOT NULL,
+            message_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            vote INTEGER NOT NULL DEFAULT 1,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (chat_id, message_id, user_id)
+        )`,
+        `CREATE INDEX IF NOT EXISTS idx_featured_votes_created ON featured_votes(created_at)`,
+        `ALTER TABLE commands ADD COLUMN flow_json TEXT DEFAULT ''`,
+        `ALTER TABLE sessions ADD COLUMN flow_state TEXT DEFAULT ''`,
+    ],
 };
 
 // ============================================================================
@@ -25585,7 +26441,8 @@ const DESIRED_SCHEMA = {
         inline_back_label: { type: 'TEXT', default: "''" },
         auto_back: { type: 'INTEGER', default: '1' },
         back_label: { type: 'TEXT', default: "''" },
-        remove_reply_keyboard: { type: 'INTEGER', default: '0' }
+        remove_reply_keyboard: { type: 'INTEGER', default: '0' },
+        flow_json: { type: 'TEXT', default: "''" }
     }},
     sessions: { columns: {
         token: { type: 'TEXT', primary: true },
@@ -25595,12 +26452,20 @@ const DESIRED_SCHEMA = {
         last_chat_id: { type: 'INTEGER', default: '0' },
         last_msg_kind: { type: 'TEXT', default: "'text'" },
         pending_password: { type: 'TEXT', default: "''" },
+        flow_state: { type: 'TEXT', default: "''" },
         created_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' },
         updated_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' },
         csrf_token: { type: 'TEXT', default: "''" },
         password_version: { type: 'TEXT', default: "''" },
         account_id: { type: 'INTEGER' },
         username: { type: 'TEXT', default: "''" }
+    }},
+    featured_votes: { columns: {
+        chat_id: { type: 'INTEGER', primary: true },
+        message_id: { type: 'INTEGER', primary: true },
+        user_id: { type: 'INTEGER', primary: true },
+        vote: { type: 'INTEGER', default: '1' },
+        created_at: { type: 'DATETIME', default: 'CURRENT_TIMESTAMP' }
     }},
     logs: { columns: {
         id: { type: 'INTEGER', primary: true },
@@ -25970,6 +26835,7 @@ const SCHEMA_INDEXES = [
     'CREATE INDEX IF NOT EXISTS idx_biz_drafts_status ON business_drafts(status, id DESC)',
     'CREATE INDEX IF NOT EXISTS idx_biz_logs_created ON business_logs(id DESC)',
     'CREATE INDEX IF NOT EXISTS idx_biz_seen_at ON business_seen_updates(created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_featured_votes_created ON featured_votes(created_at)',
 ];
 
 // Safe, idempotent cleanups that remove expired and orphaned rows.
@@ -26089,6 +26955,11 @@ const SCHEMA_CLEANUPS = [
         sql: 'DELETE FROM group_captcha WHERE chat_id NOT IN (SELECT id FROM groups)',
         description: 'Group captcha rows for deleted groups',
     },
+    {
+        name: 'orphaned_featured_votes',
+        sql: 'DELETE FROM featured_votes WHERE chat_id < 0 AND chat_id NOT IN (SELECT id FROM groups) AND chat_id NOT IN (SELECT id FROM channels)',
+        description: 'Suggestion votes for deleted groups or channels',
+    },
 ];
 
 // Every UPDATE/INSERT here is idempotent — safe to run on every cold start.
@@ -26187,6 +27058,7 @@ const REQUIRED_SETTINGS = {
     cron_biz_history_days: '7',
     cron_biz_logs_days: '7',
     cron_biz_drafts_days: '7',
+    cron_featured_votes_days: '0',
     hide_unauthorized_commands: '1',
     menu_published_overrides_json: '[]',
     // Single-slot undo snapshots (last snapshot per section, overwritten on apply, not unbounded logs)
@@ -26485,6 +27357,8 @@ async function initializeDatabase(db) {
             `ALTER TABLE commands ADD COLUMN password_dismiss_label TEXT DEFAULT ''`,
             `ALTER TABLE commands ADD COLUMN inline_auto_back INTEGER DEFAULT 0`,
             `ALTER TABLE commands ADD COLUMN inline_back_label TEXT DEFAULT ''`,
+            `ALTER TABLE commands ADD COLUMN flow_json TEXT DEFAULT ''`,
+            `ALTER TABLE sessions ADD COLUMN flow_state TEXT DEFAULT ''`,
             `ALTER TABLE sessions ADD COLUMN pending_password TEXT DEFAULT ''`,
             `ALTER TABLE mcp_sessions ADD COLUMN mode TEXT DEFAULT 'mcp'`,
             `ALTER TABLE contact_pending_reply ADD COLUMN contact_msg_id INTEGER DEFAULT 0`,
@@ -26702,6 +27576,15 @@ async function initializeDatabase(db) {
                 created_at INTEGER NOT NULL
             )`).run();
             await db.prepare('CREATE INDEX IF NOT EXISTS idx_biz_seen_at ON business_seen_updates(created_at)').run();
+            await db.prepare(`CREATE TABLE IF NOT EXISTS featured_votes (
+                chat_id INTEGER NOT NULL,
+                message_id INTEGER NOT NULL,
+                user_id INTEGER NOT NULL,
+                vote INTEGER NOT NULL DEFAULT 1,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (chat_id, message_id, user_id)
+            )`).run();
+            await db.prepare('CREATE INDEX IF NOT EXISTS idx_featured_votes_created ON featured_votes(created_at)').run();
         } catch (e) { /* ignore */ }
 
         // Ensure every required default setting exists in D1 so Schema Health is clean on fresh installs.
@@ -27171,6 +28054,7 @@ const PATH_AREA_PREFIXES = [
     ['/api/accounts', 'accounts'],
     ['/api/overview', 'overview'], ['/api/stats', 'overview'],
     ['/api/commands', 'commands'], ['/api/dm/', 'commands'],
+    ['/api/menu_commands/sync_pending', 'menu|groups'],
     ['/api/menu_commands', 'menu'], ['/api/featured', 'menu'],
     ['/api/broadcast', 'broadcast'],
     ['/api/business', 'business'],
@@ -27797,8 +28681,17 @@ async function testWebPushHandler(env) {
     return apiJson({ success: true, sent: r.sent, removed: r.removed });
 }
 
-async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, message, feat, ctx) {
+async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, message, feat, ctx, opts = {}) {
     try {
+        let extra = {};
+        try { extra = JSON.parse((feat && feat.extra_config) || '{}') || {}; } catch (e) {}
+        const media = (opts && opts.media && extra.allow_media !== false) ? opts.media : null;
+        const msgText = String(message || '').trim();
+        if (!msgText && !media) {
+            if (feat && feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
+            return;
+        }
+
         // 1. Rate limit
         const rateLimit = parseInt(await getSetting(env.DB, 'contact_rate_limit')) || 0;
         if (rateLimit > 0) {
@@ -27815,7 +28708,14 @@ async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, me
         const saveFeatured = (await getSetting(env.DB, 'dm_save_featured')) === '1';
         let contactRowId = 0;
         if (saveFeatured) {
-            contactRowId = (await logDm(env.DB, userId, 'in', 'featured', 'text', message, null, null, null)) || 0;
+            contactRowId = (await logDm(
+                env.DB, userId, 'in', 'featured',
+                media ? media.mediaType : 'text',
+                msgText || (media ? '[media]' : ''),
+                null, null, null,
+                media ? media.fileId : null,
+                media ? media.meta : null
+            )) || 0;
         }
 
         // 3. Away mode (UTC hours)
@@ -27842,16 +28742,18 @@ async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, me
 
         // 5. Web Push notifications (arrives even when dashboard is closed)
         const senderLabel = (userInfo && userInfo.first_name ? userInfo.first_name : 'User') + (userInfo && userInfo.username ? ` (@${userInfo.username})` : '');
-        const pushPreview = `${senderLabel}: ${String(message || '').replace(/\s+/g, ' ').trim().slice(0, 140)}`;
+        const previewStr = msgText ? msgText.replace(/\s+/g, ' ').trim().slice(0, 140) : `[${media ? media.mediaType : 'media'}]`;
+        const pushPreview = `${senderLabel}: ${previewStr}`;
         const pushPromise = sendWebPushToAll(env, 'New contact message', pushPreview, 'Open Nyxx to read your inbox.', 'nyxx-contact-' + (contactRowId || Date.now()));
         if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(pushPromise);
         else await pushPromise.catch(() => {});
 
-        // 6. Notify admins via Telegram
-        if ((await getSetting(env.DB, 'contact_notify_enabled')) === '1') {
-            const adminIds = await getContactNotifyAdmins(env);
+        // 6. Notify admins via Telegram (respects per-command target_admin_ids override)
+        const overrideAdmins = extra.target_admin_ids ? Array.from(parseAllowedUserIds(extra.target_admin_ids)) : [];
+        if (overrideAdmins.length || (await getSetting(env.DB, 'contact_notify_enabled')) === '1') {
+            const adminIds = overrideAdmins.length ? overrideAdmins : await getContactNotifyAdmins(env);
             const includeUser = (await getSetting(env.DB, 'contact_notify_include_user')) !== '0';
-            const preview = message.length > 500 ? message.slice(0, 500) + '…' : message;
+            const preview = msgText.length > 500 ? msgText.slice(0, 500) + '…' : msgText;
             const L = sysStr('contact');
             let header = L.contact_new;
             if (includeUser && userInfo) {
@@ -27859,7 +28761,7 @@ async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, me
                 if (userInfo.username) header += ' (@' + escapeTelegramHTML(userInfo.username) + ')';
                 header += '\n' + L.contact_id + ' <code>' + escapeTelegramHTML(String(userInfo.id)) + '</code>';
             }
-            const body = '\n\n' + escapeTelegramHTML(preview);
+            const body = preview ? ('\n\n' + escapeTelegramHTML(preview)) : '';
             const replyKb = {
                 inline_keyboard: [
                     [
@@ -27873,7 +28775,17 @@ async function handleContactMessage(env, BOT_TOKEN, chatId, userId, userInfo, me
             };
             for (const adminId of adminIds) {
                 if (Number(adminId) === Number(userId)) continue;
-                const resp = await sendRichText(BOT_TOKEN, adminId, header + body, { reply_markup: replyKb });
+                let resp = null;
+                if (media) {
+                    if (media.mediaType === 'video_note' || media.mediaType === 'sticker') {
+                        await sendMediaMessage(BOT_TOKEN, adminId, media.mediaType, media.fileId, '', null, media.meta);
+                        resp = await sendRichText(BOT_TOKEN, adminId, header + body, { reply_markup: replyKb });
+                    } else {
+                        resp = await sendMediaMessage(BOT_TOKEN, adminId, media.mediaType, media.fileId, (header + body).slice(0, 1024), replyKb, media.meta);
+                    }
+                } else {
+                    resp = await sendRichText(BOT_TOKEN, adminId, header + body, { reply_markup: replyKb });
+                }
                 if (!resp || !resp.ok) {
                     await logAction(env.DB, null, 'Contact notify failed for admin ' + adminId);
                 }
@@ -27994,7 +28906,7 @@ async function getMemoryOverview(env) {
 
         let dbStats = null;
         try {
-            const tableNames = ['users','groups','channels','commands','menu_command_scopes','ai_messages','dm_messages','media_library','logs','broadcast_history','game_scores','mcp_sessions','proxies','featured_replies','blocked_users','group_members','group_reputation','group_exempt','group_adds','group_strikes','business_connections','business_messages','business_drafts','business_logs','settings'];
+            const tableNames = ['users','groups','channels','commands','menu_command_scopes','ai_messages','dm_messages','media_library','logs','broadcast_history','game_scores','featured_votes','mcp_sessions','proxies','featured_replies','blocked_users','group_members','group_reputation','group_exempt','group_adds','group_strikes','business_connections','business_messages','business_drafts','business_logs','settings'];
             const tables = {};
             let bytes = 0;
             // each count is isolated: a missing table no longer breaks everything
@@ -28559,13 +29471,223 @@ function resolveCommandAccessInput(value, adminOnlyValue, existing) {
     if (adminOnlyValue !== undefined && adminOnlyValue !== null) return adminOnlyValue ? 'admin' : 'everyone';
     return effectiveCommandAccess(existing);
 }
+const FLOW_INPUT_TYPES = ['text', 'number', 'email', 'phone', 'choice', 'photo', 'document', 'video', 'voice', 'audio', 'any_media', 'any'];
+const FLOW_CONDITIONS = ['always', 'equals', 'not_equals', 'contains', 'starts_with', 'regex', 'gt', 'lt', 'gte', 'lte'];
+const FLOW_ACTION_TYPES = ['send_reply', 'run_command', 'notify', 'run_ai', 'go_to', 'retry', 'end'];
+const MAX_FLOW_BYTES = 65536;
+const MAX_FLOW_DEPTH = 10;
+const MAX_FLOW_STEPS = 25;
+const MAX_FLOW_BRANCHES = 12;
+const MAX_FLOW_ACTIONS = 8;
+const MAX_FLOW_REGEX_LEN = 200;
+
+function checkJsonDepth(val, depth) {
+    if (depth > MAX_FLOW_DEPTH) return false;
+    if (val === null || typeof val !== 'object') return true;
+    if (Array.isArray(val)) {
+        for (const it of val) if (!checkJsonDepth(it, depth + 1)) return false;
+        return true;
+    }
+    for (const v of Object.values(val)) if (!checkJsonDepth(v, depth + 1)) return false;
+    return true;
+}
+
+function validateAndNormalizeFlowJson(raw) {
+    if (raw === undefined || raw === null || raw === '') return { ok: true, json: '', flow: null };
+    let str = typeof raw === 'string' ? raw.trim() : '';
+    let obj = null;
+    if (typeof raw === 'string') {
+        if (!str) return { ok: true, json: '', flow: null };
+        if (utf8ByteLen(str) > MAX_FLOW_BYTES) return { ok: false, error: `flow_json exceeds ${MAX_FLOW_BYTES} byte limit.` };
+        try { obj = JSON.parse(str); } catch (e) { return { ok: false, error: 'flow_json is not valid JSON: ' + e.message }; }
+    } else if (typeof raw === 'object' && !Array.isArray(raw)) {
+        obj = raw;
+        const ser = JSON.stringify(obj);
+        if (utf8ByteLen(ser) > MAX_FLOW_BYTES) return { ok: false, error: `flow_json exceeds ${MAX_FLOW_BYTES} byte limit.` };
+    } else {
+        return { ok: false, error: 'flow_json must be a JSON object.' };
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok: false, error: 'flow_json must be a JSON object.' };
+    if (!checkJsonDepth(obj, 0)) return { ok: false, error: `flow_json exceeds max nesting depth (${MAX_FLOW_DEPTH}).` };
+
+    const enabled = obj.enabled !== false;
+    const rawSteps = Array.isArray(obj.steps) ? obj.steps : [];
+    if (rawSteps.length > MAX_FLOW_STEPS) return { ok: false, error: `Flow cannot exceed ${MAX_FLOW_STEPS} steps.` };
+    if (enabled && rawSteps.length === 0) return { ok: false, error: 'Enabled flow must contain at least 1 step.' };
+    if (!enabled && rawSteps.length === 0) return { ok: true, json: '', flow: null };
+
+    const stepIdSet = new Set();
+    for (let si = 0; si < rawSteps.length; si++) {
+        const s = rawSteps[si];
+        if (!s || typeof s !== 'object' || Array.isArray(s)) return { ok: false, error: `Step #${si + 1} must be an object.` };
+        const sid = String(s.id || '').trim();
+        if (!/^[a-zA-Z0-9_-]{1,40}$/.test(sid)) return { ok: false, error: `Step #${si + 1} id must be 1–40 chars (a-z, A-Z, 0-9, _, -).` };
+        if (stepIdSet.has(sid)) return { ok: false, error: `Duplicate step id "${sid}".` };
+        stepIdSet.add(sid);
+    }
+
+    const validateActions = (rawActs, ctxLabel) => {
+        const list = Array.isArray(rawActs) ? rawActs : [];
+        if (list.length > MAX_FLOW_ACTIONS) return { ok: false, error: `${ctxLabel} exceeds ${MAX_FLOW_ACTIONS} actions.` };
+        const out = [];
+        for (let ai = 0; ai < list.length; ai++) {
+            const a = list[ai];
+            if (!a || typeof a !== 'object' || Array.isArray(a)) return { ok: false, error: `${ctxLabel} action #${ai + 1} must be an object.` };
+            const type = String(a.type || '').trim();
+            if (!FLOW_ACTION_TYPES.includes(type)) return { ok: false, error: `Unsupported flow action "${type}" in ${ctxLabel}.` };
+            if (type === 'send_reply') {
+                const txt = String(a.text || '');
+                if (!txt.trim()) return { ok: false, error: `${ctxLabel} send_reply requires text.` };
+                out.push({ type, text: txt.slice(0, 4000) });
+            } else if (type === 'run_command') {
+                const cmd = String(a.command || '').trim();
+                if (!cmd.startsWith('/') || cmd.length > 128) return { ok: false, error: `${ctxLabel} run_command must start with / (max 128 chars).` };
+                out.push({ type, command: cmd });
+            } else if (type === 'notify') {
+                const target = a.target === 'chat' ? 'chat' : 'admins';
+                const chatId = String(a.chat_id || '').trim().slice(0, 64);
+                if (target === 'chat' && !chatId) return { ok: false, error: `${ctxLabel} notify target "chat" requires chat_id.` };
+                out.push({
+                    type,
+                    target,
+                    chat_id: chatId,
+                    admin_ids: a.admin_ids ? normalizeAllowedUsersStr(a.admin_ids) : '',
+                    text: String(a.text || '').slice(0, 4000),
+                    forward_media: a.forward_media !== false
+                });
+            } else if (type === 'run_ai') {
+                const saveVar = a.save_var ? String(a.save_var).trim() : '';
+                if (saveVar && !/^[a-zA-Z0-9_]{1,32}$/.test(saveVar)) return { ok: false, error: `${ctxLabel} run_ai save_var must be 1–32 chars (a-z, 0-9, _).` };
+                out.push({
+                    type,
+                    prompt: String(a.prompt || '').slice(0, 4000),
+                    user_input: String(a.user_input || '').slice(0, 2000),
+                    save_var: saveVar,
+                    send_reply: a.send_reply !== false
+                });
+            } else if (type === 'go_to') {
+                const targetStep = String(a.step_id || '').trim();
+                if (!stepIdSet.has(targetStep)) return { ok: false, error: `${ctxLabel} go_to references unknown step_id "${targetStep}".` };
+                out.push({ type, step_id: targetStep });
+            } else if (type === 'retry') {
+                out.push({ type, text: String(a.text || '').slice(0, 1000) });
+            } else if (type === 'end') {
+                out.push({ type, text: String(a.text || '').slice(0, 2000) });
+            }
+        }
+        return { ok: true, actions: out };
+    };
+
+    const normSteps = [];
+    for (let si = 0; si < rawSteps.length; si++) {
+        const s = rawSteps[si];
+        const sid = String(s.id).trim();
+        const inputType = String(s.input_type || 'text').trim();
+        if (!FLOW_INPUT_TYPES.includes(inputType)) return { ok: false, error: `Invalid input_type "${inputType}" on step "${sid}".` };
+
+        const varName = String(s.var_name || sid).replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 32) || ('step_' + (si + 1));
+        const regex = String(s.regex || '').trim();
+        if (regex.length > MAX_FLOW_REGEX_LEN) return { ok: false, error: `Step "${sid}" regex exceeds ${MAX_FLOW_REGEX_LEN} chars.` };
+        if (regex) {
+            try { new RegExp(regex); } catch (e) { return { ok: false, error: `Step "${sid}" invalid regex: ${e.message}` }; }
+        }
+
+        const rawChoices = Array.isArray(s.choices) ? s.choices.slice(0, 24) : [];
+        const choices = [];
+        for (const ch of rawChoices) {
+            if (typeof ch === 'string' && ch.trim()) {
+                choices.push({ label: ch.trim().slice(0, 64), value: ch.trim().slice(0, 128), style: '' });
+            } else if (ch && typeof ch === 'object' && String(ch.label || '').trim()) {
+                const lbl = String(ch.label).trim().slice(0, 64);
+                const val = String(ch.value !== undefined && ch.value !== '' ? ch.value : lbl).trim().slice(0, 128);
+                const style = ['primary', 'success', 'danger'].includes(ch.style) ? ch.style : '';
+                choices.push({ label: lbl, value: val, style });
+            }
+        }
+
+        const rawBranches = Array.isArray(s.branches) ? s.branches : [];
+        if (rawBranches.length > MAX_FLOW_BRANCHES) return { ok: false, error: `Step "${sid}" exceeds ${MAX_FLOW_BRANCHES} branches.` };
+        const branches = [];
+        for (let bi = 0; bi < rawBranches.length; bi++) {
+            const b = rawBranches[bi];
+            if (!b || typeof b !== 'object' || Array.isArray(b)) return { ok: false, error: `Step "${sid}" branch #${bi + 1} must be an object.` };
+            const cond = String(b.cond || 'always').trim();
+            if (!FLOW_CONDITIONS.includes(cond)) return { ok: false, error: `Invalid branch condition "${cond}" on step "${sid}".` };
+            const val = String(b.value !== undefined && b.value !== null ? b.value : '');
+            if (cond === 'regex') {
+                if (val.length > MAX_FLOW_REGEX_LEN) return { ok: false, error: `Step "${sid}" branch #${bi + 1} regex exceeds ${MAX_FLOW_REGEX_LEN} chars.` };
+                if (val) {
+                    try { new RegExp(val, b.case_sensitive ? '' : 'i'); }
+                    catch (e) { return { ok: false, error: `Step "${sid}" branch #${bi + 1} invalid regex: ${e.message}` }; }
+                }
+            }
+            const actRes = validateActions(b.actions, `Step "${sid}" branch #${bi + 1}`);
+            if (!actRes.ok) return actRes;
+            branches.push({
+                cond,
+                value: val.slice(0, 500),
+                case_sensitive: !!b.case_sensitive,
+                actions: actRes.actions
+            });
+        }
+
+        const elseRes = validateActions(s.else_actions, `Step "${sid}" else_actions`);
+        if (!elseRes.ok) return elseRes;
+
+        const maxLen = parseInt(s.max_length, 10);
+        const minNum = (s.min_num !== undefined && s.min_num !== '' && s.min_num !== null && !isNaN(Number(s.min_num))) ? Number(s.min_num) : null;
+        const maxNum = (s.max_num !== undefined && s.max_num !== '' && s.max_num !== null && !isNaN(Number(s.max_num))) ? Number(s.max_num) : null;
+
+        normSteps.push({
+            id: sid,
+            prompt: String(s.prompt || '').slice(0, 4000),
+            input_type: inputType,
+            var_name: varName,
+            save_var: s.save_var !== false,
+            choices,
+            include_cancel_button: s.include_cancel_button !== false,
+            invalid_message: String(s.invalid_message || '').slice(0, 1000),
+            regex,
+            max_length: Number.isFinite(maxLen) ? Math.min(Math.max(maxLen, 1), 4096) : 2000,
+            min_num: minNum,
+            max_num: maxNum,
+            branches,
+            else_actions: elseRes.actions,
+        });
+    }
+
+    const entryStep = (obj.entry_step && stepIdSet.has(String(obj.entry_step).trim())) ? String(obj.entry_step).trim() : normSteps[0].id;
+    const timeoutSec = Math.min(Math.max(parseInt(obj.timeout_sec, 10) || 600, 30), 86400);
+    let cancelWords = [];
+    if (Array.isArray(obj.cancel_words)) {
+        cancelWords = obj.cancel_words.map(w => String(w || '').trim()).filter(Boolean).slice(0, 20);
+    } else if (typeof obj.cancel_words === 'string') {
+        cancelWords = obj.cancel_words.split(',').map(w => w.trim()).filter(Boolean).slice(0, 20);
+    } else {
+        cancelWords = ['cancel', '/cancel'];
+    }
+    cancelWords = cancelWords.map(w => w.slice(0, 64));
+
+    const normFlow = {
+        v: 1,
+        enabled,
+        timeout_sec: timeoutSec,
+        cancel_words: cancelWords,
+        cancel_message: String(obj.cancel_message || '').slice(0, 1000),
+        expired_message: String(obj.expired_message || '').slice(0, 1000),
+        entry_step: entryStep,
+        steps: normSteps,
+    };
+    return { ok: true, json: JSON.stringify(normFlow), flow: normFlow };
+}
+
 async function getCommands(env, url) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
         const summary = url && url.searchParams.get('summary') === '1';
         const cols = summary
-            ? "command, parent, response_type, enabled, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, expires_at, is_admin_only, protect_content, inline_enabled, edit_message, cmd_password, force_join_mode, media_items_json, order_idx, CASE WHEN buttons_json != '' THEN 1 ELSE 0 END AS has_buttons, show_reply_keyboard"
+            ? "command, parent, response_type, enabled, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, expires_at, is_admin_only, protect_content, inline_enabled, edit_message, cmd_password, force_join_mode, media_items_json, order_idx, CASE WHEN buttons_json != '' THEN 1 ELSE 0 END AS has_buttons, show_reply_keyboard, CASE WHEN COALESCE(flow_json, '') != '' THEN 1 ELSE 0 END AS has_flow"
             : '*';
         const result = await env.DB.prepare(`SELECT ${cols} FROM commands ORDER BY order_idx, command`).all();
         return apiJson({ commands: result.results || [] });
@@ -28651,7 +29773,11 @@ async function createCommand(request, env) {
         const finalFileId = primary ? primary.file_id : (file_id || '');
         const finalMediaMeta = primary ? JSON.stringify(primary.media_meta || {}) : (media_meta || '');
         const finalItemsJson = items.length ? JSON.stringify(items) : '';
-        if (rtype === 'text' && !content) return apiJson({ error: 'Content is required for text responses.' }, 400);
+        const flowCheck = validateAndNormalizeFlowJson(body.flow_json);
+        if (!flowCheck.ok) return apiJson({ error: flowCheck.error }, 400);
+        const finalFlowJson = flowCheck.json;
+        const hasActiveFlow = !!(flowCheck.flow && flowCheck.flow.enabled);
+        if (rtype === 'text' && !content && !hasActiveFlow) return apiJson({ error: 'Content is required for text responses.' }, 400);
         if (rtype !== 'text' && !content && !finalMediaUrl && !finalFileId && !items.length) return apiJson({ error: 'Provide a caption, media URL, or uploaded file.' }, 400);
         if (parent && parent === command) return apiJson({ error: 'A command cannot be its own parent.' }, 400);
         await initializeDatabase(env.DB);
@@ -28680,8 +29806,8 @@ async function createCommand(request, env) {
             const backLabel = body.back_label ? String(body.back_label).trim().slice(0, 64) : '';
             const removeReply = body.remove_reply_keyboard ? 1 : 0;
             const inlineEnabled = body.inline_enabled ? 1 : 0;
-            await env.DB.prepare(`INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, remove_reply_keyboard, order_idx) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-                .bind(command, parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, protect_content ? 1 : 0, inlineEnabled, editMessage, editTriggers, inlineAccessLevel, inlineAllowed, inlineDisallowed, inlineAutoBack, inlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, fjMode, cmdPassword, pwPrompt, pwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', autoBack, backLabel, removeReply, orderIdx).run();
+            await env.DB.prepare(`INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, remove_reply_keyboard, flow_json, order_idx) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+                .bind(command, parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, protect_content ? 1 : 0, inlineEnabled, editMessage, editTriggers, inlineAccessLevel, inlineAllowed, inlineDisallowed, inlineAutoBack, inlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, fjMode, cmdPassword, pwPrompt, pwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', autoBack, backLabel, removeReply, finalFlowJson, orderIdx).run();
         } catch (e) {
             const m = String(e.message || '');
             console.error('createCommand INSERT failed:', m);
@@ -28736,7 +29862,12 @@ async function updateCommand(request, env) {
         const finalFileId = primary ? primary.file_id : (file_id || '');
         const finalMediaMeta = primary ? JSON.stringify(primary.media_meta || {}) : (media_meta || '');
         const finalItemsJson = rtype === 'text' && !items.length ? '' : (items.length ? JSON.stringify(items) : '');
-        if (rtype === 'text' && !content) return apiJson({ error: 'Content is required for text responses.' }, 400);
+        const flowInput = body.flow_json !== undefined ? body.flow_json : (existing ? existing.flow_json : '');
+        const flowCheck = validateAndNormalizeFlowJson(flowInput);
+        if (!flowCheck.ok) return apiJson({ error: flowCheck.error }, 400);
+        const finalFlowJson = flowCheck.json;
+        const hasActiveFlow = !!(flowCheck.flow && flowCheck.flow.enabled);
+        if (rtype === 'text' && !content && !hasActiveFlow) return apiJson({ error: 'Content is required for text responses.' }, 400);
         if (rtype !== 'text' && !content && !finalMediaUrl && !finalFileId && !items.length) return apiJson({ error: 'Provide a caption, media URL, or uploaded file.' }, 400);
         if (parent && parent === command) return apiJson({ error: 'A command cannot be its own parent.' }, 400);
         const accessLevel = resolveCommandAccessInput(body.access_level, is_admin_only, existing);
@@ -28765,8 +29896,8 @@ async function updateCommand(request, env) {
             const clash = await env.DB.prepare('SELECT command FROM commands WHERE command = ?').bind(command).first();
             if (clash) return apiJson({ error: `A command named "${command}" already exists.` }, 400);
             if (parent && await commandIsDescendant(env.DB, command, parent)) return apiJson({ error: 'You cannot nest a command inside its own child.' }, 400);
-            await env.DB.prepare(`UPDATE commands SET command = ?, parent = ?, response_type = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
-                .bind(command, parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, oldCommand).run();
+            await env.DB.prepare(`UPDATE commands SET command = ?, parent = ?, response_type = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, flow_json = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
+                .bind(command, parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, finalFlowJson, oldCommand).run();
             await env.DB.prepare('UPDATE commands SET parent = ? WHERE parent = ?').bind(command, oldCommand).run();
             const refRows = await env.DB.prepare('SELECT command, buttons_json, reply_keyboard_json FROM commands WHERE buttons_json LIKE ? OR reply_keyboard_json LIKE ?').bind(`%${oldCommand}%`, `%${oldCommand}%`).all();
             for (const row of refRows.results) {
@@ -28778,8 +29909,8 @@ async function updateCommand(request, env) {
             }
         } else {
             if (parent && await commandIsDescendant(env.DB, command, parent)) return apiJson({ error: 'You cannot nest a command inside its own child.' }, 400);
-            await env.DB.prepare(`UPDATE commands SET parent = ?, response_type = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
-                .bind(parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, command).run();
+            await env.DB.prepare(`UPDATE commands SET parent = ?, response_type = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, flow_json = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
+                .bind(parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, finalFlowJson, command).run();
         }
         await bumpDomainEpoch(env.DB, 'reply_buttons');
         scheduleMenuSync(env);
@@ -28860,7 +29991,7 @@ async function exportCommandPack(env) {
     try {
         await initializeDatabase(env.DB);
         const [commands, scopeRows] = await Promise.all([
-            env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label FROM commands ORDER BY order_idx, command').all(),
+            env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, flow_json FROM commands ORDER BY order_idx, command').all(),
             env.DB.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes ORDER BY scope, language_code").all().catch(() => ({ results: [] })),
         ]);
         let menu = [];
@@ -28891,15 +30022,17 @@ async function importCommandPack(request, env) {
         const rows = data.commands;
         const validApp = (rawData.app === 'nyxx-command-pack') || (rawData.app === 'nyxx' && rawData.type === 'commands');
         if (!validApp || !Array.isArray(rows) || !rows.length) return apiJson({ error: 'This file is not a valid command pack.' }, 400);
-        const valid = rows.filter(c => c && typeof c.command === 'string' && typeof c.content === 'string');
+        const valid = rows.filter(c => c && typeof c.command === 'string' && (typeof c.content === 'string' || c.flow_json));
         if (!valid.length) return apiJson({ error: 'No valid commands found in the file.' }, 400);
         await initializeDatabase(env.DB);
         if (mode === 'replace') await env.DB.prepare('DELETE FROM commands').run();
         const stmts = valid.map((c, i) => {
             const access = effectiveCommandAccess(c);
+            const fv = validateAndNormalizeFlowJson(c.flow_json);
+            const flowJsonStr = fv.ok ? fv.json : '';
             return env.DB.prepare(`
-            INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, order_idx)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, flow_json, order_idx)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(command) DO UPDATE SET
                 parent = excluded.parent, response_type = excluded.response_type, content = excluded.content,
                 media_url = excluded.media_url, file_id = excluded.file_id, media_meta = excluded.media_meta,
@@ -28915,8 +30048,9 @@ async function importCommandPack(request, env) {
                 force_join_mode = excluded.force_join_mode, cmd_password = excluded.cmd_password, password_prompt = excluded.password_prompt, password_dismiss_label = excluded.password_dismiss_label,
                 expires_at = excluded.expires_at, enabled = excluded.enabled,
                 show_reply_keyboard = excluded.show_reply_keyboard, reply_keyboard_json = excluded.reply_keyboard_json,
-                auto_back = excluded.auto_back, back_label = excluded.back_label
-        `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', c.buttons_json || '', access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', i);
+                auto_back = excluded.auto_back, back_label = excluded.back_label,
+                flow_json = excluded.flow_json
+        `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', c.buttons_json || '', access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', flowJsonStr, i);
         });
         await runBatchChunks(env.DB, stmts);
         if (Array.isArray(data.menu_scopes) && data.menu_scopes.length) {
@@ -29079,15 +30213,16 @@ async function syncMenuCommandsToTelegram(token, scopeObjOrType, languageCode, c
     const scopeObj = typeof scopeObjOrType === 'string' ? { type: normalizeMenuScope(scopeObjOrType) } : scopeObjOrType;
     const lang = normalizeMenuLanguage(languageCode);
     const keepEmptySet = !!opts.keepEmptySet;
+    const retryOpt = opts.retry !== false;
     if ((!cleanList || !cleanList.length) && !keepEmptySet) {
         const payload = { scope: scopeObj };
         if (lang) payload.language_code = lang;
-        return await tgCall(token, 'deleteMyCommands', payload, { retry: true });
+        return await tgCall(token, 'deleteMyCommands', payload, { retry: retryOpt });
     }
     const tgCommands = (cleanList || []).slice(0, 100).map(e => ({ command: e.command, description: e.description }));
     const payload = { commands: tgCommands, scope: scopeObj };
     if (lang) payload.language_code = lang;
-    return await tgCall(token, 'setMyCommands', payload, { retry: true });
+    return await tgCall(token, 'setMyCommands', payload, { retry: retryOpt });
 }
 function mergeMenuEntriesDetailed(allRow, scopeRow, allDirectList, scopeDirectList) {
     const parseGate = (r) => ({
@@ -29154,9 +30289,30 @@ async function filterMenuEntriesForAudience(env, detailedEntries, scopeType, use
 }
 let _menuSyncRunning = false;
 let _menuSyncPending = false;
+let _menuSyncHasPending = false;
+let _menuSyncPendingChecked = false;
+let _lastMenuResumeAt = 0;
+
 function scheduleMenuSync(env, ctx) {
     if (!env || !env.DB) return;
     const p = syncAllMenusAndOverrides(env).catch(e => console.warn('scheduleMenuSync error:', e && e.message));
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
+    else if (env && typeof env.__waitUntil === 'function') env.__waitUntil(p);
+}
+function maybeResumeMenuSync(env, ctx) {
+    if (!env || !env.DB || _menuSyncRunning) return;
+    if (_menuSyncPendingChecked && !_menuSyncHasPending) return;
+    if ((Date.now() - _lastMenuResumeAt) < 10000) return;
+    const p = (async () => {
+        if (!_menuSyncPendingChecked) {
+            const st = await readPublishedOverridesState(env.DB);
+            _menuSyncHasPending = !!st.pending;
+            _menuSyncPendingChecked = true;
+        }
+        if (!_menuSyncHasPending) return;
+        _lastMenuResumeAt = Date.now();
+        await syncAllMenusAndOverrides(env);
+    })().catch(e => console.warn('maybeResumeMenuSync error:', e && e.message));
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(p);
     else if (env && typeof env.__waitUntil === 'function') env.__waitUntil(p);
 }
@@ -29166,11 +30322,16 @@ async function readPublishedOverridesState(db) {
         if (row && row.value) {
             const p = JSON.parse(row.value);
             if (p && typeof p === 'object' && !Array.isArray(p)) {
-                return { general: p.general || {}, overrides: p.overrides || {} };
+                return {
+                    general: p.general || {},
+                    overrides: p.overrides || {},
+                    pending: !!p.pending,
+                    pending_count: parseInt(p.pending_count, 10) || 0,
+                };
             }
         }
     } catch (e) {}
-    return { general: {}, overrides: {} };
+    return { general: {}, overrides: {}, pending: false, pending_count: 0 };
 }
 async function writePublishedOverridesState(db, state) {
     try {
@@ -29178,26 +30339,112 @@ async function writePublishedOverridesState(db, state) {
             .bind(JSON.stringify(state)).run();
     } catch (e) {}
 }
+function buildGroupAliasMenuEntries(gs, langCode, ctx = {}) {
+    if (!gs || !gs.sync_aliases_to_menu) return [];
+    const userId = ctx.userId || 0;
+    const globalRole = ctx.globalRole || null;
+    const effRole = ctx.effRole || 'user';
+    const isAdminGlobal = globalRole === 'admin';
+    const out = [];
+    const seen = new Set();
+
+    // Always advertise the live alias list (Persian aliases can't be BotCommands, so /aliases shows them in-chat).
+    out.push({ command: 'aliases', description: langCode === 'fa' ? 'لیست دستورات جایگزین این گروه' : 'List this group\'s command aliases' });
+    seen.add('aliases');
+
+    const isAllowed = (rule, defaultAcc) => {
+        if (rule && rule.enabled === false) return false;
+        const acc = rule ? (['all', 'mods', 'admins'].includes(rule.access) ? rule.access : 'mods') : defaultAcc;
+        if (isAdminGlobal) return true;
+        if (userId) {
+            if (parseAllowedUserIds(rule && rule.disallowed).has(Number(userId))) return false;
+            if (parseAllowedUserIds(rule && rule.allowed).has(Number(userId))) return true;
+        }
+        if (acc === 'all') return true;
+        if (acc === 'mods') return effRole === 'admin' || effRole === 'moderator';
+        if (acc === 'admins') return effRole === 'admin';
+        return false;
+    };
+
+    if (gs.mod_english_aliases !== false) {
+        for (const def of GROUP_ALIAS_DEFS) {
+            if (def.cmd === '/warn' && !gs.warn_enabled) continue;
+            const cmd = String(def.en || '').trim();
+            if (!/^[a-z0-9_]{1,32}$/.test(cmd)) continue;
+            const rule = (gs.mod_alias_config && gs.mod_alias_config['en:' + def.cmd]) || null;
+            const defaultAcc = def.cmd === '/warns' ? 'all' : 'mods';
+            if (!isAllowed(rule, defaultAcc)) continue;
+            const desc = String((langCode === 'fa' ? def.faDesc : def.enDesc) || '').trim().slice(0, 256);
+            if (!desc || seen.has(cmd)) continue;
+            seen.add(cmd);
+            out.push({ command: cmd, description: desc });
+        }
+    }
+
+    if (gs.mod_custom_aliases) {
+        for (const line of String(gs.mod_custom_aliases).split('\n')) {
+            const idx = line.indexOf('=>');
+            if (idx <= 0) continue;
+            const alias = line.slice(0, idx).trim();
+            const targetCmd = line.slice(idx + 2).trim().toLowerCase();
+            if (!/^[a-z0-9_]{1,32}$/.test(alias) || !targetCmd.startsWith('/') || seen.has(alias)) continue;
+            if (targetCmd === '/warn' && !gs.warn_enabled) continue;
+            const defaultAcc = targetCmd === '/warns' ? 'all' : 'mods';
+            if (!isAllowed(null, defaultAcc)) continue;
+            const def = GROUP_ALIAS_DEFS.find(d => d.cmd === targetCmd);
+            const desc = String(def ? (langCode === 'fa' ? def.faDesc : def.enDesc) : (langCode === 'fa' ? ('اجرای دستور ' + targetCmd) : ('Run ' + targetCmd))).trim().slice(0, 256);
+            if (!desc) continue;
+            seen.add(alias);
+            out.push({ command: alias, description: desc });
+        }
+    }
+    return out;
+}
+function mergeMenuCommandsWithAliases(manualList, aliasList) {
+    const out = [];
+    const seen = new Set();
+    for (const e of (Array.isArray(manualList) ? manualList : [])) {
+        if (!e || !e.command) continue;
+        const cmd = String(e.command).replace(/^\//, '').trim().toLowerCase();
+        const desc = String(e.description || '').trim();
+        if (!/^[a-z0-9_]{1,32}$/.test(cmd) || !desc || seen.has(cmd)) continue;
+        seen.add(cmd);
+        out.push({ command: cmd, description: desc.slice(0, 256) });
+        if (out.length >= 100) return out;
+    }
+    for (const e of (Array.isArray(aliasList) ? aliasList : [])) {
+        if (!e || !e.command) continue;
+        const cmd = String(e.command).replace(/^\//, '').trim().toLowerCase();
+        const desc = String(e.description || '').trim();
+        if (!/^[a-z0-9_]{1,32}$/.test(cmd) || !desc || seen.has(cmd)) continue;
+        seen.add(cmd);
+        out.push({ command: cmd, description: desc.slice(0, 256) });
+        if (out.length >= 100) return out;
+    }
+    return out;
+}
 async function syncAllMenusAndOverrides(env) {
-    if (!env || !env.DB) return;
-    if (_menuSyncRunning) { _menuSyncPending = true; return; }
+    if (!env || !env.DB) return { apiOps: 0, remaining: 0, rateLimited: false };
+    if (_menuSyncRunning) { _menuSyncPending = true; return { apiOps: 0, remaining: 0, queued: true }; }
     _menuSyncRunning = true;
+    let lastRes = { apiOps: 0, remaining: 0, rateLimited: false };
     try {
         do {
             _menuSyncPending = false;
-            await _runSyncAllMenusAndOverridesPass(env);
-        } while (_menuSyncPending);
+            lastRes = await _runSyncAllMenusAndOverridesPass(env);
+        } while (_menuSyncPending && lastRes.remaining === 0 && !lastRes.rateLimited);
     } finally {
         _menuSyncRunning = false;
     }
+    return lastRes;
 }
 async function _runSyncAllMenusAndOverridesPass(env) {
     await initializeDatabase(env.DB);
     const token = await getSetting(env.DB, 'bot_token');
-    if (!token) return;
+    if (!token) return { apiOps: 0, remaining: 0, rateLimited: false };
     const hideOn = await isHideUnauthorizedOn(env.DB);
     const state = await readPublishedOverridesState(env.DB);
-    const [scopeRowsRes, cmdRowsRes, featRowsRes, mediaRowsRes, roleUsersRes, blockedRes, privUsersRes, groupsRes] = await Promise.all([
+    const [scopeRowsRes, cmdRowsRes, featRowsRes, mediaRowsRes, roleUsersRes, blockedRes, privUsersRes, groupsRes, groupDefaultsRaw] = await Promise.all([
         env.DB.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users, synced FROM menu_command_scopes").all(),
         env.DB.prepare('SELECT * FROM commands WHERE enabled = 1 ORDER BY order_idx, command').all(),
         env.DB.prepare('SELECT * FROM featured_replies WHERE enabled = 1').all(),
@@ -29206,6 +30453,7 @@ async function _runSyncAllMenusAndOverridesPass(env) {
         env.DB.prepare("SELECT user_id FROM blocked_users WHERE block_type = 'full'").all(),
         env.DB.prepare('SELECT id, private_started, last_group_id FROM users WHERE private_started = 1 LIMIT 500').all(),
         env.DB.prepare('SELECT id, title, type, username, settings_json FROM groups WHERE is_active = 1 AND COALESCE(approved, 1) = 1 ORDER BY last_active DESC LIMIT 60').all(),
+        getSetting(env.DB, 'group_defaults_json'),
     ]);
     const [permsCache, globalBotAccess, gamesCfg, dmCfg] = await Promise.all([
         getPermissionsCached(env),
@@ -29213,6 +30461,9 @@ async function _runSyncAllMenusAndOverridesPass(env) {
         getGamesConfig(env.DB),
         getGlobalDmSettings(env.DB),
     ]);
+
+    let defaultGroupSettingsObj = {};
+    try { if (groupDefaultsRaw) defaultGroupSettingsObj = JSON.parse(groupDefaultsRaw) || {}; } catch (e) {}
 
     const scopeRows = scopeRowsRes.results || [];
     const scopeMap = {};
@@ -29264,7 +30515,9 @@ async function _runSyncAllMenusAndOverridesPass(env) {
     const baseEvalCtx = { botToken: token, snapshot: snap, permsCache };
 
     let apiOps = 0;
-    const MAX_API_OPS = 24;
+    let remaining = 0;
+    let rateLimited = false;
+    const MAX_API_OPS = 32;
     const generalVisible = {};
 
     // 1) Sync general scopes that were previously synced
@@ -29291,22 +30544,32 @@ async function _runSyncAllMenusAndOverridesPass(env) {
                 }));
             }
             generalVisible[`${sc}:${lg}`] = { active: isSyncedScope, detailed, visible: outList, hash: hashMenuCommandsList(outList) };
-            if (isSyncedScope && apiOps < MAX_API_OPS) {
+            if (isSyncedScope) {
                 const gKey = `${sc}:${lg}`;
                 const nextHash = hideOn ? ('H:' + generalVisible[gKey].hash) : ('F:' + generalVisible[gKey].hash);
                 if (state.general[gKey] !== nextHash) {
-                    const keepEmpty = hideOn && detailed.length > 0 && outList.length === 0;
-                    const res = await syncMenuCommandsToTelegram(token, sc, lg, outList, { keepEmptySet: keepEmpty });
-                    apiOps++;
-                    if (res && res.ok) state.general[gKey] = nextHash;
+                    if (apiOps >= MAX_API_OPS || rateLimited) {
+                        remaining++;
+                    } else {
+                        const keepEmpty = hideOn && detailed.length > 0 && outList.length === 0;
+                        const res = await syncMenuCommandsToTelegram(token, sc, lg, outList, { keepEmptySet: keepEmpty, retry: false });
+                        apiOps++;
+                        if (res && res.ok) state.general[gKey] = nextHash;
+                        else {
+                            if (res && res.error_code === 429) rateLimited = true;
+                            remaining++;
+                        }
+                    }
                 }
             }
         }
     }
 
     const desiredOverrides = {};
+    const skippedGroupsDueToBudget = new Set();
+
+    // 2) DM per-user overrides ({ type: 'chat', chat_id: uid })
     if (hideOn) {
-        // 2) DM per-user overrides ({ type: 'chat', chat_id: uid })
         const dmCandidates = Array.from(specialUsers).filter(uid => privStartedSet.has(uid) && !blockedSet.has(uid)).slice(0, 120);
         for (const uid of dmCandidates) {
             const gRole = userRoleMap.get(uid) || 'user';
@@ -29331,12 +30594,22 @@ async function _runSyncAllMenusAndOverridesPass(env) {
                 }
             }
         }
+    }
 
-        // 3) Per-group overrides (chat, chat_administrators, chat_member)
-        const groups = groupsRes.results || [];
+    // 3) Per-group overrides (chat, chat_administrators, chat_member)
+    const groups = groupsRes.results || [];
+    const parsedGroups = groups.map(g => {
+        let gs;
+        try { gs = g.settings_json ? normalizeGroupSettings(JSON.parse(g.settings_json)) : normalizeGroupSettings(defaultGroupSettingsObj); }
+        catch (e) { gs = normalizeGroupSettings(defaultGroupSettingsObj); }
+        return { g, gs };
+    });
+    const anyAliasSyncGroup = parsedGroups.some(x => x.gs.sync_aliases_to_menu);
+
+    if (hideOn || anyAliasSyncGroup) {
         let gmRowsByGroup = null;
         let geRowsByGroup = null;
-        if (groups.length) {
+        if (parsedGroups.length) {
             try {
                 const [gmRes, geRes] = await Promise.all([
                     env.DB.prepare('SELECT chat_id, user_id FROM group_members LIMIT 2000').all(),
@@ -29357,9 +30630,16 @@ async function _runSyncAllMenusAndOverridesPass(env) {
             } catch (e) {}
         }
 
-        for (const g of groups) {
-            let gs = {};
-            try { gs = normalizeGroupSettings(JSON.parse(g.settings_json || '{}')); } catch (e) { gs = normalizeGroupSettings({}); }
+        const fbGrpInfo = generalVisible['all_group_chats:'];
+        const fbDefInfo = generalVisible['default:'];
+        const fbAdmInfo = generalVisible['all_chat_administrators:'];
+        const fbBaseMemInfo = (fbGrpInfo && fbGrpInfo.active && fbGrpInfo.detailed.length > 0) ? fbGrpInfo : ((fbDefInfo && fbDefInfo.active) ? fbDefInfo : null);
+        const fbBaseAdmInfo = (fbAdmInfo && fbAdmInfo.active && fbAdmInfo.detailed.length > 0) ? fbAdmInfo : fbBaseMemInfo;
+
+        for (const { g, gs } of parsedGroups) {
+            const syncAliases = !!gs.sync_aliases_to_menu;
+            if (!hideOn && !syncAliases) continue;
+
             const gId = Number(g.id);
             const gType = g.type || 'group';
             const gUn = g.username || '';
@@ -29367,81 +30647,156 @@ async function _runSyncAllMenusAndOverridesPass(env) {
             const grpMembers = (gmRowsByGroup && gmRowsByGroup.get(gId)) || new Set();
             for (const eid of grpExempt) grpMembers.add(eid);
 
-            // Only fetch getChatAdministrators if this group needs chat_member distinction for creator vs admin or known special users
+            const groupAliasUsers = new Set();
+            if (syncAliases && gs.mod_alias_config && typeof gs.mod_alias_config === 'object') {
+                for (const rule of Object.values(gs.mod_alias_config)) {
+                    if (!rule) continue;
+                    for (const uid of parseAllowedUserIds(rule.allowed)) groupAliasUsers.add(uid);
+                    for (const uid of parseAllowedUserIds(rule.disallowed)) groupAliasUsers.add(uid);
+                }
+            }
+
             let tgAdminsList = null;
+            let tgAdminsBudgetSkipped = false;
             const ensureTgAdmins = async () => {
                 if (tgAdminsList !== null) return tgAdminsList;
                 tgAdminsList = [];
-                if (apiOps >= MAX_API_OPS) return tgAdminsList;
+                if (apiOps >= (MAX_API_OPS - 6) || rateLimited) {
+                    tgAdminsBudgetSkipped = true;
+                    return tgAdminsList;
+                }
                 try {
                     const r = await tgCall(token, 'getChatAdministrators', { chat_id: gId }, { retry: false });
                     apiOps++;
-                    if (r && r.ok && Array.isArray(r.result)) tgAdminsList = r.result;
+                    if (r && r.error_code === 429) {
+                        rateLimited = true;
+                        tgAdminsBudgetSkipped = true;
+                    } else if (r && r.ok && Array.isArray(r.result)) {
+                        tgAdminsList = r.result;
+                    }
                 } catch (e) {}
                 return tgAdminsList;
             };
 
-            for (const lg of langsSet) {
+            const langsForGroup = syncAliases
+                ? ['', ...Array.from(langsSet).filter(l => l !== '' && l !== 'fa'), 'fa']
+                : Array.from(langsSet);
+
+            let defaultLangChatHash = '';
+            let defaultLangAdmHash = '';
+            const defaultLangUserHashes = new Map();
+
+            for (const lg of langsForGroup) {
                 const grpInfo = generalVisible[`all_group_chats:${lg}`];
                 const defInfo = generalVisible[`default:${lg}`];
                 const admInfo = generalVisible[`all_chat_administrators:${lg}`];
                 const baseMemInfo = (grpInfo && grpInfo.active && grpInfo.detailed.length > 0) ? grpInfo : ((defInfo && defInfo.active) ? defInfo : null);
                 const baseAdmInfo = (admInfo && admInfo.active && admInfo.detailed.length > 0) ? admInfo : baseMemInfo;
-                if (!baseMemInfo && !baseAdmInfo) continue;
 
-                const memDetailed = baseMemInfo ? baseMemInfo.detailed : [];
-                const admDetailed = baseAdmInfo ? baseAdmInfo.detailed : [];
-                if (!memDetailed.length && !admDetailed.length) continue;
+                if (!syncAliases && !baseMemInfo && !baseAdmInfo) continue;
 
-                const chatVis = await filterMenuEntriesForAudience(env, memDetailed, 'all_group_chats', 0, Object.assign({}, baseEvalCtx, {
-                    chatId: gId, chatType: gType, chatUsername: gUn, groupSettings: gs,
-                    isSynthetic: true, globalRoleOverride: null, effRoleOverride: 'user', isTgAdminOverride: false
-                }));
-                const chatHash = hashMenuCommandsList(chatVis);
+                const effMemInfo = baseMemInfo || (syncAliases && lg !== '' ? fbBaseMemInfo : null);
+                const effAdmInfo = baseAdmInfo || (syncAliases && lg !== '' ? fbBaseAdmInfo : null);
+                const memDetailed = effMemInfo ? effMemInfo.detailed : [];
+                const admDetailed = effAdmInfo ? effAdmInfo.detailed : [];
+                if (!syncAliases && !memDetailed.length && !admDetailed.length) continue;
+
+                const chatManual = hideOn
+                    ? (memDetailed.length ? await filterMenuEntriesForAudience(env, memDetailed, 'all_group_chats', 0, Object.assign({}, baseEvalCtx, {
+                        chatId: gId, chatType: gType, chatUsername: gUn, groupSettings: gs,
+                        isSynthetic: true, globalRoleOverride: null, effRoleOverride: 'user', isTgAdminOverride: false
+                    })) : [])
+                    : memDetailed.map(e => ({ command: e.command, description: e.description }));
 
                 const admRole = gs.trust_tg_admins !== false ? 'moderator' : 'user';
-                const admVis = await filterMenuEntriesForAudience(env, admDetailed, 'all_chat_administrators', 0, Object.assign({}, baseEvalCtx, {
-                    chatId: gId, chatType: gType, chatUsername: gUn, groupSettings: gs,
-                    isSynthetic: true, globalRoleOverride: null, effRoleOverride: admRole, isTgAdminOverride: true
-                }));
+                const admManual = hideOn
+                    ? (admDetailed.length ? await filterMenuEntriesForAudience(env, admDetailed, 'all_chat_administrators', 0, Object.assign({}, baseEvalCtx, {
+                        chatId: gId, chatType: gType, chatUsername: gUn, groupSettings: gs,
+                        isSynthetic: true, globalRoleOverride: null, effRoleOverride: admRole, isTgAdminOverride: true
+                    })) : [])
+                    : admDetailed.map(e => ({ command: e.command, description: e.description }));
+
+                const memAliases = syncAliases ? buildGroupAliasMenuEntries(gs, lg, { userId: 0, globalRole: null, effRole: 'user', isTgAdmin: false }) : [];
+                const admAliases = syncAliases ? buildGroupAliasMenuEntries(gs, lg, { userId: 0, globalRole: null, effRole: admRole, isTgAdmin: true }) : [];
+
+                const chatVis = syncAliases ? mergeMenuCommandsWithAliases(chatManual, memAliases) : chatManual;
+                const admVis = syncAliases ? mergeMenuCommandsWithAliases(admManual, admAliases) : admManual;
+
+                const chatHash = hashMenuCommandsList(chatVis);
                 const admHash = hashMenuCommandsList(admVis);
 
-                const inheritedMemHash = baseMemInfo ? baseMemInfo.hash : '';
-                const inheritedAdmHash = baseAdmInfo ? baseAdmInfo.hash : inheritedMemHash;
-                const needChatOv = chatHash !== inheritedMemHash;
-                if (needChatOv) {
+                let inheritedMemHash;
+                let inheritedAdmHash;
+                if (lg === '') {
+                    inheritedMemHash = baseMemInfo ? baseMemInfo.hash : hashMenuCommandsList([]);
+                    inheritedAdmHash = baseAdmInfo ? baseAdmInfo.hash : inheritedMemHash;
+                    defaultLangChatHash = chatHash;
+                    defaultLangAdmHash = admHash;
+                } else {
+                    inheritedMemHash = baseMemInfo ? baseMemInfo.hash : defaultLangChatHash;
+                    inheritedAdmHash = baseAdmInfo ? baseAdmInfo.hash : defaultLangAdmHash;
+                }
+
+                let emittedChatOverride = false;
+                let emittedAdmOverride = false;
+                if (chatHash !== inheritedMemHash) {
                     const scChat = { type: 'chat', chat_id: gId };
                     desiredOverrides[menuScopeObjKey(scChat, lg)] = { scope: scChat, language_code: lg, commands: chatVis, hash: chatHash };
+                    emittedChatOverride = true;
                     if (admHash !== chatHash) {
                         const scAdm = { type: 'chat_administrators', chat_id: gId };
                         desiredOverrides[menuScopeObjKey(scAdm, lg)] = { scope: scAdm, language_code: lg, commands: admVis, hash: admHash };
+                        emittedAdmOverride = true;
                     }
                 } else if (admHash !== inheritedAdmHash) {
                     const scAdm = { type: 'chat_administrators', chat_id: gId };
                     desiredOverrides[menuScopeObjKey(scAdm, lg)] = { scope: scAdm, language_code: lg, commands: admVis, hash: admHash };
+                    emittedAdmOverride = true;
                 }
 
-                // Check if creator or special users inside this group need chat_member overrides
-                const creatorVis = gs.trust_tg_admins !== false
-                    ? await filterMenuEntriesForAudience(env, admDetailed, 'all_chat_administrators', 0, Object.assign({}, baseEvalCtx, {
+                const creatorEffRole = gs.trust_tg_admins !== false ? 'admin' : 'user';
+                const creatorManual = hideOn
+                    ? (admDetailed.length ? await filterMenuEntriesForAudience(env, admDetailed, 'all_chat_administrators', 0, Object.assign({}, baseEvalCtx, {
                         chatId: gId, chatType: gType, chatUsername: gUn, groupSettings: gs,
-                        isSynthetic: true, globalRoleOverride: null, effRoleOverride: 'admin', isTgAdminOverride: true
-                    }))
-                    : admVis;
+                        isSynthetic: true, globalRoleOverride: null, effRoleOverride: creatorEffRole, isTgAdminOverride: true
+                    })) : [])
+                    : admManual;
+                const creatorAliases = syncAliases ? buildGroupAliasMenuEntries(gs, lg, { userId: 0, globalRole: null, effRole: creatorEffRole, isTgAdmin: true }) : [];
+                const creatorVis = syncAliases ? mergeMenuCommandsWithAliases(creatorManual, creatorAliases) : creatorManual;
                 const creatorDiffers = hashMenuCommandsList(creatorVis) !== admHash;
+
                 const candidateUids = new Set();
-                for (const uid of specialUsers) {
-                    if (grpMembers.has(uid) || userRoleMap.has(uid)) candidateUids.add(uid);
+                if (hideOn) {
+                    for (const uid of specialUsers) {
+                        if (grpMembers.has(uid) || userRoleMap.has(uid)) candidateUids.add(uid);
+                    }
                 }
+                if (syncAliases) {
+                    for (const uid of groupAliasUsers) candidateUids.add(uid);
+                    for (const [uid, role] of userRoleMap.entries()) {
+                        if (role === 'admin' || role === 'moderator') candidateUids.add(uid);
+                    }
+                }
+
                 if (creatorDiffers || candidateUids.size > 0) {
                     const tgAdms = await ensureTgAdmins();
+                    if (tgAdminsBudgetSkipped) {
+                        skippedGroupsDueToBudget.add(gId);
+                        remaining++;
+                        continue;
+                    }
                     const tgAdminSet = new Set();
+                    const tgCreatorSet = new Set();
                     for (const m of tgAdms) {
                         if (m && m.user && !m.user.is_bot) {
-                            tgAdminSet.add(Number(m.user.id));
-                            if (m.status === 'creator' && creatorDiffers) candidateUids.add(Number(m.user.id));
-                            if (candidateUids.has(Number(m.user.id))) {
-                                tgGroupRoleCache.set(`${gId}:${m.user.id}`, {
+                            const mid = Number(m.user.id);
+                            tgAdminSet.add(mid);
+                            if (m.status === 'creator') {
+                                tgCreatorSet.add(mid);
+                                if (creatorDiffers) candidateUids.add(mid);
+                            }
+                            if (candidateUids.has(mid)) {
+                                tgGroupRoleCache.set(`${gId}:${mid}`, {
                                     status: m.status,
                                     isTgAdmin: true,
                                     tgRole: m.status === 'creator' ? 'admin' : 'moderator',
@@ -29454,13 +30809,24 @@ async function _runSyncAllMenusAndOverridesPass(env) {
                     for (const uid of candidateUids) {
                         if (blockedSet.has(uid)) continue;
                         const isTgAdm = tgAdminSet.has(uid);
-                        const baseForUid = isTgAdm ? admDetailed : memDetailed;
-                        const inheritedHash = isTgAdm ? admHash : chatHash;
-                        const uVis = await filterMenuEntriesForAudience(env, baseForUid, isTgAdm ? 'all_chat_administrators' : 'all_group_chats', uid, Object.assign({}, baseEvalCtx, {
-                            chatId: gId, chatType: gType, chatUsername: gUn, groupSettings: gs,
-                            isSynthetic: false, globalRoleOverride: userRoleMap.get(uid) || null, isTgAdminOverride: isTgAdm
-                        }));
+                        const gRole = userRoleMap.get(uid) || null;
+                        const effRoleForUid = (gRole === 'admin' || gRole === 'moderator')
+                            ? gRole
+                            : ((isTgAdm && gs.trust_tg_admins !== false) ? (tgCreatorSet.has(uid) ? 'admin' : 'moderator') : 'user');
+                        const uManual = hideOn
+                            ? await filterMenuEntriesForAudience(env, isTgAdm ? admDetailed : memDetailed, isTgAdm ? 'all_chat_administrators' : 'all_group_chats', uid, Object.assign({}, baseEvalCtx, {
+                                chatId: gId, chatType: gType, chatUsername: gUn, groupSettings: gs,
+                                isSynthetic: false, globalRoleOverride: gRole, effRoleOverride: effRoleForUid, isTgAdminOverride: isTgAdm
+                            }))
+                            : (isTgAdm ? admManual : chatManual);
+                        const uAliases = syncAliases ? buildGroupAliasMenuEntries(gs, lg, { userId: uid, globalRole: gRole, effRole: effRoleForUid, isTgAdmin: isTgAdm }) : [];
+                        const uVis = syncAliases ? mergeMenuCommandsWithAliases(uManual, uAliases) : uManual;
                         const uHash = hashMenuCommandsList(uVis);
+                        const baseInheritedForUid = isTgAdm ? admHash : chatHash;
+                        const inheritedHash = (lg !== '' && !baseMemInfo && !emittedChatOverride && !emittedAdmOverride && defaultLangUserHashes.has(uid))
+                            ? defaultLangUserHashes.get(uid)
+                            : baseInheritedForUid;
+                        if (lg === '' && uHash !== baseInheritedForUid) defaultLangUserHashes.set(uid, uHash);
                         if (uHash !== inheritedHash) {
                             const scMem = { type: 'chat_member', chat_id: gId, user_id: uid };
                             desiredOverrides[menuScopeObjKey(scMem, lg)] = { scope: scMem, language_code: lg, commands: uVisibleOrEmpty(uVis), hash: uHash };
@@ -29473,21 +30839,34 @@ async function _runSyncAllMenusAndOverridesPass(env) {
 
     // 4) Prune stale overrides first, then apply new/changed overrides within API budget
     for (const key of Object.keys(state.overrides || {})) {
-        if (apiOps >= MAX_API_OPS) break;
         if (desiredOverrides[key]) continue;
         const old = state.overrides[key];
-        const delRes = await syncMenuCommandsToTelegram(token, old.scope, old.language_code, [], { keepEmptySet: false });
+        if (old && old.scope && old.scope.chat_id && skippedGroupsDueToBudget.has(Number(old.scope.chat_id))) {
+            remaining++;
+            continue;
+        }
+        if (apiOps >= MAX_API_OPS || rateLimited) {
+            remaining++;
+            continue;
+        }
+        const delRes = await syncMenuCommandsToTelegram(token, old.scope, old.language_code, [], { keepEmptySet: false, retry: false });
         apiOps++;
         const desc = String((delRes && delRes.description) || '');
         if ((delRes && delRes.ok) || /chat not found|user not found|peer_id_invalid|bot was blocked|kicked/i.test(desc)) {
             delete state.overrides[key];
+        } else {
+            if (delRes && delRes.error_code === 429) rateLimited = true;
+            remaining++;
         }
     }
     for (const [key, entry] of Object.entries(desiredOverrides)) {
-        if (apiOps >= MAX_API_OPS) break;
         const prev = state.overrides[key];
         if (prev && prev.hash === entry.hash) continue;
-        const setRes = await syncMenuCommandsToTelegram(token, entry.scope, entry.language_code, entry.commands, { keepEmptySet: true });
+        if (apiOps >= MAX_API_OPS || rateLimited) {
+            remaining++;
+            continue;
+        }
+        const setRes = await syncMenuCommandsToTelegram(token, entry.scope, entry.language_code, entry.commands, { keepEmptySet: true, retry: false });
         apiOps++;
         if (setRes && setRes.ok) {
             state.overrides[key] = { scope: entry.scope, language_code: entry.language_code, hash: entry.hash };
@@ -29495,11 +30874,22 @@ async function _runSyncAllMenusAndOverridesPass(env) {
             const desc = String((setRes && setRes.description) || '');
             if (/chat not found|user not found|peer_id_invalid|bot was blocked|kicked/i.test(desc)) {
                 delete state.overrides[key];
+            } else {
+                if (setRes && setRes.error_code === 429) rateLimited = true;
+                remaining++;
             }
         }
     }
 
+    state.pending = remaining > 0;
+    state.pending_count = remaining;
+    _menuSyncHasPending = remaining > 0;
+    _menuSyncPendingChecked = true;
     await writePublishedOverridesState(env.DB, state);
+    if (remaining > 0) {
+        await logAction(env.DB, null, `Menu sync partial: ${apiOps} op(s) used, ${remaining} pending${rateLimited ? ' (rate-limited)' : ''}`);
+    }
+    return { apiOps, remaining, rateLimited };
 }
 function uVisibleOrEmpty(arr) { return Array.isArray(arr) ? arr : []; }
 
@@ -29647,8 +31037,8 @@ async function setMenuCommands(request, env) {
             if (!syncRes.ok) {
                 return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally, but Telegram rejected sync: ' + (syncRes.error || 'unknown error') });
             }
-            scheduleMenuSync(env);
-            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, synced_scopes: syncRes.count });
+            const ovRes = await syncAllMenusAndOverrides(env);
+            return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, synced_scopes: syncRes.count, menu_sync_remaining: (ovRes && ovRes.remaining) || 0 });
         } catch (e) {
             return apiJson({ success: true, scope, language_code: lang, menu: v.clean, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Saved locally, but could not reach Telegram: ' + e.message });
         }
@@ -29755,11 +31145,19 @@ async function syncMenuCommandsHandler(request, env) {
                 return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Telegram rejected sync: ' + (syncRes.error || 'unknown error') });
             }
             await logAction(env.DB, null, `Menu synced (${scope}${lang ? '/' + lang : ''}, ${list.length} cmds)`);
-            scheduleMenuSync(env);
-            return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, count: list.length, synced_scopes: syncRes.count });
+            const ovRes = await syncAllMenusAndOverrides(env);
+            return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: true, count: list.length, synced_scopes: syncRes.count, menu_sync_remaining: (ovRes && ovRes.remaining) || 0 });
         } catch (e) {
             return apiJson({ success: true, scope, language_code: lang, access_level: scopeAccess, allowed_users: scopeAllowed, disallowed_users: scopeDisallowed, synced: false, warning: 'Could not reach Telegram: ' + e.message });
         }
+    } catch (err) { return internalError(err); }
+}
+async function syncPendingMenuCommandsHandler(env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        await initializeDatabase(env.DB);
+        const res = await syncAllMenusAndOverrides(env);
+        return apiJson({ success: true, api_ops: res.apiOps || 0, remaining: res.remaining || 0, rate_limited: !!res.rateLimited });
     } catch (err) { return internalError(err); }
 }
 async function deleteMenuCommandsScope(request, env, url) {
@@ -29831,13 +31229,16 @@ async function clearTemplateUndoHandler(env, key) {
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
 }
-const FEATURED_KINDS = ['text', 'buttons', 'mcp', 'poll', 'proxy_check', 'mod', 'whois', 'media', 'anonymous', 'broadcast', 'post', 'ai_prompt', 'temp'];
+const FEATURED_KINDS = ['text', 'buttons', 'mcp', 'poll', 'proxy_check', 'mod', 'whois', 'media', 'anonymous', 'broadcast', 'post', 'ai_prompt', 'temp', 'report', 'id', 'pick', 'suggest'];
 function normalizeFeaturedKind(k) { return FEATURED_KINDS.includes(k) ? k : 'text'; }
 function normalizeFeaturedExtra(raw) {
     if (!raw) return '{}';
     try {
         const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
-        return JSON.stringify(obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {});
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return '{}';
+        const clean = Object.assign({}, obj);
+        if (clean.target_admin_ids !== undefined) clean.target_admin_ids = normalizeAllowedUsersStr(clean.target_admin_ids);
+        return JSON.stringify(clean);
     } catch (e) { return '{}'; }
 }
 async function createFeatured(request, env) {
@@ -29963,11 +31364,58 @@ function extractStylePrefix(label) {
     if (!style) return { label: label, style: '' };
     return { label: m[2].trim(), style };
 }
-function parseButtonsCommandArgs(args) {
+function splitUnescaped(str, delim) {
+    const out = [];
+    let cur = '';
+    for (let i = 0; i < str.length; i++) {
+        if (str[i] === '\\' && i + 1 < str.length && (str[i + 1] === delim || str[i + 1] === '\\')) {
+            cur += str[i + 1];
+            i++;
+            continue;
+        }
+        if (str.startsWith(delim, i)) {
+            out.push(cur);
+            cur = '';
+            i += delim.length - 1;
+            continue;
+        }
+        cur += str[i];
+    }
+    out.push(cur);
+    return out;
+}
+function classifyFeaturedBtnValue(rawLabel, value, opts = {}) {
+    const parsed = extractStylePrefix(rawLabel);
+    const label = String(parsed.label || rawLabel || '').trim().slice(0, 64);
+    const val = String(value || '').trim();
+    if (!label || !val) return null;
+    let type = 'text';
+    let cleanVal = val;
+    if (/^(?:copy_text|copy):/i.test(val) && opts.allowCopy !== false) {
+        type = 'copy_text';
+        cleanVal = val.replace(/^(?:copy_text|copy):/i, '').trim().slice(0, 256);
+        if (!cleanVal) return null;
+    } else if (/^(?:web_app|webapp):/i.test(val)) {
+        const u = val.replace(/^(?:web_app|webapp):/i, '').trim();
+        if (/^https:\/\//i.test(u)) { type = 'web_app'; cleanVal = u; }
+        else if (/^(?:https?|tg):\/\//i.test(u)) { type = 'url'; cleanVal = u; }
+        else return null;
+    } else if (/^(?:https?|tg):\/\//i.test(val)) {
+        type = 'url';
+    } else if (val.startsWith('/')) {
+        type = 'command';
+    } else if (/^alert:/i.test(val)) {
+        type = 'alert';
+    } else if (/^toast:/i.test(val)) {
+        type = 'toast';
+    }
+    return { text: label, type, value: cleanVal, style: parsed.style || '' };
+}
+function parseButtonsCommandArgs(args, opts = {}) {
     // Supported syntaxes:
-    //   Advanced:  /menu "Hi there!" {Google}(https://google.com){Say hi}(Hi!)
-    //   Simple:    /menu Hi there! | Google:https://google.com | Say hi:Hi!
-    const result = { message: '', buttons: [] };
+    //   Advanced:  /menu "Hi there!" {Google}(https://google.com){Copy}(copy:CODE) || {App}(webapp:https://...)
+    //   Simple:    /menu Hi there! | Google:https://google.com | Copy:copy:CODE || App:webapp:https://...
+    const result = { message: '', buttons: [], rows: [], hasExplicitRows: false };
     let working = String(args || '').trim();
     if (!working) return result;
 
@@ -29978,45 +31426,75 @@ function parseButtonsCommandArgs(args) {
             result.message = msgMatch[1].replace(/\\"/g, '"');
             working = working.slice(msgMatch[0].length).trim();
         }
-        const re = /\{([^{}]*)\}\(([^()]*)\)/g;
+        const re = /\{([^{}]*)\}\(([^()]*)\)|(\|\||\n|---)/g;
+        let currentRow = [];
         let m;
         while ((m = re.exec(working))) {
+            if (m[3]) {
+                result.hasExplicitRows = true;
+                if (currentRow.length) { result.rows.push(currentRow); currentRow = []; }
+                continue;
+            }
             const rawLabel = stripOuterQuotes(m[1]);
             const value = stripOuterQuotes(m[2]);
-            if (!rawLabel || !value) continue;
-            const parsed = extractStylePrefix(rawLabel);
-            const label = parsed.label || rawLabel;
-            let type = 'text';
-            if (/^https?:\/\//i.test(value)) type = 'url';
-            else if (value.startsWith('/')) type = 'command';
-            else if (/^alert:/i.test(value)) type = 'alert';
-            else if (/^toast:/i.test(value)) type = 'toast';
-            result.buttons.push({ text: label, type, value, style: parsed.style || '' });
+            const btn = classifyFeaturedBtnValue(rawLabel, value, opts);
+            if (!btn) continue;
+            result.buttons.push(btn);
+            currentRow.push(btn);
+            if (result.buttons.length >= 100) break;
         }
+        if (currentRow.length) result.rows.push(currentRow);
+        if (!result.hasExplicitRows) result.rows = [];
         return result;
     }
 
-    // Simple pipe-separated syntax: message | Label:value | Label:value
-    const parts = working.split('|').map(p => p.trim());
-    if (!parts.length) return result;
-    result.message = stripOuterQuotes(parts[0] || '');
-    for (let i = 1; i < parts.length; i++) {
-        const part = parts[i];
-        if (!part) continue;
-        const colonIdx = part.indexOf(':');
-        if (colonIdx <= 0) continue;
-        const rawLabel = stripOuterQuotes(part.slice(0, colonIdx).trim());
-        const value = stripOuterQuotes(part.slice(colonIdx + 1).trim());
-        if (!rawLabel || !value) continue;
-        const parsed = extractStylePrefix(rawLabel);
-        const label = parsed.label || rawLabel;
-        let type = 'text';
-        if (/^https?:\/\//i.test(value)) type = 'url';
-        else if (value.startsWith('/')) type = 'command';
-        else if (/^alert:/i.test(value)) type = 'alert';
-        else if (/^toast:/i.test(value)) type = 'toast';
-        result.buttons.push({ text: label, type, value, style: parsed.style || '' });
+    // Simple pipe-separated syntax: message | Label:value | Label:value || NextRowLabel:value
+    // Find first unescaped single | (or ||) separating message from buttons
+    let firstPipe = -1;
+    for (let i = 0; i < working.length; i++) {
+        if (working[i] === '\\' && i + 1 < working.length) { i++; continue; }
+        if (working[i] === '|') { firstPipe = i; break; }
     }
+    if (firstPipe < 0) {
+        result.message = stripOuterQuotes(working.replace(/\\\|/g, '|'));
+        return result;
+    }
+    result.message = stripOuterQuotes(working.slice(0, firstPipe).trim().replace(/\\\|/g, '|'));
+    const btnSpecStr = working.slice(firstPipe + 1).replace(/^\|+/, '').trim();
+    if (!btnSpecStr) return result;
+
+    const rawRowChunks = [];
+    for (const seg of splitUnescaped(btnSpecStr, '||')) {
+        for (const line of String(seg).split(/\r?\n/)) {
+            rawRowChunks.push(line);
+        }
+    }
+    if (rawRowChunks.length > 1) result.hasExplicitRows = true;
+
+    for (const rowChunk of rawRowChunks) {
+        const rowBtns = [];
+        for (const rawPart of splitUnescaped(rowChunk, '|')) {
+            const part = rawPart.trim();
+            if (!part) continue;
+            if (part === '---') {
+                result.hasExplicitRows = true;
+                if (rowBtns.length) { result.rows.push(rowBtns.splice(0)); }
+                continue;
+            }
+            const colonIdx = part.indexOf(':');
+            if (colonIdx <= 0) continue;
+            const rawLabel = stripOuterQuotes(part.slice(0, colonIdx).trim());
+            const value = stripOuterQuotes(part.slice(colonIdx + 1).trim());
+            const btn = classifyFeaturedBtnValue(rawLabel, value, opts);
+            if (!btn) continue;
+            result.buttons.push(btn);
+            rowBtns.push(btn);
+            if (result.buttons.length >= 100) break;
+        }
+        if (rowBtns.length) result.rows.push(rowBtns);
+        if (result.buttons.length >= 100) break;
+    }
+    if (!result.hasExplicitRows) result.rows = [];
     return result;
 }
 async function encodeTextCallback(db, text) {
@@ -30036,34 +31514,51 @@ async function decodeTextCallback(db, data) {
     }
     return rest;
 }
-async function buildFeaturedInlineKeyboard(db, buttons, defaultStyle) {
-    if (!buttons || !buttons.length) return null;
-    const rows = [];
-    let current = [];
-    for (const b of buttons) {
-        /** @type {{ text: string, url?: string, callback_data?: string, style?: string }} */
+async function buildFeaturedInlineKeyboard(db, buttonsOrRows, defaultStyle, opts = {}) {
+    if (!buttonsOrRows || !buttonsOrRows.length) return null;
+    const perRow = Math.min(Math.max(parseInt(opts.buttonsPerRow, 10) || 3, 1), 8);
+    const isPrivate = opts.isPrivate !== false;
+    const toTgBtn = async (b) => {
         let tgBtn;
-        if (b.type === 'url') {
+        if (b.type === 'copy_text') {
+            tgBtn = { text: b.text, copy_text: { text: String(b.value || '').slice(0, 256) } };
+        } else if (b.type === 'web_app') {
+            tgBtn = isPrivate ? { text: b.text, web_app: { url: b.value } } : { text: b.text, url: b.value };
+        } else if (b.type === 'url') {
             tgBtn = { text: b.text, url: b.value };
         } else if (b.type === 'command') {
-            tgBtn = { text: b.text, callback_data: b.value };
+            tgBtn = { text: b.text, callback_data: await encodeCallbackValue(db, b.value) };
         } else if (b.type === 'alert') {
-            const cb = await encodeCallbackValue(db, 'ALERT:' + String(b.value).replace(/^alert:/i, '').trim());
-            tgBtn = { text: b.text, callback_data: cb };
+            tgBtn = { text: b.text, callback_data: await encodeCallbackValue(db, 'ALERT:' + String(b.value).replace(/^alert:/i, '').trim()) };
         } else if (b.type === 'toast') {
-            const cb = await encodeCallbackValue(db, 'TOAST:' + String(b.value).replace(/^toast:/i, '').trim());
-            tgBtn = { text: b.text, callback_data: cb };
+            tgBtn = { text: b.text, callback_data: await encodeCallbackValue(db, 'TOAST:' + String(b.value).replace(/^toast:/i, '').trim()) };
         } else {
-            const cb = await encodeTextCallback(db, b.value);
-            tgBtn = { text: b.text, callback_data: cb };
+            tgBtn = { text: b.text, callback_data: await encodeCallbackValue(db, b.value) };
         }
         const btnStyle = b.style || defaultStyle;
         if (btnStyle) tgBtn.style = btnStyle;
-        current.push(tgBtn);
-        if (current.length >= 3) { rows.push(current); current = []; }
+        return tgBtn;
+    };
+
+    const rows = [];
+    if (Array.isArray(buttonsOrRows[0])) {
+        for (const r of buttonsOrRows) {
+            let cur = [];
+            for (const b of r) {
+                cur.push(await toTgBtn(b));
+                if (cur.length >= 8) { rows.push(cur); cur = []; }
+            }
+            if (cur.length) rows.push(cur);
+        }
+    } else {
+        let current = [];
+        for (const b of buttonsOrRows) {
+            current.push(await toTgBtn(b));
+            if (current.length >= perRow) { rows.push(current); current = []; }
+        }
+        if (current.length) rows.push(current);
     }
-    if (current.length) rows.push(current);
-    return { inline_keyboard: rows };
+    return rows.length ? { inline_keyboard: rows } : null;
 }
 
 // ============================================================================
@@ -30615,7 +32110,7 @@ const GROUP_BOOLEAN_LOCKS = [
 ];
 const GROUP_DEFAULT_SETTINGS = {
     ai: 'inherit', ai_trigger: 'inherit', memory: 'inherit', mention: 'inherit',
-    trust_tg_admins: true, mod_english_aliases: true, mod_persian_aliases: true, mod_alias_delete_user_message: false, group_menu_aliases: false, mod_custom_aliases: '', mod_alias_config: {},
+    trust_tg_admins: true, mod_english_aliases: true, mod_persian_aliases: true, mod_alias_delete_user_message: false, group_menu_aliases: false, sync_aliases_to_menu: false, mod_custom_aliases: '', mod_alias_config: {},
     welcome_enabled: false, welcome_text: '', rules_text: '',
     flood_mode: 'inherit', anti_flood: false, flood_limit: 6, flood_mute_minutes: 10,
     flood_action: 'mute', flood_kick_after: 2, flood_ban_after: 2, flood_exempt: 'admins',
@@ -30735,6 +32230,7 @@ function normalizeGroupSettings(raw) {
     out.mod_persian_aliases = src.mod_persian_aliases !== undefined ? !!src.mod_persian_aliases : true;
     out.mod_alias_delete_user_message = !!src.mod_alias_delete_user_message;
     out.group_menu_aliases = !!out.group_menu_aliases;
+    out.sync_aliases_to_menu = !!src.sync_aliases_to_menu;
     out.mod_custom_aliases = String(src.mod_custom_aliases || '').slice(0, 4000);
     const cleanAliasCfg = {};
     if (src.mod_alias_config && typeof src.mod_alias_config === 'object' && !Array.isArray(src.mod_alias_config)) {
@@ -30998,8 +32494,8 @@ async function applyGroupToAllHandler(env, url) {
         await setSetting(env.DB, 'group_defaults_json', json);
         await bumpDomainEpoch(env.DB, 'groups');
         await logAction(env.DB, null, `Applied group ${id} settings to all groups`);
-        scheduleMenuSync(env);
-        return apiJson({ success: true, updated: (r && r.meta && r.meta.changes) || 0 });
+        const syncRes = await syncAllMenusAndOverrides(env);
+        return apiJson({ success: true, updated: (r && r.meta && r.meta.changes) || 0, menu_sync_remaining: (syncRes && syncRes.remaining) || 0 });
     } catch (err) { return internalError(err); }
 }
 async function copyGroupSettingsHandler(request, env, url) {
@@ -31074,8 +32570,8 @@ async function saveGroupSettings(request, env, url) {
         const updated = await env.DB.prepare('UPDATE groups SET settings_json = ?, version = COALESCE(version, 1) + 1 WHERE id = ? RETURNING version').bind(JSON.stringify(clean), id).first();
         await bumpDomainEpoch(env.DB, 'groups');
         await logAction(env.DB, null, `Group ${id} settings updated`);
-        scheduleMenuSync(env);
-        return apiJson({ success: true, version: (updated && updated.version) || ((cur && cur.version ? cur.version : 1) + 1) });
+        const syncRes = await syncAllMenusAndOverrides(env);
+        return apiJson({ success: true, version: (updated && updated.version) || ((cur && cur.version ? cur.version : 1) + 1), menu_sync_remaining: (syncRes && syncRes.remaining) || 0 });
     } catch (err) { return internalError(err); }
 }
 async function deleteGroup(env, url) {
@@ -31598,6 +33094,39 @@ async function getChannelPosts(env, url) {
             "SELECT id, message_id, kind, text, photo_url, file_id, media_meta, media_items_json, buttons_json, created_at, edited_at FROM dm_messages WHERE chat_id = ? AND source = 'channel_post' ORDER BY id DESC LIMIT 300"
         ).bind(id).all();
         return apiJson({ posts: rows.results || [] });
+    } catch (err) { return internalError(err); }
+}
+
+async function sendChannelPost(request, env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/')[3]);
+        const body = await request.json();
+        const { message, photo_url: photoUrl, buttons_json: buttonsJson,
+                media_type: mediaTypeRaw, file_id: fileIdRaw, media_meta: mediaMetaRaw,
+                media_items_json: mediaItemsRaw, protect_content: protectContent,
+                disable_notification: disableNotification, pin_post: pinPost } = body;
+        const items = normalizeMediaItems(mediaItemsRaw, { media_type: mediaTypeRaw || (photoUrl ? 'photo' : 'text'), file_id: fileIdRaw, media_url: photoUrl, media_meta: mediaMetaRaw });
+        const mediaType = items.length ? items[0].media_type : normalizeMediaType(mediaTypeRaw || (photoUrl ? 'photo' : 'text'));
+        const fileId = items.length ? items[0].file_id : (fileIdRaw ? String(fileIdRaw).trim() : '');
+        const mediaMeta = items.length ? items[0].media_meta : parseMediaMeta(mediaMetaRaw);
+        const mediaItemsStr = items.length ? JSON.stringify(items) : '';
+        if (!message && !photoUrl && !fileId && !items.length) return apiJson({ error: 'Please write a post or attach media.' }, 400);
+        await initializeDatabase(env.DB);
+        const token = await getSetting(env.DB, 'bot_token');
+        if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
+        const built = buttonsJson ? await buildReplyMarkupSafe(env.DB, buttonsJson) : null;
+        const markup = built && built.inlineMarkup ? built.inlineMarkup : null;
+        const resp = await sendMultiMediaMessage(token, id, items, message || '', markup, { protect_content: !!protectContent, disable_notification: !!disableNotification });
+        if (!resp || !resp.ok) return apiJson({ error: (resp && resp.description) || 'Telegram API request failed or timed out.' }, 500);
+        const msgId = extractFirstMessageId(resp);
+        if (msgId && buttonsJson) await saveInlineAclFromButtonsJson(env.DB, id, msgId, buttonsJson);
+        if (pinPost && msgId) {
+            try { await tgCall(token, 'pinChatMessage', { chat_id: id, message_id: msgId, disable_notification: true }, { retry: false }); } catch (e) {}
+        }
+        await logDm(env.DB, id, 'out', 'channel_post', mediaType, message || '', (items[0] && items[0].media_url) || photoUrl || null, msgId, buttonsJson || null, fileId || null, mediaMeta, mediaItemsStr);
+        await logAction(env.DB, null, `Channel post published to ${id}`);
+        return apiJson({ success: true, message_id: msgId });
     } catch (err) { return internalError(err); }
 }
 
@@ -33858,9 +35387,10 @@ async function exportBackup(env, request) {
             passphrase = String(b.passphrase || '');
             includeSecrets = !!b.include_secrets;
         }
-        const [commands, featured, mediaLib, users, messages, settingsRows, broadcastRows, groupsRows, dmRows, channelsRows, proxiesRows, scoresRows, menuScopesRows, groupExemptRows, groupAddsRows, groupRepRows, groupMembersRows, groupStrikesRows, inlineAclRows, bizConnRows, bizMsgRows, bizDraftRows, bizLogRows] = await Promise.all([
+        const [commands, featured, featuredVotesRows, mediaLib, users, messages, settingsRows, broadcastRows, groupsRows, dmRows, channelsRows, proxiesRows, scoresRows, menuScopesRows, groupExemptRows, groupAddsRows, groupRepRows, groupMembersRows, groupStrikesRows, inlineAclRows, bizConnRows, bizMsgRows, bizDraftRows, bizLogRows] = await Promise.all([
             env.DB.prepare('SELECT * FROM commands').all(),
             env.DB.prepare('SELECT command, kind, content, buttons_json, success_text, failure_text, admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, extra_config, delete_user_message, inline_enabled, enabled, button_style FROM featured_replies').all(),
+            env.DB.prepare('SELECT chat_id, message_id, user_id, vote, created_at FROM featured_votes').all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT file_id, media_type, media_meta, label, caption, file_name, file_size, allowed_users, disallowed_users, expires_at, storage_chat_id, storage_message_id, is_valid, last_validated_at, uploaded_at FROM media_library ORDER BY id').all(),
             env.DB.prepare('SELECT * FROM users').all(),
             env.DB.prepare('SELECT chat_id, role, content, namespace, biz_connection_id, timestamp FROM ai_messages ORDER BY id').all(),
@@ -33929,6 +35459,7 @@ async function exportBackup(env, request) {
         const outData = {
             app: 'nyxx', version: VERSION, exported_at: new Date().toISOString(),
             commands: commands.results || [], featured: featured.results || [],
+            featured_votes: featuredVotesRows.results || [],
             media_library: mediaLib.results || [],
             users: users.results || [],
             ai_messages: messages.results || [], dm_messages: dmRows.results || [],
@@ -33974,6 +35505,7 @@ async function restoreBackup(request, env) {
         const clearOps = [];
         if (wants('commands')) clearOps.push(env.DB.prepare('DELETE FROM commands'));
         if (wants('featured')) clearOps.push(env.DB.prepare('DELETE FROM featured_replies'));
+        if (wants('featured') && Array.isArray(data.featured_votes)) clearOps.push(env.DB.prepare('DELETE FROM featured_votes'));
         if (wants('media_library') && Array.isArray(data.media_library)) clearOps.push(env.DB.prepare('DELETE FROM media_library'));
         if (wants('users')) clearOps.push(env.DB.prepare('DELETE FROM users'));
         if (wants('ai_messages')) clearOps.push(env.DB.prepare('DELETE FROM ai_messages'));
@@ -34038,6 +35570,9 @@ async function restoreBackup(request, env) {
                     });
                 }
             }));
+        }
+        if (wants('featured') && Array.isArray(data.featured_votes)) {
+            await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'featured_votes', data.featured_votes.filter(v => v && v.chat_id && v.message_id && v.user_id)));
         }
         if (wants('users') && Array.isArray(data.users)) {
             await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'users', data.users.filter(u => u && u.id)));
@@ -34180,7 +35715,7 @@ async function factoryReset(request, env) {
         try { body = await request.json(); } catch (e) {}
         if (!body || body.confirmation !== 'FACTORY RESET') return apiJson({ error: 'Please type FACTORY RESET exactly to confirm.' }, 400);
         await initializeDatabase(env.DB);
-        const tables = ['settings', 'users', 'commands', 'menu_command_scopes', 'sessions', 'logs', 'ai_messages', 'dm_messages', 'ai_rate_limits', 'blocked_users', 'login_attempts', 'login_attempts_ip', 'broadcast_history', 'broadcast_recipients', 'groups', 'group_flood', 'group_strikes', 'group_captcha', 'group_exempt', 'group_adds', 'group_members', 'group_reputation', 'featured_replies', 'admin_accounts', 'admin_messages', 'contact_pending_reply', 'media_library', 'channels', 'proxies', 'game_scores', 'push_subscriptions', 'inline_acl', 'mcp_tokens', 'mcp_sessions', 'mcp_rate_limits', 'business_connections', 'business_messages', 'business_drafts', 'business_logs', 'business_seen_updates'];
+        const tables = ['settings', 'users', 'commands', 'menu_command_scopes', 'sessions', 'logs', 'ai_messages', 'dm_messages', 'ai_rate_limits', 'blocked_users', 'login_attempts', 'login_attempts_ip', 'broadcast_history', 'broadcast_recipients', 'groups', 'group_flood', 'group_strikes', 'group_captcha', 'group_exempt', 'group_adds', 'group_members', 'group_reputation', 'featured_replies', 'featured_votes', 'admin_accounts', 'admin_messages', 'contact_pending_reply', 'media_library', 'channels', 'proxies', 'game_scores', 'push_subscriptions', 'inline_acl', 'mcp_tokens', 'mcp_sessions', 'mcp_rate_limits', 'business_connections', 'business_messages', 'business_drafts', 'business_logs', 'business_seen_updates'];
         await runBatchChunks(env.DB, tables.map(t => env.DB.prepare(`DROP TABLE IF EXISTS ${t}`)));
         dbInitCache.delete(env.DB);
         // Slow path runs again after the DROP TABLEs, and Fix 2 makes it bump
@@ -36275,7 +37810,7 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'create_command',
-        description: 'Create a new bot command. Attach keyboards with the `buttons` object: { inline: [{text,type,value}, ...] or [[...rows]], reply: { rows:[[{text}],...], actions:{"Label":"/cmd"}, resize, one_time, persistent, placeholder } }.',
+        description: 'Create a new bot command. Attach keyboards with the `buttons` object: { inline: [{text,type,value}, ...] or [[...rows]], reply: { rows:[[{text}],...], actions:{"Label":"/cmd"}, resize, one_time, persistent, placeholder } }. Supports `flow_json` for interactive multi-step conversation flows.',
         parameters: { type: 'object', properties: {
             command: { type: 'string', description: 'Command name including slash, e.g. /help' },
             parent: { type: 'string', description: 'Optional parent command name; leave empty for root.' },
@@ -36305,19 +37840,13 @@ function getMcpToolCatalog() {
             auto_back: { type: 'boolean' },
             back_label: { type: 'string' },
             remove_reply_keyboard: { type: 'boolean' },
+            flow_json: { type: 'string', description: 'JSON string or object defining multi-step conversation flow.' },
             enabled: { type: 'boolean', description: 'Default true.' },
-            buttons: {
-                type: 'object',
-                description: 'Structured keyboard: inline buttons and/or reply keyboard.',
-                properties: {
-                    inline: { type: 'array', description: 'Inline buttons: [{text, type:"callback"|"url"|"command"|"alert"|"toast", value, style}].' },
-                    reply: { type: 'object', description: 'Reply keyboard: { rows: [[{text, style},...]], actions: {"Label":"/cmd"}, resize, one_time, persistent, placeholder }.' }
-                }
-            },
-            buttons_json: { type: 'string', description: 'Advanced: raw JSON for inline buttons column.' },
-            reply_keyboard_json: { type: 'string', description: 'Advanced: raw JSON for reply keyboard column.' },
-            show_reply_keyboard: { type: 'boolean', description: 'Force enable/disable reply keyboard.' }
-        }, required: ['command','content'] }
+            buttons: { type: 'object' },
+            buttons_json: { type: 'string' },
+            reply_keyboard_json: { type: 'string' },
+            show_reply_keyboard: { type: 'boolean' }
+        }, required: ['command'] }
     }}, 'write', 'commands', true);
 
     push({ type: 'function', function: {
@@ -36326,7 +37855,7 @@ function getMcpToolCatalog() {
         parameters: { type: 'object', properties: {
             command: { type: 'string', description: 'Current command name (with slash).' },
             new_command: { type: 'string', description: 'New name if renaming (with slash).' },
-            parent: { type: 'string', description: 'Set to "" or null to move to root; omit to keep current parent.' },
+            parent: { type: 'string' },
             response_type: { type: 'string', enum: ['text','photo','video','animation','voice','audio','document','video_note','sticker'] },
             content: { type: 'string' },
             media_url: { type: 'string' },
@@ -36353,6 +37882,7 @@ function getMcpToolCatalog() {
             auto_back: { type: 'boolean' },
             back_label: { type: 'string' },
             remove_reply_keyboard: { type: 'boolean' },
+            flow_json: { type: 'string' },
             enabled: { type: 'boolean' },
             buttons: { type: 'object' },
             buttons_json: { type: 'string' },
@@ -36424,13 +37954,13 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'create_featured_command',
-        description: 'Create a featured command (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp).',
+        description: 'Create a featured command (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). extra_config supports: buttons ({buttons_per_row, allow_copy_text, allow_web_app, protect_content}), poll ({poll_type:"regular"|"quiz", quiz_correct_option, poll_open_period, poll_anonymous, poll_multiple, protect_content}), media ({max_results, media_type, auto_send_single, enable_pagination, allow_empty_list, protect_content}), text/anonymous ({allow_media, target_admin_ids, target_chat_id, rate_limit}), report ({target_chat_id, target_admin_ids, rate_limit, require_reply, include_mod_buttons}), id ({show_chat_id, show_reply_info, copy_buttons}), pick ({default_count, allow_reroll, allow_member_pick}), suggest ({target_chat_id, allow_downvote, anonymous_author, show_admin_status_buttons}), mod ({mod_action, default_mute_min, respect_warn_limit}), whois ({show_group_stats, show_admin_buttons}), broadcast ({batch_size}), ai_prompt ({ai_prompt, temperature, max_tokens, use_fallbacks}), temp ({default_ttl_sec, protect_content}), post ({default_channel}).',
         parameters: { type: 'object', properties: { command: { type: 'string' }, kind: { type: 'string' }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string', enum: ['everyone','specific','moderator','group_admins','admin'] }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['command'] }
     }}, 'write', 'commands', false);
 
     push({ type: 'function', function: {
         name: 'update_featured_command',
-        description: 'Update an existing featured command by id.',
+        description: 'Update an existing featured command by id (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). extra_config configures kind options.',
         parameters: { type: 'object', properties: { id: { type: 'number' }, command: { type: 'string' }, kind: { type: 'string' }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string', enum: ['everyone','specific','moderator','group_admins','admin'] }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['id'] }
     }}, 'write', 'commands', false);
 
@@ -40262,6 +41792,8 @@ const SYSTEM_STRINGS = {
         special_list_title: '⭐ <b>Special Users (Exempt from filters &amp; locks)</b>',
         special_list_empty: 'No special users in this group.',
         mod_tag_empty: '⚠️ No group members found yet to tag.',
+        aliases_none_avail: 'ℹ️ No group aliases are currently enabled or available for your role.',
+        aliases_other_user: 'Run /aliases yourself to view your available aliases.',
         anti_bot_removed: (name) => `🤖 Removed unauthorized bot <b>${name}</b>.`,
         forced_add_reminder: (user, cur, req) => `👋 ${user}, please add <b>${req - cur}</b> more member(s) to this group before sending messages (${cur}/${req}).`,
         rep_up: (name, score) => `👍 +1 reputation to <b>${name}</b> (Score: <b>${score}</b>)`,
@@ -40307,6 +41839,14 @@ const SYSTEM_STRINGS = {
         anon_sent: '✅ Sent anonymously.',
         anon_fail: '⚠️ Could not deliver anonymous message.',
         media_no_match: '🔍 No matching files found.',
+        report_sent: '✅ Report sent to the admins.',
+        report_fail: '⚠️ Could not deliver report.',
+        report_dismissed: '✅ Report dismissed.',
+        suggest_posted: '✅ Suggestion posted!',
+        suggest_voted: 'Vote recorded!',
+        suggest_removed: 'Vote removed.',
+        suggest_accepted: '✅ Accepted',
+        suggest_rejected: '❌ Rejected',
         // MCP AI prompts
         mcp_system: `You are the admin assistant for a Telegram bot management dashboard called Nyxx.
 
@@ -40442,6 +41982,8 @@ Guidelines:
         special_list_title: '⭐ <b>کاربران ویژه (معاف از فیلتر و قفل‌ها)</b>',
         special_list_empty: 'هیچ کاربر ویژه‌ای در این گروه وجود ندارد.',
         mod_tag_empty: '⚠️ هنوز کاربری برای تگ کردن در این گروه ثبت نشده است.',
+        aliases_none_avail: 'ℹ️ در حال حاضر هیچ دستور جایگزینی برای نقش شما در این گروه فعال نیست.',
+        aliases_other_user: 'برای مشاهده دستورات مجاز خودتان، دستور /aliases را ارسال کنید.',
         anti_bot_removed: (name) => `🤖 ربات غیرمجاز <b>${name}</b> از گروه حذف شد.`,
         forced_add_reminder: (user, cur, req) => `👋 ${user}، لطفاً پیش از ارسال پیام حداقل <b>${req - cur}</b> عضو دیگر به گروه اضافه کنید (${cur}/${req}).`,
         rep_up: (name, score) => `👍 یک امتیاز مثبت به <b>${name}</b> اضافه شد (امتیاز: <b>${score}</b>)`,
@@ -40487,6 +42029,14 @@ Guidelines:
         anon_sent: '✅ به صورت ناشناس ارسال شد.',
         anon_fail: '⚠️ ارسال پیام ناشناس ممکن نشد.',
         media_no_match: '🔍 فایل مطابقی یافت نشد.',
+        report_sent: '✅ گزارش برای مدیران ارسال شد.',
+        report_fail: '⚠️ ارسال گزارش ممکن نشد.',
+        report_dismissed: '✅ گزارش بسته شد.',
+        suggest_posted: '✅ پیشنهاد ثبت شد!',
+        suggest_voted: 'رأی شما ثبت شد!',
+        suggest_removed: 'رأی شما برداشته شد.',
+        suggest_accepted: '✅ تأیید شد',
+        suggest_rejected: '❌ رد شد',
         // MCP AI prompts
         mcp_system: `شما دستیار مدیریت یک داشبورد مدیریت ربات تلگرام به نام Nyxx هستید.
 
@@ -40694,7 +42244,7 @@ async function checkMenuScopePermission(env, BOT_TOKEN, userId, bareCmd, chatId,
     return true;
 }
 
-const BUILTIN_GROUP_MOD_SET = new Set(['/ban', '/unban', '/mute', '/unmute', '/kick', '/warn', '/unwarn', '/resetwarns', '/warns', '/lock', '/unlock', '/locks', '/banlist', '/mutelist', '/unmuteall', '/purge', '/special', '/unspecial', '/specials', '/tag', '/echo']);
+const BUILTIN_GROUP_MOD_SET = new Set(['/aliases', '/ban', '/unban', '/mute', '/unmute', '/kick', '/warn', '/unwarn', '/resetwarns', '/warns', '/lock', '/unlock', '/locks', '/banlist', '/mutelist', '/unmuteall', '/purge', '/special', '/unspecial', '/specials', '/tag', '/echo']);
 
 async function canUserSeeCommandInContext(env, BOT_TOKEN, userId, rawCmdText, ctx = {}) {
     const raw = String(rawCmdText || '').trim();
@@ -40875,7 +42425,7 @@ async function canUserSeeCommandInContext(env, BOT_TOKEN, userId, rawCmdText, ct
         if (!isGroup) return false;
         const gs = ctx.groupSettings || (chatId ? await getGroupSettings(env.DB, chatId) : null);
         if (bareCmd === '/warn' && gs && !gs.warn_enabled) return false;
-        const defAccess = bareCmd === '/warns' ? 'everyone' : 'moderator';
+        const defAccess = (bareCmd === '/warns' || bareCmd === '/aliases') ? 'everyone' : 'moderator';
         return await evaluateGateWithContext(env, userId, defAccess, '', '', {
             chatId,
             chatType,
@@ -41704,6 +43254,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
     // Prime the language cache so all subsequent botStrings() calls are correct.
     await getSystemLanguageFromDb(env);
     activeChatLanguage = null;
+    maybeResumeMenuSync(env, ctx);
     const upsertUser = async (from, opts) => {
         if (!from || !from.id) return;
         const privateStarted = opts && opts.privateStarted ? 1 : 0;
@@ -42257,6 +43808,10 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                     return;
                 }
 
+                // If the sender has an active flow in this group, let it reach the flow handler
+                // before reputation / auto-answers / /rules intercept the message.
+                const hasGrpFlow = !!(await getActiveFlowForChat(env.DB, userId, chatId));
+                if (!hasGrpFlow) {
                 // Reputation (+ / - / منفی replies and /top)
                 if (groupSettings && groupSettings.reputation_enabled && msg.text) {
                     const trimmedRep = msg.text.trim();
@@ -42334,6 +43889,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                     }
                     await sendGroupHtmlWithFallback(BOT_TOKEN, chatId, sanitizeOwnerHtml(groupSettings.rules_text));
                     return;
+                }
                 }
             }
             if (msg.text && msg.from) {
@@ -42498,6 +44054,10 @@ async function processTelegramUpdate(update, env, ctx, origin) {
 
                 const threadId = (msg.is_topic_message && msg.message_thread_id) ? msg.message_thread_id : undefined;
 
+                if (await handleActiveFlowMessage(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, threadId, chatLang)) {
+                    return;
+                }
+
                 if (text.startsWith('/')) {
                     const wsIdxMenu = text.search(/\s/);
                     const bareMenuCmd = (wsIdxMenu >= 0 ? text.slice(0, wsIdxMenu) : text).split('@')[0].trim();
@@ -42596,19 +44156,34 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                     if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
                                     return;
                                 }
-                                const parsed = parseButtonsCommandArgs(argsTrimmed);
-                                if (parsed.buttons.length && await isHideUnauthorizedOn(env.DB)) {
-                                    const visBtns = [];
-                                    for (const b of parsed.buttons) {
-                                        if (b.type === 'command' && b.value) {
+                                const parsed = parseButtonsCommandArgs(argsTrimmed, {
+                                    allowCopy: featExtra.allow_copy_text !== false,
+                                    allowWebApp: featExtra.allow_web_app !== false
+                                });
+                                const hideUnauthBtns = parsed.buttons.length && await isHideUnauthorizedOn(env.DB);
+                                const filterBtnList = async (list) => {
+                                    const out = [];
+                                    for (const b of list) {
+                                        if (hideUnauthBtns && b.type === 'command' && b.value) {
                                             const ok = await canUserSeeCommandInContext(env, BOT_TOKEN, userId, b.value, {
                                                 chatId, chatType: msg.chat.type, chatUsername: msg.chat.username || '', msgFrom: msg.from, groupSettings
                                             });
                                             if (!ok) continue;
                                         }
-                                        visBtns.push(b);
+                                        out.push(b);
                                     }
-                                    parsed.buttons = visBtns;
+                                    return out;
+                                };
+                                if (parsed.rows && parsed.rows.length) {
+                                    const fRows = [];
+                                    for (const r of parsed.rows) {
+                                        const fr = await filterBtnList(r);
+                                        if (fr.length) fRows.push(fr);
+                                    }
+                                    parsed.rows = fRows;
+                                    parsed.buttons = fRows.flat();
+                                } else {
+                                    parsed.buttons = await filterBtnList(parsed.buttons);
                                 }
                                 if (!parsed.buttons.length) {
                                     const msgText = feat.failure_text || feat.content;
@@ -42617,13 +44192,19 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                 }
                                 try {
                                     const messageText = parsed.message || 'Here you go:';
-                                    const inlineKb = await buildFeaturedInlineKeyboard(env.DB, parsed.buttons, feat.button_style || '');
+                                    const inlineKb = await buildFeaturedInlineKeyboard(
+                                        env.DB,
+                                        (parsed.rows && parsed.rows.length) ? parsed.rows : parsed.buttons,
+                                        feat.button_style || '',
+                                        { isPrivate, buttonsPerRow: featExtra.buttons_per_row || 3 }
+                                    );
                                     const payload = { chat_id: chatId, text: escapeTelegramHTML(messageText), parse_mode: 'HTML' };
                                     if (inlineKb) payload.reply_markup = inlineKb;
+                                    if (featExtra.protect_content) payload.protect_content = true;
                                     if (threadId) payload.message_thread_id = threadId;
                                     let resp = await tgCall(BOT_TOKEN, 'sendMessage', payload);
                                     if ((!resp || !resp.ok) && isHtmlParseError(resp)) {
-                                        resp = await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: messageText, reply_markup: inlineKb });
+                                        resp = await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: messageText, reply_markup: inlineKb }, featExtra.protect_content ? { protect_content: true } : {}));
                                     }
                                     if (!resp || !resp.ok) {
                                         if (feat.failure_text) await sendRichText(BOT_TOKEN, chatId, feat.failure_text);
@@ -42639,17 +44220,21 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                 return;
                             }
 
+                            const replyMedia = (msg.reply_to_message && (feat.kind === 'text' || feat.kind === 'anonymous') && featExtra.allow_media !== false)
+                                ? extractMediaFromTgMsg(msg.reply_to_message)
+                                : null;
+
                             if (FEATURED_KINDS.includes(feat.kind) && feat.kind !== 'text') {
-                                await handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, threadId, feat, featExtra, argsTrimmed, chatLang);
+                                await handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, threadId, feat, featExtra, argsTrimmed, chatLang, { media: replyMedia });
                                 return;
                             }
 
                             // --- DM kind — delegated to contact handler ---
-                            if (!argsTrimmed) {
+                            if (!argsTrimmed && !replyMedia) {
                                 if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
                                 return;
                             }
-                            await handleContactMessage(env, BOT_TOKEN, chatId, userId, msg.from, argsTrimmed, feat, ctx);
+                            await handleContactMessage(env, BOT_TOKEN, chatId, userId, msg.from, argsTrimmed, feat, ctx, { media: replyMedia });
                             return;
                         }
                     }
@@ -42815,6 +44400,77 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 }
                 if (isPrivate) await sendMessage(chatId, botStrings('commands').not_found, BOT_TOKEN, 'HTML');
                 return;
+            }
+            if (!msg.text && msg.from && !msg.from.is_bot) {
+                const flowUserId = msg.from.id;
+                const activeFlow = await getActiveFlowForChat(env.DB, flowUserId, chatId);
+                if (activeFlow) {
+                    const blockType = await isUserBlocked(env, flowUserId);
+                    if (blockType === 'full') return;
+                    if (!await enforceGlobalBotAccess(env, BOT_TOKEN, msg.from, msg.chat, msg.chat.type)) return;
+                    if (!isGroup && !await enforceFloodPolicy(env, BOT_TOKEN, chatId, flowUserId, msg, false, null, chatLang)) return;
+                    if (isPrivate && !(await isAdminUser(env, flowUserId)) && await runDmFilters(env, BOT_TOKEN, msg, flowUserId)) return;
+                    const ntThreadId = (msg.is_topic_message && msg.message_thread_id) ? msg.message_thread_id : undefined;
+                    if (await handleActiveFlowMessage(env, ctx, BOT_TOKEN, msg, chatId, flowUserId, isGroup, isPrivate, ntThreadId, chatLang, activeFlow)) return;
+                }
+            }
+            if (!msg.text && msg.caption && msg.from && !msg.from.is_bot) {
+                const capText = String(msg.caption || '').trim();
+                if (capText.startsWith('/')) {
+                    const wsIdx = capText.search(/\s/);
+                    const cmdPart = wsIdx >= 0 ? capText.slice(0, wsIdx) : capText;
+                    const capArgs = wsIdx >= 0 ? capText.slice(wsIdx + 1).trim() : '';
+                    const bare = cmdPart.split('@')[0].trim();
+                    const capFeat = bare ? await env.DB.prepare("SELECT * FROM featured_replies WHERE command = ? AND enabled = 1 AND kind IN ('text','anonymous','report')").bind(bare).first() : null;
+                    if (capFeat) {
+                        const userId = msg.from.id;
+                        const blockType = await isUserBlocked(env, userId);
+                        if (blockType === 'full') return;
+                        const dmPolicy = isPrivate ? ((await getSetting(env.DB, 'dm_access_policy')) || 'open') : 'open';
+                        await upsertUser(msg.from, { privateStarted: isPrivate, groupId: isGroup ? chatId : null, approvedInit: (isPrivate && dmPolicy === 'approval') ? 0 : 1 });
+                        if (isPrivate && !(await isModeratorOrAbove(env, userId)) && dmPolicy !== 'open') {
+                            await sendRichText(BOT_TOKEN, chatId, dmPolicy === 'owner_only' ? botStrings('core').unauthorized : sysStr('core').dm_pending_notice);
+                            return;
+                        }
+                        if (!await enforceGlobalBotAccess(env, BOT_TOKEN, msg.from, msg.chat, msg.chat.type)) return;
+                        if (!isGroup && !await enforceFloodPolicy(env, BOT_TOKEN, chatId, userId, msg, false, null, chatLang)) return;
+                        if (isPrivate && !(await isAdminUser(env, userId)) && await runDmFilters(env, BOT_TOKEN, msg, userId)) return;
+                        const capThreadId = (msg.is_topic_message && msg.message_thread_id) ? msg.message_thread_id : undefined;
+                        if (!(await checkMenuScopePermission(env, BOT_TOKEN, userId, bare, chatId, msg.chat.type, msg.from, groupSettings))) {
+                            await sendMessage(chatId, botStrings('commands', chatLang).unauthorized, BOT_TOKEN, 'HTML', capThreadId);
+                            return;
+                        }
+                        if (!await checkPermissionForChat(env, userId, 'featured_commands', chatId, msg.chat.type, msg.chat.username || '')) {
+                            await sendMessage(chatId, botStrings().unauthorized, BOT_TOKEN, 'HTML', capThreadId);
+                            return;
+                        }
+                        if (!await enforceForceJoinGate(env, BOT_TOKEN, chatId, userId, msg.from, msg.chat.type, 'featured', false)) return;
+                        if (!checkChatGate(msg.chat.type, chatId, msg.chat.username || '', capFeat.allowed_chat_types, capFeat.allowed_chat_ids)) {
+                            await sendMessage(chatId, botStrings().unauthorized, BOT_TOKEN, 'HTML', capThreadId);
+                            return;
+                        }
+                        const capAccess = ['everyone', 'specific', 'moderator', 'group_admins', 'admin'].includes(capFeat.access_level) ? capFeat.access_level : (capFeat.admin_only ? 'admin' : 'everyone');
+                        const capPermitted = await evaluateGateWithContext(env, userId, capAccess, capFeat.allowed_users, capFeat.disallowed_users, {
+                            chatId, chatType: msg.chat.type, botToken: BOT_TOKEN, groupSettings, allowGroupElevation: isGroup, strictAllowWhenEveryone: true,
+                        });
+                        if (!capPermitted) {
+                            await sendMessage(chatId, botStrings().unauthorized, BOT_TOKEN, 'HTML', capThreadId);
+                            return;
+                        }
+                        let capExtra = {};
+                        try { capExtra = JSON.parse(capFeat.extra_config || '{}') || {}; } catch (e) {}
+                        const capMedia = capExtra.allow_media !== false ? extractMediaFromTgMsg(msg) : null;
+                        if (capFeat.delete_user_message === undefined || capFeat.delete_user_message === null || capFeat.delete_user_message == 1) {
+                            await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: msg.message_id }, { retry: false });
+                        }
+                        if (capFeat.kind === 'anonymous' || capFeat.kind === 'report') {
+                            await handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, capThreadId, capFeat, capExtra, capArgs, chatLang, { media: capMedia });
+                        } else {
+                            await handleContactMessage(env, BOT_TOKEN, chatId, userId, msg.from, capArgs, capFeat, ctx, { media: capMedia });
+                        }
+                        return;
+                    }
+                }
             }
             if (!msg.text && isPrivate && msg.from && !msg.from.is_bot) {
                 const blockType = await isUserBlocked(env, msg.from.id);
@@ -43064,6 +44720,10 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: cb.message.message_id }, { retry: false });
                 return;
             }
+            if (!isInlineMsg && data && data.startsWith('FLOW:') && cb.from) {
+                await handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, cbChatLang);
+                return;
+            }
             if (!isInlineMsg && cb.from && !await checkInlineAcl(env, chatId, cb.message.message_id, cb.from.id, rawData, data, chatType, BOT_TOKEN)) {
                 await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: botStrings(null, cbChatLang).unauthorized, show_alert: true });
                 return;
@@ -43101,6 +44761,30 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 await handleGroupCaptchaCallback(env, ctx, BOT_TOKEN, chatId, cb, data, cbChatLang);
                 return;
             }
+            if (!isInlineMsg && data && data.startsWith('GAL:')) {
+                if (chatType !== 'group' && chatType !== 'supergroup') return;
+                const parts = data.split(':');
+                const callerId = parseInt(parts[1], 10);
+                const reqLang = parts[2] === 'fa' ? 'fa' : 'en';
+                if (!cb.from || (callerId && Number(cb.from.id) !== callerId)) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('moderation', cbChatLang).aliases_other_user, show_alert: true });
+                    return;
+                }
+                const cgs = await getGroupSettings(env.DB, chatId);
+                const resp = await buildLiveGroupAliasesResponse(env, BOT_TOKEN, chatId, cb.from.id, cgs, reqLang, cbChatLang);
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+                const edPayload = Object.assign(
+                    { chat_id: chatId, message_id: cb.message.message_id, text: resp.text.slice(0, 4096), parse_mode: 'HTML' },
+                    resp.reply_markup ? { reply_markup: resp.reply_markup } : { reply_markup: { inline_keyboard: [] } }
+                );
+                const ed = await tgCall(BOT_TOKEN, 'editMessageText', edPayload, { retry: false });
+                if (ed && !ed.ok && isHtmlParseError(ed)) {
+                    const plain = Object.assign({}, edPayload, { text: htmlToPlain(edPayload.text) });
+                    delete plain.parse_mode;
+                    await tgCall(BOT_TOKEN, 'editMessageText', plain, { retry: false });
+                }
+                return;
+            }
             if (!isInlineMsg && data && data.startsWith('GWARN:')) {
                 if (chatType !== 'group' && chatType !== 'supergroup') return;
                 const L = sysStr('moderation', cbChatLang);
@@ -43125,7 +44809,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 }
                 return;
             }
-            if (!isInlineMsg && data && (data.startsWith('MLGET:') || data.startsWith('MLALL:') || data.startsWith('WHOIS:') || data.startsWith('BCFEAT:') || data === 'TEMP:DEL')) {
+            if (!isInlineMsg && data && (data.startsWith('MLGET:') || data.startsWith('MLALL:') || data.startsWith('MLPG:') || data.startsWith('WHOIS:') || data.startsWith('BCFEAT:') || data.startsWith('RPT:') || data.startsWith('PICK:') || data.startsWith('SUG:') || data === 'TEMP:DEL')) {
                 await handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data);
                 return;
             }
@@ -43386,63 +45070,6 @@ async function issueGroupWarn(env, BOT_TOKEN, chatId, targetUser, reason, gs, la
         reply_markup: { inline_keyboard: [[{ text: L.mod_warns_reset_btn, callback_data: `GWARN:RESET:${targetUser.id}` }]] }
     });
 }
-const LOCK_NAMES_EN = {
-    all: 'lock_all_non_admins', edits: 'block_edits', links: 'link_filter', forwards: 'anti_forward', bots: 'anti_bot',
-    files: 'block_files', apk: 'block_apk', photos: 'block_photos', voice: 'block_voice', audio: 'block_audio',
-    video: 'block_video', video_note: 'block_video_note', stickers: 'block_stickers', gifs: 'block_gifs',
-    polls: 'block_polls', mentions: 'block_mentions', channels: 'block_channels', forward_channels: 'block_forward_from_channels',
-    hyperlinks: 'block_hyperlinks', usernames: 'block_usernames', hashtags: 'block_hashtags', commands: 'block_commands',
-    phone: 'block_phone', contacts: 'block_contacts', location: 'block_location', replies: 'block_replies',
-    inline_buttons: 'block_inline_buttons', games: 'block_games', dice: 'block_dice', emoji: 'block_emoji',
-    bold: 'block_bold', italic: 'block_italic', code: 'block_code', english: 'block_english',
-    persian: 'block_persian', text_only: 'block_text_only'
-};
-const LOCK_NAMES_FA = {
-    'همه': 'lock_all_non_admins', 'ویرایش': 'block_edits', 'لینک': 'link_filter', 'فوروارد': 'anti_forward', 'ربات': 'anti_bot',
-    'فایل': 'block_files', 'اپ': 'block_apk', 'عکس': 'block_photos', 'ویس': 'block_voice', 'صوت': 'block_audio',
-    'ویدیو': 'block_video', 'ویدیومسیج': 'block_video_note', 'استیکر': 'block_stickers', 'گیف': 'block_gifs',
-    'نظرسنجی': 'block_polls', 'منشن': 'block_mentions', 'کانال': 'block_channels', 'فوروارد_کانال': 'block_forward_from_channels',
-    'هایپرلینک': 'block_hyperlinks', 'یوزرنیم': 'block_usernames', 'هشتگ': 'block_hashtags', 'دستور': 'block_commands',
-    'شماره': 'block_phone', 'مخاطب': 'block_contacts', 'موقعیت': 'block_location', 'ریپلای': 'block_replies',
-    'دکمه': 'block_inline_buttons', 'بازی': 'block_games', 'تاس': 'block_dice', 'ایموجی': 'block_emoji',
-    'بولد': 'block_bold', 'ایتالیک': 'block_italic', 'کد': 'block_code', 'انگلیسی': 'block_english',
-    'فارسی': 'block_persian', 'متن': 'block_text_only'
-};
-const LOCK_NAME_MAP = Object.assign({}, LOCK_NAMES_EN, LOCK_NAMES_FA);
-const ALL_LOCK_SETTING_KEYS = [
-    ['lock_all_non_admins', 'all'], ['block_edits', 'edits'], ['link_filter', 'links'], ['anti_forward', 'forwards'], ['anti_bot', 'bots'],
-    ['block_files', 'files'], ['block_apk', 'apk'], ['block_photos', 'photos'], ['block_voice', 'voice'], ['block_audio', 'audio'],
-    ['block_video', 'video'], ['block_video_note', 'video_note'], ['block_stickers', 'stickers'], ['block_gifs', 'gifs'],
-    ['block_polls', 'polls'], ['block_mentions', 'mentions'], ['block_channels', 'channels'], ['block_forward_from_channels', 'forward_channels'],
-    ['block_hyperlinks', 'hyperlinks'], ['block_usernames', 'usernames'], ['block_hashtags', 'hashtags'], ['block_commands', 'commands'],
-    ['block_phone', 'phone'], ['block_contacts', 'contacts'], ['block_location', 'location'], ['block_replies', 'replies'],
-    ['block_inline_buttons', 'inline_buttons'], ['block_games', 'games'], ['block_dice', 'dice'], ['block_emoji', 'emoji'],
-    ['block_bold', 'bold'], ['block_italic', 'italic'], ['block_code', 'code'], ['block_english', 'english'],
-    ['block_persian', 'persian'], ['block_text_only', 'text_only']
-];
-const GROUP_ALIAS_DEFS = [
-    { cmd: '/ban',        en: 'ban',        fa: 'بن',            mode: 'target' },
-    { cmd: '/unban',      en: 'unban',      fa: 'رفع مسدودیت',  mode: 'target' },
-    { cmd: '/mute',       en: 'mute',       fa: 'سکوت',          mode: 'target', bareMinutes: true },
-    { cmd: '/unmute',     en: 'unmute',     fa: 'لغو سکوت',      mode: 'target' },
-    { cmd: '/kick',       en: 'kick',       fa: 'اخراج',         mode: 'target' },
-    { cmd: '/warn',       en: 'warn',       fa: 'اخطار',         mode: 'target' },
-    { cmd: '/unwarn',     en: 'unwarn',     fa: 'کسر اخطار',     mode: 'target' },
-    { cmd: '/resetwarns', en: 'resetwarns', fa: 'حذف اخطارها',   mode: 'target' },
-    { cmd: '/warns',      en: 'warns',      fa: 'اخطارها',       mode: 'self_or_target' },
-    { cmd: '/banlist',    en: 'banlist',    fa: 'لیست مسدودها',  mode: 'exact' },
-    { cmd: '/mutelist',   en: 'mutelist',   fa: 'لیست سکوت',     mode: 'exact' },
-    { cmd: '/unmuteall',  en: 'unmuteall',  fa: 'لغو سکوت همه',  mode: 'exact' },
-    { cmd: '/purge',      en: 'purge',      fa: 'پاکسازی',       mode: 'purge' },
-    { cmd: '/lock',       en: 'lock',       fa: 'قفل',           mode: 'lock' },
-    { cmd: '/unlock',     en: 'unlock',     fa: 'بازکردن',       mode: 'lock' },
-    { cmd: '/locks',      en: 'locks',      fa: 'قفل‌ها',        mode: 'exact' },
-    { cmd: '/special',    en: 'special',    fa: 'ویژه',          mode: 'target' },
-    { cmd: '/unspecial',  en: 'unspecial',  fa: 'عزل ویژه',      mode: 'target' },
-    { cmd: '/specials',   en: 'specials',   fa: 'لیست ویژه',     mode: 'exact' },
-    { cmd: '/tag',        en: 'tag',        fa: 'تگ',            mode: 'reply_exact' },
-    { cmd: '/echo',       en: 'echo',       fa: 'اکو',           mode: 'args', defaultDeleteMsg: true },
-];
 function matchAliasPhrase(rawText, rawLower, phrase, caseSensitive) {
     const src = caseSensitive ? rawText : rawLower;
     const p = caseSensitive ? phrase : phrase.toLowerCase();
@@ -43460,8 +45087,30 @@ function parseGroupModAlias(msg, gs) {
         const wsIdx = raw.search(/\s/);
         const cmdTok = wsIdx >= 0 ? raw.slice(0, wsIdx) : raw;
         const rest = wsIdx >= 0 ? raw.slice(wsIdx).trim() : '';
+        const bareLower = cmdTok.split('@')[0].toLowerCase();
+        if (!BUILTIN_GROUP_MOD_SET.has(bareLower) && gs && gs.mod_custom_aliases) {
+            const bareWord = bareLower.slice(1);
+            for (const line of String(gs.mod_custom_aliases).split('\n')) {
+                const idx = line.indexOf('=>');
+                if (idx <= 0) continue;
+                const alias = line.slice(0, idx).trim().toLowerCase();
+                const targetCmd = line.slice(idx + 2).trim().toLowerCase();
+                if (alias && alias === bareWord && targetCmd.startsWith('/')) {
+                    return {
+                        cmd: targetCmd,
+                        args: rest ? rest.split(/\s+/).filter(Boolean) : [],
+                        rawArgs: rest,
+                        isAlias: false,
+                        isCustomSlashAlias: true,
+                        aliasLang: null,
+                        aliasKey: null,
+                        bareMinutes: targetCmd === '/mute'
+                    };
+                }
+            }
+        }
         return {
-            cmd: cmdTok.split('@')[0].toLowerCase(),
+            cmd: bareLower,
             args: rest ? rest.split(/\s+/).filter(Boolean) : [],
             rawArgs: rest,
             isAlias: false,
@@ -43541,8 +45190,8 @@ async function resolveModTarget(env, msg, chatId, args, gs) {
     if (!target && args[0]) {
         if (/^\d+$/.test(args[0])) {
             const tid = parseInt(args.shift(), 10);
-            const r = await env.DB.prepare('SELECT id, first_name FROM users WHERE id = ?').bind(tid).first();
-            target = { id: tid, first_name: (r && r.first_name) || ('User ' + tid) };
+            const r = await env.DB.prepare('SELECT id, first_name, username FROM users WHERE id = ?').bind(tid).first();
+            target = { id: tid, first_name: (r && r.first_name) || ('User ' + tid), username: (r && r.username) || '' };
         } else if (args[0].startsWith('@')) {
             const uname = args[0].slice(1).toLowerCase();
             if (gs && gs.track_members) {
@@ -43561,20 +45210,141 @@ async function resolveModTarget(env, msg, chatId, args, gs) {
                     }
                 }
             }
+            if (!target) {
+                const ur = await env.DB.prepare('SELECT id, first_name, username FROM users WHERE LOWER(username) = ? LIMIT 1').bind(uname).first();
+                if (ur) {
+                    args.shift();
+                    target = { id: ur.id, first_name: ur.first_name || ('@' + uname), username: ur.username };
+                }
+            }
         }
     }
     return target;
 }
+async function buildLiveGroupAliasesResponse(env, BOT_TOKEN, chatId, userId, gs, requestedLang, chatLang) {
+    const enEnabled = gs.mod_english_aliases !== false;
+    const faEnabled = gs.mod_persian_aliases !== false;
+    const bothEnabled = enEnabled && faEnabled;
+    const fallbackLang = (chatLang === 'en' || chatLang === 'fa') ? chatLang : currentSystemLang('moderation');
+
+    let activeLang;
+    if (bothEnabled) {
+        activeLang = (requestedLang === 'en' || requestedLang === 'fa') ? requestedLang : fallbackLang;
+    } else if (enEnabled) {
+        activeLang = 'en';
+    } else if (faEnabled) {
+        activeLang = 'fa';
+    } else {
+        activeLang = (requestedLang === 'en' || requestedLang === 'fa') ? requestedLang : fallbackLang;
+    }
+
+    const globalRole = await getUserRole(env, userId);
+    const effRole = await getEffectiveGroupRole(env, chatId, userId, gs, BOT_TOKEN);
+    const canCallerRun = (acl) => {
+        if (!acl.enabled || acl.explicitDisallowed) return false;
+        if (acl.explicitAllowed || globalRole === 'admin') return true;
+        if (acl.access === 'all') return true;
+        if (acl.access === 'mods') return effRole === 'admin' || effRole === 'moderator';
+        if (acl.access === 'admins') return effRole === 'admin';
+        return false;
+    };
+
+    const activeBuiltInEnabled = activeLang === 'fa' ? faEnabled : enEnabled;
+    const items = [];
+    let lockAllowed = false;
+    if (activeBuiltInEnabled) {
+        for (const def of GROUP_ALIAS_DEFS) {
+            if (def.cmd === '/warn' && !gs.warn_enabled) continue;
+            const acl = await checkGroupAliasAccess(env, BOT_TOKEN, chatId, userId, gs, activeLang + ':' + def.cmd, def.cmd);
+            if (!canCallerRun(acl)) continue;
+            if (def.cmd === '/lock' || def.cmd === '/unlock') lockAllowed = true;
+            items.push({
+                word: activeLang === 'fa' ? def.fa : def.en,
+                desc: activeLang === 'fa' ? def.faDesc : def.enDesc,
+            });
+        }
+    }
+
+    const customItems = [];
+    if (gs.mod_custom_aliases) {
+        for (const line of String(gs.mod_custom_aliases).split('\n')) {
+            const idx = line.indexOf('=>');
+            if (idx <= 0) continue;
+            const word = line.slice(0, idx).trim();
+            const targetCmd = line.slice(idx + 2).trim().toLowerCase();
+            if (!word || !targetCmd.startsWith('/')) continue;
+            if (targetCmd === '/warn' && !gs.warn_enabled) continue;
+            const acl = await checkGroupAliasAccess(env, BOT_TOKEN, chatId, userId, gs, null, targetCmd);
+            if (!canCallerRun(acl)) continue;
+            if (targetCmd === '/lock' || targetCmd === '/unlock') lockAllowed = true;
+            customItems.push({ word, target: targetCmd });
+        }
+    }
+
+    let reply_markup = null;
+    if (bothEnabled) {
+        const enBtn = { text: activeLang === 'en' ? '🇬🇧 English ✓' : '🇬🇧 English', callback_data: `GAL:${userId}:en` };
+        const faBtn = { text: activeLang === 'fa' ? '🇮🇷 فارسی ✓' : '🇮🇷 فارسی', callback_data: `GAL:${userId}:fa` };
+        if (activeLang === 'en') enBtn.style = 'primary';
+        else faBtn.style = 'primary';
+        reply_markup = { inline_keyboard: [[enBtn, faBtn]] };
+    }
+
+    if (!items.length && !customItems.length) {
+        return { text: sysStr('moderation', activeLang).aliases_none_avail, reply_markup };
+    }
+
+    const lines = [];
+    lines.push(activeLang === 'fa' ? '🛡️ <b>دستورات جایگزین گروه (فارسی)</b>' : '🛡️ <b>Group Aliases (English)</b>');
+    if (requestedLang && requestedLang !== activeLang) {
+        lines.push(activeLang === 'fa'
+            ? '<i>(دستورات انگلیسی در این گروه غیرفعال هستند — نمایش دستورات فارسی)</i>'
+            : '<i>(Persian aliases are disabled in this group — showing English)</i>');
+    }
+    lines.push('');
+    for (const it of items) {
+        lines.push(`• <code>${escapeTelegramHTML(it.word)}</code> — ${escapeTelegramHTML(it.desc)}`);
+    }
+    if (customItems.length) {
+        lines.push('');
+        lines.push(activeLang === 'fa' ? '⚡ <b>دستورات سفارشی:</b>' : '⚡ <b>Custom aliases:</b>');
+        for (const c of customItems) {
+            lines.push(`• <code>${escapeTelegramHTML(c.word)}</code> → <code>${escapeTelegramHTML(c.target)}</code>`);
+        }
+    }
+    if (lockAllowed) {
+        const lockNames = Object.keys(activeLang === 'fa' ? LOCK_NAMES_FA : LOCK_NAMES_EN);
+        lines.push('');
+        lines.push((activeLang === 'fa' ? '🔒 <b>نام قفل‌ها:</b> ' : '🔒 <b>Lock names:</b> ') + lockNames.map(n => `<code>${escapeTelegramHTML(n)}</code>`).join(' · '));
+    }
+
+    return { text: lines.join('\n'), reply_markup };
+}
+
 async function handleBuiltInGroupModCommand(env, BOT_TOKEN, msg, chatId, modRole, gs, lang) {
     const parsed = parseGroupModAlias(msg, gs);
     if (!parsed) return false;
     const cmd = parsed.cmd;
     const args = parsed.args;
-    const MOD_CMDS = ['/warn', '/unwarn', '/resetwarns', '/warns', '/mute', '/unmute', '/kick', '/ban', '/unban', '/lock', '/unlock', '/locks', '/banlist', '/mutelist', '/unmuteall', '/purge', '/special', '/unspecial', '/specials', '/tag', '/echo'];
+    const MOD_CMDS = ['/aliases', '/warn', '/unwarn', '/resetwarns', '/warns', '/mute', '/unmute', '/kick', '/ban', '/unban', '/lock', '/unlock', '/locks', '/banlist', '/mutelist', '/unmuteall', '/purge', '/special', '/unspecial', '/specials', '/tag', '/echo'];
     if (!MOD_CMDS.includes(cmd)) return false;
+
+    if (cmd === '/aliases' || parsed.isCustomSlashAlias) {
+        const customCmd = await resolveCommandMatch(env.DB, msg.text);
+        if (customCmd && customCmd.record) return false;
+    }
 
     if (!parsed.isAlias && !(await checkMenuScopePermission(env, BOT_TOKEN, msg.from.id, cmd, chatId, msg.chat.type, msg.from, gs))) {
         await tgCall(BOT_TOKEN, 'sendMessage', { chat_id: chatId, text: escapeTelegramHTML(botStrings('moderation', lang).unauthorized), parse_mode: 'HTML' });
+        return true;
+    }
+
+    if (cmd === '/aliases') {
+        const reqArg = String((args && args[0]) || '').trim().toLowerCase();
+        const requestedLang = (reqArg === 'en' || reqArg === 'fa') ? reqArg : '';
+        const resp = await buildLiveGroupAliasesResponse(env, BOT_TOKEN, chatId, msg.from.id, gs, requestedLang, lang);
+        const threadExtra = (msg.is_topic_message && msg.message_thread_id) ? { message_thread_id: msg.message_thread_id } : {};
+        await sendRichText(BOT_TOKEN, chatId, resp.text, Object.assign({}, resp.reply_markup ? { reply_markup: resp.reply_markup } : {}, threadExtra));
         return true;
     }
 
@@ -44059,6 +45829,38 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                 if (acc === 'specific' && !alw.has(Number(userId))) continue;
                 if (acc !== 'everyone' && !alw.has(Number(userId)) && !await canUseCommandAccess(env, userId, acc)) continue;
                 if (acc === 'everyone' && alw.size > 0 && !alw.has(Number(userId))) continue;
+            }
+            let fExtra = {};
+            try { fExtra = JSON.parse(f.extra_config || '{}') || {}; } catch (e) {}
+            if (f.kind === 'id') {
+                const idText = `🪪 <b>Your Telegram ID</b>\n• User ID: <code>${userId}</code>` + (iq.from && iq.from.username ? `\n• Username: @${escapeTelegramHTML(iq.from.username)}` : '');
+                const item = {
+                    type: 'article',
+                    id: 'feat_' + f.id,
+                    title: f.command + ' — Show Your User ID',
+                    description: `Your User ID: ${userId}`,
+                    input_message_content: { message_text: idText, parse_mode: 'HTML' }
+                };
+                if (fExtra.copy_buttons !== false) {
+                    item.reply_markup = { inline_keyboard: [[{ text: `📋 Copy ID (${userId})`, copy_text: { text: String(userId) } }]] };
+                }
+                results.push(item);
+                continue;
+            }
+            if (f.kind === 'pick') {
+                const rawAfter = q.startsWith(f.command.toLowerCase()) ? String(iq.query || '').trim().slice(f.command.length).trim() : String(iq.query || '').trim();
+                const parsedPick = rawAfter ? parsePickInput(rawAfter, fExtra) : null;
+                if (parsedPick && parsedPick.ok) {
+                    const outHtml = formatPickResultHtml(parsedPick);
+                    results.push({
+                        type: 'article',
+                        id: 'feat_' + f.id + '_' + simpleHashStr(outHtml),
+                        title: f.command + ' — ' + stripTagsForPreview(outHtml).slice(0, 60),
+                        description: 'Tap to send random pick result',
+                        input_message_content: { message_text: outHtml.slice(0, 4096), parse_mode: 'HTML' }
+                    });
+                    continue;
+                }
             }
             results.push({
                 type: 'article',
@@ -45625,11 +47427,60 @@ async function canAccessMediaRow(env, userId, row) {
     if (allowed.size > 0 && !allowed.has(Number(userId))) return { ok: false, reason: botStrings('media').unauthorized };
     return { ok: true };
 }
-async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, threadId, feat, extra, args, lang) {
+async function queryAccessibleMediaItems(env, userId, words, typeFilter) {
+    const conds = ['COALESCE(is_valid, 1) = 1'];
+    const params = [];
+    if (typeFilter) { conds.push('media_type = ?'); params.push(typeFilter); }
+    for (const w of (words || []).slice(0, 6)) {
+        const pat = '%' + escapeSqlLike(w) + '%';
+        conds.push("(label LIKE ? ESCAPE '\\' OR file_name LIKE ? ESCAPE '\\' OR caption LIKE ? ESCAPE '\\')");
+        params.push(pat, pat, pat);
+    }
+    const rows = await env.DB.prepare(
+        `SELECT * FROM media_library WHERE ${conds.join(' AND ')} ORDER BY id DESC LIMIT 200`
+    ).bind(...params).all();
+    const accessible = [];
+    for (const r of (rows.results || [])) {
+        const chk = await canAccessMediaRow(env, userId, r);
+        if (chk.ok) accessible.push(r);
+    }
+    return accessible;
+}
+
+function buildMediaSearchPagePayload(accessible, page, pageSize, protect, queryStr, stateHash, enablePagination) {
+    const total = accessible.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(Math.max(parseInt(page, 10) || 0, 0), totalPages - 1);
+    const slice = accessible.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+    const kbRows = slice.map(item => {
+        const sz = formatBytesShort(item.file_size);
+        const title = (item.label || item.file_name || item.media_type || 'File').slice(0, 42);
+        const btnLbl = `${title}${sz ? ' (' + sz + ')' : ''}`;
+        return [{ text: btnLbl, callback_data: `MLGET:${item.id}:${protect ? 1 : 0}` }];
+    });
+    if (slice.length > 1 && slice.length <= 10) {
+        const allCb = `MLALL:${slice.map(i => i.id).join(',')}:${protect ? 1 : 0}`;
+        if (allCb.length <= 64) kbRows.push([{ text: `📦 Send all on page (${slice.length})`, callback_data: allCb, style: 'primary' }]);
+    }
+    if (enablePagination && totalPages > 1 && stateHash) {
+        const navRow = [];
+        if (safePage > 0) navRow.push({ text: '⬅️ Prev', callback_data: `MLPG:${stateHash}:${safePage - 1}` });
+        navRow.push({ text: `${safePage + 1} / ${totalPages}`, callback_data: 'MLPG:NOOP' });
+        if (safePage < totalPages - 1) navRow.push({ text: 'Next ➡️', callback_data: `MLPG:${stateHash}:${safePage + 1}` });
+        kbRows.push(navRow);
+    }
+    const header = queryStr
+        ? `🔍 Found <b>${total}</b> result(s) for <code>${escapeTelegramHTML(queryStr)}</code>:`
+        : `📁 Showing <b>${total}</b> file(s):`;
+    return { text: header, reply_markup: { inline_keyboard: kbRows } };
+}
+
+async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, threadId, feat, extra, args, lang, opts = {}) {
     const tExtra = threadId ? { message_thread_id: threadId } : {};
     const kind = feat.kind;
 
-    // 1. POLL
+    // 1. POLL (regular + quiz mode + open_period + protect_content)
     if (kind === 'poll') {
         const parts = String(args || '').split('|').map(s => s.trim()).filter(Boolean);
         if (parts.length < 3) {
@@ -45638,14 +47489,50 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             return;
         }
         const question = parts[0].slice(0, 300);
-        const options = parts.slice(1, 11).map(o => ({ text: o.slice(0, 100) }));
-        const res = await tgCall(BOT_TOKEN, 'sendPoll', Object.assign({
+        const isQuiz = extra.poll_type === 'quiz';
+        let explanation = '';
+        const rawOpts = [];
+        for (const p of parts.slice(1)) {
+            if (isQuiz && /^(?:explain|explanation):/i.test(p)) {
+                explanation = p.replace(/^(?:explain|explanation):/i, '').trim().slice(0, 200);
+                continue;
+            }
+            if (rawOpts.length < 10) rawOpts.push(p);
+        }
+        if (rawOpts.length < 2) {
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Provide at least 2 poll options.', tExtra);
+            return;
+        }
+        let starIdx = -1;
+        const options = rawOpts.map((o, idx) => {
+            let txt = o;
+            if (isQuiz && txt.startsWith('*') && txt.length > 1) {
+                if (starIdx < 0) starIdx = idx;
+                txt = txt.slice(1).trim();
+            }
+            return { text: txt.slice(0, 100) };
+        });
+        const payload = {
             chat_id: chatId,
             question,
             options,
             is_anonymous: extra.poll_anonymous !== false,
-            allows_multiple_answers: !!extra.poll_multiple
-        }, tExtra));
+            allows_multiple_answers: isQuiz ? false : !!extra.poll_multiple,
+        };
+        if (isQuiz) {
+            payload.type = 'quiz';
+            const fallbackCorrect = Math.min(Math.max((parseInt(extra.quiz_correct_option, 10) || 1) - 1, 0), options.length - 1);
+            payload.correct_option_id = starIdx >= 0 ? starIdx : fallbackCorrect;
+            if (explanation) {
+                payload.explanation = explanation;
+                payload.explanation_parse_mode = 'HTML';
+            }
+        }
+        const openPeriod = parseInt(extra.poll_open_period, 10) || 0;
+        if (openPeriod >= 5 && openPeriod <= 600) payload.open_period = openPeriod;
+        if (extra.protect_content) payload.protect_content = true;
+
+        const res = await tgCall(BOT_TOKEN, 'sendPoll', Object.assign(payload, tExtra));
         if (!res || !res.ok) {
             await sendRichText(BOT_TOKEN, chatId, feat.failure_text || ('⚠️ Could not create poll: ' + escapeTelegramHTML((res && res.description) || 'error')), tExtra);
         } else if (feat.success_text) {
@@ -45683,7 +47570,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         return;
     }
 
-    // 3. QUICK MODERATION
+    // 3. QUICK MODERATION (@username via resolveModTarget + muted_until persistence)
     if (kind === 'mod') {
         if (!isGroup) {
             await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Moderation commands only work inside groups.');
@@ -45696,28 +47583,25 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             const first = (tokens[0] || '').toLowerCase();
             if (!VALID_MOD.includes(first)) {
                 if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-                else await sendRichText(BOT_TOKEN, chatId, 'Reply to a user: <code>' + escapeTelegramHTML(feat.command) + ' warn|mute|unmute|kick|ban|unban [10m] [reason]</code>', tExtra);
+                else await sendRichText(BOT_TOKEN, chatId, 'Reply to a user or pass ID / @username: <code>' + escapeTelegramHTML(feat.command) + ' warn|mute|unmute|kick|ban|unban [10m] [reason]</code>', tExtra);
                 return;
             }
             action = first;
             tokens.shift();
         }
-        let targetUser = (msg.reply_to_message && msg.reply_to_message.from && !msg.reply_to_message.from.is_bot) ? msg.reply_to_message.from : null;
-        if (!targetUser && tokens.length && /^\d+$/.test(tokens[0])) {
-            const tid = parseInt(tokens.shift(), 10);
-            const uRow = await env.DB.prepare('SELECT id, first_name, username FROM users WHERE id = ?').bind(tid).first();
-            targetUser = { id: tid, first_name: (uRow && uRow.first_name) || ('User ' + tid), username: (uRow && uRow.username) || '' };
-        }
+        const gs = await getGroupSettings(env.DB, chatId);
+        const targetUser = await resolveModTarget(env, msg, chatId, tokens, gs);
         if (!targetUser || !targetUser.id) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Reply to a user\'s message or pass their numeric user ID.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Reply to a user\'s message or pass their numeric ID or @username.', tExtra);
             return;
         }
         if (Number(targetUser.id) === Number(userId) || await isAdminUser(env, targetUser.id)) {
             await sendRichText(BOT_TOKEN, chatId, '⚠️ Cannot moderate yourself or a bot admin.', tExtra);
             return;
         }
-        let durationSec = 600;
-        if ((action === 'mute') && tokens.length) {
+        const defMuteMin = Math.min(Math.max(parseInt(extra.default_mute_min, 10) || 10, 1), 525600);
+        let durationSec = defMuteMin * 60;
+        if (action === 'mute' && tokens.length) {
             const d = parseDurationSeconds(tokens[0]);
             if (d && d > 0) { durationSec = Math.min(Math.max(d, 60), 365 * 86400); tokens.shift(); }
         }
@@ -45725,49 +47609,79 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         const tName = escapeTelegramHTML(targetUser.first_name || ('User ' + targetUser.id));
 
         if (action === 'warn') {
-            await env.DB.prepare('INSERT INTO group_strikes (chat_id, user_id, warn_count, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET warn_count = warn_count + 1, updated_at = CURRENT_TIMESTAMP').bind(chatId, targetUser.id).run();
-            const st = await env.DB.prepare('SELECT warn_count FROM group_strikes WHERE chat_id = ? AND user_id = ?').bind(chatId, targetUser.id).first();
-            await sendRichText(BOT_TOKEN, chatId, `⚠️ <b>${tName}</b> warned (warning #${(st && st.warn_count) || 1}).${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
+            if (extra.respect_warn_limit) {
+                await issueGroupWarn(env, BOT_TOKEN, chatId, targetUser, reason, gs, lang);
+            } else {
+                const st = await env.DB.prepare(
+                    'INSERT INTO group_strikes (chat_id, user_id, warn_count, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET warn_count = warn_count + 1, updated_at = CURRENT_TIMESTAMP RETURNING warn_count'
+                ).bind(chatId, targetUser.id).first();
+                await sendRichText(BOT_TOKEN, chatId, `⚠️ <b>${tName}</b> warned (warning #${(st && st.warn_count) || 1}).${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
+            }
         } else if (action === 'mute') {
             const res = await tgCall(BOT_TOKEN, 'restrictChatMember', { chat_id: chatId, user_id: targetUser.id, permissions: { can_send_messages: false }, until_date: Math.floor(Date.now() / 1000) + durationSec });
-            if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Restrict permission.'), tExtra); return; }
-            await env.DB.prepare('INSERT INTO group_strikes (chat_id, user_id, mute_count, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET mute_count = mute_count + 1, updated_at = CURRENT_TIMESTAMP').bind(chatId, targetUser.id).run();
-            await sendRichText(BOT_TOKEN, chatId, `🔇 <b>${tName}</b> muted for ${Math.round(durationSec / 60)} min.${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
+            if (!res || !res.ok) {
+                if (isTgAdminRefusal(res)) await notifyTgAdminRefusalOnce(BOT_TOKEN, chatId, targetUser.id, lang);
+                else await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Restrict permission.'), tExtra);
+                return;
+            }
+            const muteMin = Math.max(1, Math.round(durationSec / 60));
+            await env.DB.prepare(
+                "INSERT INTO group_strikes (chat_id, user_id, mute_count, muted_until, updated_at) VALUES (?, ?, 1, datetime('now', ?), CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET mute_count = mute_count + 1, muted_until = excluded.muted_until, updated_at = CURRENT_TIMESTAMP"
+            ).bind(chatId, targetUser.id, '+' + muteMin + ' minutes').run();
+            await sendRichText(BOT_TOKEN, chatId, `🔇 <b>${tName}</b> muted for ${muteMin} min.${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
         } else if (action === 'unmute') {
             const res = await tgCall(BOT_TOKEN, 'restrictChatMember', { chat_id: chatId, user_id: targetUser.id, permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true } });
             if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'error'), tExtra); return; }
+            await env.DB.prepare('UPDATE group_strikes SET muted_until = NULL, updated_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND user_id = ?').bind(chatId, targetUser.id).run();
             await sendRichText(BOT_TOKEN, chatId, `🔊 <b>${tName}</b> unmuted.`, tExtra);
         } else if (action === 'kick') {
             const res = await tgCall(BOT_TOKEN, 'banChatMember', { chat_id: chatId, user_id: targetUser.id });
-            if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Ban permission.'), tExtra); return; }
+            if (!res || !res.ok) {
+                if (isTgAdminRefusal(res)) await notifyTgAdminRefusalOnce(BOT_TOKEN, chatId, targetUser.id, lang);
+                else await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Ban permission.'), tExtra);
+                return;
+            }
             await tgCall(BOT_TOKEN, 'unbanChatMember', { chat_id: chatId, user_id: targetUser.id, only_if_banned: true });
             await sendRichText(BOT_TOKEN, chatId, `👢 <b>${tName}</b> kicked.${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
         } else if (action === 'ban') {
             const res = await tgCall(BOT_TOKEN, 'banChatMember', { chat_id: chatId, user_id: targetUser.id });
-            if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Ban permission.'), tExtra); return; }
+            if (!res || !res.ok) {
+                if (isTgAdminRefusal(res)) await notifyTgAdminRefusalOnce(BOT_TOKEN, chatId, targetUser.id, lang);
+                else await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Ban permission.'), tExtra);
+                return;
+            }
             await env.DB.prepare('INSERT INTO group_strikes (chat_id, user_id, banned, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET banned = 1, updated_at = CURRENT_TIMESTAMP').bind(chatId, targetUser.id).run();
             await sendRichText(BOT_TOKEN, chatId, `🚫 <b>${tName}</b> banned.${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
         } else if (action === 'unban') {
             const res = await tgCall(BOT_TOKEN, 'unbanChatMember', { chat_id: chatId, user_id: targetUser.id, only_if_banned: true });
             if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'error'), tExtra); return; }
-            await env.DB.prepare('UPDATE group_strikes SET banned = 0 WHERE chat_id = ? AND user_id = ?').bind(chatId, targetUser.id).run();
+            await env.DB.prepare('UPDATE group_strikes SET banned = 0, updated_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND user_id = ?').bind(chatId, targetUser.id).run();
             await sendRichText(BOT_TOKEN, chatId, `✅ <b>${tName}</b> unbanned.`, tExtra);
         }
         if (feat.success_text) await sendRichText(BOT_TOKEN, chatId, feat.success_text, tExtra);
         return;
     }
 
-    // 4. WHOIS / USER INSPECTOR
+    // 4. WHOIS / USER INSPECTOR (with group stats)
     if (kind === 'whois') {
         let targetId = null;
-        if (msg.reply_to_message && msg.reply_to_message.from) targetId = msg.reply_to_message.from.id;
-        else if (args) {
+        let fallbackUser = null;
+        if (msg.reply_to_message && msg.reply_to_message.from) {
+            targetId = msg.reply_to_message.from.id;
+            fallbackUser = msg.reply_to_message.from;
+        } else if (args) {
             const tok = args.split(/\s+/)[0].trim();
             if (/^\d+$/.test(tok)) targetId = parseInt(tok, 10);
             else if (tok.startsWith('@')) {
                 const uname = tok.slice(1).toLowerCase();
-                const found = await env.DB.prepare('SELECT id FROM users WHERE LOWER(username) = ? LIMIT 1').bind(uname).first();
-                if (found) targetId = found.id;
+                if (isGroup) {
+                    const gm = await env.DB.prepare('SELECT user_id, first_name, username FROM group_members WHERE chat_id = ? AND LOWER(username) = ? LIMIT 1').bind(chatId, uname).first();
+                    if (gm) { targetId = gm.user_id; fallbackUser = { id: gm.user_id, first_name: gm.first_name, username: gm.username }; }
+                }
+                if (!targetId) {
+                    const found = await env.DB.prepare('SELECT id, first_name, username FROM users WHERE LOWER(username) = ? LIMIT 1').bind(uname).first();
+                    if (found) { targetId = found.id; fallbackUser = found; }
+                }
             }
         }
         if (!targetId) {
@@ -45775,7 +47689,13 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             else await sendRichText(BOT_TOKEN, chatId, 'Reply to a user or type <code>' + escapeTelegramHTML(feat.command) + ' 123456789</code> or <code>@username</code>.', tExtra);
             return;
         }
-        const summary = await buildWhoisSummary(env, targetId, await isAdminUser(env, userId));
+        const showBtns = (extra.show_admin_buttons !== false) && await isAdminUser(env, userId);
+        const summary = await buildWhoisSummary(env, targetId, showBtns, {
+            chatId,
+            isGroup,
+            showGroupStats: extra.show_group_stats !== false,
+            fallbackUser
+        });
         if (!summary) {
             await sendRichText(BOT_TOKEN, chatId, feat.failure_text || 'User not found in database.', tExtra);
             return;
@@ -45784,7 +47704,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         return;
     }
 
-    // 5. MEDIA LIBRARY SEARCH & DELIVERY
+    // 5. MEDIA LIBRARY SEARCH & DELIVERY (with pagination callbacks)
     if (kind === 'media') {
         if (!args && !extra.allow_empty_list) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
@@ -45802,24 +47722,8 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
                 else typeFilter = val;
             } else words.push(t);
         }
-        const conds = ['COALESCE(is_valid, 1) = 1'];
-        const params = [];
-        if (typeFilter) { conds.push('media_type = ?'); params.push(typeFilter); }
-        for (const w of words.slice(0, 6)) {
-            const pat = '%' + escapeSqlLike(w) + '%';
-            conds.push("(label LIKE ? ESCAPE '\\' OR file_name LIKE ? ESCAPE '\\' OR caption LIKE ? ESCAPE '\\')");
-            params.push(pat, pat, pat);
-        }
-        const maxResults = Math.min(Math.max(parseInt(extra.max_results) || 8, 1), 15);
-        const rows = await env.DB.prepare(
-            `SELECT * FROM media_library WHERE ${conds.join(' AND ')} ORDER BY id DESC LIMIT 40`
-        ).bind(...params).all();
-        const accessible = [];
-        for (const r of (rows.results || [])) {
-            const chk = await canAccessMediaRow(env, userId, r);
-            if (chk.ok) accessible.push(r);
-            if (accessible.length >= maxResults) break;
-        }
+        const pageSize = Math.min(Math.max(parseInt(extra.max_results) || 8, 1), 15);
+        const accessible = await queryAccessibleMediaItems(env, userId, words, typeFilter);
         if (!accessible.length) {
             await sendRichText(BOT_TOKEN, chatId, feat.failure_text || sysStr('featured').media_no_match, tExtra);
             return;
@@ -45831,24 +47735,22 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             if (feat.success_text) await sendRichText(BOT_TOKEN, chatId, feat.success_text, tExtra);
             return;
         }
-        const kbRows = accessible.map(item => {
-            const sz = formatBytesShort(item.file_size);
-            const title = (item.label || item.file_name || item.media_type || 'File').slice(0, 42);
-            const btnLbl = `${title}${sz ? ' (' + sz + ')' : ''}`;
-            return [{ text: btnLbl, callback_data: `MLGET:${item.id}:${protect ? 1 : 0}` }];
-        });
-        if (accessible.length > 1 && accessible.length <= 10) {
-            const allCb = `MLALL:${accessible.map(i => i.id).join(',')}:${protect ? 1 : 0}`;
-            if (allCb.length <= 64) kbRows.push([{ text: `📦 Send all (${accessible.length})`, callback_data: allCb, style: 'primary' }]);
+        const enablePagination = extra.enable_pagination !== false;
+        let stateHash = '';
+        if (enablePagination && accessible.length > pageSize) {
+            const stateObj = { w: words.slice(0, 6), t: typeFilter, p: protect ? 1 : 0, n: pageSize, q: String(args || '').slice(0, 80) };
+            stateHash = simpleHashStr(JSON.stringify(stateObj));
+            await setSetting(env.DB, 'mlq_' + stateHash, JSON.stringify(stateObj));
         }
-        const header = args ? `🔍 Found <b>${accessible.length}</b> result(s) for <code>${escapeTelegramHTML(args)}</code>:` : `📁 Latest <b>${accessible.length}</b> file(s):`;
-        await sendRichText(BOT_TOKEN, chatId, header, Object.assign({ reply_markup: { inline_keyboard: kbRows } }, tExtra));
+        const pageOut = buildMediaSearchPagePayload(accessible, 0, pageSize, protect, args, stateHash, enablePagination);
+        await sendRichText(BOT_TOKEN, chatId, pageOut.text, Object.assign({ reply_markup: pageOut.reply_markup }, tExtra));
         return;
     }
 
-    // 6. ANONYMOUS INBOX / CONFESSION
+    // 6. ANONYMOUS INBOX / CONFESSION (media forwarding + target_admin_ids override)
     if (kind === 'anonymous') {
-        if (!args) {
+        const anonMedia = (opts && opts.media && extra.allow_media !== false) ? opts.media : null;
+        if (!args && !anonMedia) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
             else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' your anonymous message</code>', tExtra);
             return;
@@ -45865,17 +47767,18 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             }
         }
         const target = String(extra.target_chat_id || '').trim();
-        const body = '🎭 <b>Anonymous Message</b>\n\n' + escapeTelegramHTML(args);
+        const overrideAdmins = extra.target_admin_ids ? Array.from(parseAllowedUserIds(extra.target_admin_ids)) : [];
+        const destIds = target ? [target] : (overrideAdmins.length ? overrideAdmins : await getContactNotifyAdmins(env));
+        const body = '🎭 <b>Anonymous Message</b>' + (args ? ('\n\n' + escapeTelegramHTML(args)) : '');
         let delivered = 0;
-        if (target) {
-            const res = await sendRichText(BOT_TOKEN, target, body);
-            if (res && res.ok) delivered++;
-        } else {
-            const admins = await getContactNotifyAdmins(env);
-            for (const aid of admins) {
-                const res = await sendRichText(BOT_TOKEN, aid, body);
-                if (res && res.ok) delivered++;
+        for (const destId of destIds) {
+            let res = null;
+            if (anonMedia) {
+                res = await sendMediaMessage(BOT_TOKEN, destId, anonMedia.mediaType, anonMedia.fileId, body.slice(0, 1024), null, anonMedia.meta);
+            } else {
+                res = await sendRichText(BOT_TOKEN, destId, body);
             }
+            if (res && res.ok) delivered++;
         }
         const Lfeat = sysStr('featured');
         if (delivered > 0) await sendRichText(BOT_TOKEN, chatId, feat.success_text || Lfeat.anon_sent, tExtra);
@@ -45883,7 +47786,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         return;
     }
 
-    // 7. CHAT-SIDE BROADCAST
+    // 7. CHAT-SIDE BROADCAST (cursor pagination in batches)
     if (kind === 'broadcast') {
         if (!args) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
@@ -45896,14 +47799,18 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ No reachable users to broadcast to.', tExtra);
             return;
         }
+        const batchSize = Math.min(Math.max(parseInt(extra.batch_size, 10) || 25, 5), 35);
         const tok = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
-        await setSetting(env.DB, 'bcfeat_' + tok, JSON.stringify({ userId, text: args, createdAt: Date.now() }));
+        await setSetting(env.DB, 'bcfeat_' + tok, JSON.stringify({
+            userId, text: args, batchSize, cursorId: 0, total: count, sentTotal: 0, failedTotal: 0, broadcastId: null, createdAt: Date.now()
+        }));
+        const firstBatch = Math.min(batchSize, count);
         const kb = { inline_keyboard: [[
-            { text: `✅ Send to ${count} user(s)`, callback_data: `BCFEAT:GO:${tok}`, style: 'success' },
+            { text: count > batchSize ? `✅ Send batch 1 (${firstBatch}/${count})` : `✅ Send to ${count} user(s)`, callback_data: `BCFEAT:GO:${tok}`, style: 'success' },
             { text: '❌ Cancel', callback_data: `BCFEAT:CANCEL:${tok}`, style: 'danger' }
         ]] };
         await sendRichText(BOT_TOKEN, chatId,
-            `📢 <b>Broadcast Preview</b>\nRecipients: <b>${count}</b> (max 40 per wave)\n\n<blockquote>${escapeTelegramHTML(args.slice(0, 800))}</blockquote>`,
+            `📢 <b>Broadcast Preview</b>\nRecipients: <b>${count}</b> (batch size: ${batchSize})\n\n<blockquote>${escapeTelegramHTML(args.slice(0, 800))}</blockquote>`,
             Object.assign({ reply_markup: kb }, tExtra)
         );
         return;
@@ -45940,7 +47847,9 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         if (chSettings.auto_signature_enabled && chSettings.auto_signature_text) {
             postText += '\n\n' + chSettings.auto_signature_text;
         }
-        let markup = parsedBtns.buttons.length ? await buildFeaturedInlineKeyboard(env.DB, parsedBtns.buttons, feat.button_style || '') : null;
+        let markup = parsedBtns.buttons.length
+            ? await buildFeaturedInlineKeyboard(env.DB, (parsedBtns.rows && parsedBtns.rows.length) ? parsedBtns.rows : parsedBtns.buttons, feat.button_style || '', { isPrivate: false })
+            : null;
         if (!markup && chSettings.auto_buttons_enabled && chSettings.auto_buttons_json) {
             const built = buildReplyMarkup(chSettings.auto_buttons_json);
             if (built && built.inlineMarkup) markup = built.inlineMarkup;
@@ -45965,7 +47874,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         return;
     }
 
-    // 9. AI TRANSFORM (TRANSLATE / SUMMARIZE / REWRITE)
+    // 9. AI TRANSFORM (with fallback providers, temperature & max_tokens)
     if (kind === 'ai_prompt') {
         const replyText = msg.reply_to_message && (msg.reply_to_message.text || msg.reply_to_message.caption);
         const input = args ? (replyText ? (args + '\n\n---\n' + replyText) : args) : (replyText || '');
@@ -45993,7 +47902,34 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
                 ai_knowledge_bases: '[]',
                 ai_strict_mode: '0'
             });
-            let reply = await callAiCompletion(customCfg, [], input, { bot_name: aiCfg.ai_display_name || 'Nyxx', user_first_name: (msg.from && msg.from.first_name) || 'User' }, 'main');
+            if (extra.temperature !== undefined && extra.temperature !== '' && !isNaN(parseFloat(extra.temperature))) {
+                customCfg.ai_temperature = String(Math.min(Math.max(parseFloat(extra.temperature), 0), 2));
+            }
+            if (extra.max_tokens !== undefined && extra.max_tokens !== '' && !isNaN(parseInt(extra.max_tokens, 10))) {
+                customCfg.ai_max_tokens = String(Math.min(Math.max(parseInt(extra.max_tokens, 10), 1), 8192));
+            }
+            const aiCtx = { bot_name: aiCfg.ai_display_name || 'Nyxx', user_first_name: (msg.from && msg.from.first_name) || 'User' };
+            let reply = null;
+            let mainErr = null;
+            try {
+                reply = await callAiCompletion(customCfg, [], input, aiCtx, 'main');
+            } catch (err) {
+                mainErr = err;
+                if (extra.use_fallbacks !== false) {
+                    if (aiCfg.ai_retry_on_failure === '1') {
+                        try { reply = await callAiCompletion(customCfg, [], input, aiCtx, 'main'); mainErr = null; } catch (e2) { mainErr = e2; }
+                    }
+                    if (mainErr) {
+                        let alts = [];
+                        try { alts = JSON.parse(aiCfg.ai_alt_providers || '[]'); } catch (e3) {}
+                        for (let i = 0; i < alts.length; i++) {
+                            try { reply = await callAiCompletion(customCfg, [], input, aiCtx, 'alt', i); mainErr = null; break; }
+                            catch (altErr) { mainErr = altErr; }
+                        }
+                    }
+                }
+                if (mainErr) throw mainErr;
+            }
             reply = formatAiReply(reply);
             if (aiCfg.ai_rtl_support === '1') reply = addRtlMarkToPersian(reply);
             await sendMessage(chatId, reply, BOT_TOKEN, 'HTML', threadId);
@@ -46030,26 +47966,360 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         }
         return;
     }
+
+    // 11. REPORT TO ADMINS
+    if (kind === 'report') {
+        const repMedia = (opts && opts.media && extra.allow_media !== false)
+            ? opts.media
+            : ((msg.reply_to_message && extra.allow_media !== false) ? extractMediaFromTgMessage(msg.reply_to_message) : null);
+        if (extra.require_reply && !msg.reply_to_message) {
+            await sendRichText(BOT_TOKEN, chatId, feat.content || '⚠️ Reply to the message you want to report.', tExtra);
+            return;
+        }
+        if (!args && !msg.reply_to_message && !repMedia) {
+            await sendRichText(BOT_TOKEN, chatId, feat.content || ('Usage: Reply with <code>' + escapeTelegramHTML(feat.command) + ' [reason]</code> or type <code>' + escapeTelegramHTML(feat.command) + ' reason</code>.'), tExtra);
+            return;
+        }
+        const limit = parseInt(extra.rate_limit) || parseInt(await getSetting(env.DB, 'contact_rate_limit')) || 0;
+        if (limit > 0) {
+            const minute = Math.floor(Date.now() / 60000);
+            const hourBucket = Math.floor(minute / 60) * 60;
+            const bucketId = -(userId + 1000000000000);
+            await env.DB.prepare('INSERT INTO ai_rate_limits (user_id, minute, count) VALUES (?, ?, 1) ON CONFLICT(user_id, minute) DO UPDATE SET count = count + 1').bind(bucketId, minute).run();
+            const row = await env.DB.prepare('SELECT COALESCE(SUM(count), 0) as n FROM ai_rate_limits WHERE user_id = ? AND minute >= ?').bind(bucketId, hourBucket).first();
+            if (row && row.n > limit) {
+                await sendRichText(BOT_TOKEN, chatId, botStrings('featured').contact_rate_limit, tExtra);
+                return;
+            }
+        }
+        const reporterName = escapeTelegramHTML(cleanUserDisplayName((msg.from && msg.from.first_name) || 'User', 40));
+        const reporterUn = (msg.from && msg.from.username) ? ` (@${escapeTelegramHTML(msg.from.username)})` : '';
+        const lines = [
+            `🚩 <b>New Report</b>`,
+            `• Reporter: <b>${reporterName}</b>${reporterUn} (<code>${userId}</code>)`,
+        ];
+        if (isGroup) {
+            const gTitle = escapeTelegramHTML((msg.chat && msg.chat.title) || ('Group ' + chatId));
+            lines.push(`• Group: <b>${gTitle}</b> (<code>${chatId}</code>)`);
+        }
+        if (args) lines.push(`• Reason: ${escapeTelegramHTML(args.slice(0, 600))}`);
+
+        const rMsg = msg.reply_to_message;
+        const rFrom = rMsg && rMsg.from && !rMsg.from.is_bot ? rMsg.from : null;
+        if (rMsg) {
+            if (rFrom) {
+                const rName = escapeTelegramHTML(cleanUserDisplayName(rFrom.first_name || 'User', 40));
+                const rUn = rFrom.username ? ` (@${escapeTelegramHTML(rFrom.username)})` : '';
+                lines.push(`• Reported user: <b>${rName}</b>${rUn} (<code>${rFrom.id}</code>)`);
+            }
+            const rBody = String(rMsg.text || rMsg.caption || '').trim();
+            if (rBody) lines.push(`\n<blockquote>${escapeTelegramHTML(rBody.slice(0, 500))}</blockquote>`);
+            if (isGroup && rMsg.message_id) {
+                let msgLink = '';
+                if (msg.chat && msg.chat.username) msgLink = `https://t.me/${msg.chat.username}/${rMsg.message_id}`;
+                else if (String(chatId).startsWith('-100')) msgLink = `https://t.me/c/${String(chatId).slice(4)}/${rMsg.message_id}`;
+                if (msgLink) lines.push(`• <a href="${msgLink}">Jump to reported message</a>`);
+            }
+        }
+
+        const kbRows = [];
+        if (extra.include_mod_buttons !== false && isGroup && rMsg) {
+            if (rFrom) {
+                kbRows.push([
+                    { text: '🔇 Mute 10m', callback_data: await encodeCallbackValue(env.DB, `RPT:MUTE:${chatId}:${rFrom.id}`) },
+                    { text: '🚫 Ban', callback_data: await encodeCallbackValue(env.DB, `RPT:BAN:${chatId}:${rFrom.id}`), style: 'danger' }
+                ]);
+            }
+            const row2 = [];
+            if (rMsg.message_id) row2.push({ text: '🗑 Delete Msg', callback_data: await encodeCallbackValue(env.DB, `RPT:DEL:${chatId}:${rMsg.message_id}`) });
+            row2.push({ text: '✅ Dismiss', callback_data: 'RPT:DISMISS' });
+            kbRows.push(row2);
+        } else {
+            kbRows.push([{ text: '✅ Dismiss', callback_data: 'RPT:DISMISS' }]);
+        }
+        const replyMarkup = { inline_keyboard: kbRows };
+        const target = String(extra.target_chat_id || '').trim();
+        const overrideAdmins = extra.target_admin_ids ? Array.from(parseAllowedUserIds(extra.target_admin_ids)) : [];
+        const destIds = target ? [target] : (overrideAdmins.length ? overrideAdmins : await getContactNotifyAdmins(env));
+        const reportHtml = lines.join('\n');
+        let delivered = 0;
+        for (const destId of destIds) {
+            if (!target && Number(destId) === Number(userId)) continue;
+            let res = null;
+            if (repMedia && repMedia.mediaType !== 'video_note' && repMedia.mediaType !== 'sticker') {
+                res = await sendMediaMessage(BOT_TOKEN, destId, repMedia.mediaType, repMedia.fileId, reportHtml.slice(0, 1024), replyMarkup, repMedia.meta);
+            } else {
+                if (repMedia) await sendMediaMessage(BOT_TOKEN, destId, repMedia.mediaType, repMedia.fileId, '', null, repMedia.meta);
+                res = await sendRichText(BOT_TOKEN, destId, reportHtml, { reply_markup: replyMarkup });
+            }
+            if (res && res.ok) delivered++;
+        }
+        const Lf = sysStr('featured', lang);
+        await sendRichText(BOT_TOKEN, chatId, delivered > 0 ? (feat.success_text || Lf.report_sent) : (feat.failure_text || Lf.report_fail), tExtra);
+        return;
+    }
+
+    // 12. ID LOOKUP
+    if (kind === 'id') {
+        const lines = [`🪪 <b>ID Lookup</b>`];
+        const uUn = (msg.from && msg.from.username) ? ` (@${escapeTelegramHTML(msg.from.username)})` : '';
+        lines.push(`• Your User ID: <code>${userId}</code>${uUn}`);
+        if (extra.show_chat_id !== false) {
+            lines.push(`• Chat ID: <code>${chatId}</code> (${escapeTelegramHTML(msg.chat.type || 'chat')})`);
+            if (msg.is_topic_message && msg.message_thread_id) {
+                lines.push(`• Topic / Thread ID: <code>${msg.message_thread_id}</code>`);
+            }
+        }
+        if (extra.show_reply_info !== false && msg.reply_to_message) {
+            const rm = msg.reply_to_message;
+            lines.push(`• Replied Message ID: <code>${rm.message_id}</code>`);
+            if (rm.from) {
+                const rUn = rm.from.username ? ` (@${escapeTelegramHTML(rm.from.username)})` : '';
+                lines.push(`• Replied User ID: <code>${rm.from.id}</code>${rUn}`);
+            }
+            if (rm.forward_from) {
+                lines.push(`• Forwarded User ID: <code>${rm.forward_from.id}</code>`);
+            } else if (rm.forward_from_chat) {
+                lines.push(`• Forwarded Chat ID: <code>${rm.forward_from_chat.id}</code>`);
+            } else if (rm.forward_origin) {
+                if (rm.forward_origin.sender_user) lines.push(`• Forwarded User ID: <code>${rm.forward_origin.sender_user.id}</code>`);
+                else if (rm.forward_origin.chat) lines.push(`• Forwarded Chat ID: <code>${rm.forward_origin.chat.id}</code>`);
+                else if (rm.forward_origin.sender_chat) lines.push(`• Forwarded Chat ID: <code>${rm.forward_origin.sender_chat.id}</code>`);
+            }
+            if (await isAdminUser(env, userId)) {
+                const exM = extractMediaFromTgMessage(rm);
+                if (exM && exM.fileId) lines.push(`• File ID (${escapeTelegramHTML(exM.mediaType)}): <code>${escapeTelegramHTML(exM.fileId)}</code>`);
+            }
+        }
+        const copyRow = [];
+        if (extra.copy_buttons !== false) {
+            copyRow.push({ text: `📋 Copy User ID`, copy_text: { text: String(userId) } });
+            if (extra.show_chat_id !== false && Number(chatId) !== Number(userId)) {
+                copyRow.push({ text: `📋 Copy Chat ID`, copy_text: { text: String(chatId) } });
+            }
+        }
+        await sendRichText(BOT_TOKEN, chatId, lines.join('\n'), Object.assign({}, copyRow.length ? { reply_markup: { inline_keyboard: [copyRow] } } : {}, tExtra));
+        return;
+    }
+
+    // 13. RANDOM PICKER
+    if (kind === 'pick') {
+        const parsed = await resolvePickSpec(env, chatId, isGroup, args, extra);
+        if (!parsed || !parsed.ok) {
+            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, (parsed && parsed.error) || ('Usage: <code>' + escapeTelegramHTML(feat.command) + ' Option 1 | Option 2 | Option 3</code> or <code>1-100</code>'), tExtra);
+            return;
+        }
+        const outHtml = formatPickResultHtml(parsed);
+        let replyMarkup = null;
+        if (extra.allow_reroll !== false) {
+            const specKey = simpleHashStr(JSON.stringify({ mode: parsed.mode, items: parsed.pool, min: parsed.min, max: parsed.max, count: parsed.count, chatId: parsed.mode === 'members' ? chatId : 0 }));
+            await setSetting(env.DB, 'pk_' + specKey, JSON.stringify({ mode: parsed.mode, pool: parsed.pool, min: parsed.min, max: parsed.max, count: parsed.count, chatId: parsed.mode === 'members' ? chatId : 0 }));
+            replyMarkup = { inline_keyboard: [[{ text: '🎲 Reroll', callback_data: await encodeCallbackValue(env.DB, 'PICK:' + specKey), style: 'primary' }]] };
+        }
+        await sendRichText(BOT_TOKEN, chatId, outHtml, Object.assign({}, replyMarkup ? { reply_markup: replyMarkup } : {}, tExtra));
+        if (feat.success_text) await sendRichText(BOT_TOKEN, chatId, feat.success_text, tExtra);
+        return;
+    }
+
+    // 14. COMMUNITY SUGGESTION BOX (1 vote per user via featured_votes)
+    if (kind === 'suggest') {
+        if (!args) {
+            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' your suggestion</code>', tExtra);
+            return;
+        }
+        const destChat = String(extra.target_chat_id || '').trim() || chatId;
+        const allowDown = extra.allow_downvote !== false;
+        const showAdminBtns = extra.show_admin_status_buttons !== false;
+        const authorLine = extra.anonymous_author
+            ? ''
+            : `\n<i>By ${escapeTelegramHTML(cleanUserDisplayName((msg.from && msg.from.first_name) || 'User', 40))}${msg.from && msg.from.username ? ' (@' + escapeTelegramHTML(msg.from.username) + ')' : ''}</i>`;
+        const cardHtml = `💡 <b>Suggestion</b>${authorLine}\n\n<blockquote>${escapeTelegramHTML(args.slice(0, 2000))}</blockquote>`;
+        const voteRow = [{ text: '👍 0', callback_data: 'SUG:UP', style: 'success' }];
+        if (allowDown) voteRow.push({ text: '👎 0', callback_data: 'SUG:DN', style: 'danger' });
+        const kbRows = [voteRow];
+        if (showAdminBtns) {
+            kbRows.push([
+                { text: '✅ Accept', callback_data: 'SUG:ACC' },
+                { text: '❌ Reject', callback_data: 'SUG:REJ' }
+            ]);
+        }
+        const sendOpts = Object.assign({ reply_markup: { inline_keyboard: kbRows } }, String(destChat) === String(chatId) ? tExtra : {});
+        const res = await sendRichText(BOT_TOKEN, destChat, cardHtml, sendOpts);
+        if (!res || !res.ok) {
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || ('⚠️ Could not post suggestion: ' + escapeTelegramHTML((res && res.description) || 'error')), tExtra);
+            return;
+        }
+        if (String(destChat) !== String(chatId)) {
+            await sendRichText(BOT_TOKEN, chatId, feat.success_text || sysStr('featured', lang).suggest_posted, tExtra);
+        }
+        return;
+    }
 }
 
-async function buildWhoisSummary(env, targetId, includeAdminButtons) {
+function parsePickInput(rawArgs, extra = {}) {
+    let working = String(rawArgs || '').trim();
+    if (!working) return null;
+    let count = Math.min(Math.max(parseInt(extra.default_count, 10) || 1, 1), 10);
+
+    // Optional range: "1-100" or "1..100"
+    const rangeM = working.match(/^(-?\d+)\s*(?:-|\.\.)\s*(-?\d+)$/);
+    if (rangeM) {
+        const a = parseInt(rangeM[1], 10), b = parseInt(rangeM[2], 10);
+        const min = Math.min(a, b), max = Math.max(a, b);
+        if (max - min > 1000000) return { ok: false, error: '⚠️ Range too large.' };
+        return { ok: true, mode: 'range', min, max, count, pool: [] };
+    }
+
+    let items = [];
+    if (working.includes('|')) {
+        const parts = working.split('|').map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 3 && /^\d+$/.test(parts[0])) {
+            count = Math.min(Math.max(parseInt(parts.shift(), 10) || 1, 1), 10);
+        }
+        items = parts;
+    } else if (working.includes('\n')) {
+        items = working.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    } else if (working.includes(',')) {
+        items = working.split(',').map(s => s.trim()).filter(Boolean);
+    } else {
+        const ws = working.split(/\s+/).filter(Boolean);
+        if (ws.length >= 2 && /^\d+$/.test(ws[0])) {
+            count = Math.min(Math.max(parseInt(ws.shift(), 10) || 1, 1), 10);
+            const subRange = ws.join(' ').match(/^(-?\d+)\s*(?:-|\.\.)\s*(-?\d+)$/);
+            if (subRange) {
+                const a = parseInt(subRange[1], 10), b = parseInt(subRange[2], 10);
+                return { ok: true, mode: 'range', min: Math.min(a, b), max: Math.max(a, b), count, pool: [] };
+            }
+        }
+        items = ws;
+    }
+    if (items.length < 2) return null;
+    return { ok: true, mode: 'list', pool: items.slice(0, 100), min: 0, max: 0, count: Math.min(count, items.length) };
+}
+
+async function resolvePickSpec(env, chatId, isGroup, rawArgs, extra = {}) {
+    const trimmed = String(rawArgs || '').trim();
+    if (isGroup && extra.allow_member_pick !== false && /^(?:(\d+)\s+)?members?$/i.test(trimmed)) {
+        const m = trimmed.match(/^(?:(\d+)\s+)?members?$/i);
+        const count = Math.min(Math.max(parseInt((m && m[1]) || extra.default_count || 1, 10), 1), 10);
+        const pool = [];
+        const seen = new Set();
+        const rows = await env.DB.prepare('SELECT user_id, first_name, username FROM group_members WHERE chat_id = ? ORDER BY last_seen DESC LIMIT 200').bind(chatId).all();
+        for (const r of (rows.results || [])) {
+            if (!r.user_id || seen.has(r.user_id)) continue;
+            seen.add(r.user_id);
+            pool.push((r.first_name || 'Member') + (r.username ? ' (@' + r.username + ')' : ''));
+        }
+        for (const buf of groupMemberBuffer.values()) {
+            if (Number(buf.chatId) === Number(chatId) && !seen.has(buf.userId)) {
+                seen.add(buf.userId);
+                pool.push((buf.firstName || 'Member') + (buf.username ? ' (@' + buf.username + ')' : ''));
+            }
+        }
+        if (!pool.length) return { ok: false, error: '⚠️ No tracked group members found yet (enable Track members in Group settings).' };
+        return { ok: true, mode: 'members', pool, min: 0, max: 0, count: Math.min(count, pool.length) };
+    }
+    return parsePickInput(trimmed, extra);
+}
+
+function drawPickWinners(spec) {
+    const winners = [];
+    if (spec.mode === 'range') {
+        const span = spec.max - spec.min + 1;
+        const used = new Set();
+        const take = Math.min(spec.count || 1, span);
+        while (winners.length < take) {
+            const val = spec.min + Math.floor(Math.random() * span);
+            if (span >= take && used.has(val)) continue;
+            used.add(val);
+            winners.push(String(val));
+        }
+        return winners;
+    }
+    const copy = (spec.pool || []).slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+    }
+    return copy.slice(0, Math.min(spec.count || 1, copy.length));
+}
+
+function formatPickResultHtml(spec) {
+    const winners = drawPickWinners(spec);
+    if (winners.length <= 1) {
+        return `🎲 <b>Picked:</b> <code>${escapeTelegramHTML(winners[0] || '—')}</code>`;
+    }
+    return `🎲 <b>Picked (${winners.length}):</b>\n` + winners.map((w, i) => `${i + 1}. <code>${escapeTelegramHTML(w)}</code>`).join('\n');
+}
+
+async function buildWhoisSummary(env, targetId, includeAdminButtons, opts = {}) {
     const u = await env.DB.prepare('SELECT id, username, first_name, role, private_started, last_active FROM users WHERE id = ?').bind(targetId).first();
-    if (!u) return null;
-    const [blk, aiCnt, dmCnt] = await Promise.all([
+    const fb = opts.fallbackUser || null;
+    if (!u && !fb && !(opts.isGroup && opts.chatId)) return null;
+    const isGroup = !!(opts.isGroup && opts.chatId);
+    const showGroupStats = opts.showGroupStats !== false;
+
+    const queries = [
         env.DB.prepare('SELECT block_type FROM blocked_users WHERE user_id = ?').bind(targetId).first(),
         env.DB.prepare('SELECT COUNT(*) as n FROM ai_messages WHERE chat_id = ?').bind(targetId).first(),
         env.DB.prepare('SELECT COUNT(*) as n FROM dm_messages WHERE chat_id = ?').bind(targetId).first(),
-    ]);
+    ];
+    if (showGroupStats && isGroup) {
+        queries.push(
+            env.DB.prepare('SELECT msg_count, joined_at, last_seen, first_name, username FROM group_members WHERE chat_id = ? AND user_id = ?').bind(opts.chatId, targetId).first(),
+            env.DB.prepare('SELECT score FROM group_reputation WHERE chat_id = ? AND user_id = ?').bind(opts.chatId, targetId).first(),
+            env.DB.prepare('SELECT warn_count, mute_count, kick_count, banned, muted_until FROM group_strikes WHERE chat_id = ? AND user_id = ?').bind(opts.chatId, targetId).first(),
+            env.DB.prepare('SELECT count FROM group_adds WHERE chat_id = ? AND adder_id = ?').bind(opts.chatId, targetId).first(),
+            env.DB.prepare('SELECT 1 as ok FROM group_exempt WHERE chat_id = ? AND user_id = ?').bind(opts.chatId, targetId).first(),
+            env.DB.prepare('SELECT COALESCE(SUM(plays), 0) as plays, COALESCE(MAX(best_score), 0) as best FROM game_scores WHERE chat_id = ? AND user_id = ?').bind(opts.chatId, targetId).first(),
+        );
+    } else if (showGroupStats && !isGroup) {
+        queries.push(
+            env.DB.prepare('SELECT COUNT(*) as groups_cnt, COALESCE(SUM(msg_count), 0) as msgs_sum FROM group_members WHERE user_id = ?').bind(targetId).first(),
+            env.DB.prepare('SELECT COALESCE(SUM(score), 0) as rep_sum FROM group_reputation WHERE user_id = ?').bind(targetId).first(),
+        );
+    }
+    const res = await Promise.all(queries);
+    const [blk, aiCnt, dmCnt] = res;
+    const gmRow = (showGroupStats && isGroup) ? res[3] : null;
+    if (!u && !fb && !gmRow) return null;
+
+    const dispName = (u && u.first_name) || (gmRow && gmRow.first_name) || (fb && fb.first_name) || 'Unknown';
+    const dispUser = (u && u.username) || (gmRow && gmRow.username) || (fb && fb.username) || '';
     const lines = [
         `🪪 <b>User Inspector</b>`,
-        `• Name: <b>${escapeTelegramHTML(u.first_name || 'Unknown')}</b>${u.username ? ' (@' + escapeTelegramHTML(u.username) + ')' : ''}`,
-        `• ID: <code>${u.id}</code>`,
-        `• Role: <b>${escapeTelegramHTML(u.role || 'user')}</b>`,
-        `• Reachable: ${u.private_started == 1 ? '🟢 Started bot' : '🟡 Not reachable'}`,
+        `• Name: <b>${escapeTelegramHTML(dispName)}</b>${dispUser ? ' (@' + escapeTelegramHTML(dispUser) + ')' : ''}`,
+        `• ID: <code>${targetId}</code>`,
+        `• Role: <b>${escapeTelegramHTML((u && u.role) || 'user')}</b>`,
+        `• Reachable: ${(u && u.private_started == 1) ? '🟢 Started bot' : '🟡 Not reachable'}`,
         `• Block status: ${blk ? ('🔴 ' + escapeTelegramHTML(blk.block_type)) : '✅ Active'}`,
         `• Memory: ${(aiCnt && aiCnt.n) || 0} AI · ${(dmCnt && dmCnt.n) || 0} DM`,
-        `• Last active: ${escapeTelegramHTML(String(u.last_active || '—'))}`
+        `• Last active: ${escapeTelegramHTML(String((u && u.last_active) || (gmRow && gmRow.last_seen) || '—'))}`
     ];
+
+    if (showGroupStats && isGroup) {
+        const repRow = res[4], strRow = res[5], addRow = res[6], exRow = res[7], gameRow = res[8];
+        const parts = [];
+        parts.push(`Msgs: <b>${(gmRow && gmRow.msg_count) || 0}</b>`);
+        parts.push(`Rep: <b>${(repRow && repRow.score) || 0}</b>`);
+        parts.push(`Warns: <b>${(strRow && strRow.warn_count) || 0}</b>`);
+        if (strRow && (strRow.mute_count || strRow.kick_count || strRow.banned)) {
+            parts.push(`Mutes: ${strRow.mute_count || 0}${strRow.banned ? ' · 🚫 Banned' : ''}`);
+        }
+        if (addRow && addRow.count) parts.push(`Invited: ${addRow.count}`);
+        if (exRow && exRow.ok) parts.push('⭐ Special');
+        if (gameRow && gameRow.plays > 0) parts.push(`🎮 ${gameRow.plays} plays (best ${gameRow.best})`);
+        lines.push(`• Group stats: ${parts.join(' · ')}`);
+        if (gmRow && gmRow.joined_at) lines.push(`• Joined group: ${escapeTelegramHTML(String(gmRow.joined_at))}`);
+    } else if (showGroupStats && !isGroup) {
+        const gAgg = res[3], rAgg = res[4];
+        if ((gAgg && (gAgg.groups_cnt > 0 || gAgg.msgs_sum > 0)) || (rAgg && rAgg.rep_sum !== 0)) {
+            lines.push(`• Group stats: <b>${(gAgg && gAgg.groups_cnt) || 0}</b> group(s) · <b>${(gAgg && gAgg.msgs_sum) || 0}</b> msgs · Rep <b>${(rAgg && rAgg.rep_sum) || 0}</b>`);
+        }
+    }
+
     let reply_markup = null;
     if (includeAdminButtons) {
         reply_markup = { inline_keyboard: [
@@ -46073,6 +48343,179 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
     if (data === 'TEMP:DEL') {
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
         await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: cb.message.message_id }, { retry: false });
+        return;
+    }
+    if (data.startsWith('RPT:')) {
+        if (data === 'RPT:DISMISS') {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('featured').report_dismissed });
+            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }, { retry: false });
+            return;
+        }
+        const parts = data.split(':');
+        const action = parts[1];
+        const targetChatId = parseInt(parts[2], 10);
+        const targetObjId = parseInt(parts[3], 10);
+        if (!targetChatId || !targetObjId) return;
+        const gs = await getGroupSettings(env.DB, targetChatId);
+        const effRole = await getEffectiveGroupRole(env, targetChatId, userId, gs, BOT_TOKEN);
+        if (effRole !== 'admin' && effRole !== 'moderator') {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('moderation').mod_only, show_alert: true });
+            return;
+        }
+        if (action === 'DEL') {
+            const r = await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: targetChatId, message_id: targetObjId }, { retry: false });
+            if (r && r.ok) await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: '🗑 Message deleted!' });
+            else await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: (r && r.description) || 'Could not delete message.', show_alert: true });
+            return;
+        }
+        if (await isAdminUser(env, targetObjId)) {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cannot moderate a bot admin.', show_alert: true });
+            return;
+        }
+        if (action === 'MUTE') {
+            const r = await tgCall(BOT_TOKEN, 'restrictChatMember', {
+                chat_id: targetChatId, user_id: targetObjId,
+                permissions: { can_send_messages: false },
+                until_date: Math.floor(Date.now() / 1000) + 600
+            }, { retry: false });
+            if (r && r.ok) {
+                await env.DB.prepare("INSERT INTO group_strikes (chat_id, user_id, mute_count, muted_until, updated_at) VALUES (?, ?, 1, datetime('now', '+10 minutes'), CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET mute_count = mute_count + 1, muted_until = excluded.muted_until, updated_at = CURRENT_TIMESTAMP").bind(targetChatId, targetObjId).run();
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: '🔇 Muted for 10 minutes!' });
+            } else {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: (r && r.description) || 'Failed to mute.', show_alert: true });
+            }
+            return;
+        }
+        if (action === 'BAN') {
+            const r = await tgCall(BOT_TOKEN, 'banChatMember', { chat_id: targetChatId, user_id: targetObjId }, { retry: false });
+            if (r && r.ok) {
+                await env.DB.prepare('INSERT INTO group_strikes (chat_id, user_id, banned, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET banned = 1, updated_at = CURRENT_TIMESTAMP').bind(targetChatId, targetObjId).run();
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: '🚫 User banned!' });
+                await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }, { retry: false });
+            } else {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: (r && r.description) || 'Failed to ban.', show_alert: true });
+            }
+            return;
+        }
+        return;
+    }
+    if (data.startsWith('PICK:')) {
+        const key = data.slice(5);
+        const raw = await getSetting(env.DB, 'pk_' + key);
+        if (!raw) {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Picker state expired — run the command again.', show_alert: true });
+            return;
+        }
+        let spec = null;
+        try { spec = JSON.parse(raw); } catch (e) {}
+        if (!spec) return;
+        const outHtml = formatPickResultHtml(spec);
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        await tgCall(BOT_TOKEN, 'editMessageText', {
+            chat_id: chatId,
+            message_id: cb.message.message_id,
+            text: outHtml,
+            parse_mode: 'HTML',
+            reply_markup: { inline_keyboard: [[{ text: '🎲 Reroll', callback_data: await encodeCallbackValue(env.DB, 'PICK:' + key), style: 'primary' }]] }
+        }, { retry: false });
+        return;
+    }
+    if (data.startsWith('SUG:')) {
+        const msgId = cb.message && cb.message.message_id;
+        if (!msgId || !userId) return;
+        const action = data.slice(4);
+        const Lf = sysStr('featured');
+        if (action === 'ACC' || action === 'REJ') {
+            const isGroupChat = cb.message && cb.message.chat && (cb.message.chat.type === 'group' || cb.message.chat.type === 'supergroup');
+            const gs = isGroupChat ? await getGroupSettings(env.DB, chatId) : null;
+            const effRole = isGroupChat ? await getEffectiveGroupRole(env, chatId, userId, gs, BOT_TOKEN) : (await getUserRole(env, userId) || 'user');
+            if (effRole !== 'admin' && effRole !== 'moderator') {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('moderation').mod_only, show_alert: true });
+                return;
+            }
+            const counts = await env.DB.prepare(
+                'SELECT COALESCE(SUM(CASE WHEN vote = 1 THEN 1 ELSE 0 END), 0) as up, COALESCE(SUM(CASE WHEN vote = -1 THEN 1 ELSE 0 END), 0) as dn FROM featured_votes WHERE chat_id = ? AND message_id = ?'
+            ).bind(chatId, msgId).first();
+            const statusText = action === 'ACC' ? Lf.suggest_accepted : Lf.suggest_rejected;
+            const curText = String((cb.message && cb.message.text) || 'Suggestion');
+            const nextHtml = `${escapeTelegramHTML(curText)}\n\n<b>Status:</b> ${statusText} (👍 ${(counts && counts.up) || 0} / 👎 ${(counts && counts.dn) || 0})`;
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: statusText });
+            await tgCall(BOT_TOKEN, 'editMessageText', {
+                chat_id: chatId,
+                message_id: msgId,
+                text: nextHtml.slice(0, 4096),
+                parse_mode: 'HTML',
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+            return;
+        }
+
+        const desiredVote = action === 'DN' ? -1 : 1;
+        const existing = await env.DB.prepare('SELECT vote FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(chatId, msgId, userId).first();
+        let toastMsg = Lf.suggest_voted;
+        if (existing && Number(existing.vote) === desiredVote) {
+            await env.DB.prepare('DELETE FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(chatId, msgId, userId).run();
+            toastMsg = Lf.suggest_removed;
+        } else {
+            await env.DB.prepare(
+                'INSERT INTO featured_votes (chat_id, message_id, user_id, vote) VALUES (?, ?, ?, ?) ON CONFLICT(chat_id, message_id, user_id) DO UPDATE SET vote = excluded.vote, created_at = CURRENT_TIMESTAMP'
+            ).bind(chatId, msgId, userId, desiredVote).run();
+        }
+        const counts = await env.DB.prepare(
+            'SELECT COALESCE(SUM(CASE WHEN vote = 1 THEN 1 ELSE 0 END), 0) as up, COALESCE(SUM(CASE WHEN vote = -1 THEN 1 ELSE 0 END), 0) as dn FROM featured_votes WHERE chat_id = ? AND message_id = ?'
+        ).bind(chatId, msgId).first();
+        const up = (counts && counts.up) || 0;
+        const dn = (counts && counts.dn) || 0;
+
+        // Preserve existing keyboard layout (e.g. whether 👎 or ✅/❌ buttons are shown)
+        const oldKb = (cb.message && cb.message.reply_markup && Array.isArray(cb.message.reply_markup.inline_keyboard))
+            ? cb.message.reply_markup.inline_keyboard
+            : [[{ text: '👍 0', callback_data: 'SUG:UP', style: 'success' }, { text: '👎 0', callback_data: 'SUG:DN', style: 'danger' }]];
+        const hasDown = oldKb.some(r => r.some(b => b && b.callback_data === 'SUG:DN'));
+        const hasAdminRow = oldKb.some(r => r.some(b => b && (b.callback_data === 'SUG:ACC' || b.callback_data === 'SUG:REJ')));
+        const voteRow = [{ text: `👍 ${up}`, callback_data: 'SUG:UP', style: 'success' }];
+        if (hasDown) voteRow.push({ text: `👎 ${dn}`, callback_data: 'SUG:DN', style: 'danger' });
+        const newKb = [voteRow];
+        if (hasAdminRow) newKb.push([{ text: '✅ Accept', callback_data: 'SUG:ACC' }, { text: '❌ Reject', callback_data: 'SUG:REJ' }]);
+
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: toastMsg });
+        await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
+            chat_id: chatId,
+            message_id: msgId,
+            reply_markup: { inline_keyboard: newKb }
+        }, { retry: false });
+        return;
+    }
+    if (data === 'MLPG:NOOP') {
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        return;
+    }
+    if (data.startsWith('MLPG:')) {
+        const parts = data.split(':');
+        const stateHash = parts[1] || '';
+        const page = parseInt(parts[2], 10) || 0;
+        const raw = stateHash ? await getSetting(env.DB, 'mlq_' + stateHash) : null;
+        if (!raw) {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Search expired — run the command again.', show_alert: true });
+            return;
+        }
+        let st = null;
+        try { st = JSON.parse(raw); } catch (e) {}
+        if (!st) return;
+        const accessible = await queryAccessibleMediaItems(env, userId, st.w || [], st.t || '');
+        if (!accessible.length) {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'No accessible files.', show_alert: true });
+            return;
+        }
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        const pageOut = buildMediaSearchPagePayload(accessible, page, st.n || 8, !!st.p, st.q || '', stateHash, true);
+        await tgCall(BOT_TOKEN, 'editMessageText', {
+            chat_id: chatId,
+            message_id: cb.message.message_id,
+            text: pageOut.text,
+            parse_mode: 'HTML',
+            reply_markup: pageOut.reply_markup
+        }, { retry: false });
         return;
     }
     if (data.startsWith('MLGET:')) {
@@ -46133,7 +48576,8 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             await bumpDomainEpoch(env.DB, 'roles');
         }
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Updated!' });
-        const summary = await buildWhoisSummary(env, targetId, true);
+        const cbIsGroup = !!(cb.message && cb.message.chat && (cb.message.chat.type === 'group' || cb.message.chat.type === 'supergroup'));
+        const summary = await buildWhoisSummary(env, targetId, true, { chatId, isGroup: cbIsGroup, showGroupStats: true });
         if (summary) {
             await tgCall(BOT_TOKEN, 'editMessageText', {
                 chat_id: chatId,
@@ -46154,31 +48598,101 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         const action = parts[1];
         const tok = parts[2] || '';
         const raw = await getSetting(env.DB, 'bcfeat_' + tok);
-        await setSetting(env.DB, 'bcfeat_' + tok, '');
-        if (action === 'CANCEL' || !raw) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cancelled.' });
-            await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: '❌ Broadcast cancelled.', reply_markup: { inline_keyboard: [] } });
+        let draft = null;
+        if (raw) { try { draft = JSON.parse(raw); } catch (e) {} }
+        if (action === 'CANCEL' || !draft || !draft.text) {
+            await setSetting(env.DB, 'bcfeat_' + tok, '');
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: action === 'CANCEL' ? 'Cancelled.' : 'Expired.' });
+            const msgOut = (draft && draft.sentTotal > 0)
+                ? `⏹ Broadcast stopped: <b>${draft.sentTotal}</b> sent, <b>${draft.failedTotal || 0}</b> failed.`
+                : '❌ Broadcast cancelled.';
+            await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: msgOut, parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } });
             return;
         }
-        let draft = null;
-        try { draft = JSON.parse(raw); } catch (e) {}
-        if (!draft || !draft.text) return;
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Sending…' });
-        const rows = await env.DB.prepare("SELECT id FROM users WHERE private_started = 1 AND id NOT IN (SELECT user_id FROM blocked_users WHERE block_type = 'full') LIMIT 40").all();
+
+        const batchSize = Math.min(Math.max(parseInt(draft.batchSize, 10) || 25, 5), 35);
+        const cursorId = parseInt(draft.cursorId, 10) || 0;
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Sending batch…' });
+
+        const rows = await env.DB.prepare(
+            "SELECT id FROM users WHERE private_started = 1 AND id > ? AND id NOT IN (SELECT user_id FROM blocked_users WHERE block_type = 'full') ORDER BY id ASC LIMIT ?"
+        ).bind(cursorId, batchSize).all();
         const uids = (rows.results || []).map(r => r.id);
-        let sent = 0, failed = 0;
-        for (const uid of uids) {
-            const r = await broadcastToUser(BOT_TOKEN, uid, null, null, { mediaType: 'text', text: draft.text, db: env.DB }, 8000);
-            if (r.ok) sent++; else failed++;
+
+        if (!draft.broadcastId && uids.length) {
+            try {
+                const histRes = await env.DB.prepare("INSERT INTO broadcast_history (message, kind, recipient_count, sent_count, sent_at) VALUES (?, 'text', ?, 0, datetime('now'))")
+                    .bind(draft.text, draft.total || uids.length).run();
+                draft.broadcastId = histRes && histRes.meta ? histRes.meta.last_row_id : null;
+            } catch (e) {}
         }
-        await env.DB.prepare("INSERT INTO broadcast_history (message, kind, recipient_count, sent_count, sent_at) VALUES (?, 'text', ?, ?, datetime('now'))").bind(draft.text, uids.length, sent).run();
-        await tgCall(BOT_TOKEN, 'editMessageText', {
-            chat_id: chatId,
-            message_id: cb.message.message_id,
-            text: `✅ Broadcast finished: <b>${sent}</b> sent, <b>${failed}</b> failed.`,
-            parse_mode: 'HTML',
-            reply_markup: { inline_keyboard: [] }
-        });
+
+        let sent = 0, failed = 0;
+        const unreachable = [];
+        const recRows = [];
+        const CHUNK = 10;
+        for (let i = 0; i < uids.length; i += CHUNK) {
+            const slice = uids.slice(i, i + CHUNK);
+            const results = await Promise.allSettled(slice.map(uid => broadcastToUser(BOT_TOKEN, uid, null, null, { mediaType: 'text', text: draft.text, db: env.DB }, 8000)));
+            for (let j = 0; j < results.length; j++) {
+                const v = results[j].status === 'fulfilled' ? results[j].value : { ok: false, blocked: false, messageId: null };
+                if (v.ok) {
+                    sent++;
+                    if (draft.broadcastId && v.messageId) recRows.push([draft.broadcastId, slice[j], v.messageId]);
+                } else {
+                    failed++;
+                    if (v.blocked) unreachable.push(slice[j]);
+                }
+            }
+            if (i + CHUNK < uids.length) await sleepMs(150);
+        }
+        if (unreachable.length) {
+            try {
+                const ph = unreachable.map(() => '?').join(', ');
+                await env.DB.prepare(`UPDATE users SET private_started = 0 WHERE id IN (${ph})`).bind(...unreachable).run();
+            } catch (e) {}
+        }
+        if (draft.broadcastId && recRows.length) {
+            try { await runBatchChunks(env.DB, recRows.map(r => env.DB.prepare('INSERT OR IGNORE INTO broadcast_recipients (broadcast_id, chat_id, message_id) VALUES (?, ?, ?)').bind(...r)), 50); } catch (e) {}
+        }
+        if (draft.broadcastId && sent > 0) {
+            try { await env.DB.prepare('UPDATE broadcast_history SET sent_count = COALESCE(sent_count, 0) + ? WHERE id = ?').bind(sent, draft.broadcastId).run(); } catch (e) {}
+        }
+
+        draft.sentTotal = (draft.sentTotal || 0) + sent;
+        draft.failedTotal = (draft.failedTotal || 0) + failed;
+        const nextCursor = uids.length ? uids[uids.length - 1] : cursorId;
+        draft.cursorId = nextCursor;
+
+        const remRow = uids.length === batchSize
+            ? await env.DB.prepare("SELECT COUNT(*) as n FROM users WHERE private_started = 1 AND id > ? AND id NOT IN (SELECT user_id FROM blocked_users WHERE block_type = 'full')").bind(nextCursor).first()
+            : { n: 0 };
+        const remaining = (remRow && remRow.n) || 0;
+
+        if (remaining > 0) {
+            await setSetting(env.DB, 'bcfeat_' + tok, JSON.stringify(draft));
+            const nextCount = Math.min(batchSize, remaining);
+            const kb = { inline_keyboard: [[
+                { text: `➡️ Send next batch (${nextCount}, ${remaining} left)`, callback_data: `BCFEAT:NEXT:${tok}`, style: 'primary' },
+                { text: '⏹ Stop', callback_data: `BCFEAT:CANCEL:${tok}`, style: 'danger' }
+            ]] };
+            await tgCall(BOT_TOKEN, 'editMessageText', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                text: `📢 <b>Broadcast In Progress</b>\nSent so far: <b>${draft.sentTotal}</b> · Failed: <b>${draft.failedTotal}</b> · Remaining: <b>${remaining}</b>\n\n<blockquote>${escapeTelegramHTML(draft.text.slice(0, 600))}</blockquote>`,
+                parse_mode: 'HTML',
+                reply_markup: kb
+            });
+        } else {
+            await setSetting(env.DB, 'bcfeat_' + tok, '');
+            await tgCall(BOT_TOKEN, 'editMessageText', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                text: `✅ Broadcast finished: <b>${draft.sentTotal}</b> sent, <b>${draft.failedTotal}</b> failed.`,
+                parse_mode: 'HTML',
+                reply_markup: { inline_keyboard: [] }
+            });
+        }
     }
 }
 function detectMessageMediaKind(msg) {
@@ -46228,6 +48742,378 @@ function buildPasswordPromptKeyboard(cmdRecord, lang) {
     const dismissLbl = (cmdRecord.password_dismiss_label && String(cmdRecord.password_dismiss_label).trim()) || strings.pw_dismiss;
     row.push({ text: dismissLbl, callback_data: 'PW:DISMISS' });
     return { inline_keyboard: [row] };
+}
+
+async function getActiveFlowForChat(db, userId, chatId) {
+    if (!db || !userId) return null;
+    try {
+        const row = await db.prepare("SELECT flow_state FROM sessions WHERE user_id = ? AND token LIKE 'bot-%'").bind(userId).first();
+        if (!row || !row.flow_state) return null;
+        let st = null;
+        try { st = JSON.parse(row.flow_state); } catch (e) {}
+        if (!st || !st.command || !st.flow) return null;
+        const timeoutMs = (parseInt(st.flow.timeout_sec, 10) || 600) * 1000;
+        if (st.started_at && (Date.now() - st.started_at) > timeoutMs) {
+            await db.prepare("UPDATE sessions SET flow_state = '' WHERE user_id = ?").bind(userId).run();
+            return null;
+        }
+        return st;
+    } catch (e) { return null; }
+}
+async function clearActiveFlowForChat(db, userId) {
+    if (!db || !userId) return;
+    try { await db.prepare("UPDATE sessions SET flow_state = '' WHERE user_id = ?").bind(userId).run(); } catch (e) {}
+}
+async function saveActiveFlowForChat(db, userId, st) {
+    if (!db || !userId) return;
+    try {
+        await db.prepare("UPDATE sessions SET flow_state = ? WHERE user_id = ?").bind(JSON.stringify(st), userId).run();
+    } catch (e) {}
+}
+
+async function renderFlowStepPrompt(env, BOT_TOKEN, chatId, step, flowState, threadId) {
+    const vars = flowState.variables || {};
+    let promptText = step.prompt || '';
+    for (const [k, v] of Object.entries(vars)) {
+        promptText = promptText.split('{{flow.' + k + '}}').join(String(v !== undefined && v !== null ? v : ''));
+        promptText = promptText.split('{{' + k + '}}').join(String(v !== undefined && v !== null ? v : ''));
+    }
+    const html = sanitizeOwnerHtml(promptText);
+    const rows = [];
+    if (Array.isArray(step.choices) && step.choices.length) {
+        for (let ci = 0; ci < step.choices.length; ci++) {
+            const ch = step.choices[ci];
+            if (!ch || !ch.label) continue;
+            const cbData = `FLOW:PICK:${ci}`;
+            const btn = { text: String(ch.label).slice(0, 64), callback_data: cbData };
+            if (ch.style) btn.style = ch.style;
+            rows.push([btn]);
+        }
+    }
+    if (step.include_cancel_button !== false) {
+        rows.push([{ text: '❌ Cancel', callback_data: 'FLOW:CANCEL', style: 'danger' }]);
+    }
+    const markup = rows.length ? { inline_keyboard: rows } : undefined;
+    const extra = Object.assign({}, markup ? { reply_markup: markup } : {}, threadId ? { message_thread_id: threadId } : {});
+    const sent = await sendRichText(BOT_TOKEN, chatId, html || '•', extra);
+    const msgId = extractFirstMessageId(sent);
+    if (msgId) {
+        flowState.prompt_message_id = msgId;
+        await saveActiveFlowForChat(env.DB, flowState.user_id, flowState);
+    }
+}
+
+async function executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, actions, threadId, recursionDepth = 0) {
+    if (recursionDepth > 6) return { halted: false };
+    const list = Array.isArray(actions) ? actions : [];
+    const vars = flowState.variables || {};
+    const replaceVars = (str) => {
+        let s = String(str || '');
+        for (const [k, v] of Object.entries(vars)) {
+            s = s.split('{{flow.' + k + '}}').join(String(v !== undefined && v !== null ? v : ''));
+            s = s.split('{{' + k + '}}').join(String(v !== undefined && v !== null ? v : ''));
+        }
+        return s;
+    };
+
+    for (const act of list) {
+        if (!act) continue;
+        if (act.type === 'send_reply') {
+            const txt = replaceVars(act.text);
+            await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(txt), threadId ? { message_thread_id: threadId } : {});
+        } else if (act.type === 'run_command') {
+            const cmdName = String(act.command || '').trim();
+            if (cmdName) {
+                const match = await resolveCommandMatch(env.DB, cmdName);
+                if (match && match.record) {
+                    const isGrp = chatId < 0;
+                    const cRec = match.record;
+                    const cAccess = effectiveCommandAccess(cRec);
+                    const isAdmin = await isAdminUser(env, userId);
+                    if (!isAdmin && cRec.expires_at) {
+                        const expMs = parseDbTimestamp(cRec.expires_at);
+                        if (expMs && Date.now() > expMs) continue;
+                    }
+                    const permitted = await evaluateGateWithContext(env, userId, cAccess, cRec.allowed_users, cRec.disallowed_users, {
+                        chatId, chatType: isGrp ? 'group' : 'private', botToken: BOT_TOKEN,
+                        allowGroupElevation: isGrp, strictAllowWhenEveryone: true
+                    });
+                    if (!permitted) continue;
+                    await executeCommand(chatId, userId, cRec, BOT_TOKEN, env, isGrp ? 'group' : 'private', match.args, {
+                        messageThreadId: threadId,
+                        lang: flowState.lang,
+                        passwordVerified: true
+                    });
+                }
+            }
+        } else if (act.type === 'notify') {
+            const nText = replaceVars(act.text);
+            const target = act.target === 'chat' && act.chat_id ? String(act.chat_id).trim() : '';
+            const destIds = target ? [target] : (act.admin_ids ? Array.from(parseAllowedUserIds(act.admin_ids)) : await getContactNotifyAdmins(env));
+            const html = sanitizeOwnerHtml(nText);
+            for (const dest of destIds) {
+                if (act.forward_media && flowState.trigger_message_id) {
+                    try { await tgCall(BOT_TOKEN, 'forwardMessage', { chat_id: dest, from_chat_id: chatId, message_id: flowState.trigger_message_id }, { retry: false }); } catch (e) {}
+                }
+                if (html) await sendRichText(BOT_TOKEN, dest, html);
+            }
+        } else if (act.type === 'run_ai') {
+            const promptText = replaceVars(act.prompt);
+            const aiSettings = await getAiSettingsFromDb(env);
+            if (aiSettings.ai_api_key) {
+                try {
+                    const customCfg = Object.assign({}, aiSettings, {
+                        ai_system_prompt: promptText || 'You are a helpful assistant.',
+                        ai_knowledge_bases: '[]',
+                        ai_strict_mode: '0'
+                    });
+                    const aiCtx = { bot_name: aiSettings.ai_display_name || 'Nyxx', user_first_name: 'User' };
+                    const inputMsg = replaceVars(act.user_input || 'Hello');
+                    const aiResp = await callAiCompletion(customCfg, [], inputMsg, aiCtx, 'main');
+                    const cleanAi = formatAiReply(aiResp);
+                    if (act.save_var) {
+                        const vName = String(act.save_var).replace(/[^a-zA-Z0-9_]/g, '_');
+                        flowState.variables[vName] = cleanAi;
+                        await saveActiveFlowForChat(env.DB, userId, flowState);
+                    }
+                    if (act.send_reply !== false && cleanAi) {
+                        await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(cleanAi), threadId ? { message_thread_id: threadId } : {});
+                    }
+                } catch (err) {
+                    await logAction(env.DB, userId, 'Flow run_ai error: ' + String(err.message || err).slice(0, 200));
+                }
+            }
+        } else if (act.type === 'go_to') {
+            const targetStepId = String(act.step_id || '').trim();
+            const steps = flowState.flow.steps || [];
+            const nextStep = steps.find(s => s.id === targetStepId);
+            if (nextStep) {
+                flowState.current_step_id = nextStep.id;
+                await saveActiveFlowForChat(env.DB, userId, flowState);
+                await renderFlowStepPrompt(env, BOT_TOKEN, chatId, nextStep, flowState, threadId);
+                return { halted: true };
+            }
+        } else if (act.type === 'end') {
+            const finalText = replaceVars(act.text);
+            if (finalText) await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(finalText), threadId ? { message_thread_id: threadId } : {});
+            await clearActiveFlowForChat(env.DB, userId);
+            return { halted: true, ended: true };
+        } else if (act.type === 'retry') {
+            const retryText = replaceVars(act.text);
+            if (retryText) await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(retryText), threadId ? { message_thread_id: threadId } : {});
+            const steps = flowState.flow.steps || [];
+            const curStep = steps.find(s => s.id === flowState.current_step_id);
+            if (curStep) {
+                await renderFlowStepPrompt(env, BOT_TOKEN, chatId, curStep, flowState, threadId);
+                return { halted: true };
+            }
+        }
+    }
+    return { halted: false };
+}
+
+async function evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, inputVal, threadId) {
+    const steps = flowState.flow.steps || [];
+    const curStep = steps.find(s => s.id === flowState.current_step_id);
+    if (!curStep) {
+        await clearActiveFlowForChat(env.DB, userId);
+        return;
+    }
+
+    // Validate input
+    const type = curStep.input_type || 'text';
+    let cleanVal = String(inputVal !== undefined && inputVal !== null ? inputVal : '').trim();
+    let valid = true;
+    if (type === 'number') {
+        if (!/^-?\d+(?:\.\d+)?$/.test(cleanVal)) valid = false;
+        else {
+            const num = Number(cleanVal);
+            if (curStep.min_num !== null && curStep.min_num !== undefined && num < curStep.min_num) valid = false;
+            if (curStep.max_num !== null && curStep.max_num !== undefined && num > curStep.max_num) valid = false;
+        }
+    } else if (type === 'email') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanVal)) valid = false;
+    } else if (type === 'phone') {
+        if (!/^\+?[\d\s\-()]{7,20}$/.test(cleanVal)) valid = false;
+    } else if (type === 'choice') {
+        const choices = curStep.choices || [];
+        if (choices.length && !choices.some(ch => String(ch.value !== undefined ? ch.value : ch.label) === cleanVal || String(ch.label) === cleanVal)) {
+            valid = false;
+        }
+    }
+    if (curStep.regex && cleanVal) {
+        try { if (!new RegExp(curStep.regex).test(cleanVal)) valid = false; } catch (e) {}
+    }
+    if (curStep.max_length && cleanVal.length > curStep.max_length) valid = false;
+
+    if (!valid) {
+        const errText = curStep.invalid_message || '⚠️ Invalid input. Please try again:';
+        await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(errText), threadId ? { message_thread_id: threadId } : {});
+        return;
+    }
+
+    // Save variable
+    if (curStep.save_var !== false) {
+        const varName = curStep.var_name || curStep.id;
+        flowState.variables[varName] = cleanVal;
+    }
+
+    // Evaluate branches top to bottom (first match wins)
+    const branches = curStep.branches || [];
+    let matched = false;
+    for (let depth = 0; depth < MAX_FLOW_DEPTH && !matched; depth++) {
+        let branchMatched = false;
+        let matchedBranch = null;
+        for (const b of branches) {
+            const cond = b.cond || 'always';
+            const bVal = String(b.value || '');
+            if (cond === 'always') { branchMatched = true; matchedBranch = b; break; }
+            if (cond === 'equals') { if (cleanVal === bVal) { branchMatched = true; matchedBranch = b; break; } }
+            if (cond === 'not_equals') { if (cleanVal !== bVal) { branchMatched = true; matchedBranch = b; break; } }
+            if (cond === 'contains') { if (cleanVal.toLowerCase().includes(bVal.toLowerCase())) { branchMatched = true; matchedBranch = b; break; } }
+            if (cond === 'starts_with') { if (cleanVal.toLowerCase().startsWith(bVal.toLowerCase())) { branchMatched = true; matchedBranch = b; break; } }
+            if (cond === 'regex' && bVal) {
+                try { if (new RegExp(bVal, b.case_sensitive ? '' : 'i').test(cleanVal)) { branchMatched = true; matchedBranch = b; break; } } catch (e) {}
+            }
+            const nClean = Number(cleanVal), nVal = Number(bVal);
+            if (!isNaN(nClean) && !isNaN(nVal)) {
+                if (cond === 'gt' && nClean > nVal) { branchMatched = true; matchedBranch = b; break; }
+                if (cond === 'lt' && nClean < nVal) { branchMatched = true; matchedBranch = b; break; }
+                if (cond === 'gte' && nClean >= nVal) { branchMatched = true; matchedBranch = b; break; }
+                if (cond === 'lte' && nClean <= nVal) { branchMatched = true; matchedBranch = b; break; }
+            }
+        }
+
+        if (branchMatched && matchedBranch) {
+            matched = true;
+            const res = await executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, matchedBranch.actions, threadId);
+            if (res.halted) return;
+        } else {
+            break;
+        }
+    }
+
+    if (!matched && curStep.else_actions && curStep.else_actions.length) {
+        const res = await executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, curStep.else_actions, threadId);
+        if (res.halted) return;
+    }
+
+    // Default progression: find step index and advance to next step
+    const curIdx = steps.findIndex(s => s.id === curStep.id);
+    if (curIdx >= 0 && curIdx + 1 < steps.length) {
+        const nextStep = steps[curIdx + 1];
+        flowState.current_step_id = nextStep.id;
+        await saveActiveFlowForChat(env.DB, userId, flowState);
+        await renderFlowStepPrompt(env, BOT_TOKEN, chatId, nextStep, flowState, threadId);
+    } else {
+        await clearActiveFlowForChat(env.DB, userId);
+    }
+}
+
+async function handleActiveFlowMessage(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, threadId, lang, preloadedFlow) {
+    const flowState = preloadedFlow || await getActiveFlowForChat(env.DB, userId, chatId);
+    if (!flowState) return false;
+
+    const text = String(msg.text || msg.caption || '').trim();
+    const cancelWords = Array.isArray(flowState.flow.cancel_words) ? flowState.flow.cancel_words : ['cancel', '/cancel'];
+    const lowerText = text.toLowerCase();
+    if (cancelWords.some(cw => lowerText === cw.toLowerCase() || lowerText === '/' + cw.toLowerCase())) {
+        await clearActiveFlowForChat(env.DB, userId);
+        const cancelMsg = flowState.flow.cancel_message || '❌ Conversation cancelled.';
+        await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(cancelMsg), threadId ? { message_thread_id: threadId } : {});
+        return true;
+    }
+
+    const steps = flowState.flow.steps || [];
+    const curStep = steps.find(s => s.id === flowState.current_step_id);
+    if (!curStep) {
+        await clearActiveFlowForChat(env.DB, userId);
+        return false;
+    }
+
+    let inputVal = text;
+    const type = curStep.input_type || 'text';
+    if (type === 'photo' || type === 'document' || type === 'video' || type === 'voice' || type === 'audio' || type === 'any_media' || type === 'any') {
+        const extracted = extractMediaFromTgMessage(msg);
+        if (extracted && extracted.fileId) {
+            if (type !== 'any' && type !== 'any_media' && extracted.mediaType !== type && !(type === 'document' && extracted.mediaType === 'animation')) {
+                await sendRichText(BOT_TOKEN, chatId, `⚠️ Expected ${type}, received ${extracted.mediaType}. Please send the correct media type:`, threadId ? { message_thread_id: threadId } : {});
+                return true;
+            }
+            inputVal = extracted.fileId;
+        } else if (type === 'any' || type === 'text') {
+            inputVal = text;
+        } else {
+            await sendRichText(BOT_TOKEN, chatId, `⚠️ Please send a valid ${type}:`, threadId ? { message_thread_id: threadId } : {});
+            return true;
+        }
+    }
+
+    if (flowState.prompt_message_id) {
+        try {
+            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
+                chat_id: chatId,
+                message_id: flowState.prompt_message_id,
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+        } catch (e) {}
+    }
+
+    await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, inputVal, threadId);
+    return true;
+}
+
+async function handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, lang) {
+    const userId = cb.from && cb.from.id;
+    if (!userId) return;
+    const parts = data.split(':');
+    const action = parts[1];
+    if (action === 'CANCEL') {
+        await clearActiveFlowForChat(env.DB, userId);
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cancelled.' });
+        try {
+            await tgCall(BOT_TOKEN, 'editMessageText', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                text: '❌ Conversation cancelled.',
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+        } catch (e) {}
+        return;
+    }
+    if (action === 'PICK' || action === 'CHOICE') {
+        const flowState = await getActiveFlowForChat(env.DB, userId, chatId);
+        if (!flowState) {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
+            return;
+        }
+        let val = '';
+        if (action === 'PICK') {
+            const idx = parseInt(parts[2], 10);
+            const steps = (flowState.flow && flowState.flow.steps) || [];
+            const curStep = steps.find(s => s.id === flowState.current_step_id);
+            const choices = (curStep && curStep.choices) || [];
+            const ch = choices[idx];
+            if (!ch) {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
+                return;
+            }
+            val = ch.value !== undefined && ch.value !== '' ? ch.value : ch.label;
+        } else {
+            val = parts.slice(3).join(':');
+        }
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        try {
+            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+        } catch (e) {}
+        const threadId = (cb.message && cb.message.is_topic_message && cb.message.message_thread_id) ? cb.message.message_thread_id : undefined;
+        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, val, threadId);
+        return;
+    }
 }
 
 async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatType, args, opts) {
@@ -46289,6 +49175,37 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
             ON CONFLICT(user_id) DO UPDATE SET token = excluded.token, pending_password = excluded.pending_password, updated_at = CURRENT_TIMESTAMP
         `).bind('bot-' + userId, userId, cmdRecord.command, pendingJson).run();
         return;
+    }
+
+    // Flow hook entry: if command has a valid flow_json, start conversation state instead of standard reply
+    if (cmdRecord.flow_json) {
+        const flowCheck = validateAndNormalizeFlowJson(cmdRecord.flow_json);
+        if (flowCheck.ok && flowCheck.flow && flowCheck.flow.enabled) {
+            const flow = flowCheck.flow;
+            const steps = flow.steps || [];
+            if (steps.length > 0) {
+                const firstStep = steps.find(s => s.id === flow.entry_step) || steps[0];
+                const initialVars = {};
+                if (flow.save_args !== false && args) {
+                    initialVars.args = String(args).trim();
+                    const toks = String(args).trim().split(/\s+/).filter(Boolean);
+                    for (let ti = 0; ti < toks.length; ti++) initialVars['arg' + (ti + 1)] = toks[ti];
+                }
+                const flowState = {
+                    v: 1,
+                    command: cmdRecord.command,
+                    started_at: Date.now(),
+                    flow,
+                    current_step_id: firstStep.id,
+                    variables: initialVars,
+                    lang: opts.lang
+                };
+                await saveActiveFlowForChat(env.DB, userId, flowState);
+                const threadId = opts.messageThreadId || undefined;
+                await renderFlowStepPrompt(env, BOT_TOKEN, chatId, firstStep, flowState, threadId);
+                return;
+            }
+        }
     }
 
     const mediaItems = normalizeMediaItems(cmdRecord.media_items_json, {

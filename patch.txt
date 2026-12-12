@@ -1,15 +1,108 @@
 @@@@ FILE worker.js
 @@@@ SEARCH
-const VERSION = '6.5.0';
-@@@@ SPLIT
-const VERSION = '6.5.0';
-const SCHEMA_VERSION = 46;
-@@@@ END
-
-@@@@ FILE worker.js
-@@@@ SEARCH
-const dbInitCache = new WeakMap();
-const SCHEMA_VERSION = 46;
-@@@@ SPLIT
-const dbInitCache = new WeakMap();
-@@@@ END
+async function handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, lang) {
+    const userId = cb.from && cb.from.id;
+    if (!userId) return;
+    const parts = data.split(':');
+    const action = parts[1];
+    if (action === 'CANCEL') {
+        await clearActiveFlowForChat(env.DB, userId);
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cancelled.' });
+        try {
+            await tgCall(BOT_TOKEN, 'editMessageText', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                text: '❌ Conversation cancelled.',
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+        } catch (e) {}
+        return;
+    }
+    if (action === 'PICK' || action === 'CHOICE') {
+        const flowState = await getActiveFlowForChat(env.DB, userId, chatId);
+        if (!flowState) {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
+            return;
+        }
+        let val = '';
+        if (action === 'PICK') {
+            const idx = parseInt(parts[2], 10);
+            const steps = (flowState.flow && flowState.flow.steps) || [];
+            const curStep = steps.find(s => s.id === flowState.current_step_id);
+            const choices = (curStep && curStep.choices) || [];
+            const ch = choices[idx];
+            if (!ch) {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
+                return;
+            }
+            val = ch.value !== undefined && ch.value !== '' ? ch.value : ch.label;
+        } else {
+            val = parts.slice(3).join(':');
+        }
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        try {
+            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+        } catch (e) {}
+        const threadId = (cb.message && cb.message.is_topic_message && cb.message.message_thread_id) ? cb.message.message_thread_id : undefined;
+        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, val, threadId);
+        return;
+    }
+}
+=======
+async function handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, lang) {
+    const userId = cb.from && cb.from.id;
+    if (!userId) return;
+    const parts = data.split(':');
+    const action = parts[1];
+    if (action === 'CANCEL') {
+        await clearActiveFlowForChat(env.DB, userId);
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cancelled.' });
+        try {
+            await tgCall(BOT_TOKEN, 'editMessageText', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                text: '❌ Conversation cancelled.',
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+        } catch (e) {}
+        return;
+    }
+    if (action === 'PICK' || action === 'CHOICE') {
+        const flowState = await getActiveFlowForChat(env.DB, userId, chatId);
+        if (!flowState) {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
+            return;
+        }
+        let val = '';
+        if (action === 'PICK') {
+            const idx = parseInt(parts[2], 10);
+            const steps = (flowState.flow && flowState.flow.steps) || [];
+            const curStep = steps.find(s => s.id === flowState.current_step_id);
+            const choices = (curStep && curStep.choices) || [];
+            const ch = choices[idx];
+            if (!ch) {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
+                return;
+            }
+            val = ch.value !== undefined && ch.value !== '' ? ch.value : ch.label;
+        } else {
+            val = parts.slice(3).join(':');
+        }
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+        try {
+            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
+                chat_id: chatId,
+                message_id: cb.message.message_id,
+                reply_markup: { inline_keyboard: [] }
+            }, { retry: false });
+        } catch (e) {}
+        const threadId = (cb.message && cb.message.is_topic_message && cb.message.message_thread_id) ? cb.message.message_thread_id : undefined;
+        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, val, threadId);
+        return;
+    }
+}
+>>>>>>> REPLACE

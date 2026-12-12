@@ -1,8 +1,8 @@
 {
-    "version": "6.5.0",
-    "released": "2026-12-08",
-    "notes": "🧰 Per-section JSON tools, command hiding & Group admins gate, proxy overhaul, circular PWA icons & more!",
+    "version": "6.6.0",
+    "released": "2026-12-12",
+    "notes": "🧩 Interactive Flow builder, one-button JSON tools, live /aliases + menu sync, new featured commands & more!",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "cdf4a30e2229a8fed004f2ccaa29d82ffc5eab38239cd48425cb87bfd4bbdfea",
+    "worker_sha256": "6a812e8dfed642f6c021c6541fdf10d118a85d6c8dcad0fac88152e206063cc8",
     "worker_urls": []
 }
