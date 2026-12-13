@@ -1,21 +1,22 @@
-## Nyxx v6.6.0
+## Nyxx v6.7.0
 
-Interactive conversation flows, one-button JSON tools, a live aliases list with optional Telegram menu sync, and four new featured commands.
+A complete conversation Flow engine, a rebuilt Flow tab, deeper Featured command options, and bot replies in English and Persian.
 
 ### ✨ New
-- **Flow builder (command editor → Flow tab):** multi-step conversations that collect input and branch on it.
-  - Input types: text, number, email, phone, choice buttons, photo, document, video, voice, audio, any media, any message. Includes variable capture (`{{flow.var_name}}`), validation messages, regex, length limits, and timeouts.
-  - Branches are evaluated top to bottom (first match wins) with 10 conditions: `always`, `equals`, `not_equals`, `contains`, `starts_with`, `regex`, `>`, `<`, `>=`, `<=`.
-  - Actions: `send_reply`, `run_command` (recursion and permission checks), `notify` (admins or a chat, with optional media forwarding), `run_ai`, `go_to`, `retry`, `end`.
-  - Choice buttons use compact `FLOW:PICK:<index>` callbacks, so Persian text and long choices stay within Telegram's 64-byte limit.
-- **One JSON button per section:** the separate Export / Import / Copy / Paste buttons are merged into a single button that opens one modal with Export/Copy and Import/Paste modes.
-- **Live `/aliases` command:** lists the group's enabled English and Persian aliases, filtered by the caller's role, with language switch buttons.
-- **Aliases in the Telegram menu (optional, off by default):** appends enabled aliases to the group's command menu. Only names Telegram accepts (`a-z`, `0-9`, `_`, up to 32 characters) are synced; Persian descriptions are used in the `fa` menu.
-- **New featured commands:** Group Report (`report`), ID Card (`id`), Random Picker (`pick`), and Suggestion Box (`suggest`, one vote per user).
+- **Flow engine v2:** step types now include yes/no confirm, multi-select, rating (2–10) and a review-and-confirm summary, next to text, number, email, phone, choice, photo, document, video, voice, audio, any media and any message.
+  - Optional Back and Skip buttons, required answers, min/max length, number range, regex, and a skip value.
+  - Branch conditions: AND/OR groups, contains any of, is one of, case-insensitive compare, and checks on the user (admin, chat type, language, username, premium) or a stored variable.
+  - Persistent variables per user and per chat with set/add/subtract for counters and scores.
+  - Actions: `set_var`, `grant_access` (grant or revoke a command or Media Library item), `send_media`, `delete_message`, `ticket_id`, `admin_review` (Approve/Deny buttons that mute, unmute, ban, unban, restrict or unrestrict the user), and an HTTPS-only HTTP request with a saved response.
+  - Safety: 25 step limit, jump cap (default 30), visit cap per step (default 5), admin review runs only in groups where the bot is an admin and never against chat admins, the owner or Nyxx admins, and no action changes roles.
+- **Flow tab rebuild:** seven one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag-and-drop and arrow reordering, collapse, duplicate and delete, a readable branch editor with per-type action fields, variable chips, an inline error list with step badges, and a preview panel that runs the flow on the page without sending messages.
+- **Featured commands:** poll defaults and option cap, anonymous and report confirmation text, AI Transform inline answering with a length limit, temp delete button and label, mod default reason and Persian action words, broadcast header, post pin/silent overrides, and report reason rules.
+- **Inline results:** a shared behavior for commands, featured commands and mini-games, with safe kinds skipped and AI answering only on a finished query.
 
-### 🔧 Improved
-- **Featured commands:** Buttons (copy and web app buttons, row control), Quick Mod (`@username` targets), User Inspector (group stats), Media Search (pagination), Poll (quiz mode, auto-close), Contact/Anonymous (media forwarding, per-command admin targets), Broadcast (batched sending), AI Transform (fallback providers, temperature and token overrides).
+### 🌍 Languages
+- All bot replies for featured commands, the flow engine, aliases and moderation now use the language setting, with English and Persian copies and English as the fallback.
+- Fixed a lookup bug that could show `undefined` in the ID card, suggestion and AI prompt sections.
 
 ### 🗄️ Maintenance
-- **Schema v47:** adds `commands.flow_json`, `sessions.flow_state`, and the `featured_votes` table (plus a retention setting for it). Backup, restore, schema health, and MCP tools cover them.
-- Bumped `VERSION`, the support knowledge base, and Service Worker caches to `6.6.0`.
+- No schema change: the database stays at version 47.
+- Version, support knowledge base and release files updated to 6.7.0.

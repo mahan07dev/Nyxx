@@ -1,19 +1,19 @@
 // @ts-nocheck
 
-// NYXX — v6.6.0
+// NYXX — v6.7.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.6.0';
+const VERSION = '6.7.0';
 const SCHEMA_VERSION = 47;
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.6.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.7.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -33,8 +33,11 @@ INSTALL & PAGES
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
-- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Both Command and Message modals have a dedicated JSON tab that opens the unified JSON Data Transfer modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
-- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP.
+- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Inline button types: Command, Callback, URL, Popup alert, Toast, Copy text (Telegram copy_text; empty custom text copies the command's own reply text or caption, max 256 chars), Login URL, Web App, and inline-query sharing (any chat, this chat, or chosen chat with allowed chat types). Reply keyboard buttons: command, Request contact, Request location, Request poll (regular/quiz), Request users, Request chat, and Web App; shared contact/location/user/chat replies become flow variables. Both Command and Message modals have a dedicated JSON tab that opens the unified JSON Data Transfer modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Admins only / Specific users), and content override; empty fields keep the default result. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
+- FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
+- FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
+- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with URL buttons; Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history).
@@ -43,7 +46,7 @@ COMMUNITY, CONTENT, INBOX & BUSINESS
 - Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs.
 - Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template modal with 15 toggleable options + live preview, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases and live /aliases generator command.
 - Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command.
-- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo), Mini-Games (7 games, /games & direct access OFF default, Group admins gate), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
+- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo), Mini-Games (7 games, /games & direct access OFF default, Group admins gate, inline result customization), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
 
 AI, MCP, SYSTEM, JSON TOOLS & CUSTOM DOMAIN
 - AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory & D1 (DM, Group, and Business AI namespaces, storage breakdown, auto-remove).
@@ -2472,11 +2475,11 @@ details.help.danger > summary { color: var(--red); }
                             • <b>Buttons</b> (<code>/menu Hi | Google:https://google.com | Copy:copy:CODE || App:webapp:https://… | Info:alert:Popup!</code>): Builds inline keyboards with <code>||</code>/newline row breaks, <code>[blue]</code>/<code>[green]</code>/<code>[red]</code>, <code>copy:</code>, <code>webapp:</code>, <code>alert:</code> &amp; <code>toast:</code>.<br>
                             • <b>Anonymous</b> (<code>/anon secret note</code>): Strips sender identity and delivers text or media to admins, <code>target_admin_ids</code>, or a target chat.<br>
                             • <b>Report</b> (<code>/report spam</code>): Reply or pass reason to report messages/users to admins with quick-mod actions.<br>
-                            • <b>Suggestion Box</b> (<code>/suggest Dark mode</code>): Posts a suggestion card with live 👍/👎 voting (1 vote per user) and admin Accept/Reject.<br>
+                            • <b>Suggestion Box</b> (<code>/suggest Dark mode</code>): Suggestion card with 👍/👎 voting (1 vote per user) and admin Accept/Reject; optional header (text per language), default anonymity, vote label format, target chat, per-user cooldown and max length; arg keywords (<code>simple</code>, <code>anon</code>, <code>named</code> + Persian) are editable in the panel.<br>
                             • <b>Poll</b> (<code>/poll Question? | Opt 1 | *Opt 2</code>): Native polls or quizzes (mark correct option with <code>*</code>, optional <code>open_period</code> &amp; <code>protect_content</code>).<br><br>
                             <b>Content &amp; Utilities:</b><br>
                             • <b>Media Search</b> (<code>/get guide</code> or <code>/get type:pdf invoice</code>): Searches Media Library with live pagination buttons, ACL &amp; expiry checks.<br>
-                            • <b>ID Lookup</b> (<code>/id</code>): Shows your User ID, Chat ID, Thread ID &amp; replied/forwarded IDs with one-tap copy buttons.<br>
+                            • <b>ID Lookup</b> (<code>/id</code>): User, chat, thread and replied/forwarded IDs with one copy button per row. Args: <code>/id</code>, <code>/id @user</code>, <code>/id 123456</code>, <code>/id me</code>, <code>/id chat</code>, <code>/id reply</code> (Persian words work too).<br>
                             • <b>Random Picker</b> (<code>/pick Pizza | Burger</code>, <code>/pick 1-100</code>, <code>/pick member</code>): Picks random winners with Reroll button.<br>
                             • <b>Proxy Tester</b> (<code>/checkproxy t.me/proxy?…</code>): Live ping, country, ISP &amp; Connect button.<br>
                             • <b>AI Transform</b> (<code>/translate …</code> or reply with <code>/tldr</code>): One-shot AI prompt with optional temperature, max tokens &amp; fallback providers.<br>
@@ -6328,7 +6331,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
                         <input class="input" id="kbCmd-inline-label" placeholder="Label" style="flex:1.2 1 130px;min-width:110px;">
                         <select class="input" id="kbCmd-inline-type" onchange="kbInlineTypeToggle('kbCmd')" style="flex: 1.2 1 130px;">
-                            <option value="command">Command</option><option value="callback">Callback</option><option value="url">URL</option><option value="alert">Popup alert</option><option value="toast">Toast</option>
+                            <option value="command">Command</option><option value="callback">Callback</option><option value="url">URL</option><option value="alert">Popup alert</option><option value="toast">Toast</option><option value="copy">Copy text</option><option value="login_url">Login URL</option><option value="web_app">Web App</option><option value="switch_inline_query">Share via inline query</option><option value="switch_inline_query_current_chat">Inline query in this chat</option><option value="switch_inline_query_chosen_chat">Inline query in chosen chat</option>
                         </select>
                         <select class="input" id="kbCmd-inline-style" style="flex: 1.2 1 130px;" title="Button color">
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
@@ -6337,6 +6340,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                             <input class="input" id="kbCmd-inline-value" data-cmd-ac="command" placeholder="/command (search or type custom)" autocomplete="off">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
+                        <select class="input hidden" id="kbCmd-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
                         <select class="input" id="kbCmd-inline-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
                         <button type="button" class="btn btn-primary btn-sm" id="kbCmd-inline-add-btn" onclick="kbCmd.inlineAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbCmd.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
@@ -6426,6 +6430,9 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div id="cmd-reply-section" class="hidden" style="margin-bottom:16px;">
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
                         <input class="input" id="kbCmd-reply-label" placeholder="Button text" style="flex:1.2 1 130px;min-width:110px;">
+                        <select class="input" id="kbCmd-reply-type" onchange="kbReplyTypeToggle('kbCmd')" style="flex:1.2 1 150px;" title="Button type">
+                            <option value="">Command / text</option><option value="request_contact">Request contact</option><option value="request_location">Request location</option><option value="request_poll">Request poll</option><option value="request_users">Request users</option><option value="request_chat">Request chat</option><option value="web_app">Web App</option>
+                        </select>
                         <div class="cmd-ac-wrap">
                             <input class="input" id="kbCmd-reply-value" data-cmd-ac="command" placeholder="Run /command (search or type custom)" autocomplete="off">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
@@ -6502,7 +6509,8 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                     </div>
                 </div>
                 <div class="switch-row"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent users from forwarding or saving files/messages in Telegram.</div></div><button class="switch" id="cmd-protect" onclick="toggleSwitch('cmd-protect')"></button></div>
-                <div class="switch-row"><div><div class="sw-label">Available in inline queries (@bot)</div><div class="sw-sub">Lets users search &amp; send this command in any chat via <code>@yourbot</code>. Requires <b>/setinline</b> enabled in <b>@BotFather</b>.</div></div><button type="button" class="switch" id="cmd-inline-query" onclick="toggleSwitch('cmd-inline-query')"></button></div>
+                <div class="switch-row"><div><div class="sw-label">Available in inline queries (@bot)</div><div class="sw-sub">Lets users search &amp; send this command in any chat via <code>@yourbot</code>. Requires <b>/setinline</b> enabled in <b>@BotFather</b>.</div></div><button type="button" class="switch" id="cmd-inline-query" onclick="toggleInlineMode('cmd')"></button></div>
+                <div id="cmd-inline-customize" class="hidden" style="padding:0 2px 12px;"></div>
                 <div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Enabled</div><div class="sw-sub">Disabled commands are hidden.</div></div><button class="switch on" id="cmd-enabled" onclick="toggleSwitch('cmd-enabled')"></button></div>
             </div>
 
@@ -6579,46 +6587,96 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div class="switch-row">
                     <div>
                         <div class="sw-label">Enable multi-step conversation flow</div>
-                        <div class="sw-sub">Guides the user through sequential steps, collects inputs into variables, evaluates branches, and executes actions.</div>
+                        <div class="sw-sub">Guides the user through steps, collects answers into variables, runs branches and actions.</div>
                     </div>
                     <button type="button" class="switch" id="flow-enabled" onclick="toggleFlowEnabled()"></button>
                 </div>
                 <div id="flow-config-body" class="hidden">
                     <div id="flow-summary-bar" class="hint-banner" style="margin-bottom:12px;"></div>
-                    <div class="grid grid-2">
-                        <div class="field">
-                            <label class="field-label tiny">Session timeout (seconds, 30–86400)</label>
-                            <input type="number" class="input" id="flow-timeout" min="30" max="86400" value="600" oninput="updateFlowSummary()">
-                            <span class="field-hint">Time allowed without user reply before flow expires.</span>
+
+                    <details class="perm-acl-details" style="margin-bottom:12px;">
+                        <summary><i class="fa-solid fa-sliders"></i> Flow settings &amp; limits</summary>
+                        <div class="grid grid-2" style="margin-top:8px;">
+                            <div class="field">
+                                <label class="field-label tiny">Session timeout (30–86400 seconds)</label>
+                                <input type="number" class="input" id="flow-timeout" min="30" max="86400" value="600" oninput="updateFlowSummary()">
+                            </div>
+                            <div class="field">
+                                <label class="field-label tiny">Cancel keywords <span class="muted">(comma-separated)</span></label>
+                                <input class="input" id="flow-cancel-words" value="cancel, /cancel" oninput="updateFlowSummary()">
+                            </div>
+                            <div class="field">
+                                <label class="field-label tiny">Cancel message <span class="muted">(optional)</span></label>
+                                <input class="input" id="flow-cancel-msg" placeholder="❌ Conversation cancelled.">
+                            </div>
+                            <div class="field">
+                                <label class="field-label tiny">Expired message <span class="muted">(optional)</span></label>
+                                <input class="input" id="flow-expired-msg" placeholder="⏳ Conversation expired.">
+                            </div>
+                            <div class="field">
+                                <label class="field-label tiny">Max jumps (5–100)</label>
+                                <input type="number" class="input" id="flow-max-jumps" min="5" max="100" value="30" oninput="flowDataState.max_jumps=parseInt(this.value,10)||30;updateFlowSummary()">
+                            </div>
+                            <div class="field">
+                                <label class="field-label tiny">Max visits per step (1–20)</label>
+                                <input type="number" class="input" id="flow-max-visits" min="1" max="20" value="5" oninput="flowDataState.max_visits=parseInt(this.value,10)||5;updateFlowSummary()">
+                            </div>
                         </div>
-                        <div class="field">
-                            <label class="field-label tiny">Cancel keywords <span class="muted">(comma-separated)</span></label>
-                            <input class="input" id="flow-cancel-words" value="cancel, /cancel" oninput="updateFlowSummary()">
-                            <span class="field-hint">User sending any of these aborts the active conversation.</span>
+                        <div class="switch-row" style="margin-top:6px;margin-bottom:0;">
+                            <div>
+                                <div class="sw-label">Capture command arguments</div>
+                                <div class="sw-sub">Text after the command (for example <code>/order vip</code>) is saved to <code>{{flow.args}}</code>.</div>
+                            </div>
+                            <button type="button" class="switch on" id="flow-save-args" onclick="toggleSwitch('flow-save-args')"></button>
+                        </div>
+                    </details>
+
+                    <div class="card compact" style="margin-bottom:12px;background:var(--surface);">
+                        <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                            <strong class="tiny"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--accent);"></i> Start from a template</strong>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="flowOpenHelp()"><i class="fa-regular fa-circle-question"></i> Help</button>
+                        </div>
+                        <div class="row nowrap" style="gap:6px;">
+                            <select class="input" id="flow-template-select" style="flex:1;height:34px;font-size:12px;">
+                                <option value="">Choose a ready flow…</option>
+                                <optgroup label="English">
+                                    <option value="verification">Verification gate (grants access)</option>
+                                    <option value="ticket">Support ticket with admin review</option>
+                                    <option value="quiz">Quiz with score</option>
+                                    <option value="promo">Promo code unlock</option>
+                                    <option value="registration">Registration form with review</option>
+                                    <option value="appeal">Appeal to unmute or unban</option>
+                                    <option value="feedback">Feedback with star rating</option>
+                                </optgroup>
+                                <optgroup label="فارسی (Persian)">
+                                    <option value="verification_fa">تأیید قوانین و دریافت دسترسی</option>
+                                    <option value="ticket_fa">تیکت پشتیبانی با بررسی ادمین</option>
+                                    <option value="quiz_fa">آزمون با امتیازدهی</option>
+                                    <option value="promo_fa">باز کردن دسترسی با کد هدیه</option>
+                                    <option value="registration_fa">فرم ثبت‌نام با پیش‌نمایش و تأیید</option>
+                                    <option value="appeal_fa">درخواست رفع محدودیت / مسدودیت</option>
+                                    <option value="feedback_fa">نظرسنجی و امتیازدهی ستاره‌ای</option>
+                                </optgroup>
+                            </select>
+                            <button type="button" class="btn btn-primary btn-sm" style="height:34px;white-space:nowrap;" onclick="flowApplyTemplate()">Use</button>
+                        </div>
+                        <div class="tiny muted" style="margin-top:6px;">A template replaces the current steps. Review the IDs and texts before you save.</div>
+                    </div>
+
+                    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">
+                        <span class="section-title" style="margin:0;"><i class="fa-solid fa-list-ol"></i> Steps</span>
+                        <div class="row" style="gap:6px;">
+                            <button type="button" class="btn btn-gray btn-sm" onclick="flowTogglePreview()"><i class="fa-solid fa-play"></i> Preview</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="addFlowStep()"><i class="fa-solid fa-plus"></i> Add step</button>
                         </div>
                     </div>
-                    <div class="grid grid-2">
-                        <div class="field">
-                            <label class="field-label tiny">Custom cancel message <span class="muted">(optional)</span></label>
-                            <input class="input" id="flow-cancel-msg" placeholder="❌ Conversation cancelled.">
-                        </div>
-                        <div class="field">
-                            <label class="field-label tiny">Custom expired message <span class="muted">(optional)</span></label>
-                            <input class="input" id="flow-expired-msg" placeholder="⏳ Conversation expired.">
-                        </div>
-                    </div>
-                    <div class="switch-row" style="margin-bottom:14px;">
-                        <div>
-                            <div class="sw-label">Capture initial command arguments</div>
-                            <div class="sw-sub">Initial text after trigger (e.g. <code>/order vip</code>) is saved into <code>{{flow.args}}</code>.</div>
-                        </div>
-                        <button type="button" class="switch on" id="flow-save-args"></button>
-                    </div>
-                    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
-                        <span class="section-title" style="margin:0;"><i class="fa-solid fa-list-ol"></i> Conversation Steps</span>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="addFlowStep()"><i class="fa-solid fa-plus"></i> Add step</button>
-                    </div>
+                    <div id="flow-preview-panel"></div>
+                    <div id="flow-var-chips" class="row" style="flex-wrap:wrap;gap:5px;margin-bottom:8px;"></div>
+                    <div id="flow-error-list"></div>
                     <div id="flow-steps-list"></div>
+                    <div class="tiny muted" style="margin-top:10px;">
+                        Tip: a text box keeps the value the user sends. Use <code>{{flow.name}}</code> in prompts, replies and action texts to show it.
+                    </div>
                 </div>
             </div>
 
@@ -6706,7 +6764,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
                         <input class="input" id="kbMe-inline-label" placeholder="Label" style="flex:1.2 1 130px;min-width:110px;">
                         <select class="input" id="kbMe-inline-type" onchange="kbInlineTypeToggle('kbMe')" style="flex: 1.2 1 130px;">
-                            <option value="command">Command</option><option value="callback">Callback</option><option value="url">URL</option><option value="alert">Popup alert</option><option value="toast">Toast</option>
+                            <option value="command">Command</option><option value="callback">Callback</option><option value="url">URL</option><option value="alert">Popup alert</option><option value="toast">Toast</option><option value="copy">Copy text</option><option value="login_url">Login URL</option><option value="web_app">Web App</option><option value="switch_inline_query">Share via inline query</option><option value="switch_inline_query_current_chat">Inline query in this chat</option><option value="switch_inline_query_chosen_chat">Inline query in chosen chat</option>
                         </select>
                         <select class="input" id="kbMe-inline-style" style="flex: 1.2 1 130px;" title="Button color">
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
@@ -6715,6 +6773,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                             <input class="input" id="kbMe-inline-value" data-cmd-ac="command" placeholder="/command (search or type custom)" autocomplete="off">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
+                        <select class="input hidden" id="kbMe-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
                         <select class="input" id="kbMe-inline-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
                         <button type="button" class="btn btn-primary btn-sm" id="kbMe-inline-add-btn" onclick="kbMe.inlineAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbMe.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
@@ -6761,6 +6820,9 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div id="msg-reply-section" class="hidden">
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
                         <input class="input" id="kbMe-reply-label" placeholder="Button text" style="flex:1.2 1 130px;min-width:110px;">
+                        <select class="input" id="kbMe-reply-type" onchange="kbReplyTypeToggle('kbMe')" style="flex:1.2 1 150px;" title="Button type">
+                            <option value="">Command / text</option><option value="request_contact">Request contact</option><option value="request_location">Request location</option><option value="request_poll">Request poll</option><option value="request_users">Request users</option><option value="request_chat">Request chat</option><option value="web_app">Web App</option>
+                        </select>
                         <div class="cmd-ac-wrap">
                             <input class="input" id="kbMe-reply-value" data-cmd-ac="command" placeholder="Run /command (search or type custom)" autocomplete="off">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
@@ -6915,8 +6977,9 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             </div>
             <div class="switch-row">
                 <div><div class="sw-label">Available in inline queries (@bot)</div><div class="sw-sub">Show this featured command when users type <code>@yourbot</code>. Requires <b>/setinline</b> in <b>@BotFather</b>.</div></div>
-                <button type="button" class="switch" id="featured-inline-query" onclick="toggleSwitch('featured-inline-query')"></button>
+                <button type="button" class="switch" id="featured-inline-query" onclick="toggleInlineMode('featured')"></button>
             </div>
+            <div id="featured-inline-customize" class="hidden" style="padding:0 2px 12px;"></div>
             <div class="switch-row" style="margin-bottom:0;">
                 <div><div class="sw-label">Enabled</div><div class="sw-sub">Disabled entries stay here but the bot won't respond to them.</div></div>
                 <button type="button" class="switch on" id="featured-enabled" onclick="toggleSwitch('featured-enabled')"></button>
@@ -7406,8 +7469,9 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             </div>
             <div class="switch-row">
                 <div><div class="sw-label">Inline query (@bot)</div><div class="sw-sub">Show in @bot inline search (enable <code>/setinline</code> in <code>@BotFather</code>).</div></div>
-                <button type="button" class="switch" id="ge-inline" onclick="toggleSwitch('ge-inline')"></button>
+                <button type="button" class="switch" id="ge-inline" onclick="toggleInlineMode('ge')"></button>
             </div>
+            <div id="ge-inline-customize" class="hidden" style="padding:0 2px 12px;"></div>
             <div class="field">
                 <label class="field-label">Who can play?</label>
                 <div class="segmented segmented_mobile" id="ge-access">
@@ -7910,6 +7974,96 @@ function toggleSwitch(id, force) {
     el.classList.toggle('on', on); return on;
 }
 function sw(id) { var el = $(id); return !!(el && el.classList.contains('on')); }
+
+/* ===== Shared inline-mode customization (client) ===== */
+function renderInlineMode(prefix) {
+    var box = $(prefix + '-inline-customize');
+    if (!box) return;
+    var p = prefix;
+    box.innerHTML =
+        '<div class="field-hint" style="margin-bottom:10px;">Optional. Empty fields keep the default inline result.</div>' +
+        '<div class="grid grid-2">' +
+            '<div class="field"><label class="field-label tiny">Result title</label><input class="input" id="' + p + '-inlcfg-title" maxlength="80" placeholder="Command name"></div>' +
+            '<div class="field"><label class="field-label tiny">Sort priority</label><input type="number" class="input" id="' + p + '-inlcfg-sort" min="-100" max="100" value="0"><span class="field-hint">Higher shows first. 0 = normal.</span></div>' +
+        '</div>' +
+        '<div class="field"><label class="field-label tiny">Description</label><input class="input" id="' + p + '-inlcfg-desc" maxlength="120" placeholder="Reply text preview"></div>' +
+        '<div class="grid grid-2">' +
+            '<div class="field"><label class="field-label tiny">Thumbnail source</label><select class="input" id="' + p + '-inlcfg-thumb-mode"><option value="default">Use attached media</option><option value="text">Emoji or icon</option><option value="url">Image URL</option></select></div>' +
+            '<div class="field"><label class="field-label tiny">Thumbnail value</label><input class="input" id="' + p + '-inlcfg-thumb" maxlength="500" placeholder="Emoji or https:// image URL"></div>' +
+        '</div>' +
+        '<div class="field"><label class="field-label tiny">Search keywords <span class="muted small">(optional)</span></label><input class="input" id="' + p + '-inlcfg-keywords" maxlength="300" placeholder="Extra words, comma separated"></div>' +
+        '<div class="grid grid-2">' +
+            '<div class="field"><label class="field-label tiny">Who can see it</label><select class="input" id="' + p + '-inlcfg-vis"><option value="everyone">Everyone</option><option value="admin">Admins only</option><option value="specific">Specific users</option></select></div>' +
+            '<div class="field" id="' + p + '-inlcfg-allowed-wrap"><label class="field-label tiny">Allowed user IDs</label><input class="input mono" id="' + p + '-inlcfg-allowed" maxlength="2000" placeholder="123456789, 987654321"></div>' +
+        '</div>' +
+        '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Result content override <span class="muted small">(optional)</span></label><textarea class="textarea" id="' + p + '-inlcfg-override" rows="2" maxlength="4096" placeholder="Text sent when this result is picked"></textarea></div>';
+    var vis = $(p + '-inlcfg-vis'); if (vis) vis.onchange = function () { inlineModeVisChange(p); };
+    inlineModeVisChange(p);
+}
+function inlineModeVisChange(prefix) {
+    var vis = $(prefix + '-inlcfg-vis');
+    show($(prefix + '-inlcfg-allowed-wrap'), !!(vis && vis.value === 'specific'));
+}
+function toggleInlineMode(prefix, force) {
+    var on = toggleSwitch(prefix + '-inline-query', force);
+    var box = $(prefix + '-inline-customize');
+    if (box) box.classList.toggle('hidden', !on);
+    return on;
+}
+function applyInlineModeConfig(prefix, cfg) {
+    cfg = cfg || {};
+    var val = function (id, v) { var el = $(prefix + '-' + id); if (el) el.value = (v === null || v === undefined) ? '' : String(v); };
+    var sel = function (id, v) { var el = $(prefix + '-' + id); if (el) el.value = v; };
+    val('inlcfg-title', cfg.title);
+    val('inlcfg-desc', cfg.description);
+    sel('inlcfg-thumb-mode', ['default', 'text', 'url'].indexOf(cfg.thumb_mode) >= 0 ? cfg.thumb_mode : 'default');
+    val('inlcfg-thumb', cfg.thumb);
+    val('inlcfg-keywords', cfg.keywords);
+    val('inlcfg-sort', cfg.priority === undefined || cfg.priority === null ? '' : cfg.priority);
+    sel('inlcfg-vis', ['everyone', 'admin', 'specific'].indexOf(cfg.visibility) >= 0 ? cfg.visibility : 'everyone');
+    val('inlcfg-allowed', cfg.allowed_users);
+    val('inlcfg-override', cfg.override);
+    inlineModeVisChange(prefix);
+}
+function collectInlineModeConfig(prefix) {
+    var g = function (id) { var el = $(prefix + '-' + id); return el ? String(el.value === null || el.value === undefined ? '' : el.value).trim() : ''; };
+    var mode = g('inlcfg-thumb-mode') || 'default';
+    var vis = g('inlcfg-vis') || 'everyone';
+    var prio = parseInt(g('inlcfg-sort'), 10); if (isNaN(prio)) prio = 0;
+    prio = Math.max(-100, Math.min(100, prio));
+    var out = {
+        title: g('inlcfg-title').slice(0, 80),
+        description: g('inlcfg-desc').slice(0, 120),
+        thumb_mode: mode,
+        thumb: (mode === 'default' ? '' : g('inlcfg-thumb')).slice(0, 500),
+        keywords: g('inlcfg-keywords').slice(0, 300),
+        priority: prio,
+        visibility: vis,
+        allowed_users: vis === 'specific' ? g('inlcfg-allowed').slice(0, 2000) : '',
+        override: g('inlcfg-override').slice(0, 4096)
+    };
+    var blank = !out.title && !out.description && !out.thumb && !out.keywords && !out.priority && out.visibility === 'everyone' && !out.override;
+    return blank ? null : out;
+}
+function inlineModeConfigFromJson(raw) {
+    if (!raw) return {};
+    try {
+        var obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        return (obj && typeof obj === 'object' && obj.inline_config && typeof obj.inline_config === 'object') ? obj.inline_config : {};
+    } catch (e) { return {}; }
+}
+function inlineButtonsJsonWithConfig(prefix, json) {
+    var cfg = collectInlineModeConfig(prefix);
+    if (!json) return cfg ? JSON.stringify({ v: 2, inline: [], inline_config: cfg }) : '';
+    if (cfg) json.inline_config = cfg; else delete json.inline_config;
+    return JSON.stringify(json);
+}
+function featuredExtraWithInlineConfig() {
+    var ex = collectFeaturedExtraFields(featuredKind) || {};
+    var cfg = collectInlineModeConfig('featured');
+    if (cfg) ex.inline_config = cfg; else delete ex.inline_config;
+    return ex;
+}
 function setSeg(containerId, value) {
     var c = $(containerId); if (!c) return;
     c.classList.remove('skl-loading');
@@ -8404,17 +8558,17 @@ async function tryFetchStatus() { return await api('GET', '/api/status'); }
    FEATURED COMMANDS — ALL 13 KINDS, PICKER UI & ACL
    ============================================================ */
 var FEATURED_TYPE_META = [
-    { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects text or media into Inbox, runs Auto-reply / Away mode, and notifies admins.', hint: 'Example: <code>/contact hello boss</code> (or send/reply with media)' },
-    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, and || row breaks.', hint: 'Syntax: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>' },
+    { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects text or media into Inbox, runs Auto-reply / Away mode, and notifies admins. Inline mode echoes the typed text.', hint: 'Example: <code>/contact hello boss</code> (or send/reply with media)' },
+    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, and || row breaks. Inline mode previews the message and URL buttons.', hint: 'Syntax: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>' },
     { kind: 'anonymous',   group: 'messaging', title: 'Anonymous Box',   ex: '/anon',       icon: 'fa-solid fa-user-secret',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Strips sender identity completely and forwards text or media to admins or a target chat.', hint: 'Example: <code>/anon your anonymous message</code> (or send/reply with media)' },
     { kind: 'report',      group: 'messaging', title: 'Report to Admins',ex: '/report',     icon: 'fa-solid fa-flag',             icls: 'mod',     badge: 'red',    defAcc: 'everyone', desc: 'Lets members report a message or issue to admins with optional quick-mod action buttons.', hint: 'Reply to a message with <code>/report [reason]</code> or type <code>/report reason</code>' },
-    { kind: 'suggest',     group: 'messaging', title: 'Suggestion Box',  ex: '/suggest',    icon: 'fa-regular fa-lightbulb',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Posts community suggestions with 👍/👎 voting (1 vote per user) and admin Accept/Reject.', hint: 'Syntax: <code>/suggest Add dark mode to the bot</code>' },
+    { kind: 'suggest',     group: 'messaging', title: 'Suggestion Box',  ex: '/suggest',    icon: 'fa-regular fa-lightbulb',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Posts suggestions with 👍/👎 voting (1 vote per user), admin Accept/Reject, and optional anonymity, cooldown and length limit.', hint: 'Use <code>/suggest Your idea</code>, or add keywords: <code>simple</code> (no header), <code>anon</code>, <code>named</code>. Keywords are editable in the panel.' },
     { kind: 'poll',        group: 'messaging', title: 'Poll / Vote',     ex: '/poll',       icon: 'fa-solid fa-square-poll-vertical', icls: 'dm',  badge: 'blue',   defAcc: 'everyone', desc: 'Creates native Telegram polls or quizzes with optional auto-close timer & content protection.', hint: 'Syntax: <code>/poll Best time? | Morning | *Afternoon | Evening</code> (prefix <code>*</code> marks quiz answer)' },
-    { kind: 'media',       group: 'utilities', title: 'Media Search',    ex: '/get',        icon: 'fa-solid fa-magnifying-glass', icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Searches Media Library with live pagination, enforces file ACL & expiry, and delivers files.', hint: 'Syntax: <code>/get invoice</code> or <code>/get type:document guide</code>' },
-    { kind: 'id',          group: 'utilities', title: 'ID Lookup',       ex: '/id',         icon: 'fa-solid fa-fingerprint',      icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Shows your User ID, current Chat ID, Thread ID, and replied/forwarded IDs with copy buttons.', hint: 'Send <code>/id</code> or reply to any message with <code>/id</code>' },
+    { kind: 'media',       group: 'utilities', title: 'Media Search',    ex: '/get',        icon: 'fa-solid fa-magnifying-glass', icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Searches Media Library with live pagination, enforces file ACL & expiry, and delivers files. Inline mode returns matching files.', hint: 'Syntax: <code>/get invoice</code> or <code>/get type:document guide</code>; inline: <code>@bot invoice</code>' },
+    { kind: 'id',          group: 'utilities', title: 'ID Lookup',       ex: '/id',         icon: 'fa-solid fa-fingerprint',      icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Shows user, chat, thread and replied/forwarded IDs with one copy button per row. Pick the fields in the editor.', hint: 'Use <code>/id</code>, <code>/id @user</code>, <code>/id 123456</code>, <code>/id me</code>, <code>/id chat</code> or <code>/id reply</code>' },
     { kind: 'pick',        group: 'utilities', title: 'Random Picker',   ex: '/pick',       icon: 'fa-solid fa-dice',             icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Picks random item(s) from options, a number range (1-100), or group members with Reroll.', hint: 'Syntax: <code>/pick Pizza | Burger | Sushi</code> or <code>/pick 1-100</code>' },
-    { kind: 'proxy_check', group: 'utilities', title: 'Proxy Tester',    ex: '/checkproxy', icon: 'fa-solid fa-network-wired',    icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Checks live ping, IP, country, ISP & secret type for MTProto/SOCKS5 proxies.', hint: 'Example: <code>/checkproxy https://t.me/proxy?server=…</code>' },
-    { kind: 'ai_prompt',   group: 'utilities', title: 'AI Transform',    ex: '/translate',  icon: 'fa-solid fa-language',         icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Runs a dedicated one-shot AI prompt with fallback providers, temperature & max_tokens without saving memory.', hint: 'Type <code>/translate text</code> or reply to any message with the command.' },
+    { kind: 'proxy_check', group: 'utilities', title: 'Proxy Tester',    ex: '/checkproxy', icon: 'fa-solid fa-network-wired',    icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Checks live ping, IP, country, ISP & secret type for MTProto/SOCKS5 proxies. Inline mode lists matching saved proxies.', hint: 'Example: <code>/checkproxy https://t.me/proxy?server=…</code>; inline: <code>@bot proxy</code>' },
+    { kind: 'ai_prompt',   group: 'utilities', title: 'AI Transform',    ex: '/translate',  icon: 'fa-solid fa-language',         icls: 'util',    badge: 'green',  defAcc: 'everyone', desc: 'Runs a dedicated one-shot AI prompt with fallback providers, temperature & max_tokens without saving memory. Inline mode answers the typed text.', hint: 'Type <code>/translate text</code>, reply to a message, or type the text after <code>@bot</code> (end with a space).' },
     { kind: 'temp',        group: 'utilities', title: 'Temp Message',    ex: '/temp',       icon: 'fa-solid fa-hourglass-half',   icls: 'util',    badge: 'green',  defAcc: 'moderator',desc: 'Sends a protected message with a Delete button & optional auto-delete timer (≤25s).', hint: 'Syntax: <code>/temp 20s One-time code: 4829</code>' },
     { kind: 'mod',         group: 'admin',     title: 'Quick Mod',       ex: '/warn',       icon: 'fa-solid fa-gavel',            icls: 'mod',     badge: 'red',    defAcc: 'moderator',desc: 'Warn, mute, unmute, kick, ban, or unban group members by reply, user ID, or @username.', hint: 'Reply or pass ID/@user: <code>/warn @user reason</code> or <code>/mod mute @user 15m</code>' },
     { kind: 'whois',       group: 'admin',     title: 'User Inspector',  ex: '/whois',      icon: 'fa-solid fa-id-card',          icls: 'mod',     badge: 'red',    defAcc: 'moderator',desc: 'Inspects user profile, group stats, role, reachability & memory with quick admin buttons.', hint: 'Reply to a user or type <code>/whois 123456789</code> or <code>/whois @user</code>' },
@@ -8535,7 +8689,10 @@ function renderFeaturedExtraFields(kind, extra) {
         '</div>' +
         '<div class="switch-row"><div><div class="sw-label">Anonymous votes</div><div class="sw-sub">Hide who voted (always required in channels).</div></div><button type="button" class="switch ' + (extra.poll_anonymous !== false ? 'on' : '') + '" id="fx-poll-anon" onclick="toggleSwitch(\\'fx-poll-anon\\')"></button></div>' +
         '<div class="switch-row"><div><div class="sw-label">Allow multiple answers</div><div class="sw-sub">Regular polls only (ignored in Quiz mode).</div></div><button type="button" class="switch ' + (extra.poll_multiple ? 'on' : '') + '" id="fx-poll-multi" onclick="toggleSwitch(\\'fx-poll-multi\\')"></button></div>' +
-        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding the poll.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-poll-protect" onclick="toggleSwitch(\\'fx-poll-protect\\')"></button></div>';
+        '<div class="switch-row"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding the poll.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-poll-protect" onclick="toggleSwitch(\\'fx-poll-protect\\')"></button></div>' +
+        '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max options (2–10)</label><input type="number" class="input" id="fx-poll-maxopts" min="2" max="10" value="' + (parseInt(extra.poll_max_options) || 10) + '"></div>' +
+        '<div class="field"><label class="field-label tiny">Default question <span class="muted">(posted when the command is sent alone)</span></label><input class="input" id="fx-poll-defq" maxlength="300" value="' + esc(extra.poll_default_question || '') + '"></div>' +
+        '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default options <span class="muted">(split with |, at least 2)</span></label><input class="input" id="fx-poll-defopts" value="' + esc(extra.poll_default_options || '') + '" placeholder="Morning | Afternoon | Evening"></div>';
     } else if (kind === 'media') {
         html = '<div class="grid grid-2">' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Results per page</label><input type="number" class="input" id="fx-media-max" min="1" max="15" value="' + (parseInt(extra.max_results) || 8) + '"></div>' +
@@ -8545,7 +8702,10 @@ function renderFeaturedExtraFields(kind, extra) {
             '<div class="switch-row" style="margin-top:10px;"><div><div class="sw-label">Auto-send if only 1 file matches</div><div class="sw-sub">Otherwise shows clickable search result buttons.</div></div><button type="button" class="switch ' + (extra.auto_send_single !== false ? 'on' : '') + '" id="fx-media-autosend" onclick="toggleSwitch(\\'fx-media-autosend\\')"></button></div>' +
             '<div class="switch-row"><div><div class="sw-label">Paginate results (Prev / Next buttons)</div><div class="sw-sub">Adds Prev / Next page navigation when matches exceed page size.</div></div><button type="button" class="switch ' + (extra.enable_pagination !== false ? 'on' : '') + '" id="fx-media-page" onclick="toggleSwitch(\\'fx-media-page\\')"></button></div>' +
             '<div class="switch-row"><div><div class="sw-label">Allow empty query (list latest files)</div><div class="sw-sub">When OFF, sending the command alone shows Usage hint.</div></div><button type="button" class="switch ' + (extra.allow_empty_list ? 'on' : '') + '" id="fx-media-empty" onclick="toggleSwitch(\\'fx-media-empty\\')"></button></div>' +
-            '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding or saving delivered files.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-media-protect" onclick="toggleSwitch(\\'fx-media-protect\\')"></button></div>';
+            '<div class="switch-row"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding or saving delivered files.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-media-protect" onclick="toggleSwitch(\\'fx-media-protect\\')"></button></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Inline results for <code>@bot search</code> (1–10)</label><input type="number" class="input" id="fx-media-inline-max" min="1" max="10" value="' + (parseInt(extra.inline_results) || 5) + '"><span class="field-hint">Files the bot offers as inline results, with the same ACL and expiry rules.</span></div>';
+    } else if (kind === 'proxy_check') {
+        html = '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Inline results for <code>@bot search</code> (1–10)</label><input type="number" class="input" id="fx-proxy-inline-max" min="1" max="10" value="' + (parseInt(extra.inline_results) || 5) + '"><span class="field-hint">Offers matching saved proxies as inline results with a Connect button.</span></div>';
     } else if (kind === 'mod') {
         html = '<div class="grid grid-2" style="margin-bottom:10px;">' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default moderation action</label><select class="input" id="fx-mod-action">' +
@@ -8559,17 +8719,30 @@ function renderFeaturedExtraFields(kind, extra) {
             '</select></div>' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default mute duration (minutes)</label><input type="number" class="input" id="fx-mod-mutemin" min="1" max="525600" value="' + (parseInt(extra.default_mute_min) || 10) + '"></div>' +
         '</div>' +
-        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Enforce group warn limit &amp; auto-punishment</div><div class="sw-sub">When ON, /warn triggers the group\\'s warn limit (auto-mute/kick/ban).</div></div><button type="button" class="switch ' + (extra.respect_warn_limit ? 'on' : '') + '" id="fx-mod-warnlim" onclick="toggleSwitch(\\'fx-mod-warnlim\\')"></button></div>';
+        '<div class="switch-row"><div><div class="sw-label">Enforce group warn limit &amp; auto-punishment</div><div class="sw-sub">When ON, /warn triggers the group\\'s warn limit (auto-mute/kick/ban).</div></div><button type="button" class="switch ' + (extra.respect_warn_limit ? 'on' : '') + '" id="fx-mod-warnlim" onclick="toggleSwitch(\\'fx-mod-warnlim\\')"></button></div>' +
+        '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default reason <span class="muted">(used when no reason is typed)</span></label><input class="input" id="fx-mod-reason" maxlength="200" value="' + esc(extra.mod_default_reason || '') + '"></div>';
     } else if (kind === 'whois') {
         html = '<div class="switch-row"><div><div class="sw-label">Include group stats</div><div class="sw-sub">Show group message count, join date, reputation, warns, adds &amp; special status.</div></div><button type="button" class="switch ' + (extra.show_group_stats !== false ? 'on' : '') + '" id="fx-whois-grp" onclick="toggleSwitch(\\'fx-whois-grp\\')"></button></div>' +
-               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Show admin quick-action buttons</div><div class="sw-sub">Include Block / Unblock / Promote / Demote buttons for bot admins.</div></div><button type="button" class="switch ' + (extra.show_admin_buttons !== false ? 'on' : '') + '" id="fx-whois-btns" onclick="toggleSwitch(\\'fx-whois-btns\\')"></button></div>';
+               '<div class="switch-row"><div><div class="sw-label">Show block status, memory &amp; last active</div><div class="sw-sub">Adds the moderation block state and stored memory counts.</div></div><button type="button" class="switch ' + (extra.show_extra_info !== false ? 'on' : '') + '" id="fx-whois-extra" onclick="toggleSwitch(\\'fx-whois-extra\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Show admin quick-action buttons</div><div class="sw-sub">Include Block / Unblock / Promote / Demote buttons for bot admins.</div></div><button type="button" class="switch ' + (extra.show_admin_buttons !== false ? 'on' : '') + '" id="fx-whois-btns" onclick="toggleSwitch(\\'fx-whois-btns\\')"></button></div>' +
+               '<div class="field"><label class="field-label tiny">Inline card fields (used by <code>@bot id-or-username</code>)</label>' +
+                   '<div class="grid grid-2">' +
+                       '<div class="field" style="margin-bottom:0;"><input class="input" id="fx-whois-inl-max" type="number" min="1" max="10" value="' + (parseInt(extra.inline_results) || 3) + '"><span class="field-hint">Max inline cards.</span></div>' +
+                       '<div class="field" style="margin-bottom:0;"><select class="input" id="fx-whois-inl-name"><option value="1"' + (extra.inline_show_name !== false ? ' selected' : '') + '>Show name</option><option value="0"' + (extra.inline_show_name === false ? ' selected' : '') + '>Hide name</option></select><span class="field-hint">Name line on the inline card.</span></div>' +
+                   '</div>' +
+               '</div>' +
+               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Inline copy button</div><div class="sw-sub">Add a copy User ID button to the inline card.</div></div><button type="button" class="switch ' + (extra.inline_copy_button !== false ? 'on' : '') + '" id="fx-whois-inl-copy" onclick="toggleSwitch(\\'fx-whois-inl-copy\\')"></button></div>';
     } else if (kind === 'anonymous') {
         html = '<div class="grid grid-2" style="margin-bottom:10px;">' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Target chat ID (optional)</label><input class="input mono" id="fx-anon-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="Leave blank for admins"></div>' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Rate limit / hour (0 = inherit)</label><input type="number" class="input" id="fx-anon-rate" min="0" max="100" value="' + (parseInt(extra.rate_limit) || 0) + '"></div>' +
         '</div>' +
         '<div class="field"><label class="field-label tiny">Target admin user IDs override <span class="muted">(optional, used when target chat is blank)</span></label><input class="input mono" id="fx-anon-admins" value="' + esc(extra.target_admin_ids || '') + '" placeholder="123456, 789012"></div>' +
-        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow anonymous media</div><div class="sw-sub">Strip sender identity and deliver attached/replied media anonymously.</div></div><button type="button" class="switch ' + (extra.allow_media !== false ? 'on' : '') + '" id="fx-anon-media" onclick="toggleSwitch(\\'fx-anon-media\\')"></button></div>';
+        '<div class="switch-row"><div><div class="sw-label">Allow anonymous media</div><div class="sw-sub">Strip sender identity and deliver attached/replied media anonymously.</div></div><button type="button" class="switch ' + (extra.allow_media !== false ? 'on' : '') + '" id="fx-anon-media" onclick="toggleSwitch(\\'fx-anon-media\\')"></button></div>' +
+        '<div class="grid grid-2" style="margin-bottom:0;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Confirmation text (English)</label><input class="input" id="fx-anon-ack-en" maxlength="300" value="' + esc(extra.ack_text_en || '') + '" placeholder="Sent anonymously."></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Confirmation text (Persian)</label><input class="input" id="fx-anon-ack-fa" maxlength="300" value="' + esc(extra.ack_text_fa || '') + '" placeholder="ناشناس ارسال شد."></div>' +
+        '</div>';
     } else if (kind === 'report') {
         html = '<div class="grid grid-2" style="margin-bottom:10px;">' +
             '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Target chat ID <span class="muted">(optional)</span></label><input class="input mono" id="fx-rpt-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="Leave blank for admins"></div>' +
@@ -8577,34 +8750,104 @@ function renderFeaturedExtraFields(kind, extra) {
         '</div>' +
         '<div class="field"><label class="field-label tiny">Target admin user IDs override <span class="muted">(optional)</span></label><input class="input mono" id="fx-rpt-admins" value="' + esc(extra.target_admin_ids || '') + '" placeholder="123456, 789012"></div>' +
         '<div class="switch-row"><div><div class="sw-label">Require replying to a message</div><div class="sw-sub">When ON, /report must be sent as a reply to an offending message.</div></div><button type="button" class="switch ' + (extra.require_reply ? 'on' : '') + '" id="fx-rpt-reply" onclick="toggleSwitch(\\'fx-rpt-reply\\')"></button></div>' +
-        '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Attach quick-mod buttons for admins</div><div class="sw-sub">Adds Delete Msg, Mute 10m, Ban &amp; Dismiss buttons to the report notification.</div></div><button type="button" class="switch ' + (extra.include_mod_buttons !== false ? 'on' : '') + '" id="fx-rpt-modbtns" onclick="toggleSwitch(\\'fx-rpt-modbtns\\')"></button></div>';
+        '<div class="switch-row"><div><div class="sw-label">Attach quick-mod buttons for admins</div><div class="sw-sub">Adds Delete Msg, Mute 10m, Ban &amp; Dismiss buttons to the report notification.</div></div><button type="button" class="switch ' + (extra.include_mod_buttons !== false ? 'on' : '') + '" id="fx-rpt-modbtns" onclick="toggleSwitch(\\'fx-rpt-modbtns\\')"></button></div>' +
+        '<div class="switch-row"><div><div class="sw-label">Require a written reason</div><div class="sw-sub">The reporter must type a reason after the command.</div></div><button type="button" class="switch ' + (extra.require_reason ? 'on' : '') + '" id="fx-rpt-reason" onclick="toggleSwitch(\\'fx-rpt-reason\\')"></button></div>' +
+        '<div class="grid grid-2" style="margin-bottom:0;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Confirmation text (English)</label><input class="input" id="fx-rpt-ack-en" maxlength="300" value="' + esc(extra.ack_text_en || '') + '" placeholder="Report sent to admins."></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Confirmation text (Persian)</label><input class="input" id="fx-rpt-ack-fa" maxlength="300" value="' + esc(extra.ack_text_fa || '') + '" placeholder="گزارش برای ادمین‌ها ارسال شد."></div>' +
+        '</div>';
     } else if (kind === 'id') {
-        html = '<div class="switch-row"><div><div class="sw-label">Show current Chat &amp; Thread ID</div><div class="sw-sub">Include the group/DM chat ID (and forum topic ID when applicable).</div></div><button type="button" class="switch ' + (extra.show_chat_id !== false ? 'on' : '') + '" id="fx-id-chat" onclick="toggleSwitch(\\'fx-id-chat\\')"></button></div>' +
-               '<div class="switch-row"><div><div class="sw-label">Show replied / forwarded IDs</div><div class="sw-sub">Inspect the replied user/message ID or forwarded origin ID.</div></div><button type="button" class="switch ' + (extra.show_reply_info !== false ? 'on' : '') + '" id="fx-id-reply" onclick="toggleSwitch(\\'fx-id-reply\\')"></button></div>' +
-               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Attach Copy ID buttons</div><div class="sw-sub">Add one-tap Telegram copy_text buttons for User ID &amp; Chat ID.</div></div><button type="button" class="switch ' + (extra.copy_buttons !== false ? 'on' : '') + '" id="fx-id-copy" onclick="toggleSwitch(\\'fx-id-copy\\')"></button></div>';
+        var idSw = function (fid, label, sub, on) {
+            return '<div class="switch-row"><div><div class="sw-label">' + label + '</div><div class="sw-sub">' + sub + '</div></div><button type="button" class="switch ' + (on ? 'on' : '') + '" id="' + fid + '" onclick="toggleSwitch(\\'' + fid + '\\')"></button></div>';
+        };
+        var idShowReply = extra.show_reply_info !== false;
+        var idReplyMode = extra.reply_mode || 'reply';
+        var idPlainMode = extra.plain_mode || 'self';
+        html = '<div class="field-hint" style="margin-bottom:8px;">Pick the fields to show. Each value gets its own copy button row.</div>' +
+            idSw('fx-id-uid', 'User ID', 'Show the user ID.', extra.show_user_id !== false) +
+            idSw('fx-id-uname', '@username', 'Show the public username when present.', extra.show_username !== false) +
+            idSw('fx-id-chat', 'Chat ID', 'Show the current chat ID.', extra.show_chat_id !== false) +
+            idSw('fx-id-thread', 'Topic / thread ID', 'Show the forum topic ID when inside a topic.', extra.show_thread_id !== false) +
+            idSw('fx-id-rmsg', 'Replied message ID', 'Show the replied message ID.', idShowReply && extra.show_replied_msg_id !== false) +
+            idSw('fx-id-rsender', 'Replied sender ID', 'Show who sent the replied message.', idShowReply && extra.show_replied_sender_id !== false) +
+            idSw('fx-id-fwd', 'Forwarded origin ID', 'Show where the replied message was forwarded from.', idShowReply && extra.show_forward_origin !== false) +
+            idSw('fx-id-file', 'File ID of replied media', 'Admins only. Shows the Telegram file_id of replied media.', idShowReply && extra.show_file_id !== false) +
+            idSw('fx-id-lang', 'Language', 'Show the current bot language.', !!extra.show_language) +
+            '<div class="grid grid-2">' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">When the command is a reply</label><select class="input" id="fx-id-replymode">' +
+                    '<option value="reply"' + (idReplyMode === 'reply' ? ' selected' : '') + '>Show the replied user</option>' +
+                    '<option value="both"' + (idReplyMode === 'both' ? ' selected' : '') + '>Show both</option>' +
+                    '<option value="self"' + (idReplyMode === 'self' ? ' selected' : '') + '>Show me</option>' +
+                '</select></div>' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">When it is not a reply</label><select class="input" id="fx-id-plainmode">' +
+                    '<option value="self"' + (idPlainMode === 'self' ? ' selected' : '') + '>Show me</option>' +
+                    '<option value="chat"' + (idPlainMode === 'chat' ? ' selected' : '') + '>Show this chat</option>' +
+                '</select></div>' +
+            '</div>' +
+            idSw('fx-id-hidebtn', 'Hide copy buttons', 'Send the text only.', !!extra.hide_buttons) +
+            '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Hide the text</div><div class="sw-sub">Send only the buttons, with a short title.</div></div><button type="button" class="switch ' + (extra.hide_text ? 'on' : '') + '" id="fx-id-hidetext" onclick="toggleSwitch(\\'fx-id-hidetext\\')"></button></div>';
     } else if (kind === 'pick') {
         html = '<div class="field"><label class="field-label tiny">Default number of winners to pick (1–10)</label><input type="number" class="input" id="fx-pick-cnt" min="1" max="10" value="' + (parseInt(extra.default_count) || 1) + '"></div>' +
                '<div class="switch-row"><div><div class="sw-label">Include Reroll button</div><div class="sw-sub">Adds a 🎲 Reroll inline button under the result.</div></div><button type="button" class="switch ' + (extra.allow_reroll !== false ? 'on' : '') + '" id="fx-pick-reroll" onclick="toggleSwitch(\\'fx-pick-reroll\\')"></button></div>' +
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow picking random group members</div><div class="sw-sub">Lets <code>/pick member</code> select from tracked active members in the group.</div></div><button type="button" class="switch ' + (extra.allow_member_pick !== false ? 'on' : '') + '" id="fx-pick-members" onclick="toggleSwitch(\\'fx-pick-members\\')"></button></div>';
     } else if (kind === 'suggest') {
-        html = '<div class="field"><label class="field-label tiny">Target channel/group ID <span class="muted">(optional — blank posts in current chat)</span></label><input class="input mono" id="fx-sug-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="-1001234567890 or @suggestions"></div>' +
-               '<div class="switch-row"><div><div class="sw-label">Allow downvotes (👎)</div><div class="sw-sub">Turn off for upvote-only (👍) suggestions.</div></div><button type="button" class="switch ' + (extra.allow_downvote !== false ? 'on' : '') + '" id="fx-sug-down" onclick="toggleSwitch(\\'fx-sug-down\\')"></button></div>' +
-               '<div class="switch-row"><div><div class="sw-label">Hide author name (anonymous suggestions)</div><div class="sw-sub">Do not show the submitter\\'s name on the posted suggestion card.</div></div><button type="button" class="switch ' + (extra.anonymous_author ? 'on' : '') + '" id="fx-sug-anon" onclick="toggleSwitch(\\'fx-sug-anon\\')"></button></div>' +
-               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Admin Accept / Reject buttons</div><div class="sw-sub">Admins can tap ✅ or ❌ to mark a suggestion status and close voting.</div></div><button type="button" class="switch ' + (extra.show_admin_status_buttons !== false ? 'on' : '') + '" id="fx-sug-admin" onclick="toggleSwitch(\\'fx-sug-admin\\')"></button></div>';
+        var sugAnon = extra.anonymous_mode ? (extra.anonymous_mode === 'anon') : !!extra.anonymous_author;
+        var sugHead = extra.header_en || '';
+        var sugHeadFa = extra.header_fa || '';
+        html = '<div class="field"><label class="field-label tiny">Target channel / group ID or @username <span class="muted">(blank = current chat)</span></label><input class="input mono" id="fx-sug-target" value="' + esc(extra.target_chat_id || '') + '" placeholder="-1001234567890 or @suggestions"></div>' +
+            '<div class="grid grid-2">' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Header text (English)</label><input class="input" id="fx-sug-header-en" maxlength="64" value="' + esc(sugHead) + '" placeholder="Suggestion"></div>' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Header text (Persian)</label><input class="input" id="fx-sug-header-fa" maxlength="64" value="' + esc(sugHeadFa) + '" placeholder="پیشنهاد"></div>' +
+            '</div>' +
+            '<div class="switch-row"><div><div class="sw-label">Show the 💡 header</div><div class="sw-sub">Hide it for a plain suggestion card.</div></div><button type="button" class="switch ' + (extra.show_header !== false ? 'on' : '') + '" id="fx-sug-header" onclick="toggleSwitch(\\'fx-sug-header\\')"></button></div>' +
+            '<div class="field"><label class="field-label tiny">Default anonymity</label><select class="input" id="fx-sug-anon-mode">' +
+                '<option value="named"' + (sugAnon ? '' : ' selected') + '>Show the sender name</option>' +
+                '<option value="anon"' + (sugAnon ? ' selected' : '') + '>Anonymous</option>' +
+            '</select><span class="field-hint">Args can override this per use.</span></div>' +
+            '<div class="switch-row"><div><div class="sw-label">Show vote buttons</div><div class="sw-sub">👍 and 👎 counters with one vote per user.</div></div><button type="button" class="switch ' + (extra.show_votes !== false ? 'on' : '') + '" id="fx-sug-votes" onclick="toggleSwitch(\\'fx-sug-votes\\')"></button></div>' +
+            '<div class="switch-row"><div><div class="sw-label">Allow downvotes (👎)</div><div class="sw-sub">Turn off for upvote-only suggestions.</div></div><button type="button" class="switch ' + (extra.allow_downvote !== false ? 'on' : '') + '" id="fx-sug-down" onclick="toggleSwitch(\\'fx-sug-down\\')"></button></div>' +
+            '<div class="switch-row"><div><div class="sw-label">Admin Accept / Reject buttons</div><div class="sw-sub">Admins and moderators can close voting.</div></div><button type="button" class="switch ' + (extra.show_admin_status_buttons !== false ? 'on' : '') + '" id="fx-sug-admin" onclick="toggleSwitch(\\'fx-sug-admin\\')"></button></div>' +
+            '<div class="grid grid-2">' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Upvote label</label><input class="input" id="fx-sug-upfmt" maxlength="60" value="' + esc(extra.vote_up_format || '👍 {n}') + '"><span class="field-hint">Use {n} for the count.</span></div>' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Downvote label</label><input class="input" id="fx-sug-dnfmt" maxlength="60" value="' + esc(extra.vote_down_format || '👎 {n}') + '"></div>' +
+            '</div>' +
+            '<div class="grid grid-2">' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Cooldown per user (seconds, 0 = off)</label><input type="number" class="input" id="fx-sug-cd" min="0" max="86400" value="' + (parseInt(extra.cooldown_sec, 10) || 0) + '"></div>' +
+                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max length (characters)</label><input type="number" class="input" id="fx-sug-max" min="1" max="2000" value="' + (parseInt(extra.max_length, 10) || 2000) + '"></div>' +
+            '</div>' +
+            '<div class="field"><label class="field-label tiny">Arg keywords <span class="muted">(comma separated, case does not matter)</span></label>' +
+                '<div class="grid grid-3">' +
+                    '<input class="input" id="fx-sug-kw-simple" maxlength="80" value="' + esc(extra.kw_simple || 'simple,ساده') + '" placeholder="simple">' +
+                    '<input class="input" id="fx-sug-kw-anon" maxlength="80" value="' + esc(extra.kw_anon || 'anon,ناشناس') + '" placeholder="anon">' +
+                    '<input class="input" id="fx-sug-kw-named" maxlength="80" value="' + esc(extra.kw_named || 'named,اسم') + '" placeholder="named">' +
+                '</div>' +
+                '<span class="field-hint">Simple hides the header, anon hides the sender name, named shows it. Order: <code>/suggest simple anon Your text</code>. A word only counts as a keyword when more text follows it.</span>' +
+            '</div>';
     } else if (kind === 'broadcast') {
-        html = '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Batch size per tap (5–35)</label><input type="number" class="input" id="fx-bc-batch" min="5" max="35" value="' + (parseInt(extra.batch_size) || 25) + '"><span class="field-hint">Uses cursor pagination so large broadcasts never hit subrequest limits.</span></div>';
+        html = '<div class="grid grid-2">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Batch size per tap (5–35)</label><input type="number" class="input" id="fx-bc-batch" min="5" max="35" value="' + (parseInt(extra.batch_size) || 25) + '"><span class="field-hint">Uses cursor pagination so large broadcasts never hit subrequest limits.</span></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Header line <span class="muted">(optional)</span></label><input class="input" id="fx-bc-header" maxlength="200" value="' + esc(extra.broadcast_header || '') + '" placeholder="📢 Announcement"></div>' +
+        '</div>';
     } else if (kind === 'post') {
-        html = '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Default channel @username or -100… ID (optional)</label><input class="input mono" id="fx-post-channel" value="' + esc(extra.default_channel || '') + '" placeholder="Leave blank to pass @channel before |"></div>';
+        html = '<div class="field"><label class="field-label tiny">Default channel @username or -100… ID (optional)</label><input class="input mono" id="fx-post-channel" value="' + esc(extra.default_channel || '') + '" placeholder="Leave blank to pass @channel before |"></div>' +
+            '<div class="switch-row"><div><div class="sw-label">Pin the post</div><div class="sw-sub">Pin the published message even when the channel rule is off.</div></div><button type="button" class="switch ' + (extra.pin_after ? 'on' : '') + '" id="fx-post-pin" onclick="toggleSwitch(\\'fx-post-pin\\')"></button></div>' +
+            '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Send without notification</div><div class="sw-sub">Silent publish for this command.</div></div><button type="button" class="switch ' + (extra.disable_notification ? 'on' : '') + '" id="fx-post-silent" onclick="toggleSwitch(\\'fx-post-silent\\')"></button></div>';
     } else if (kind === 'ai_prompt') {
         html = '<div class="field"><label class="field-label tiny">Dedicated AI system prompt</label><textarea class="textarea" id="fx-ai-prompt" rows="3" placeholder="e.g. Translate the user text cleanly into natural English. Output only the translation.">' + esc(extra.ai_prompt || '') + '</textarea></div>' +
                '<div class="grid grid-2" style="margin-bottom:10px;">' +
                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Temperature override <span class="muted">(blank = inherit)</span></label><input type="number" class="input" id="fx-ai-temp" step="0.1" min="0" max="2" value="' + (extra.temperature !== undefined && extra.temperature !== '' ? esc(String(extra.temperature)) : '') + '" placeholder="0.7"></div>' +
                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max tokens override <span class="muted">(blank = inherit)</span></label><input type="number" class="input" id="fx-ai-maxtok" min="1" max="8192" value="' + (extra.max_tokens ? parseInt(extra.max_tokens) : '') + '" placeholder="1024"></div>' +
                '</div>' +
-               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Use fallback providers on failure</div><div class="sw-sub">Automatically try your AI tab fallback models if the main provider fails.</div></div><button type="button" class="switch ' + (extra.use_fallbacks !== false ? 'on' : '') + '" id="fx-ai-fallbacks" onclick="toggleSwitch(\\'fx-ai-fallbacks\\')"></button></div>';
+               '<div class="switch-row"><div><div class="sw-label">Use fallback providers on failure</div><div class="sw-sub">Automatically try your AI tab fallback models if the main provider fails.</div></div><button type="button" class="switch ' + (extra.use_fallbacks !== false ? 'on' : '') + '" id="fx-ai-fallbacks" onclick="toggleSwitch(\\'fx-ai-fallbacks\\')"></button></div>' +
+               '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Inline query max characters (20–800)</label><input type="number" class="input" id="fx-ai-inlmax" min="20" max="800" value="' + (parseInt(extra.inline_max_chars) || 300) + '"><span class="field-hint">@bot answers the typed text with this prompt, up to this length.</span></div>';
     } else if (kind === 'temp') {
         html = '<div class="field"><label class="field-label tiny">Default auto-delete seconds (max 25s auto, or 0 for manual button only)</label><input type="number" class="input" id="fx-temp-ttl" min="0" max="25" value="' + (extra.default_ttl_sec !== undefined ? parseInt(extra.default_ttl_sec) : 20) + '"></div>' +
-               '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Disable forwarding &amp; saving on the temporary reply.</div></div><button type="button" class="switch ' + (extra.protect_content !== false ? 'on' : '') + '" id="fx-temp-protect" onclick="toggleSwitch(\\'fx-temp-protect\\')"></button></div>';
+               '<div class="switch-row"><div><div class="sw-label">Protect content</div><div class="sw-sub">Disable forwarding &amp; saving on the temporary reply.</div></div><button type="button" class="switch ' + (extra.protect_content !== false ? 'on' : '') + '" id="fx-temp-protect" onclick="toggleSwitch(\\'fx-temp-protect\\')"></button></div>' +
+        '<div class="switch-row"><div><div class="sw-label">Show the Delete button</div><div class="sw-sub">Lets the user remove the message before the timer ends.</div></div><button type="button" class="switch ' + (extra.show_delete_button !== false ? 'on' : '') + '" id="fx-temp-delbtn" onclick="toggleSwitch(\\'fx-temp-delbtn\\')"></button></div>' +
+        '<div class="grid grid-2" style="margin-bottom:0;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Delete button text (English)</label><input class="input" id="fx-temp-del-en" maxlength="60" value="' + esc(extra.delete_label_en || '') + '" placeholder="🗑️ Delete now"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Delete button text (Persian)</label><input class="input" id="fx-temp-del-fa" maxlength="60" value="' + esc(extra.delete_label_fa || '') + '" placeholder="🗑️ حذف"></div>' +
+        '</div>';
     }
     box.innerHTML = html;
     show(box, !!html);
@@ -8629,6 +8872,9 @@ function collectFeaturedExtraFields(kind) {
         poll_open_period: (function(){ var v = parseInt($('fx-poll-open') && $('fx-poll-open').value) || 0; return (v >= 5 && v <= 600) ? v : 0; })(),
         poll_anonymous: sw('fx-poll-anon'),
         poll_multiple: sw('fx-poll-multi'),
+        poll_max_options: Math.min(Math.max(parseInt($('fx-poll-maxopts') && $('fx-poll-maxopts').value) || 10, 2), 10),
+        poll_default_question: ($('fx-poll-defq') && $('fx-poll-defq').value.trim()) || '',
+        poll_default_options: ($('fx-poll-defopts') && $('fx-poll-defopts').value.trim()) || '',
         protect_content: sw('fx-poll-protect')
     };
     if (kind === 'media') return {
@@ -8637,34 +8883,60 @@ function collectFeaturedExtraFields(kind) {
         auto_send_single: sw('fx-media-autosend'),
         enable_pagination: sw('fx-media-page'),
         allow_empty_list: sw('fx-media-empty'),
-        protect_content: sw('fx-media-protect')
+        protect_content: sw('fx-media-protect'),
+        inline_results: Math.min(Math.max(parseInt($('fx-media-inline-max') && $('fx-media-inline-max').value) || 5, 1), 10)
+    };
+    if (kind === 'proxy_check') return {
+        inline_results: Math.min(Math.max(parseInt($('fx-proxy-inline-max') && $('fx-proxy-inline-max').value) || 5, 1), 10)
     };
     if (kind === 'mod') return {
         mod_action: ($('fx-mod-action') && $('fx-mod-action').value) || 'auto',
         default_mute_min: Math.min(Math.max(parseInt($('fx-mod-mutemin') && $('fx-mod-mutemin').value) || 10, 1), 525600),
-        respect_warn_limit: sw('fx-mod-warnlim')
+        respect_warn_limit: sw('fx-mod-warnlim'),
+        mod_default_reason: ($('fx-mod-reason') && $('fx-mod-reason').value.trim().slice(0, 200)) || ''
     };
     if (kind === 'whois') return {
         show_group_stats: sw('fx-whois-grp'),
-        show_admin_buttons: sw('fx-whois-btns')
+        show_extra_info: sw('fx-whois-extra'),
+        show_admin_buttons: sw('fx-whois-btns'),
+        inline_results: Math.min(Math.max(parseInt($('fx-whois-inl-max') && $('fx-whois-inl-max').value) || 3, 1), 10),
+        inline_show_name: !($('fx-whois-inl-name') && $('fx-whois-inl-name').value === '0'),
+        inline_copy_button: sw('fx-whois-inl-copy')
     };
     if (kind === 'anonymous') return {
         target_chat_id: ($('fx-anon-target') && $('fx-anon-target').value.trim()) || '',
         rate_limit: parseInt($('fx-anon-rate') && $('fx-anon-rate').value) || 0,
         target_admin_ids: ($('fx-anon-admins') && $('fx-anon-admins').value.trim()) || '',
-        allow_media: sw('fx-anon-media')
+        allow_media: sw('fx-anon-media'),
+        ack_text_en: ($('fx-anon-ack-en') && $('fx-anon-ack-en').value.trim()) || '',
+        ack_text_fa: ($('fx-anon-ack-fa') && $('fx-anon-ack-fa').value.trim()) || ''
     };
     if (kind === 'report') return {
         target_chat_id: ($('fx-rpt-target') && $('fx-rpt-target').value.trim()) || '',
         rate_limit: parseInt($('fx-rpt-rate') && $('fx-rpt-rate').value) || 0,
         target_admin_ids: ($('fx-rpt-admins') && $('fx-rpt-admins').value.trim()) || '',
         require_reply: sw('fx-rpt-reply'),
-        include_mod_buttons: sw('fx-rpt-modbtns')
+        include_mod_buttons: sw('fx-rpt-modbtns'),
+        require_reason: sw('fx-rpt-reason'),
+        ack_text_en: ($('fx-rpt-ack-en') && $('fx-rpt-ack-en').value.trim()) || '',
+        ack_text_fa: ($('fx-rpt-ack-fa') && $('fx-rpt-ack-fa').value.trim()) || ''
     };
     if (kind === 'id') return {
+        show_user_id: sw('fx-id-uid'),
+        show_username: sw('fx-id-uname'),
         show_chat_id: sw('fx-id-chat'),
-        show_reply_info: sw('fx-id-reply'),
-        copy_buttons: sw('fx-id-copy')
+        show_thread_id: sw('fx-id-thread'),
+        show_replied_msg_id: sw('fx-id-rmsg'),
+        show_replied_sender_id: sw('fx-id-rsender'),
+        show_forward_origin: sw('fx-id-fwd'),
+        show_file_id: sw('fx-id-file'),
+        show_language: sw('fx-id-lang'),
+        show_reply_info: true,
+        reply_mode: ($('fx-id-replymode') && $('fx-id-replymode').value) || 'reply',
+        plain_mode: ($('fx-id-plainmode') && $('fx-id-plainmode').value) || 'self',
+        hide_buttons: sw('fx-id-hidebtn'),
+        hide_text: sw('fx-id-hidetext'),
+        copy_buttons: !sw('fx-id-hidebtn')
     };
     if (kind === 'pick') return {
         default_count: Math.min(Math.max(parseInt($('fx-pick-cnt') && $('fx-pick-cnt').value) || 1, 1), 10),
@@ -8673,18 +8945,36 @@ function collectFeaturedExtraFields(kind) {
     };
     if (kind === 'suggest') return {
         target_chat_id: ($('fx-sug-target') && $('fx-sug-target').value.trim()) || '',
+        header_en: ($('fx-sug-header-en') && $('fx-sug-header-en').value.trim()) || '',
+        header_fa: ($('fx-sug-header-fa') && $('fx-sug-header-fa').value.trim()) || '',
+        show_header: sw('fx-sug-header'),
+        anonymous_mode: ($('fx-sug-anon-mode') && $('fx-sug-anon-mode').value) === 'anon' ? 'anon' : 'named',
+        anonymous_author: ($('fx-sug-anon-mode') && $('fx-sug-anon-mode').value) === 'anon',
+        show_votes: sw('fx-sug-votes'),
         allow_downvote: sw('fx-sug-down'),
-        anonymous_author: sw('fx-sug-anon'),
-        show_admin_status_buttons: sw('fx-sug-admin')
+        show_admin_status_buttons: sw('fx-sug-admin'),
+        vote_up_format: ($('fx-sug-upfmt') && $('fx-sug-upfmt').value.trim()) || '👍 {n}',
+        vote_down_format: ($('fx-sug-dnfmt') && $('fx-sug-dnfmt').value.trim()) || '👎 {n}',
+        cooldown_sec: Math.min(Math.max(parseInt($('fx-sug-cd') && $('fx-sug-cd').value) || 0, 0), 86400),
+        max_length: Math.min(Math.max(parseInt($('fx-sug-max') && $('fx-sug-max').value) || 2000, 1), 2000),
+        kw_simple: ($('fx-sug-kw-simple') && $('fx-sug-kw-simple').value.trim()) || 'simple,ساده',
+        kw_anon: ($('fx-sug-kw-anon') && $('fx-sug-kw-anon').value.trim()) || 'anon,ناشناس',
+        kw_named: ($('fx-sug-kw-named') && $('fx-sug-kw-named').value.trim()) || 'named,اسم'
     };
     if (kind === 'broadcast') return {
-        batch_size: Math.min(Math.max(parseInt($('fx-bc-batch') && $('fx-bc-batch').value) || 25, 5), 35)
+        batch_size: Math.min(Math.max(parseInt($('fx-bc-batch') && $('fx-bc-batch').value) || 25, 5), 35),
+        broadcast_header: ($('fx-bc-header') && $('fx-bc-header').value.trim().slice(0, 200)) || ''
     };
-    if (kind === 'post') return { default_channel: ($('fx-post-channel') && $('fx-post-channel').value.trim()) || '' };
+    if (kind === 'post') return {
+        default_channel: ($('fx-post-channel') && $('fx-post-channel').value.trim()) || '',
+        pin_after: sw('fx-post-pin'),
+        disable_notification: sw('fx-post-silent')
+    };
     if (kind === 'ai_prompt') {
         var out = {
             ai_prompt: ($('fx-ai-prompt') && $('fx-ai-prompt').value.trim()) || '',
-            use_fallbacks: sw('fx-ai-fallbacks')
+            use_fallbacks: sw('fx-ai-fallbacks'),
+            inline_max_chars: Math.min(Math.max(parseInt($('fx-ai-inlmax') && $('fx-ai-inlmax').value) || 300, 20), 800)
         };
         var tRaw = $('fx-ai-temp') ? $('fx-ai-temp').value.trim() : '';
         if (tRaw !== '' && !isNaN(parseFloat(tRaw))) out.temperature = Math.min(Math.max(parseFloat(tRaw), 0), 2);
@@ -8694,7 +8984,10 @@ function collectFeaturedExtraFields(kind) {
     }
     if (kind === 'temp') return {
         default_ttl_sec: Math.min(Math.max(parseInt($('fx-temp-ttl') && $('fx-temp-ttl').value) || 0, 0), 25),
-        protect_content: sw('fx-temp-protect')
+        protect_content: sw('fx-temp-protect'),
+        show_delete_button: sw('fx-temp-delbtn'),
+        delete_label_en: ($('fx-temp-del-en') && $('fx-temp-del-en').value.trim()) || '',
+        delete_label_fa: ($('fx-temp-del-fa') && $('fx-temp-del-fa').value.trim()) || ''
     };
     return {};
 }
@@ -8716,6 +9009,9 @@ openFeaturedModal = function (kind, item) {
     if ($('featured-allowed-chats')) $('featured-allowed-chats').value = item ? (item.allowed_chat_ids || '') : '';
     toggleSwitch('featured-enabled', item ? !!item.enabled : true);
     toggleSwitch('featured-inline-query', item ? !!item.inline_enabled : false);
+    renderInlineMode('featured');
+    applyInlineModeConfig('featured', inlineModeConfigFromJson(item ? item.extra_config : ''));
+    toggleInlineMode('featured', item ? !!item.inline_enabled : false);
     var delOn = item ? (item.delete_user_message === undefined || item.delete_user_message === null ? true : !!item.delete_user_message) : true;
     toggleSwitch('featured-delete-msg', delOn);
     show($('featured-style-wrap'), featuredKind === 'buttons');
@@ -8746,7 +9042,7 @@ saveFeatured = async function () {
         disallowed_users: $('featured-disallowed-users') ? $('featured-disallowed-users').value.trim() : '',
         allowed_chat_types: getChatTypeCheckboxes('featured-chat-types'),
         allowed_chat_ids: $('featured-allowed-chats') ? $('featured-allowed-chats').value.trim() : '',
-        extra_config: collectFeaturedExtraFields(featuredKind),
+        extra_config: featuredExtraWithInlineConfig(),
         admin_only: access === 'admin' ? 1 : 0,
         delete_user_message: sw('featured-delete-msg') ? 1 : 0,
         inline_enabled: sw('featured-inline-query') ? 1 : 0,
@@ -9228,7 +9524,7 @@ function renderCommands() {
         if (c.cmd_password) tags.push('<span class="cm-tag purple" title="Password protected"><i class="fa-solid fa-key"></i></span>');
         if (lvl !== 'everyone') tags.push('<span class="cm-tag purple" title="Restricted: ' + esc(lvl) + '"><i class="fa-solid fa-lock"></i> ' + (lvl === 'admin' ? 'Admin' : lvl === 'moderator' ? 'Mod+' : lvl === 'group_admins' ? 'Grp Admins' : 'Specific') + '</span>');
         if (c.allowed_users && String(c.allowed_users).trim()) {
-            var ucnt = String(c.allowed_users).trim().split(/[\s,;]+/).filter(Boolean).length;
+            var ucnt = String(c.allowed_users).trim().split(/[\\s,;]+/).filter(Boolean).length;
             if (ucnt) tags.push('<span class="cm-tag accent">' + ucnt + 'u</span>');
         }
         if (c.expires_at) {
@@ -9623,199 +9919,943 @@ function cmdModalSetTab(tab) {
 }
 
 /* ===== Command Flow Builder State & Functions ===== */
-var flowDataState = { enabled: false, timeout_sec: 600, cancel_words: 'cancel, /cancel', cancel_message: '', expired_message: '', save_args: true, steps: [] };
+var flowDataState = { enabled: false, timeout_sec: 600, cancel_words: 'cancel, /cancel', cancel_message: '', expired_message: '', save_args: true, entry_step: '', max_jumps: 30, max_visits: 5, steps: [] };
+var flowUiState = { collapsed: {}, valOpen: {}, dragFrom: -1, lastField: null, preview: null, errors: [], lastErrHtml: '', lastSumHtml: '', lastChipsHtml: '' };
+function flowStepKey(s, si) { return (s && s.id) ? ('id:' + s.id) : ('idx:' + si); }
+function flowIsCollapsed(s, si) { return flowUiState.collapsed[flowStepKey(s, si)] !== false; }
+function flowIsValOpen(s, si) { return !!flowUiState.valOpen[flowStepKey(s, si)]; }
+function flowSetValOpen(si, isOpen) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    flowUiState.valOpen[flowStepKey(s, si)] = !!isOpen;
+}
 
+var FLOW_TYPES = [
+    ['text', 'Text', 'fa-font'],
+    ['number', 'Number', 'fa-hashtag'],
+    ['email', 'Email', 'fa-at'],
+    ['phone', 'Phone', 'fa-phone'],
+    ['choice', 'Choice buttons', 'fa-list-check'],
+    ['confirm', 'Yes / No', 'fa-circle-check'],
+    ['multiselect', 'Multi-select', 'fa-square-check'],
+    ['rating', 'Rating', 'fa-star'],
+    ['review', 'Review & confirm', 'fa-clipboard-check'],
+    ['photo', 'Photo', 'fa-image'],
+    ['document', 'Document', 'fa-file'],
+    ['video', 'Video', 'fa-video'],
+    ['voice', 'Voice note', 'fa-microphone'],
+    ['audio', 'Audio', 'fa-music'],
+    ['any_media', 'Any media', 'fa-photo-film'],
+    ['any', 'Any message', 'fa-comment-dots']
+];
+
+var FLOW_CONDS = [
+    ['always', 'Always matches'],
+    ['equals', 'Equals'],
+    ['not_equals', 'Does not equal'],
+    ['contains', 'Contains'],
+    ['contains_any', 'Contains any of'],
+    ['not_contains', 'Does not contain'],
+    ['starts_with', 'Starts with'],
+    ['in', 'Is one of'],
+    ['regex', 'Matches regex'],
+    ['gt', 'Greater than'],
+    ['lt', 'Less than'],
+    ['gte', 'Greater or equal'],
+    ['lte', 'Less or equal'],
+    ['is_admin', 'User is admin'],
+    ['has_username', 'User has a username'],
+    ['is_premium', 'User is premium'],
+    ['chat_type', 'Chat type is'],
+    ['language', 'Language is'],
+    ['var_equals', 'Stored variable equals'],
+    ['var_contains', 'Stored variable matches'],
+    ['var_gt', 'Stored variable greater than'],
+    ['var_lt', 'Stored variable less than']
+];
+
+var FLOW_ACTS = [
+    ['send_reply', 'Send reply', 'fa-comment'],
+    ['run_command', 'Run command', 'fa-terminal'],
+    ['notify', 'Notify admins', 'fa-bell'],
+    ['run_ai', 'Run AI prompt', 'fa-wand-magic-sparkles'],
+    ['go_to', 'Go to step', 'fa-arrow-right'],
+    ['retry', 'Retry step', 'fa-rotate-left'],
+    ['end', 'End flow', 'fa-flag-checkered'],
+    ['set_var', 'Set variable', 'fa-calculator'],
+    ['grant_access', 'Grant or revoke access', 'fa-key'],
+    ['send_media', 'Send media item', 'fa-photo-film'],
+    ['delete_message', 'Delete message', 'fa-trash-can'],
+    ['ticket_id', 'Generate ticket ID', 'fa-ticket'],
+    ['admin_review', 'Admin review buttons', 'fa-user-shield'],
+    ['http_request', 'HTTPS request', 'fa-globe']
+];
+
+function flowStepsArr() { return flowDataState.steps || (flowDataState.steps = []); }
+function flowTypeMeta(t) {
+    for (var i = 0; i < FLOW_TYPES.length; i++) if (FLOW_TYPES[i][0] === t) return FLOW_TYPES[i];
+    return FLOW_TYPES[0];
+}
+function flowActMeta(t) {
+    for (var i = 0; i < FLOW_ACTS.length; i++) if (FLOW_ACTS[i][0] === t) return FLOW_ACTS[i];
+    return FLOW_ACTS[0];
+}
+function flowCondLabel(c) {
+    for (var i = 0; i < FLOW_CONDS.length; i++) if (FLOW_CONDS[i][0] === c) return FLOW_CONDS[i][1];
+    return c;
+}
+function flowIsVarCond(c) { return c === 'var_equals' || c === 'var_contains' || c === 'var_gt' || c === 'var_lt'; }
+function flowIsAttrCond(c) { return c === 'is_admin' || c === 'has_username' || c === 'is_premium'; }
+function flowCollectActionVars(s, out) {
+    var scan = function (acts) {
+        (acts || []).forEach(function (a) {
+            if (!a) return;
+            var vn = '';
+            if (a.type === 'set_var') vn = a.name;
+            else if (a.type === 'ticket_id' || a.type === 'run_ai' || a.type === 'http_request') vn = a.save_var;
+            vn = String(vn || '').trim();
+            if (vn && out.indexOf(vn) < 0) out.push(vn);
+        });
+    };
+    (s.branches || []).forEach(function (b) { scan(b && b.actions); });
+    scan(s.else_actions);
+}
+function flowStoredVarNames() {
+    var names = ['args', 'user_id', 'user_name'];
+    flowStepsArr().forEach(function (s) {
+        var n = String(s.var_name || s.id || '').trim();
+        if (n && names.indexOf(n) < 0) names.push(n);
+        flowCollectActionVars(s, names);
+    });
+    return names;
+}
+function flowVarChipsHtml() {
+    var names = flowStoredVarNames();
+    var chips = names.map(function (n) {
+        var safeN = esc(n.replace(/[^a-zA-Z0-9_]/g, '_'));
+        return '<button type="button" class="btn btn-gray btn-sm" style="height:24px;font-size:11px;padding:0 8px;" onmousedown="event.preventDefault()" onclick="flowInsertVar(' + "'" + safeN + "'" + ')" title="Insert into the last text box"><i class="fa-solid fa-code" style="font-size:9px;"></i> ' + esc(n) + '</button>';
+    }).join('');
+    return '<span class="tiny muted" style="align-self:center;">Insert:</span>' + chips;
+}
+function flowStepVarsHtml(si) {
+    var avail = flowVarsBefore(si);
+    if (!avail.length) return '';
+    return '<i class="fa-solid fa-code"></i> Variables here: ' + avail.map(function (n) {
+        var safeN = esc(n.replace(/[^a-zA-Z0-9_]/g, '_'));
+        return '<button type="button" class="btn btn-gray btn-sm" style="height:20px;font-size:10px;padding:0 6px;margin:1px;" onmousedown="event.preventDefault()" onclick="flowInsertVar(' + "'" + safeN + "'" + ')">' + esc(n) + '</button>';
+    }).join(' ');
+}
+function flowRefreshChips() {
+    var box = $('flow-var-chips');
+    if (!box) return;
+    var next = flowVarChipsHtml();
+    if (flowUiState.lastChipsHtml !== next) {
+        flowUiState.lastChipsHtml = next;
+        box.innerHTML = next;
+    }
+}
+function flowFocusField(el) {
+    flowUiState.lastField = el;
+}
+function flowInsertVar(name) {
+    var el = flowUiState.lastField;
+    var token = '{{flow.' + name + '}}';
+    if (!el || !el.tagName || el.isConnected === false) { flowToast('Open a text box first, then tap a variable.'); return; }
+    var start = el.selectionStart === null || el.selectionStart === undefined ? String(el.value || '').length : el.selectionStart;
+    var end = el.selectionEnd === null || el.selectionEnd === undefined ? start : el.selectionEnd;
+    var val = String(el.value || '');
+    el.value = val.slice(0, start) + token + val.slice(end);
+    try { el.selectionStart = el.selectionEnd = start + token.length; } catch (e) {}
+    if (typeof el.oninput === 'function') el.oninput();
+    el.focus();
+}
+function flowToast(msg) {
+    var bar = $('flow-summary-bar');
+    if (!bar) return;
+    flowUiState.lastSumHtml = '';
+    bar.innerHTML = '<i class="fa-solid fa-circle-info" style="color:var(--accent);"></i><div>' + esc(msg) + '</div>';
+    setTimeout(function () { if (bar) updateFlowSummary(); }, 2600);
+}
+function flowStepSummary(s) {
+    var parts = [];
+    var type = s.input_type || 'text';
+    var label = String(s.prompt || '').replace(/<[^>]*>/g, '').trim();
+    if (type === 'review' && !label) parts.push('Review summary');
+    else parts.push('Ask: ' + (label ? (label.length > 42 ? label.slice(0, 42) + '…' : label) : '(no prompt)'));
+    var meta = flowTypeMeta(type);
+    parts.push(meta[1]);
+    var branches = s.branches || [];
+    for (var i = 0; i < branches.length && i < 2; i++) {
+        var b = branches[i];
+        var act = (b.actions && b.actions.length) ? flowActMeta(b.actions[0].type)[1] : 'no action';
+        if (Array.isArray(b.conditions) && b.conditions.length) {
+            parts.push((b.logic === 'or' ? 'OR' : 'AND') + ' (' + b.conditions.length + ') → ' + act);
+        } else if ((b.cond || 'always') === 'always') {
+            parts.push('Always → ' + act);
+        } else {
+            parts.push(flowCondLabel(b.cond) + ' → ' + act);
+        }
+    }
+    if (branches.length > 2) parts.push('+' + (branches.length - 2) + ' branch(es)');
+    if (s.allow_back === true) parts.push('Back');
+    if (s.allow_skip === true) parts.push('Skip');
+    return parts.join(' · ');
+}
+function flowVarsBefore(si) {
+    var names = ['args', 'user_id', 'user_name'];
+    flowStepsArr().slice(0, si).forEach(function (s) {
+        var n = String(s.var_name || s.id || '').trim();
+        if (n && names.indexOf(n) < 0) names.push(n);
+        flowCollectActionVars(s, names);
+    });
+    return names;
+}
+function flowStepHasError(si) {
+    for (var i = 0; i < flowUiState.errors.length; i++) if (flowUiState.errors[i].si === si) return true;
+    return false;
+}
+
+/* ---- validation ---- */
+function flowValidate() {
+    var steps = flowStepsArr();
+    var errors = [];
+    if (!steps.length) {
+        flowUiState.errors = [];
+        return { ok: false, error: 'Interactive flow is enabled but has no steps. Add a step or use a template.' };
+    }
+    var seen = {};
+    var varNames = {};
+    steps.forEach(function (s, si) {
+        var sid = String(s.id || '').trim();
+        if (!sid) errors.push({ si: si, msg: 'Step ' + (si + 1) + ': enter a step ID.' });
+        else if (!/^[a-zA-Z0-9_-]{1,40}$/.test(sid)) errors.push({ si: si, msg: 'Step ' + (si + 1) + ': ID can use only letters, numbers, _ and -.' });
+        else if (seen[sid]) errors.push({ si: si, msg: 'Step ' + (si + 1) + ': ID "' + sid + '" is used twice.' });
+        else seen[sid] = true;
+        var vn = String(s.var_name || sid || '').trim();
+        if (vn) varNames[vn] = true;
+        if (!String(s.prompt || '').trim() && (s.input_type || 'text') !== 'review') {
+            errors.push({ si: si, msg: 'Step ' + (si + 1) + ': add a prompt message.' });
+        }
+        var t = s.input_type || 'text';
+        if (t === 'multiselect' && (!s.choices || s.choices.length < 2)) {
+            errors.push({ si: si, msg: 'Step ' + (si + 1) + ': multi-select needs at least 2 choices.' });
+        }
+        if (t === 'choice' && (!s.choices || !s.choices.length)) {
+            errors.push({ si: si, msg: 'Step ' + (si + 1) + ': add choice buttons.' });
+        }
+        if (t === 'review' && Array.isArray(s.review_of)) {
+            s.review_of.forEach(function (n) {
+                if (n && !varNames[n] && !s.__reviewWarned) {
+                    var knownLater = false;
+                    steps.forEach(function (x) { if (String(x.var_name || x.id || '') === n) knownLater = true; });
+                    if (!knownLater) errors.push({ si: si, msg: 'Step ' + (si + 1) + ': review variable "' + n + '" does not exist.' });
+                }
+            });
+        }
+        if (parseInt(s.min_length, 10) > parseInt(s.max_length, 10) && parseInt(s.max_length, 10) > 0) {
+            errors.push({ si: si, msg: 'Step ' + (si + 1) + ': minimum length is larger than the maximum.' });
+        }
+        (s.choices || []).forEach(function (c, ci) {
+            if (!String(c.label || '').trim()) errors.push({ si: si, msg: 'Step ' + (si + 1) + ': choice ' + (ci + 1) + ' has no label.' });
+        });
+        (s.branches || []).forEach(function (b, bi) {
+            var conds = Array.isArray(b.conditions) ? b.conditions : [];
+            if (conds.length) {
+                conds.forEach(function (c) {
+                    if (!flowIsAttrCond(c.cond) && c.cond !== 'always' && !String(c.value || '').trim()) {
+                        errors.push({ si: si, msg: 'Step ' + (si + 1) + ', branch ' + (bi + 1) + ': add a value for "' + flowCondLabel(c.cond) + '".' });
+                    }
+                    if (flowIsVarCond(c.cond) && !String(c.var_name || '').trim()) {
+                        errors.push({ si: si, msg: 'Step ' + (si + 1) + ', branch ' + (bi + 1) + ': choose a stored variable.' });
+                    }
+                });
+            } else if (b.cond !== 'always' && !flowIsAttrCond(b.cond) && !String(b.value || '').trim()) {
+                errors.push({ si: si, msg: 'Step ' + (si + 1) + ', branch ' + (bi + 1) + ': add a value to compare.' });
+            }
+            if (flowIsVarCond(b.cond) && !String(b.var_name || '').trim()) {
+                errors.push({ si: si, msg: 'Step ' + (si + 1) + ', branch ' + (bi + 1) + ': choose a stored variable.' });
+            }
+            (b.actions || []).forEach(function (a) {
+                var ae = flowActionError(a, steps, si, bi);
+                if (ae) errors.push({ si: si, msg: ae });
+            });
+        });
+        (s.else_actions || []).forEach(function (a) {
+            var ae = flowActionError(a, steps, si, -1);
+            if (ae) errors.push({ si: si, msg: ae });
+        });
+    });
+    flowUiState.errors = errors;
+    if (errors.length) return { ok: false, error: errors[0].msg };
+    return { ok: true, json: collectFlowJsonFromUi() };
+}
+function flowActionError(a, steps, si, bi) {
+    var where = 'Step ' + (si + 1) + (bi >= 0 ? ', branch ' + (bi + 1) : ', else') + ': ';
+    var t = (a && a.type) || '';
+    if (t === 'run_command' && String(a.command || '').trim().charAt(0) !== '/') return where + 'run command must start with a slash.';
+    if (t === 'send_reply' && !String(a.text || '').trim()) return where + 'send reply needs text.';
+    if (t === 'go_to' && !String(a.step_id || '').trim()) return where + 'choose the step to go to.';
+    if (t === 'grant_access') {
+        if (a.target === 'media' && !(parseInt(a.media_id, 10) > 0)) return where + 'add a media item ID.';
+        if (a.target !== 'media' && String(a.command || '').trim().charAt(0) !== '/') return where + 'access command must start with a slash.';
+    }
+    if (t === 'send_media' && !(parseInt(a.media_id, 10) > 0)) return where + 'add a media item ID.';
+    if (t === 'set_var') {
+        if (!/^[a-zA-Z0-9_]{1,32}$/.test(String(a.name || ''))) return where + 'variable name can use only letters, numbers and _.';
+        if ((a.op === 'add' || a.op === 'subtract') && isNaN(Number(a.value))) return where + 'counter value must be a number.';
+    }
+    if (t === 'http_request') {
+        var u = String(a.url || '').trim();
+        if (u.indexOf('https://') !== 0) return where + 'URL must start with https://.';
+        if (u.indexOf('https://localhost') === 0 || u.indexOf('https://127.') === 0) return where + 'URL must be a public host.';
+    }
+    return '';
+}
+function validateFlowClient() {
+    if (!sw('flow-enabled')) return { ok: true, json: '' };
+    var res = flowValidate();
+    if (!res.ok) return { ok: false, error: 'Flow: ' + res.error };
+    return { ok: true, json: res.json };
+}
+
+/* ---- rendering ---- */
 function toggleFlowEnabled(force) {
     var on = typeof force === 'boolean' ? force : toggleSwitch('flow-enabled');
     if (typeof force === 'boolean') toggleSwitch('flow-enabled', on);
     show($('flow-config-body'), on);
     flowDataState.enabled = on;
     updateFlowSummary();
+    if (on) renderFlowSteps();
+}
+
+function flowErrorBoxHtml() {
+    if (!flowUiState.errors.length) return '';
+    return '<div class="card compact" style="background:var(--surface);border:1px solid var(--orange);margin-bottom:10px;">' +
+        '<div class="tiny" style="font-weight:800;color:var(--orange);margin-bottom:4px;"><i class="fa-solid fa-triangle-exclamation"></i> Fix before save</div>' +
+        flowUiState.errors.slice(0, 6).map(function (e) {
+            return '<div class="tiny" style="margin:2px 0;">• ' + esc(e.msg) + '</div>';
+        }).join('') + '</div>';
 }
 
 function updateFlowSummary() {
     var bar = $('flow-summary-bar');
     if (!bar) return;
+    var next = '';
     if (!sw('flow-enabled')) {
-        bar.innerHTML = '<i class="fa-solid fa-circle-info"></i><div>Flow is <b>Disabled</b>. The command responds with its standard Content &amp; Keyboards.</div>';
-        return;
+        next = '<i class="fa-solid fa-circle-info"></i><div>Flow is <b>off</b>. The command sends its normal content and keyboards.</div>';
+    } else {
+        var steps = flowStepsArr();
+        var branchCount = 0;
+        steps.forEach(function (s) { branchCount += (s.branches ? s.branches.length : 0); });
+        var toVal = $('flow-timeout') ? (parseInt($('flow-timeout').value, 10) || 600) : 600;
+        var errCount = flowUiState.errors ? flowUiState.errors.length : 0;
+        next = '<i class="fa-solid fa-diagram-project" style="color:var(--accent);"></i><div><b>Flow:</b> ' + steps.length + ' step(s) · ' + branchCount + ' branch(es) · ' + toVal + 's timeout' +
+            (errCount ? ' · <b style="color:var(--orange);">' + errCount + ' issue(s) to fix</b>' : '') +
+            (steps.length ? '' : ' · <b style="color:var(--orange);">add a step or a template</b>') + '</div>';
     }
-    var steps = flowDataState.steps || [];
-    var stepCount = steps.length;
-    var branchCount = 0;
-    steps.forEach(function (s) { branchCount += (s.branches ? s.branches.length : 0); });
-    var toVal = $('flow-timeout') ? (parseInt($('flow-timeout').value, 10) || 600) : 600;
-    var cWords = $('flow-cancel-words') ? $('flow-cancel-words').value.trim() : 'cancel, /cancel';
-    bar.innerHTML = '<i class="fa-solid fa-diagram-project" style="color:var(--accent);"></i><div><b>Interactive Flow Active:</b> ' +
-        stepCount + ' step(s) · ' + branchCount + ' branch(es) · ' + toVal + 's timeout · Cancel: <code>' + esc(cWords) + '</code>. ' +
-        (stepCount ? ('Initial prompt: <i>"' + esc(steps[0].prompt ? steps[0].prompt.slice(0, 48) : steps[0].id) + '…"</i>') : '<b style="color:var(--orange)">Add at least 1 step below!</b>') +
-    '</div>';
+    if (flowUiState.lastSumHtml !== next) {
+        flowUiState.lastSumHtml = next;
+        bar.innerHTML = next;
+    }
+}
+
+function flowSyncSelectOptions(sel, items, emptyLabel) {
+    if (!sel) return;
+    var cur = sel.value;
+    var html = '<option value="">' + emptyLabel + '</option>' + items.map(function (v) {
+        return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(v) + '</option>';
+    }).join('');
+    if (sel._lastOpts !== html) {
+        sel._lastOpts = html;
+        sel.innerHTML = html;
+        sel.value = cur;
+    }
+}
+
+function flowLiveUpdate(si, opts) {
+    opts = opts || {};
+    var steps = flowStepsArr();
+    flowValidate();
+    var errEl = $('flow-error-list');
+    if (errEl) {
+        var nextErrHtml = flowErrorBoxHtml();
+        if (flowUiState.lastErrHtml !== nextErrHtml) {
+            flowUiState.lastErrHtml = nextErrHtml;
+            show(errEl, !!nextErrHtml);
+            errEl.innerHTML = nextErrHtml;
+        }
+    }
+    updateFlowSummary();
+    var start = opts.allSteps ? 0 : si;
+    var end = opts.allSteps ? steps.length - 1 : si;
+    for (var i = start; i <= end; i++) {
+        var st = steps[i];
+        if (!st) continue;
+        var hasErr = flowStepHasError(i);
+        var card = $('flow-step-card-' + i);
+        if (card) {
+            var bc = hasErr ? 'var(--orange)' : 'var(--hairline)';
+            if (card.style.borderColor !== bc) card.style.borderColor = bc;
+        }
+        var badge = $('flow-step-badge-' + i);
+        if (badge) {
+            var bCls = 'badge ' + (hasErr ? '' : 'blue');
+            if (badge.className !== bCls) badge.className = bCls;
+            var bBg = hasErr ? 'var(--orange)' : '';
+            var bCol = hasErr ? '#fff' : '';
+            if (badge.style.background !== bBg) badge.style.background = bBg;
+            if (badge.style.color !== bCol) badge.style.color = bCol;
+        }
+        var sumEl = $('flow-step-summary-' + i);
+        if (sumEl) {
+            var meta = flowTypeMeta(st.input_type || 'text');
+            var nextSum = '<i class="fa-solid ' + meta[2] + '"></i> ' + esc(flowStepSummary(st));
+            var nextCol = hasErr ? 'var(--orange)' : 'var(--text-3)';
+            if (sumEl._lastHtml !== nextSum) { sumEl._lastHtml = nextSum; sumEl.innerHTML = nextSum; }
+            if (sumEl.style.color !== nextCol) sumEl.style.color = nextCol;
+        }
+    }
+    if (opts.varsChanged) {
+        flowRefreshChips();
+        for (var k = 0; k < steps.length; k++) {
+            var vBox = $('flow-step-vars-' + k);
+            if (vBox) {
+                var vHtml = flowStepVarsHtml(k);
+                if (vBox._lastHtml !== vHtml) { vBox._lastHtml = vHtml; vBox.innerHTML = vHtml; }
+                vBox.style.display = vHtml ? '' : 'none';
+            }
+        }
+        var stepIds = steps.map(function (x) { return String(x.id || '').trim(); }).filter(Boolean);
+        document.querySelectorAll('#flow-steps-list select[data-flow-goto]').forEach(function (sel) {
+            flowSyncSelectOptions(sel, stepIds, 'Choose step…');
+        });
+        var varNames = flowStoredVarNames();
+        document.querySelectorAll('#flow-steps-list select[data-flow-var-pick]').forEach(function (sel) {
+            flowSyncSelectOptions(sel, varNames, 'Choose variable…');
+        });
+    }
+    if (flowUiState.preview) {
+        var active = document.activeElement;
+        if (!active || active.id !== 'flow-preview-input') renderFlowPreview();
+    }
 }
 
 function renderFlowSteps() {
     var box = $('flow-steps-list');
     if (!box) return;
-    var steps = flowDataState.steps || [];
+    var steps = flowStepsArr();
+    flowValidate();
+    var errHtml = flowErrorBoxHtml();
+    flowUiState.lastErrHtml = errHtml;
+    show($('flow-error-list'), !!errHtml);
+    if ($('flow-error-list')) $('flow-error-list').innerHTML = errHtml;
+    flowUiState.lastChipsHtml = '';
+    flowRefreshChips();
     if (!steps.length) {
-        box.innerHTML = '<div class="empty" style="padding:18px;"><i class="fa-solid fa-diagram-project"></i>No steps yet.<div class="empty-hint">Click "+ Add step" above to start your interactive conversation.</div></div>';
+        box.innerHTML = '<div class="empty" style="padding:18px;"><i class="fa-solid fa-diagram-project"></i>No steps yet.<div class="empty-hint">Pick a template above, or tap Add step. Each step asks one question and can run actions on the answer.</div></div>';
+        flowUiState.lastSumHtml = '';
         updateFlowSummary();
+        if (flowUiState.preview) renderFlowPreview();
         return;
     }
-    var inputTypeOptions = [
-        ['text', 'Text'], ['number', 'Number'], ['email', 'Email'], ['phone', 'Phone Number'],
-        ['choice', 'Choice Buttons'], ['photo', 'Photo'], ['document', 'Document / File'],
-        ['video', 'Video'], ['voice', 'Voice Note'], ['audio', 'Audio / Music'],
-        ['any_media', 'Any Media File'], ['any', 'Any Message / Media']
-    ];
-    var condOptions = [
-        ['always', 'Always (Else)'], ['equals', 'Equals'], ['not_equals', 'Not Equals'],
-        ['contains', 'Contains'], ['starts_with', 'Starts With'], ['regex', 'Regex Match'],
-        ['gt', 'Greater Than (>)'], ['lt', 'Less Than (<)'], ['gte', 'Greater or Equal (>=)'], ['lte', 'Less or Equal (<=)']
-    ];
-
-    box.innerHTML = steps.map(function (s, si) {
-        var choices = s.choices || [];
-        var branches = s.branches || [];
-        var elseActions = s.else_actions || [];
-
-        var choicesHtml = choices.map(function (c, ci) {
-            return '<div class="row nowrap" style="gap:6px;margin-bottom:6px;">' +
-                '<input class="input" style="flex:1;" placeholder="Button Label" value="' + esc(c.label || '') + '" oninput="flowDataState.steps[' + si + '].choices[' + ci + '].label=this.value">' +
-                '<input class="input" style="flex:1;" placeholder="Value (or same as label)" value="' + esc(c.value !== undefined ? c.value : '') + '" oninput="flowDataState.steps[' + si + '].choices[' + ci + '].value=this.value">' +
-                '<select class="input" style="width:auto;" onchange="flowDataState.steps[' + si + '].choices[' + ci + '].style=this.value">' +
-                    '<option value=""' + (!c.style ? ' selected' : '') + '>Default</option><option value="primary"' + (c.style === 'primary' ? ' selected' : '') + '>Blue</option><option value="success"' + (c.style === 'success' ? ' selected' : '') + '>Green</option><option value="danger"' + (c.style === 'danger' ? ' selected' : '') + '>Red</option>' +
-                '</select>' +
-                '<button type="button" class="icon-btn danger" onclick="removeFlowChoice(' + si + ',' + ci + ')" title="Remove choice"><i class="fa-solid fa-xmark"></i></button>' +
-            '</div>';
-        }).join('');
-
-        var renderActionRow = function (actListRef, actArr, ai, prefixLabel) {
-            var a = actArr[ai] || {};
-            var actTypes = [
-                ['send_reply', 'Send Reply (Text)'], ['run_command', 'Run Command (/...)'],
-                ['notify', 'Notify Admins / Chat'], ['run_ai', 'Run AI Prompt'],
-                ['go_to', 'Go to Step'], ['retry', 'Retry Current Step'], ['end', 'End Flow']
-            ];
-            var typeSelect = '<select class="input" style="flex:1 1 150px;min-width:130px;height:32px;font-size:12px;" onchange="' + actListRef + '[' + ai + '].type=this.value;renderFlowSteps()">' +
-                actTypes.map(function (t) { return '<option value="' + t[0] + '"' + (a.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') +
-            '</select>';
-
-            var fieldHtml = '';
-            if (a.type === 'send_reply') {
-                fieldHtml = '<input class="input" style="flex:2 1 180px;height:32px;font-size:12px;" placeholder="Reply text (supports {{flow.var_name}} and HTML)" value="' + esc(a.text || '') + '" oninput="' + actListRef + '[' + ai + '].text=this.value">';
-            } else if (a.type === 'run_command') {
-                fieldHtml = '<input class="input mono" style="flex:2 1 160px;height:32px;font-size:12px;" placeholder="/menu or /order" value="' + esc(a.command || '') + '" oninput="' + actListRef + '[' + ai + '].command=this.value">';
-            } else if (a.type === 'notify') {
-                fieldHtml = '<input class="input mono" style="flex:1 1 110px;height:32px;font-size:12px;" placeholder="Target: admins or chat_id" value="' + esc(a.chat_id || '') + '" oninput="' + actListRef + '[' + ai + '].chat_id=this.value">' +
-                            '<input class="input" style="flex:2 1 160px;height:32px;font-size:12px;" placeholder="Notification text..." value="' + esc(a.text || '') + '" oninput="' + actListRef + '[' + ai + '].text=this.value">';
-            } else if (a.type === 'run_ai') {
-                fieldHtml = '<input class="input" style="flex:2 1 160px;height:32px;font-size:12px;" placeholder="AI prompt instruction..." value="' + esc(a.prompt || '') + '" oninput="' + actListRef + '[' + ai + '].prompt=this.value">' +
-                            '<input class="input mono" style="flex:1 1 100px;height:32px;font-size:12px;" placeholder="save_var (opt)" value="' + esc(a.save_var || '') + '" oninput="' + actListRef + '[' + ai + '].save_var=this.value">';
-            } else if (a.type === 'go_to') {
-                var stepOpts = steps.map(function (st) { return '<option value="' + esc(st.id) + '"' + (a.step_id === st.id ? ' selected' : '') + '>' + esc(st.id) + '</option>'; }).join('');
-                fieldHtml = '<select class="input mono" style="flex:1 1 140px;height:32px;font-size:12px;" onchange="' + actListRef + '[' + ai + '].step_id=this.value">' + stepOpts + '</select>';
-            } else if (a.type === 'retry' || a.type === 'end') {
-                fieldHtml = '<input class="input" style="flex:2 1 180px;height:32px;font-size:12px;" placeholder="' + (a.type === 'retry' ? 'Optional retry message...' : 'Optional completion message...') + '" value="' + esc(a.text || '') + '" oninput="' + actListRef + '[' + ai + '].text=this.value">';
-            }
-
-            return '<div class="row nowrap" style="gap:6px;margin-bottom:6px;align-items:center;">' +
-                '<span class="tiny muted" style="min-width:18px;">' + (ai + 1) + '.</span>' +
-                typeSelect + fieldHtml +
-                '<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:11px;" onclick="' + actListRef + '.splice(' + ai + ',1);renderFlowSteps()" title="Remove action"><i class="fa-solid fa-xmark"></i></button>' +
-            '</div>';
-        };
-
-        var branchesHtml = branches.map(function (b, bi) {
-            var branchActRef = 'flowDataState.steps[' + si + '].branches[' + bi + '].actions';
-            var bActionsHtml = (b.actions || []).map(function (ba, bai) { return renderActionRow(branchActRef, b.actions, bai, 'Branch'); }).join('');
-            return '<div class="card compact" style="margin-bottom:8px;background:var(--surface);border:1px dashed var(--hairline);">' +
-                '<div class="row" style="justify-content:space-between;margin-bottom:6px;">' +
-                    '<strong class="tiny"><i class="fa-solid fa-code-branch" style="color:var(--accent);"></i> Branch ' + (bi + 1) + '</strong>' +
-                    '<div class="row" style="gap:4px;">' +
-                        '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',-1)" ' + (bi === 0 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i></button>' +
-                        '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',1)" ' + (bi === branches.length - 1 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i></button>' +
-                        '<button type="button" class="icon-btn danger" style="width:24px;height:24px;font-size:10px;" onclick="removeFlowBranch(' + si + ',' + bi + ')"><i class="fa-regular fa-trash-can"></i></button>' +
-                    '</div>' +
-                '</div>' +
-                '<div class="grid grid-2" style="margin-bottom:6px;">' +
-                    '<select class="input" style="height:32px;font-size:12px;" onchange="flowDataState.steps[' + si + '].branches[' + bi + '].cond=this.value;renderFlowSteps()">' +
-                        condOptions.map(function (co) { return '<option value="' + co[0] + '"' + (b.cond === co[0] ? ' selected' : '') + '>' + co[1] + '</option>'; }).join('') +
-                    '</select>' +
-                    (b.cond !== 'always' ? '<input class="input" style="height:32px;font-size:12px;" placeholder="Match value / text / number / regex" value="' + esc(b.value || '') + '" oninput="flowDataState.steps[' + si + '].branches[' + bi + '].value=this.value">' : '<div class="tiny muted" style="display:flex;align-items:center;">Always matches</div>') +
-                '</div>' +
-                '<div style="margin-top:6px;">' +
-                    '<div class="row" style="justify-content:space-between;margin-bottom:4px;"><span class="tiny muted" style="font-weight:700;">Branch Actions:</span><button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowBranchAction(' + si + ',' + bi + ')">+ Action</button></div>' +
-                    bActionsHtml +
-                '</div>' +
-            '</div>';
-        }).join('');
-
-        var elseActRef = 'flowDataState.steps[' + si + '].else_actions';
-        var elseActionsHtml = elseActions.map(function (ea, eai) { return renderActionRow(elseActRef, elseActions, eai, 'Else'); }).join('');
-
-        return '<div class="card compact" style="margin-bottom:12px;background:var(--surface-2);border:1.5px solid var(--hairline);">' +
-            '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;">' +
-                '<div style="display:flex;align-items:center;gap:8px;">' +
-                    '<span class="badge blue">Step ' + (si + 1) + '</span>' +
-                    '<input class="input mono" style="width:130px;height:30px;font-size:12px;font-weight:700;" value="' + esc(s.id) + '" placeholder="step_id" oninput="flowDataState.steps[' + si + '].id=this.value;updateFlowSummary()">' +
-                '</div>' +
-                '<div class="row" style="gap:4px;">' +
-                    '<button type="button" class="icon-btn" onclick="moveFlowStep(' + si + ',-1)" ' + (si === 0 ? 'disabled' : '') + ' title="Move step up"><i class="fa-solid fa-arrow-up"></i></button>' +
-                    '<button type="button" class="icon-btn" onclick="moveFlowStep(' + si + ',1)" ' + (si === steps.length - 1 ? 'disabled' : '') + ' title="Move step down"><i class="fa-solid fa-arrow-down"></i></button>' +
-                    '<button type="button" class="icon-btn danger" onclick="removeFlowStep(' + si + ')" title="Delete step"><i class="fa-regular fa-trash-can"></i></button>' +
-                '</div>' +
-            '</div>' +
-            '<div class="field" style="margin-bottom:8px;">' +
-                '<label class="field-label tiny">Prompt Message (sent by bot to request input — Telegram HTML allowed)</label>' +
-                '<textarea class="textarea" rows="2" placeholder="e.g. Please enter your email address:" oninput="flowDataState.steps[' + si + '].prompt=this.value;updateFlowSummary()">' + esc(s.prompt || '') + '</textarea>' +
-            '</div>' +
-            '<div class="grid grid-2" style="margin-bottom:8px;">' +
-                '<div class="field" style="margin-bottom:0;">' +
-                    '<label class="field-label tiny">Expected Input Type</label>' +
-                    '<select class="input" onchange="flowDataState.steps[' + si + '].input_type=this.value;renderFlowSteps()">' +
-                        inputTypeOptions.map(function (it) { return '<option value="' + it[0] + '"' + (s.input_type === it[0] ? ' selected' : '') + '>' + it[1] + '</option>'; }).join('') +
-                    '</select>' +
-                '</div>' +
-                '<div class="field" style="margin-bottom:0;">' +
-                    '<label class="field-label tiny">Store Response in Variable</label>' +
-                    '<div class="input-with-btn">' +
-                        '<span class="mono" style="align-self:center;font-size:12px;color:var(--text-3);padding-right:4px;">flow.</span>' +
-                        '<input class="input mono" placeholder="var_name" value="' + esc(s.var_name || s.id) + '" oninput="flowDataState.steps[' + si + '].var_name=this.value">' +
-                    '</div>' +
-                '</div>' +
-            '</div>' +
-            '<div class="field" style="margin-bottom:8px;">' +
-                '<label class="field-label tiny">Validation Error Message <span class="muted">(sent if user sends invalid input)</span></label>' +
-                '<input class="input" placeholder="e.g. Please enter a valid email address:" value="' + esc(s.invalid_message || '') + '" oninput="flowDataState.steps[' + si + '].invalid_message=this.value">' +
-            '</div>' +
-            (s.input_type === 'choice' || choices.length ? '<div style="margin-bottom:10px;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--hairline);">' +
-                '<div class="row" style="justify-content:space-between;margin-bottom:6px;"><span class="tiny muted" style="font-weight:700;"><i class="fa-solid fa-list-check"></i> Choice Buttons (inline):</span><button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowChoice(' + si + ')">+ Choice</button></div>' +
-                choicesHtml +
-            '</div>' : '') +
-            '<details class="perm-acl-details" style="margin-bottom:10px;">' +
-                '<summary><i class="fa-solid fa-sliders"></i> Advanced validation rules &amp; cancel button</summary>' +
-                '<div class="grid grid-2" style="margin-top:6px;gap:8px;">' +
-                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Custom Regex (optional, max 200 chars)</label><input class="input mono" placeholder="^\\d{5}$" value="' + esc(s.regex || '') + '" oninput="flowDataState.steps[' + si + '].regex=this.value"></div>' +
-                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max text characters</label><input type="number" class="input" min="1" max="4096" value="' + (s.max_length || 2000) + '" oninput="flowDataState.steps[' + si + '].max_length=parseInt(this.value,10)||2000"></div>' +
-                '</div>' +
-                '<div class="switch-row" style="margin-top:8px;margin-bottom:0;"><div><div class="sw-label">Include ❌ Cancel inline button on prompt</div></div><button type="button" class="switch ' + (s.include_cancel_button !== false ? 'on' : '') + '" onclick="flowDataState.steps[' + si + '].include_cancel_button=(flowDataState.steps[' + si + '].include_cancel_button===false);renderFlowSteps()"></button></div>' +
-            '</details>' +
-            '<div style="margin-top:8px;">' +
-                '<div class="row" style="justify-content:space-between;margin-bottom:6px;"><span class="tiny muted" style="font-weight:700;"><i class="fa-solid fa-code-branch"></i> Ordered Branches (first match runs):</span><button type="button" class="btn btn-gray btn-sm" style="height:24px;font-size:11px;padding:0 8px;" onclick="addFlowBranch(' + si + ')">+ Add Branch</button></div>' +
-                branchesHtml +
-            '</div>' +
-            '<div class="card compact" style="margin-top:6px;margin-bottom:0;background:var(--surface);border:1px dashed var(--hairline);">' +
-                '<div class="row" style="justify-content:space-between;margin-bottom:4px;"><strong class="tiny"><i class="fa-solid fa-arrow-turn-down" style="color:var(--text-3);"></i> Else (if no branch matches):</strong><button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowElseAction(' + si + ')">+ Action</button></div>' +
-                elseActionsHtml +
-            '</div>' +
-        '</div>';
-    }).join('');
+    box.innerHTML = steps.map(function (s, si) { return flowStepCard(s, si); }).join('');
+    flowUiState.lastSumHtml = '';
     updateFlowSummary();
+    if (flowUiState.preview) renderFlowPreview();
+}
+
+function flowStepCard(s, si) {
+    var collapsed = flowIsCollapsed(s, si);
+    var meta = flowTypeMeta(s.input_type || 'text');
+    var hasErr = flowStepHasError(si);
+    var id = String(s.id || '');
+    var header = '<div class="row" style="justify-content:space-between;align-items:center;gap:6px;">' +
+        '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
+            '<span class="tiny muted" style="cursor:grab;" draggable="true" ondragstart="flowDragStart(event,' + si + ')" ondragover="flowDragOver(event)" ondrop="flowDrop(event,' + si + ')" title="Drag to reorder"><i class="fa-solid fa-grip-vertical"></i></span>' +
+            '<span id="flow-step-badge-' + si + '" class="badge ' + (hasErr ? '' : 'blue') + '" style="' + (hasErr ? 'background:var(--orange);color:#fff;' : '') + '">Step ' + (si + 1) + '</span>' +
+            '<input class="input mono" style="width:110px;height:28px;font-size:12px;font-weight:700;" value="' + esc(id) + '" placeholder="step_id" onfocus="flowFocusField(this)" oninput="flowRenameStep(' + si + ',this.value)">' +
+        '</div>' +
+        '<div class="row" style="gap:3px;flex-shrink:0;">' +
+            '<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:10px;" onclick="moveFlowStep(' + si + ',-1)" ' + (si === 0 ? 'disabled' : '') + ' title="Move up"><i class="fa-solid fa-arrow-up"></i></button>' +
+            '<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:10px;" onclick="moveFlowStep(' + si + ',1)" ' + (si === stepsCount() - 1 ? 'disabled' : '') + ' title="Move down"><i class="fa-solid fa-arrow-down"></i></button>' +
+            '<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:10px;" onclick="flowDuplicateStep(' + si + ')" title="Duplicate"><i class="fa-regular fa-copy"></i></button>' +
+            '<button type="button" class="icon-btn" style="width:26px;height:26px;font-size:10px;" onclick="flowToggleCollapse(' + si + ')" title="' + (collapsed ? 'Expand' : 'Collapse') + '"><i class="fa-solid fa-' + (collapsed ? 'chevron-down' : 'chevron-up') + '"></i></button>' +
+            '<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:10px;" onclick="removeFlowStep(' + si + ')" title="Delete"><i class="fa-regular fa-trash-can"></i></button>' +
+        '</div>' +
+    '</div>' +
+    '<div id="flow-step-summary-' + si + '" class="tiny" onclick="flowToggleCollapse(' + si + ')" title="Click to expand or collapse" style="margin-top:5px;cursor:pointer;color:' + (hasErr ? 'var(--orange)' : 'var(--text-3)') + ';"><i class="fa-solid ' + meta[2] + '"></i> ' + esc(flowStepSummary(s)) + '</div>';
+    if (collapsed) {
+        return '<div id="flow-step-card-' + si + '" class="card compact" style="margin-bottom:10px;background:var(--surface-2);border:1.5px solid ' + (hasErr ? 'var(--orange)' : 'var(--hairline)') + ';">' + header + '</div>';
+    }
+    return '<div id="flow-step-card-' + si + '" class="card compact" style="margin-bottom:10px;background:var(--surface-2);border:1.5px solid ' + (hasErr ? 'var(--orange)' : 'var(--hairline)') + ';">' +
+        header + '<div style="margin-top:10px;">' + flowStepBody(s, si) + '</div></div>';
+}
+function stepsCount() { return flowStepsArr().length; }
+
+function flowStepBody(s, si) {
+    var ref = 'flowDataState.steps[' + si + ']';
+    var type = s.input_type || 'text';
+    var choices = s.choices || [];
+    var out = '';
+
+    var varsHtml = flowStepVarsHtml(si);
+    out += '<div id="flow-step-vars-' + si + '" class="tiny muted" style="margin-bottom:4px;' + (varsHtml ? '' : 'display:none;') + '">' + varsHtml + '</div>' +
+    '<div class="field" style="margin-bottom:8px;">' +
+        '<label class="field-label tiny">Prompt message (Telegram HTML is allowed)</label>' +
+        '<textarea class="textarea" rows="2" placeholder="For example: What is your email address?" onfocus="flowFocusField(this)" oninput="' + ref + '.prompt=this.value;flowLiveUpdate(' + si + ')">' + esc(s.prompt || '') + '</textarea>' +
+    '</div>';
+
+    var typeOpts = FLOW_TYPES.map(function (t) {
+        return '<option value="' + t[0] + '"' + (type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+    }).join('');
+    out += '<div class="grid grid-2" style="margin-bottom:8px;">' +
+        '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Answer type</label>' +
+            '<select class="input" onchange="flowSetStepType(' + si + ',this.value)">' + typeOpts + '</select></div>' +
+        '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Save answer in</label>' +
+            '<div style="display:flex;align-items:center;gap:4px;"><span class="tiny muted">flow.</span>' +
+            '<input class="input mono" placeholder="var_name" value="' + esc(s.var_name || s.id) + '" onfocus="flowFocusField(this)" oninput="' + ref + '.var_name=this.value;flowLiveUpdate(' + si + ',{varsChanged:true})">' +
+            '</div></div>' +
+    '</div>';
+
+    if (type === 'choice' || type === 'multiselect' || choices.length) {
+        out += '<div style="margin-bottom:8px;padding:8px 10px;background:var(--surface);border-radius:8px;border:1px solid var(--hairline);">' +
+            '<div class="row" style="justify-content:space-between;margin-bottom:6px;">' +
+                '<span class="tiny muted" style="font-weight:700;"><i class="fa-solid fa-list-check"></i> Choices</span>' +
+                '<button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowChoice(' + si + ')">+ Choice</button>' +
+            '</div>' +
+            choices.map(function (c, ci) {
+                return '<div class="row nowrap" style="gap:5px;margin-bottom:5px;">' +
+                    '<input class="input" style="flex:1;height:30px;font-size:12px;" placeholder="Label" value="' + esc(c.label || '') + '" oninput="' + ref + '.choices[' + ci + '].label=this.value;flowLiveUpdate(' + si + ')">' +
+                    '<input class="input" style="flex:1;height:30px;font-size:12px;" placeholder="Value" value="' + esc(c.value !== undefined ? c.value : '') + '" oninput="' + ref + '.choices[' + ci + '].value=this.value;flowLiveUpdate(' + si + ')">' +
+                    '<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:10px;" onclick="removeFlowChoice(' + si + ',' + ci + ')"><i class="fa-solid fa-xmark"></i></button>' +
+                '</div>';
+            }).join('') +
+        '</div>';
+    }
+
+    if (type === 'multiselect') {
+        out += '<div class="grid grid-2" style="margin-bottom:8px;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Min picked</label><input type="number" class="input" min="0" max="24" value="' + (s.min_selected || 0) + '" oninput="' + ref + '.min_selected=parseInt(this.value,10)||0;flowLiveUpdate(' + si + ')"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max picked</label><input type="number" class="input" min="1" max="24" value="' + (s.max_selected || 24) + '" oninput="' + ref + '.max_selected=parseInt(this.value,10)||24;flowLiveUpdate(' + si + ')"></div>' +
+        '</div>';
+    }
+    if (type === 'rating') {
+        out += '<div class="field" style="margin-bottom:8px;"><label class="field-label tiny">Rating scale (2–10)</label><input type="number" class="input" min="2" max="10" value="' + (s.rating_max || 5) + '" oninput="' + ref + '.rating_max=parseInt(this.value,10)||5;flowLiveUpdate(' + si + ')"></div>';
+    }
+    if (type === 'confirm') {
+        out += '<div class="grid grid-2" style="margin-bottom:8px;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Yes button</label><input class="input" placeholder="✅ Yes" value="' + esc(s.yes_label || '') + '" oninput="' + ref + '.yes_label=this.value;flowLiveUpdate(' + si + ')"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">No button</label><input class="input" placeholder="❌ No" value="' + esc(s.no_label || '') + '" oninput="' + ref + '.no_label=this.value;flowLiveUpdate(' + si + ')"></div>' +
+        '</div>';
+    }
+    if (type === 'review') {
+        out += '<div class="field" style="margin-bottom:8px;"><label class="field-label tiny">Variables to show (comma list, empty = all)</label>' +
+            '<input class="input mono" placeholder="name,email" value="' + esc((s.review_of || []).join(',')) + '" onfocus="flowFocusField(this)" oninput="flowSetReviewVars(' + si + ',this.value);flowLiveUpdate(' + si + ')"></div>';
+    }
+
+    out += '<details class="perm-acl-details" style="margin-bottom:10px;"' + (flowIsValOpen(s, si) ? ' open' : '') + ' ontoggle="flowSetValOpen(' + si + ',this.open)"><summary><i class="fa-solid fa-shield-halved"></i> Validation, Back and Skip</summary>' +
+        '<div class="grid grid-2" style="margin-top:6px;gap:8px;">' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Regex rule (optional)</label><input class="input mono" placeholder="^[0-9]{5}$" value="' + esc(s.regex || '') + '" oninput="' + ref + '.regex=this.value;flowLiveUpdate(' + si + ')"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Error message</label><input class="input" placeholder="Please try again:" value="' + esc(s.invalid_message || '') + '" oninput="' + ref + '.invalid_message=this.value;flowLiveUpdate(' + si + ')"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Min characters</label><input type="number" class="input" min="0" max="4096" value="' + (s.min_length || 0) + '" oninput="' + ref + '.min_length=parseInt(this.value,10)||0;flowLiveUpdate(' + si + ')"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max characters</label><input type="number" class="input" min="1" max="4096" value="' + (s.max_length || 2000) + '" oninput="' + ref + '.max_length=parseInt(this.value,10)||2000;flowLiveUpdate(' + si + ')"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Min number</label><input class="input" value="' + esc(s.min_num === undefined || s.min_num === null ? '' : s.min_num) + '" oninput="' + ref + '.min_num=this.value===\\'\\'?null:Number(this.value);flowLiveUpdate(' + si + ')"></div>' +
+            '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max number</label><input class="input" value="' + esc(s.max_num === undefined || s.max_num === null ? '' : s.max_num) + '" oninput="' + ref + '.max_num=this.value===\\'\\'?null:Number(this.value);flowLiveUpdate(' + si + ')"></div>' +
+        '</div>' +
+        '<div class="switch-row" style="margin-top:8px;margin-bottom:0;"><div><div class="sw-label">Answer is required</div></div><button type="button" class="switch ' + (s.required === true ? 'on' : '') + '" onclick="' + ref + '.required=' + (s.required !== true) + ';flowTouch(' + si + ')"></button></div>' +
+        '<div class="switch-row" style="margin-top:6px;margin-bottom:0;"><div><div class="sw-label">Allow Back button</div></div><button type="button" class="switch ' + (s.allow_back === true ? 'on' : '') + '" onclick="' + ref + '.allow_back=' + (s.allow_back !== true) + ';flowTouch(' + si + ')"></button></div>' +
+        '<div class="switch-row" style="margin-top:6px;margin-bottom:0;"><div><div class="sw-label">Allow Skip button</div></div><button type="button" class="switch ' + (s.allow_skip === true ? 'on' : '') + '" onclick="' + ref + '.allow_skip=' + (s.allow_skip !== true) + ';flowTouch(' + si + ')"></button></div>' +
+        (s.allow_skip === true ? '<div class="field" style="margin-top:6px;margin-bottom:0;"><label class="field-label tiny">Value saved when skipped</label><input class="input" value="' + esc(s.skip_value || '') + '" oninput="' + ref + '.skip_value=this.value;flowLiveUpdate(' + si + ')"></div>' : '') +
+        '<div class="switch-row" style="margin-top:6px;margin-bottom:0;"><div><div class="sw-label">Show the Cancel button</div></div><button type="button" class="switch ' + (s.include_cancel_button !== false ? 'on' : '') + '" onclick="' + ref + '.include_cancel_button=' + (s.include_cancel_button === false) + ';flowTouch(' + si + ')"></button></div>' +
+    '</details>';
+
+    out += flowBranchesEditor(s, si);
+    out += flowElseEditor(s, si);
+    return out;
+}
+function flowTouch(si) {
+    renderFlowSteps();
+}
+function flowSoftTouch(si) {
+    flowLiveUpdate(si);
+}
+
+/* ---- branches ---- */
+function flowBranchesEditor(s, si) {
+    var branches = s.branches || [];
+    var html = branches.map(function (b, bi) { return flowBranchRow(b, si, bi); }).join('');
+    return '<div style="margin-top:6px;">' +
+        '<div class="row" style="justify-content:space-between;margin-bottom:6px;">' +
+            '<span class="tiny muted" style="font-weight:700;"><i class="fa-solid fa-code-branch" style="color:var(--accent);"></i> If this answer…</span>' +
+            '<button type="button" class="btn btn-gray btn-sm" style="height:24px;font-size:11px;padding:0 8px;" onclick="addFlowBranch(' + si + ')">+ Branch</button>' +
+        '</div>' + (html || '<div class="tiny muted" style="margin-bottom:6px;">No branches. After this step the flow goes to the next step.</div>') + '</div>';
+}
+function flowBranchRow(b, si, bi) {
+    var stepObj = flowDataState.steps[si];
+    var ref = 'flowDataState.steps[' + si + '].branches[' + bi + ']';
+    var actRef = ref + '.actions';
+    var conds = Array.isArray(b.conditions) ? b.conditions : [];
+    var useGroup = conds.length > 0;
+    var logic = b.logic === 'or' ? 'or' : 'and';
+    var rows = '';
+    if (useGroup) {
+        rows = conds.map(function (c, ci) {
+            return flowCondRow(c, si, bi, ci, conds.length);
+        }).join('');
+    } else {
+        rows = '<div class="grid grid-2" style="gap:6px;margin-bottom:5px;">' +
+            '<select class="input" style="height:32px;font-size:12px;" onchange="flowSetLegacyCond(' + si + ',' + bi + ',this.value)">' +
+                FLOW_CONDS.map(function (co) { return '<option value="' + co[0] + '"' + ((b.cond || 'always') === co[0] ? ' selected' : '') + '>' + co[1] + '</option>'; }).join('') +
+            '</select>' +
+            flowCondValueField(b, si, bi, -1) +
+        '</div>';
+    }
+    var acts = (b.actions || []).map(function (a, ai) { return flowActionRow(b.actions, ai, actRef, si, bi); }).join('');
+    return '<div class="card compact" style="margin-bottom:8px;background:var(--surface);border:1px dashed var(--hairline);">' +
+        '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<div class="row" style="gap:5px;">' +
+                '<strong class="tiny">Branch ' + (bi + 1) + '</strong>' +
+                (useGroup ? '<button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10px;padding:0 6px;" onclick="flowToggleLogic(' + si + ',' + bi + ')" title="Switch AND / OR">' + (logic === 'or' ? 'OR' : 'AND') + '</button>' : '') +
+                '<button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10px;padding:0 6px;" onclick="flowToggleGroup(' + si + ',' + bi + ')">' + (useGroup ? 'Simple' : 'Group') + '</button>' +
+            '</div>' +
+            '<div class="row" style="gap:3px;">' +
+                '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',-1)" ' + (bi === 0 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i></button>' +
+                '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',1)" ' + (bi === ((stepObj && stepObj.branches) || []).length - 1 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i></button>' +
+                '<button type="button" class="icon-btn danger" style="width:24px;height:24px;font-size:10px;" onclick="removeFlowBranch(' + si + ',' + bi + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+            '</div>' +
+        '</div>' +
+        rows +
+        (useGroup ? '<button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;margin-bottom:6px;" onclick="flowAddCond(' + si + ',' + bi + ')">+ Condition</button>' : '') +
+        '<div class="row" style="justify-content:space-between;margin-bottom:4px;margin-top:6px;">' +
+            '<span class="tiny muted" style="font-weight:700;">Then</span>' +
+            '<button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowBranchAction(' + si + ',' + bi + ')">+ Action</button>' +
+        '</div>' + acts +
+    '</div>';
+}
+function flowCondRow(c, si, bi, ci, total) {
+    var base = 'flowDataState.steps[' + si + '].branches[' + bi + '].conditions[' + ci + ']';
+    return '<div class="row nowrap" style="gap:5px;margin-bottom:5px;align-items:flex-start;">' +
+        '<select class="input" style="height:32px;font-size:12px;flex:1 1 120px;min-width:110px;" onchange="' + base + '.cond=this.value;flowTouch(' + si + ')">' +
+            FLOW_CONDS.map(function (co) { return '<option value="' + co[0] + '"' + ((c.cond || 'always') === co[0] ? ' selected' : '') + '>' + co[1] + '</option>'; }).join('') +
+        '</select>' +
+        '<div style="flex:1 1 140px;min-width:110px;">' + flowCondValueField(c, si, bi, ci) + '</div>' +
+        '<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:10px;margin-top:3px;" onclick="flowRemoveCond(' + si + ',' + bi + ',' + ci + ')" ' + (total <= 1 ? 'disabled' : '') + '><i class="fa-solid fa-xmark"></i></button>' +
+    '</div>';
+}
+function flowCondValueField(c, si, bi, ci) {
+    var ref = ci >= 0 ? 'flowDataState.steps[' + si + '].branches[' + bi + '].conditions[' + ci + ']' : 'flowDataState.steps[' + si + '].branches[' + bi + ']';
+    var cond = c.cond || 'always';
+    if (flowIsAttrCond(cond)) return '<div class="tiny muted" style="padding:8px 2px;">No value needed</div>';
+    if (flowIsVarCond(cond)) {
+        var opts = '<option value="">Choose variable…</option>';
+        flowStoredVarNames().forEach(function (n) {
+            opts += '<option value="' + esc(n) + '"' + (c.var_name === n ? ' selected' : '') + '>' + esc(n) + '</option>';
+        });
+        return '<div style="display:flex;gap:4px;"><select data-flow-var-pick="1" class="input" style="height:32px;font-size:12px;flex:1;" onchange="' + ref + '.var_name=this.value;flowLiveUpdate(' + si + ')">' + opts + '</select>' +
+            '<input class="input" style="height:32px;font-size:12px;flex:1;min-width:60px;" placeholder="value" value="' + esc(c.value || '') + '" oninput="' + ref + '.value=this.value;flowLiveUpdate(' + si + ')">' +
+            '<select class="input" style="height:32px;font-size:11px;width:74px;" onchange="' + ref + '.scope=this.value;flowLiveUpdate(' + si + ')"><option value="user"' + (c.scope !== 'chat' ? ' selected' : '') + '>user</option><option value="chat"' + (c.scope === 'chat' ? ' selected' : '') + '>chat</option></select></div>';
+    }
+    if (cond === 'always') return '<div class="tiny muted" style="padding:8px 2px;">Always matches</div>';
+    return '<input class="input" style="height:32px;font-size:12px;" placeholder="' + (cond === 'chat_type' ? 'private,group' : (cond === 'language' ? 'en,fa' : 'Value')) + '" value="' + esc(c.value || '') + '" oninput="' + ref + '.value=this.value;flowLiveUpdate(' + si + ')">';
+}
+
+/* ---- actions ---- */
+function flowActionRow(arr, ai, ref, si, bi) {
+    var a = arr[ai] || {};
+    var meta = flowActMeta(a.type);
+    var typeOpts = FLOW_ACTS.map(function (t) {
+        return '<option value="' + t[0] + '"' + (a.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+    }).join('');
+    var fields = '';
+    if (a.type === 'send_reply') {
+        fields = '<textarea class="textarea" rows="2" placeholder="Reply text (HTML allowed)" onfocus="flowFocusField(this)" oninput="' + ref + '[' + ai + '].text=this.value;flowLiveUpdate(' + si + ')">' + esc(a.text || '') + '</textarea>';
+    } else if (a.type === 'run_command') {
+        fields = '<input class="input mono" placeholder="/menu" value="' + esc(a.command || '') + '" oninput="' + ref + '[' + ai + '].command=this.value;flowLiveUpdate(' + si + ')">';
+    } else if (a.type === 'notify') {
+        fields = '<input class="input mono" placeholder="Chat ID (empty = admins)" value="' + esc(a.chat_id || '') + '" oninput="' + ref + '[' + ai + '].chat_id=this.value;flowLiveUpdate(' + si + ')">' +
+            '<textarea class="textarea" rows="2" placeholder="Message to admins" style="margin-top:4px;" onfocus="flowFocusField(this)" oninput="' + ref + '[' + ai + '].text=this.value;flowLiveUpdate(' + si + ')">' + esc(a.text || '') + '</textarea>' +
+            '<label class="tiny muted" style="display:flex;gap:6px;align-items:center;margin-top:4px;"><input type="checkbox" ' + (a.forward_media !== false ? 'checked' : '') + ' onchange="' + ref + '[' + ai + '].forward_media=this.checked;flowLiveUpdate(' + si + ')"> Forward the user message</label>';
+    } else if (a.type === 'run_ai') {
+        fields = '<textarea class="textarea" rows="2" placeholder="AI instruction" onfocus="flowFocusField(this)" oninput="' + ref + '[' + ai + '].prompt=this.value;flowLiveUpdate(' + si + ')">' + esc(a.prompt || '') + '</textarea>' +
+            '<input class="input mono" placeholder="User text sent to AI (default: Hello)" style="margin-top:4px;" onfocus="flowFocusField(this)" oninput="' + ref + '[' + ai + '].user_input=this.value;flowLiveUpdate(' + si + ')" value="' + esc(a.user_input || '') + '">' +
+            '<input class="input mono" placeholder="Save answer in variable (optional)" style="margin-top:4px;" value="' + esc(a.save_var || '') + '" oninput="' + ref + '[' + ai + '].save_var=this.value;flowLiveUpdate(' + si + ',{varsChanged:true})">';
+    } else if (a.type === 'go_to') {
+        var opts = '<option value=""' + (!a.step_id ? ' selected' : '') + '>Choose step…</option>' + flowStepsArr().map(function (st) { return '<option value="' + esc(st.id) + '"' + (a.step_id === st.id ? ' selected' : '') + '>' + esc(st.id) + '</option>'; }).join('');
+        fields = '<select data-flow-goto="1" class="input mono" onchange="' + ref + '[' + ai + '].step_id=this.value;flowLiveUpdate(' + si + ')">' + opts + '</select>';
+    } else if (a.type === 'retry' || a.type === 'end') {
+        fields = '<input class="input" placeholder="' + (a.type === 'retry' ? 'Message before retry (optional)' : 'Closing message (optional)') + '" onfocus="flowFocusField(this)" value="' + esc(a.text || '') + '" oninput="' + ref + '[' + ai + '].text=this.value;flowLiveUpdate(' + si + ')">';
+    } else if (a.type === 'set_var') {
+        fields = '<div class="row nowrap" style="gap:4px;">' +
+            '<input class="input mono" style="flex:1;" placeholder="name" value="' + esc(a.name || '') + '" oninput="' + ref + '[' + ai + '].name=this.value;flowLiveUpdate(' + si + ',{varsChanged:true})">' +
+            '<select class="input" style="width:88px;" onchange="' + ref + '[' + ai + '].op=this.value;flowLiveUpdate(' + si + ')"><option value="set"' + (a.op === 'set' || !a.op ? ' selected' : '') + '>set</option><option value="add"' + (a.op === 'add' ? ' selected' : '') + '>add</option><option value="subtract"' + (a.op === 'subtract' ? ' selected' : '') + '>subtract</option></select>' +
+            '<select class="input" style="width:70px;" onchange="' + ref + '[' + ai + '].scope=this.value;flowLiveUpdate(' + si + ')"><option value="user"' + (a.scope !== 'chat' ? ' selected' : '') + '>user</option><option value="chat"' + (a.scope === 'chat' ? ' selected' : '') + '>chat</option></select>' +
+            '</div><input class="input" placeholder="Value or number" style="margin-top:4px;" onfocus="flowFocusField(this)" value="' + esc(a.value || '') + '" oninput="' + ref + '[' + ai + '].value=this.value;flowLiveUpdate(' + si + ')">';
+    } else if (a.type === 'grant_access') {
+        fields = '<div class="row nowrap" style="gap:4px;">' +
+            '<select class="input" style="flex:1;" onchange="' + ref + '[' + ai + '].target=this.value;flowTouch(' + si + ')"><option value="command"' + (a.target !== 'media' ? ' selected' : '') + '>Command</option><option value="media"' + (a.target === 'media' ? ' selected' : '') + '>Media item</option></select>' +
+            '<select class="input" style="width:92px;" onchange="' + ref + '[' + ai + '].mode=this.value;flowLiveUpdate(' + si + ')"><option value="grant"' + (a.mode !== 'revoke' ? ' selected' : '') + '>Grant</option><option value="revoke"' + (a.mode === 'revoke' ? ' selected' : '') + '>Revoke</option></select>' +
+            '</div>' +
+            (a.target === 'media'
+                ? '<input class="input" type="number" placeholder="Media ID" style="margin-top:4px;" value="' + esc(a.media_id || '') + '" oninput="' + ref + '[' + ai + '].media_id=parseInt(this.value,10)||0;flowLiveUpdate(' + si + ')">'
+                : '<input class="input mono" placeholder="/vip" style="margin-top:4px;" value="' + esc(a.command || '') + '" oninput="' + ref + '[' + ai + '].command=this.value;flowLiveUpdate(' + si + ')">');
+    } else if (a.type === 'send_media') {
+        fields = '<input class="input" type="number" placeholder="Media ID" value="' + esc(a.media_id || '') + '" oninput="' + ref + '[' + ai + '].media_id=parseInt(this.value,10)||0;flowLiveUpdate(' + si + ')">' +
+            '<input class="input" placeholder="Caption (optional)" style="margin-top:4px;" onfocus="flowFocusField(this)" value="' + esc(a.caption || '') + '" oninput="' + ref + '[' + ai + '].caption=this.value;flowLiveUpdate(' + si + ')">';
+    } else if (a.type === 'delete_message') {
+        fields = '<div class="tiny muted">Deletes the message that started the flow.</div>';
+    } else if (a.type === 'ticket_id') {
+        fields = '<div class="row nowrap" style="gap:4px;">' +
+            '<input class="input" placeholder="Prefix" style="width:90px;" value="' + esc(a.prefix || 'TK') + '" oninput="' + ref + '[' + ai + '].prefix=this.value;flowLiveUpdate(' + si + ')">' +
+            '<input class="input mono" placeholder="save_var" value="' + esc(a.save_var || 'ticket') + '" oninput="' + ref + '[' + ai + '].save_var=this.value;flowLiveUpdate(' + si + ',{varsChanged:true})">' +
+            '</div>';
+    } else if (a.type === 'admin_review') {
+        fields = '<textarea class="textarea" rows="2" placeholder="Message to admins" onfocus="flowFocusField(this)" oninput="' + ref + '[' + ai + '].text=this.value;flowLiveUpdate(' + si + ')">' + esc(a.text || '') + '</textarea>' +
+            '<div class="row nowrap" style="gap:4px;margin-top:4px;">' +
+            '<select class="input" style="flex:1;" onchange="' + ref + '[' + ai + '].action=this.value;flowLiveUpdate(' + si + ')">' + flowAdminActionOpts(a.action || 'approve', 'Approve runs') + '</select>' +
+            '<select class="input" style="flex:1;" onchange="' + ref + '[' + ai + '].deny_action=this.value;flowLiveUpdate(' + si + ')">' + flowAdminActionOpts(a.deny_action || 'none', 'Deny runs') + '</select>' +
+            '</div><input class="input mono" placeholder="Admin IDs (empty = all admins)" style="margin-top:4px;" value="' + esc(a.admin_ids || '') + '" oninput="' + ref + '[' + ai + '].admin_ids=this.value;flowLiveUpdate(' + si + ')">';
+    } else if (a.type === 'http_request') {
+        fields = '<input class="input mono" placeholder="https://example.com/hook" value="' + esc(a.url || '') + '" oninput="' + ref + '[' + ai + '].url=this.value;flowLiveUpdate(' + si + ')">' +
+            '<div class="row nowrap" style="gap:4px;margin-top:4px;">' +
+            '<select class="input" style="width:86px;" onchange="' + ref + '[' + ai + '].method=this.value;flowTouch(' + si + ')"><option value="GET"' + (a.method !== 'POST' ? ' selected' : '') + '>GET</option><option value="POST"' + (a.method === 'POST' ? ' selected' : '') + '>POST</option></select>' +
+            '<input class="input mono" placeholder="Save response in variable" value="' + esc(a.save_var || '') + '" oninput="' + ref + '[' + ai + '].save_var=this.value;flowLiveUpdate(' + si + ',{varsChanged:true})">' +
+            '</div>' + (a.method === 'POST' ? '<textarea class="textarea" rows="2" placeholder="Request body" style="margin-top:4px;" onfocus="flowFocusField(this)" oninput="' + ref + '[' + ai + '].body=this.value;flowLiveUpdate(' + si + ')">' + esc(a.body || '') + '</textarea>' : '');
+    }
+    return '<div style="border:1px solid var(--hairline);border-radius:8px;padding:7px 8px;margin-bottom:6px;background:var(--surface-2);">' +
+        '<div class="row" style="justify-content:space-between;gap:6px;margin-bottom:5px;">' +
+            '<div style="display:flex;align-items:center;gap:5px;flex:1;min-width:0;"><i class="fa-solid ' + meta[2] + '" style="color:var(--text-3);font-size:11px;"></i>' +
+            '<select class="input" style="height:28px;font-size:11.5px;flex:1;" onchange="flowSetActType(' + si + ',' + bi + ',' + ai + ',this.value)">' + typeOpts + '</select></div>' +
+            '<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:10px;" onclick="flowRemoveAction(' + si + ',' + bi + ',' + ai + ')"><i class="fa-solid fa-xmark"></i></button>' +
+        '</div>' + fields + '</div>';
+}
+function flowAdminActionOpts(sel, label) {
+    var list = [['none', 'Nothing'], ['approve', 'Approve'], ['mute', 'Mute'], ['unmute', 'Unmute'], ['ban', 'Ban'], ['unban', 'Unban'], ['restrict', 'Restrict'], ['unrestrict', 'Unrestrict']];
+    return '<option value="" disabled>' + label + '…</option>' + list.map(function (x) {
+        return '<option value="' + x[0] + '"' + (sel === x[0] ? ' selected' : '') + '>' + x[1] + '</option>';
+    }).join('');
+}
+function flowElseEditor(s, si) {
+    var arr = s.else_actions || [];
+    var ref = 'flowDataState.steps[' + si + '].else_actions';
+    return '<div class="card compact" style="margin-top:6px;margin-bottom:0;background:var(--surface);border:1px dashed var(--hairline);">' +
+        '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+            '<span class="tiny" style="font-weight:700;"><i class="fa-solid fa-arrow-turn-down" style="color:var(--text-3);"></i> Else (no branch matched)</span>' +
+            '<button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10.5px;padding:0 7px;" onclick="addFlowElseAction(' + si + ')">+ Action</button>' +
+        '</div>' +
+        (arr.length ? arr.map(function (a, ai) { return flowActionRow(arr, ai, ref, si, -1); }).join('') : '<div class="tiny muted">Nothing. The flow moves to the next step.</div>') +
+    '</div>';
+}
+
+/* ---- step and branch operations ---- */
+function flowRenameStep(si, value) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    var oldKey = flowStepKey(s, si);
+    s.id = value;
+    var newKey = flowStepKey(s, si);
+    if (oldKey !== newKey) {
+        if (flowUiState.collapsed[oldKey] !== undefined) {
+            flowUiState.collapsed[newKey] = flowUiState.collapsed[oldKey];
+            delete flowUiState.collapsed[oldKey];
+        }
+        if (flowUiState.valOpen[oldKey] !== undefined) {
+            flowUiState.valOpen[newKey] = flowUiState.valOpen[oldKey];
+            delete flowUiState.valOpen[oldKey];
+        }
+    }
+    flowLiveUpdate(si, { allSteps: true, varsChanged: true });
+}
+function flowSetStepType(si, value) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    s.input_type = value;
+    if ((value === 'choice' || value === 'multiselect') && (!s.choices || !s.choices.length)) {
+        s.choices = [{ label: 'Option 1', value: '' }, { label: 'Option 2', value: '' }];
+    }
+    renderFlowSteps();
+}
+function flowToggleCollapse(si) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    var key = flowStepKey(s, si);
+    flowUiState.collapsed[key] = !flowIsCollapsed(s, si);
+    renderFlowSteps();
+}
+function flowDuplicateStep(si) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    var copy = JSON.parse(JSON.stringify(s));
+    var base = String(s.id || 'step');
+    var n = 2, cand = base + '_copy';
+    var ids = {};
+    flowDataState.steps.forEach(function (x) { ids[x.id] = true; });
+    while (ids[cand]) { cand = base + '_copy' + n; n++; }
+    copy.id = cand;
+    copy.var_name = cand;
+    flowDataState.steps.splice(si + 1, 0, copy);
+    renderFlowSteps();
+}
+function flowToggleGroup(si, bi) {
+    var b = flowDataState.steps[si] && flowDataState.steps[si].branches[bi];
+    if (!b) return;
+    if (Array.isArray(b.conditions) && b.conditions.length) {
+        b.conditions = [];
+    } else {
+        b.conditions = [{ cond: b.cond && b.cond !== 'always' ? b.cond : 'contains', value: b.value || '' }];
+        b.logic = 'and';
+    }
+    renderFlowSteps();
+}
+function flowToggleLogic(si, bi) {
+    var b = flowDataState.steps[si] && flowDataState.steps[si].branches[bi];
+    if (!b) return;
+    b.logic = b.logic === 'or' ? 'and' : 'or';
+    renderFlowSteps();
+}
+function flowAddCond(si, bi) {
+    var b = flowDataState.steps[si] && flowDataState.steps[si].branches[bi];
+    if (!b) return;
+    b.conditions = Array.isArray(b.conditions) ? b.conditions : [];
+    b.conditions.push({ cond: 'contains', value: '' });
+    renderFlowSteps();
+}
+function flowRemoveCond(si, bi, ci) {
+    var b = flowDataState.steps[si] && flowDataState.steps[si].branches[bi];
+    if (!b || !Array.isArray(b.conditions)) return;
+    b.conditions.splice(ci, 1);
+    if (!b.conditions.length) b.conditions = [];
+    renderFlowSteps();
+}
+function flowSetLegacyCond(si, bi, value) {
+    var b = flowDataState.steps[si] && flowDataState.steps[si].branches[bi];
+    if (!b) return;
+    b.cond = value;
+    renderFlowSteps();
+}
+function flowSetActType(si, bi, ai, value) {
+    var arr = bi >= 0 ? (flowDataState.steps[si].branches[bi].actions || (flowDataState.steps[si].branches[bi].actions = [])) : (flowDataState.steps[si].else_actions || (flowDataState.steps[si].else_actions = []));
+    var old = arr[ai] || {};
+    var next = { type: value };
+    if (value === 'notify') { next.target = 'admins'; next.forward_media = true; }
+    if (value === 'go_to') { next.step_id = (flowStepsArr()[0] && flowStepsArr()[0].id) || ''; }
+    if (value === 'grant_access') { next.target = 'command'; next.mode = 'grant'; }
+    if (value === 'set_var') { next.op = 'set'; next.scope = 'user'; }
+    if (value === 'ticket_id') { next.save_var = 'ticket'; next.prefix = 'TK'; }
+    if (value === 'admin_review') { next.action = 'approve'; next.deny_action = 'none'; }
+    if (value === 'http_request') { next.method = 'GET'; next.timeout_ms = 4000; }
+    if (old.text !== undefined && (value === 'send_reply' || value === 'end' || value === 'retry')) next.text = old.text;
+    arr[ai] = next;
+    renderFlowSteps();
+}
+function flowRemoveAction(si, bi, ai) {
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    var arr = bi >= 0 ? (s.branches[bi] && s.branches[bi].actions) : s.else_actions;
+    if (arr) arr.splice(ai, 1);
+    renderFlowSteps();
+}
+
+/* ---- drag and drop ---- */
+function flowDragStart(e, si) {
+    flowUiState.dragFrom = si;
+    try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(si)); } catch (err) {}
+}
+function flowDragOver(e) {
+    if (e && e.preventDefault) e.preventDefault();
+}
+function flowDrop(e, si) {
+    if (e && e.preventDefault) e.preventDefault();
+    var from = flowUiState.dragFrom;
+    flowUiState.dragFrom = -1;
+    if (from < 0 || from === si) return;
+    var steps = flowDataState.steps;
+    var moved = steps.splice(from, 1)[0];
+    steps.splice(si, 0, moved);
+    renderFlowSteps();
+}
+
+/* ---- load, collect, summary ---- */
+function loadFlowJsonToUi(flowJsonStr) {
+    flowDataState = { enabled: false, timeout_sec: 600, cancel_words: 'cancel, /cancel', cancel_message: '', expired_message: '', save_args: true, entry_step: '', max_jumps: 30, max_visits: 5, steps: [] };
+    flowUiState.collapsed = {};
+    flowUiState.valOpen = {};
+    flowUiState.preview = null;
+    flowUiState.lastField = null;
+    flowUiState.lastErrHtml = '';
+    flowUiState.lastSumHtml = '';
+    flowUiState.lastChipsHtml = '';
+    var panel = $('flow-preview-panel');
+    if (panel) panel.innerHTML = '';
+    if (!flowJsonStr) {
+        if ($('flow-save-args')) toggleSwitch('flow-save-args', true);
+        if ($('flow-max-jumps')) $('flow-max-jumps').value = 30;
+        if ($('flow-max-visits')) $('flow-max-visits').value = 5;
+        toggleFlowEnabled(false);
+        renderFlowSteps();
+        return;
+    }
+    var parsed = null;
+    try { parsed = typeof flowJsonStr === 'string' ? JSON.parse(flowJsonStr) : flowJsonStr; } catch (e) {}
+    if (!parsed || typeof parsed !== 'object') {
+        toggleFlowEnabled(false);
+        renderFlowSteps();
+        return;
+    }
+    flowDataState.enabled = parsed.enabled !== false;
+    flowDataState.timeout_sec = parseInt(parsed.timeout_sec, 10) || 600;
+    if (Array.isArray(parsed.cancel_words)) flowDataState.cancel_words = parsed.cancel_words.join(', ');
+    else if (typeof parsed.cancel_words === 'string') flowDataState.cancel_words = parsed.cancel_words;
+    flowDataState.cancel_message = parsed.cancel_message || '';
+    flowDataState.expired_message = parsed.expired_message || '';
+    flowDataState.save_args = parsed.save_args !== false;
+    flowDataState.entry_step = parsed.entry_step || '';
+    flowDataState.max_jumps = parseInt(parsed.max_jumps, 10) || 30;
+    flowDataState.max_visits = parseInt(parsed.max_visits, 10) || 5;
+    flowDataState.steps = Array.isArray(parsed.steps) ? parsed.steps : [];
+
+    if ($('flow-timeout')) $('flow-timeout').value = flowDataState.timeout_sec;
+    if ($('flow-cancel-words')) $('flow-cancel-words').value = flowDataState.cancel_words;
+    if ($('flow-cancel-msg')) $('flow-cancel-msg').value = flowDataState.cancel_message;
+    if ($('flow-expired-msg')) $('flow-expired-msg').value = flowDataState.expired_message;
+    if ($('flow-max-jumps')) $('flow-max-jumps').value = flowDataState.max_jumps;
+    if ($('flow-max-visits')) $('flow-max-visits').value = flowDataState.max_visits;
+    if ($('flow-save-args')) toggleSwitch('flow-save-args', flowDataState.save_args);
+
+    toggleFlowEnabled(flowDataState.enabled);
+    renderFlowSteps();
+}
+
+function collectFlowJsonFromUi() {
+    var on = sw('flow-enabled');
+    if (!on) return '';
+    var steps = flowDataState.steps || [];
+    if (!steps.length) return '';
+    var timeout = $('flow-timeout') ? (parseInt($('flow-timeout').value, 10) || 600) : 600;
+    var cwRaw = $('flow-cancel-words') ? $('flow-cancel-words').value : 'cancel, /cancel';
+    var cWords = cwRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    var obj = {
+        v: 2,
+        enabled: true,
+        timeout_sec: timeout,
+        cancel_words: cWords,
+        cancel_message: ($('flow-cancel-msg') && $('flow-cancel-msg').value.trim()) || '',
+        expired_message: ($('flow-expired-msg') && $('flow-expired-msg').value.trim()) || '',
+        save_args: $('flow-save-args') ? sw('flow-save-args') : true,
+        max_jumps: $('flow-max-jumps') ? (parseInt($('flow-max-jumps').value, 10) || 30) : (flowDataState.max_jumps || 30),
+        max_visits: $('flow-max-visits') ? (parseInt($('flow-max-visits').value, 10) || 5) : (flowDataState.max_visits || 5),
+        entry_step: flowDataState.entry_step || steps[0].id,
+        steps: steps
+    };
+    return JSON.stringify(obj);
 }
 
 function addFlowStep() {
-    var steps = flowDataState.steps || [];
-    var sid = 'step_' + (steps.length + 1);
+    var steps = flowStepsArr();
+    var n = steps.length + 1;
+    var sid = 'step_' + n;
+    var ids = {};
+    steps.forEach(function (s) { ids[s.id] = true; });
+    while (ids[sid]) { sid = 'step_' + (++n); }
     steps.push({
         id: sid,
         prompt: '',
@@ -9827,21 +10867,25 @@ function addFlowStep() {
         invalid_message: '',
         regex: '',
         max_length: 2000,
+        min_length: 0,
+        min_num: null,
+        max_num: null,
         branches: [],
-        else_actions: steps.length ? [] : [{ type: 'end', text: '' }]
+        else_actions: []
     });
-    flowDataState.steps = steps;
     renderFlowSteps();
 }
 function removeFlowStep(si) {
-    if (!flowDataState.steps) return;
+    var s = flowDataState.steps[si];
+    if (!s) return;
+    if (!confirm('Delete step "' + (s.id || (si + 1)) + '"?')) return;
     flowDataState.steps.splice(si, 1);
     renderFlowSteps();
 }
 function moveFlowStep(si, dir) {
+    var steps = flowDataState.steps;
     var j = si + dir;
-    var steps = flowDataState.steps || [];
-    if (j < 0 || j >= steps.length) return;
+    if (!steps || j < 0 || j >= steps.length) return;
     var t = steps[si]; steps[si] = steps[j]; steps[j] = t;
     renderFlowSteps();
 }
@@ -9849,23 +10893,27 @@ function addFlowChoice(si) {
     var s = flowDataState.steps[si];
     if (!s) return;
     if (!s.choices) s.choices = [];
-    s.choices.push({ label: 'Option ' + (s.choices.length + 1), value: '', style: '' });
+    s.choices.push({ label: 'Option ' + (s.choices.length + 1), value: '' });
     renderFlowSteps();
 }
 function removeFlowChoice(si, ci) {
     var s = flowDataState.steps[si];
-    if (s && s.choices) { s.choices.splice(ci, 1); renderFlowSteps(); }
+    if (!s || !s.choices) return;
+    s.choices.splice(ci, 1);
+    renderFlowSteps();
 }
 function addFlowBranch(si) {
     var s = flowDataState.steps[si];
     if (!s) return;
     if (!s.branches) s.branches = [];
-    s.branches.push({ cond: 'equals', value: '', actions: [{ type: 'send_reply', text: '' }] });
+    s.branches.push({ cond: 'equals', value: '', case_sensitive: false, logic: 'and', conditions: [], actions: [{ type: 'send_reply', text: '' }] });
     renderFlowSteps();
 }
 function removeFlowBranch(si, bi) {
     var s = flowDataState.steps[si];
-    if (s && s.branches) { s.branches.splice(bi, 1); renderFlowSteps(); }
+    if (!s || !s.branches) return;
+    s.branches.splice(bi, 1);
+    renderFlowSteps();
 }
 function moveFlowBranch(si, bi, dir) {
     var s = flowDataState.steps[si];
@@ -9889,79 +10937,649 @@ function addFlowElseAction(si) {
     s.else_actions.push({ type: 'send_reply', text: '' });
     renderFlowSteps();
 }
-
-function loadFlowJsonToUi(flowJsonStr) {
-    flowDataState = { enabled: false, timeout_sec: 600, cancel_words: 'cancel, /cancel', cancel_message: '', expired_message: '', save_args: true, steps: [] };
-    if (!flowJsonStr) {
-        toggleFlowEnabled(false);
-        renderFlowSteps();
-        return;
+function flowSetPickRange(si, raw) {
+    var parts = String(raw || '').split('/');
+    var mn = parseInt(parts[0], 10); var mx = parseInt(parts[1], 10);
+    flowDataState.steps[si].min_selected = isNaN(mn) ? 0 : Math.max(0, Math.min(mn, 24));
+    flowDataState.steps[si].max_selected = isNaN(mx) ? 24 : Math.max(1, Math.min(mx, 24));
+}
+function flowSetReviewVars(si, raw) {
+    flowDataState.steps[si].review_of = String(raw || '').split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+}
+function flowOpenHelp() {
+    flowToast('Templates fill the steps. Open a text box, then tap a variable chip to insert it. Preview runs the flow on this page only.');
+}
+function flowApplyTemplate() {
+    var sel = $('flow-template-select');
+    var key = sel ? sel.value : '';
+    if (!key) { flowToast('Choose a template first.'); return; }
+    var label = (sel.options && sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].text) || key;
+    if (!confirm('Replace the current steps with "' + label + '"?')) return;
+    var tpl = (window.FLOW_TEMPLATES && window.FLOW_TEMPLATES[key]) || null;
+    if (!tpl) { flowToast('Template not found.'); return; }
+    flowDataState.steps = JSON.parse(JSON.stringify(tpl.steps));
+    flowDataState.entry_step = tpl.steps[0] ? tpl.steps[0].id : '';
+    if (key.slice(-3) === '_fa') {
+        if ($('flow-cancel-words')) $('flow-cancel-words').value = 'cancel, /cancel, لغو, انصراف';
+        if ($('flow-cancel-msg')) $('flow-cancel-msg').value = '❌ گفتگو لغو شد.';
+        if ($('flow-expired-msg')) $('flow-expired-msg').value = '⏳ مهلت گفتگو به پایان رسید.';
     }
-    var parsed = null;
-    try { parsed = typeof flowJsonStr === 'string' ? JSON.parse(flowJsonStr) : flowJsonStr; } catch (e) {}
-    if (!parsed || typeof parsed !== 'object') {
-        toggleFlowEnabled(false);
-        renderFlowSteps();
-        return;
-    }
-    flowDataState.enabled = parsed.enabled !== false;
-    flowDataState.timeout_sec = parseInt(parsed.timeout_sec, 10) || 600;
-    if (Array.isArray(parsed.cancel_words)) flowDataState.cancel_words = parsed.cancel_words.join(', ');
-    else if (typeof parsed.cancel_words === 'string') flowDataState.cancel_words = parsed.cancel_words;
-    flowDataState.cancel_message = parsed.cancel_message || '';
-    flowDataState.expired_message = parsed.expired_message || '';
-    flowDataState.save_args = parsed.save_args !== false;
-    flowDataState.steps = Array.isArray(parsed.steps) ? parsed.steps : [];
-
-    if ($('flow-timeout')) $('flow-timeout').value = flowDataState.timeout_sec;
-    if ($('flow-cancel-words')) $('flow-cancel-words').value = flowDataState.cancel_words;
-    if ($('flow-cancel-msg')) $('flow-cancel-msg').value = flowDataState.cancel_message;
-    if ($('flow-expired-msg')) $('flow-expired-msg').value = flowDataState.expired_message;
-    if ($('flow-save-args')) toggleSwitch('flow-save-args', flowDataState.save_args);
-
-    toggleFlowEnabled(flowDataState.enabled);
+    flowUiState.collapsed = {};
+    flowUiState.valOpen = {};
+    flowUiState.preview = null;
     renderFlowSteps();
+    flowToast(tpl.hint || 'Template loaded. Check each step before you save.');
 }
 
-function collectFlowJsonFromUi() {
-    var on = sw('flow-enabled');
-    if (!on) return '';
-    var steps = flowDataState.steps || [];
-    if (!steps.length) return '';
-    var timeout = $('flow-timeout') ? (parseInt($('flow-timeout').value, 10) || 600) : 600;
-    var cwRaw = $('flow-cancel-words') ? $('flow-cancel-words').value : 'cancel, /cancel';
-    var cWords = cwRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-    var obj = {
-        v: 1,
-        enabled: true,
-        timeout_sec: timeout,
-        cancel_words: cWords,
-        cancel_message: ($('flow-cancel-msg') && $('flow-cancel-msg').value.trim()) || '',
-        expired_message: ($('flow-expired-msg') && $('flow-expired-msg').value.trim()) || '',
-        save_args: $('flow-save-args') ? sw('flow-save-args') : true,
-        entry_step: steps[0].id,
-        steps: steps
+
+/* ---- ready-made flow templates ---- */
+window.FLOW_TEMPLATES = {
+    verification: {
+        hint: 'Verification gate ready. Set the command that users should unlock, then save.',
+        steps: [
+            {
+                id: 'agree', prompt: 'Welcome! To enter, please confirm the group rules.', input_type: 'confirm',
+                var_name: 'agree', save_var: true, yes_label: '✅ I agree', no_label: '❌ No',
+                branches: [{
+                    cond: 'equals', value: 'yes', logic: 'and', conditions: [],
+                    actions: [
+                        { type: 'grant_access', target: 'command', mode: 'grant', command: '/vip', media_id: 0 },
+                        { type: 'send_reply', text: '✅ Thank you, {{flow.user_name}}. You can now use /vip.' }
+                    ]
+                }],
+                else_actions: [{ type: 'end', text: '❌ Access was not granted. Send /start to try again.' }]
+            }
+        ]
+    },
+    ticket: {
+        hint: 'Support ticket ready. Review the admin message text and the ticket prefix.',
+        steps: [
+            { id: 'name', prompt: 'What is your name?', input_type: 'text', var_name: 'name', save_var: true, min_length: 2, max_length: 80, required: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'issue', prompt: 'Describe your problem in a few sentences.', input_type: 'text', var_name: 'issue',
+                save_var: true, min_length: 10, max_length: 2000, required: true, choices: [],
+                branches: [{
+                    cond: 'always', value: '', logic: 'and', conditions: [],
+                    actions: [
+                        { type: 'ticket_id', save_var: 'ticket', prefix: 'TK' },
+                        { type: 'notify', target: 'admins', text: '🎫 New ticket {{flow.ticket}}\\nFrom: {{flow.name}} (ID {{flow.user_id}})\\n{{flow.issue}}', forward_media: true }
+                    ]
+                }],
+                else_actions: []
+            },
+            { id: 'done', prompt: '✅ Your ticket {{flow.ticket}} is open. An admin will reply soon.', input_type: 'any', var_name: 'ack', save_var: false, choices: [], branches: [], else_actions: [] }
+        ]
+    },
+    quiz: {
+        hint: 'Quiz ready. Change the answers and the score rule.',
+        steps: [
+            {
+                id: 'q1', prompt: 'Question 1: What is the capital of France?', input_type: 'choice', var_name: 'q1', save_var: true,
+                choices: [{ label: 'Paris', value: 'paris' }, { label: 'Rome', value: 'rome' }, { label: 'Madrid', value: 'madrid' }],
+                branches: [{
+                    cond: 'equals', value: 'paris', logic: 'and', conditions: [],
+                    actions: [{ type: 'set_var', name: 'score', op: 'add', value: '1', scope: 'user' }, { type: 'send_reply', text: '✅ Correct!' }]
+                }],
+                else_actions: [{ type: 'send_reply', text: '❌ The answer was Paris.' }]
+            },
+            {
+                id: 'q2', prompt: 'Question 2: 7 × 6 = ?', input_type: 'number', var_name: 'q2', save_var: true, min_num: 0, max_num: 1000,
+                choices: [],
+                branches: [{
+                    cond: 'equals', value: '42', logic: 'and', conditions: [],
+                    actions: [{ type: 'set_var', name: 'score', op: 'add', value: '1', scope: 'user' }, { type: 'send_reply', text: '✅ Correct!' }]
+                }],
+                else_actions: [{ type: 'send_reply', text: '❌ The answer was 42.' }]
+            },
+            { id: 'result', prompt: 'Quiz finished. Your new score is {{flow.score}} point(s).', input_type: 'any', var_name: 'final', save_var: false, choices: [], branches: [], else_actions: [] }
+        ]
+    },
+    promo: {
+        hint: 'Promo unlock ready. Replace the codes and the command to unlock.',
+        steps: [
+            {
+                id: 'code', prompt: 'Enter your promo code to unlock the reward.', input_type: 'text', var_name: 'code',
+                save_var: true, min_length: 3, max_length: 40, required: true, choices: [],
+                branches: [{
+                    logic: 'or',
+                    conditions: [
+                        { cond: 'equals', value: 'vip2025', var_name: '', case_sensitive: false },
+                        { cond: 'equals', value: 'promo', var_name: '', case_sensitive: false }
+                    ],
+                    actions: [
+                        { type: 'grant_access', target: 'command', mode: 'grant', command: '/vip', media_id: 0 },
+                        { type: 'send_reply', text: '🎁 Code accepted. /vip is now open for you.' }
+                    ]
+                }],
+                else_actions: [{ type: 'send_reply', text: '❌ This code is not valid. Please try again.' }]
+            }
+        ]
+    },
+    registration: {
+        hint: 'Registration form ready. The last step shows a summary before confirm.',
+        steps: [
+            { id: 'name', prompt: 'Full name:', input_type: 'text', var_name: 'name', save_var: true, min_length: 2, max_length: 80, required: true, allow_back: true, choices: [], branches: [], else_actions: [] },
+            { id: 'email', prompt: 'Email address:', input_type: 'email', var_name: 'email', save_var: true, max_length: 120, required: true, allow_back: true, allow_skip: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'look', prompt: 'Please check your details.', input_type: 'review', var_name: 'review', save_var: false,
+                review_of: ['name', 'email'], allow_back: true, choices: [],
+                branches: [{
+                    cond: 'always', value: '', logic: 'and', conditions: [],
+                    actions: [
+                        { type: 'notify', target: 'admins', text: '📝 New registration\\nName: {{flow.name}}\\nEmail: {{flow.email}}\\nUser: {{flow.user_id}}', forward_media: false },
+                        { type: 'send_reply', text: '✅ Thank you {{flow.name}}, your registration is saved.' }
+                    ]
+                }],
+                else_actions: []
+            }
+        ]
+    },
+    appeal: {
+        hint: 'Appeal ready. Admins get Approve and Deny buttons. The bot must be an admin in the group.',
+        steps: [
+            { id: 'reason', prompt: 'Why should we lift your restriction? Please explain.', input_type: 'text', var_name: 'reason', save_var: true, min_length: 10, max_length: 1500, required: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'review', prompt: 'Your appeal was sent to the admins. Please wait for their decision.', input_type: 'any', var_name: 'appeal_sent', save_var: false, choices: [],
+                branches: [{
+                    cond: 'always', value: '', logic: 'and', conditions: [],
+                    actions: [{ type: 'admin_review', text: '⚖️ Appeal from {{flow.user_id}}\\n{{flow.reason}}', action: 'unmute', deny_action: 'none', forward_media: false }]
+                }],
+                else_actions: []
+            }
+        ]
+    },
+    feedback: {
+        hint: 'Feedback ready. Low ratings notify the admins.',
+        steps: [
+            { id: 'stars', prompt: 'How do you rate our service?', input_type: 'rating', var_name: 'stars', save_var: true, rating_max: 5, required: true, allow_back: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'comment', prompt: 'Add a short comment (optional).', input_type: 'text', var_name: 'comment',
+                save_var: true, max_length: 500, allow_skip: true, skip_value: 'no comment', choices: [],
+                branches: [{
+                    cond: 'lte', value: '3', logic: 'and', conditions: [],
+                    actions: [{ type: 'notify', target: 'admins', text: '😐 Low rating\\nStars: {{flow.stars}}\\nComment: {{flow.comment}}\\nUser: {{flow.user_id}}', forward_media: false }]
+                }],
+                else_actions: []
+            },
+            { id: 'thanks', prompt: 'Thank you for your feedback!', input_type: 'any', var_name: 'thanks', save_var: false, choices: [], branches: [], else_actions: [] }
+        ]
+    },
+    verification_fa: {
+        hint: 'قالب تأیید قوانین آماده شد. دستوری که باید باز شود را تنظیم و ذخیره کنید.',
+        steps: [
+            {
+                id: 'agree', prompt: 'خوش آمدید! برای ورود، لطفاً قوانین گروه را تأیید کنید.', input_type: 'confirm',
+                var_name: 'agree', save_var: true, yes_label: '✅ موافقم', no_label: '❌ خیر',
+                branches: [{
+                    cond: 'equals', value: 'yes', logic: 'and', conditions: [],
+                    actions: [
+                        { type: 'grant_access', target: 'command', mode: 'grant', command: '/vip', media_id: 0 },
+                        { type: 'send_reply', text: '✅ ممنون {{flow.user_name}}! اکنون می‌توانید از /vip استفاده کنید.' }
+                    ]
+                }],
+                else_actions: [{ type: 'end', text: '❌ دسترسی فعال نشد. برای تلاش دوباره /start را بفرستید.' }]
+            }
+        ]
+    },
+    ticket_fa: {
+        hint: 'قالب تیکت پشتیبانی آماده شد. متن پیام به ادمین‌ها و پیشوند شماره تیکت را بررسی کنید.',
+        steps: [
+            { id: 'name', prompt: 'نام شما چیست؟', input_type: 'text', var_name: 'name', save_var: true, min_length: 2, max_length: 80, required: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'issue', prompt: 'مشکل یا سؤال خود را در چند جمله بنویسید.', input_type: 'text', var_name: 'issue',
+                save_var: true, min_length: 10, max_length: 2000, required: true, choices: [],
+                branches: [{
+                    cond: 'always', value: '', logic: 'and', conditions: [],
+                    actions: [
+                        { type: 'ticket_id', save_var: 'ticket', prefix: 'TK' },
+                        { type: 'notify', target: 'admins', text: '🎫 تیکت جدید {{flow.ticket}}\\nاز طرف: {{flow.name}} (شناسه {{flow.user_id}})\\n{{flow.issue}}', forward_media: true }
+                    ]
+                }],
+                else_actions: []
+            },
+            { id: 'done', prompt: '✅ تیکت شما با شماره {{flow.ticket}} ثبت شد. ادمین به‌زودی پاسخ می‌دهد.', input_type: 'any', var_name: 'ack', save_var: false, choices: [], branches: [], else_actions: [] }
+        ]
+    },
+    quiz_fa: {
+        hint: 'قالب آزمون آماده شد. پرسش‌ها، پاسخ‌ها و امتیازدهی را به دلخواه تغییر دهید.',
+        steps: [
+            {
+                id: 'q1', prompt: 'سؤال ۱: پایتخت ایران کدام شهر است؟', input_type: 'choice', var_name: 'q1', save_var: true,
+                choices: [{ label: 'تهران', value: 'tehran' }, { label: 'شیراز', value: 'shiraz' }, { label: 'اصفهان', value: 'isfahan' }],
+                branches: [{
+                    cond: 'equals', value: 'tehran', logic: 'and', conditions: [],
+                    actions: [{ type: 'set_var', name: 'score', op: 'add', value: '1', scope: 'user' }, { type: 'send_reply', text: '✅ درست است!' }]
+                }],
+                else_actions: [{ type: 'send_reply', text: '❌ پاسخ صحیح تهران بود.' }]
+            },
+            {
+                id: 'q2', prompt: 'سؤال ۲: حاصل ۶ × ۷ چند است؟', input_type: 'number', var_name: 'q2', save_var: true, min_num: 0, max_num: 1000,
+                choices: [],
+                branches: [{
+                    cond: 'equals', value: '42', logic: 'and', conditions: [],
+                    actions: [{ type: 'set_var', name: 'score', op: 'add', value: '1', scope: 'user' }, { type: 'send_reply', text: '✅ درست است!' }]
+                }],
+                else_actions: [{ type: 'send_reply', text: '❌ پاسخ صحیح ۴۲ بود.' }]
+            },
+            { id: 'result', prompt: 'آزمون به پایان رسید. امتیاز جدید شما: {{flow.score}}', input_type: 'any', var_name: 'final', save_var: false, choices: [], branches: [], else_actions: [] }
+        ]
+    },
+    promo_fa: {
+        hint: 'قالب کد هدیه آماده شد. کدهای معتبر و دستور مقصد را ویرایش کنید.',
+        steps: [
+            {
+                id: 'code', prompt: 'کد هدیه یا اشتراک خود را وارد کنید.', input_type: 'text', var_name: 'code',
+                save_var: true, min_length: 3, max_length: 40, required: true, choices: [],
+                branches: [{
+                    logic: 'or',
+                    conditions: [
+                        { cond: 'equals', value: 'vip2025', var_name: '', case_sensitive: false },
+                        { cond: 'equals', value: 'promo', var_name: '', case_sensitive: false }
+                    ],
+                    actions: [
+                        { type: 'grant_access', target: 'command', mode: 'grant', command: '/vip', media_id: 0 },
+                        { type: 'send_reply', text: '🎁 کد تأیید شد! دستور /vip اکنون برای شما باز است.' }
+                    ]
+                }],
+                else_actions: [{ type: 'send_reply', text: '❌ این کد معتبر نیست. لطفاً دوباره تلاش کنید.' }]
+            }
+        ]
+    },
+    registration_fa: {
+        hint: 'قالب ثبت‌نام آماده شد. مرحله آخر پیش‌نمایش و تأیید نهایی را نمایش می‌دهد.',
+        steps: [
+            { id: 'name', prompt: 'نام و نام خانوادگی:', input_type: 'text', var_name: 'name', save_var: true, min_length: 2, max_length: 80, required: true, allow_back: true, choices: [], branches: [], else_actions: [] },
+            { id: 'email', prompt: 'نشانی ایمیل:', input_type: 'email', var_name: 'email', save_var: true, max_length: 120, required: true, allow_back: true, allow_skip: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'look', prompt: 'لطفاً اطلاعات خود را بررسی و تأیید کنید.', input_type: 'review', var_name: 'review', save_var: false,
+                review_of: ['name', 'email'], allow_back: true, choices: [],
+                branches: [{
+                    cond: 'always', value: '', logic: 'and', conditions: [],
+                    actions: [
+                        { type: 'notify', target: 'admins', text: '📝 ثبت‌نام جدید\\nنام: {{flow.name}}\\nایمیل: {{flow.email}}\\nکاربر: {{flow.user_id}}', forward_media: false },
+                        { type: 'send_reply', text: '✅ ممنون {{flow.name}}، ثبت‌نام شما با موفقیت انجام شد.' }
+                    ]
+                }],
+                else_actions: []
+            }
+        ]
+    },
+    appeal_fa: {
+        hint: 'قالب درخواست رفع محدودیت آماده شد. ادمین‌ها دکمه تأیید و رد دریافت می‌کنند.',
+        steps: [
+            { id: 'reason', prompt: 'چرا باید محدودیت شما برداشته شود؟ لطفاً توضیح دهید.', input_type: 'text', var_name: 'reason', save_var: true, min_length: 10, max_length: 1500, required: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'review', prompt: 'درخواست شما برای ادمین‌ها ارسال شد. لطفاً منتظر بررسی بمانید.', input_type: 'any', var_name: 'appeal_sent', save_var: false, choices: [],
+                branches: [{
+                    cond: 'always', value: '', logic: 'and', conditions: [],
+                    actions: [{ type: 'admin_review', text: '⚖️ درخواست بررسی از {{flow.user_id}}\\n{{flow.reason}}', action: 'unmute', deny_action: 'none', forward_media: false }]
+                }],
+                else_actions: []
+            }
+        ]
+    },
+    feedback_fa: {
+        hint: 'قالب نظرسنجی آماده شد. امتیازهای پایین (۳ یا کمتر) به ادمین‌ها اطلاع داده می‌شود.',
+        steps: [
+            { id: 'stars', prompt: 'به خدمات ما چه امتیازی می‌دهید؟', input_type: 'rating', var_name: 'stars', save_var: true, rating_max: 5, required: true, allow_back: true, choices: [], branches: [], else_actions: [] },
+            {
+                id: 'comment', prompt: 'نظر کوتاه خود را بنویسید (اختیاری):', input_type: 'text', var_name: 'comment',
+                save_var: true, max_length: 500, allow_skip: true, skip_value: 'بدون توضیح', choices: [],
+                branches: [{
+                    cond: 'lte', value: '3', logic: 'and', conditions: [],
+                    actions: [{ type: 'notify', target: 'admins', text: '😐 امتیاز پایین\\nامتیاز: {{flow.stars}}\\nنظر: {{flow.comment}}\\nکاربر: {{flow.user_id}}', forward_media: false }]
+                }],
+                else_actions: []
+            },
+            { id: 'thanks', prompt: 'از بازخورد شما سپاسگزاریم!', input_type: 'any', var_name: 'thanks', save_var: false, choices: [], branches: [], else_actions: [] }
+        ]
+    }
+};
+
+/* ---- preview / test panel ---- */
+function flowPreviewVarText(text) {
+    var out = String(text || '');
+    var vars = (flowUiState.preview && flowUiState.preview.vars) || {};
+    Object.keys(vars).forEach(function (k) {
+        out = out.split('{{flow.' + k + '}}').join(String(vars[k]));
+        out = out.split('{{' + k + '}}').join(String(vars[k]));
+    });
+    return out;
+}
+function flowPreviewBuildStepText(s) {
+    if (!s) return '';
+    var text = flowPreviewVarText(s.prompt || '');
+    if ((s.input_type || 'text') === 'review') {
+        var vars = (flowUiState.preview && flowUiState.preview.vars) || {};
+        var list = (Array.isArray(s.review_of) && s.review_of.length) ? s.review_of : Object.keys(vars).filter(function (k) {
+            return k !== 'user_id' && k !== 'user_name' && k !== 'args';
+        });
+        var lines = [];
+        list.slice(0, 20).forEach(function (k) {
+            var vv = vars[k];
+            if (vv !== undefined && vv !== null && String(vv) !== '') lines.push('• ' + k + ': ' + String(vv));
+        });
+        text = (text ? text + '\\n\\n' : '') + (lines.length ? lines.join('\\n') : '—');
+    }
+    return text || '(no prompt)';
+}
+function flowPreviewCreateState() {
+    var steps = flowStepsArr();
+    var entryId = flowDataState.entry_step || '';
+    var startIdx = entryId ? steps.findIndex(function (s) { return s.id === entryId; }) : 0;
+    if (startIdx < 0) startIdx = 0;
+    var cmdLabel = ($('cmd-name') && $('cmd-name').value.trim()) || '/flow';
+    var st = {
+        si: startIdx,
+        vars: { user_id: '12345', user_name: 'You', args: '' },
+        log: [{ who: 'user', text: cmdLabel }],
+        ms: {},
+        done: false
     };
-    return JSON.stringify(obj);
+    if (steps[startIdx]) {
+        st.log.push({ who: 'bot', stepIdx: startIdx, text: flowPreviewBuildStepText(steps[startIdx]) });
+    }
+    return st;
 }
-
-function validateFlowClient() {
-    var on = sw('flow-enabled');
-    if (!on) return { ok: true, json: '' };
-    var steps = flowDataState.steps || [];
-    if (!steps.length) return { ok: false, error: 'Interactive flow is enabled but has no steps. Add at least 1 step or turn Flow off.' };
-    var seen = new Set();
-    for (var i = 0; i < steps.length; i++) {
-        var s = steps[i];
-        var sid = String(s.id || '').trim();
-        if (!/^[a-zA-Z0-9_-]{1,40}$/.test(sid)) return { ok: false, error: 'Step #' + (i + 1) + ' ID must be 1–40 chars (a-z, 0-9, _, -).' };
-        if (seen.has(sid)) return { ok: false, error: 'Duplicate step ID "' + sid + '".' };
-        seen.add(sid);
-        if (s.regex) {
-            try { new RegExp(s.regex); } catch (e) { return { ok: false, error: 'Step "' + sid + '" invalid regex: ' + e.message }; }
+function flowResetPreview() {
+    if (!flowStepsArr().length) { flowToast('Add a step first.'); return; }
+    flowUiState.preview = flowPreviewCreateState();
+    renderFlowPreview();
+}
+function flowTogglePreview() {
+    if (flowUiState.preview) {
+        flowUiState.preview = null;
+        renderFlowPreview();
+        return;
+    }
+    flowResetPreview();
+}
+function flowPreviewCondPass(c, val) {
+    var h = String(val || '').toLowerCase();
+    var v = String(c.value || '').toLowerCase();
+    var cond = c.cond || 'always';
+    if (cond === 'always') return true;
+    if (cond === 'equals') return c.case_sensitive ? (String(val || '') === String(c.value || '')) : (h === v);
+    if (cond === 'not_equals') return c.case_sensitive ? (String(val || '') !== String(c.value || '')) : (h !== v);
+    if (cond === 'contains') return c.case_sensitive ? (String(val || '').indexOf(String(c.value || '')) >= 0) : (h.indexOf(v) >= 0);
+    if (cond === 'contains_any') return String(c.value || '').split(',').some(function (p) { return p.trim() && h.indexOf(p.trim().toLowerCase()) >= 0; });
+    if (cond === 'not_contains') return h.indexOf(v) < 0;
+    if (cond === 'starts_with') return h.indexOf(v) === 0;
+    if (cond === 'in') return String(c.value || '').split(',').some(function (p) { return p.trim().toLowerCase() === h; });
+    if (cond === 'regex') {
+        try { return new RegExp(String(c.value || ''), c.case_sensitive ? '' : 'i').test(String(val || '')); }
+        catch (e) { return false; }
+    }
+    if (cond === 'gt' || cond === 'lt' || cond === 'gte' || cond === 'lte') {
+        var a = Number(val), b = Number(c.value);
+        if (isNaN(a) || isNaN(b)) return false;
+        if (cond === 'gt') return a > b;
+        if (cond === 'lt') return a < b;
+        if (cond === 'gte') return a >= b;
+        return a <= b;
+    }
+    if (cond === 'var_equals' || cond === 'var_contains' || cond === 'var_gt' || cond === 'var_lt') {
+        var vars = (flowUiState.preview && flowUiState.preview.vars) || {};
+        var sv = String(vars[c.var_name] !== undefined ? vars[c.var_name] : '');
+        if (cond === 'var_equals') return sv === String(c.value || '');
+        if (cond === 'var_contains') return sv.toLowerCase().indexOf(v) >= 0;
+        var svn = Number(sv), ref = Number(c.value);
+        if (isNaN(svn) || isNaN(ref)) return false;
+        if (cond === 'var_gt') return svn > ref;
+        return svn < ref;
+    }
+    if (cond === 'is_admin' || cond === 'has_username' || cond === 'is_premium') return false;
+    if (cond === 'chat_type') return String(c.value || '').toLowerCase().indexOf('private') >= 0;
+    if (cond === 'language') return String(c.value || '').toLowerCase().indexOf('en') >= 0;
+    return false;
+}
+function flowPreviewBranchPass(b, val) {
+    var conds = Array.isArray(b.conditions) ? b.conditions : [];
+    if (!conds.length) return flowPreviewCondPass(b, val);
+    if (b.logic === 'or') return conds.some(function (c) { return flowPreviewCondPass(c, val); });
+    return conds.every(function (c) { return flowPreviewCondPass(c, val); });
+}
+function flowPreviewApply(actions, log) {
+    var list = actions || [];
+    for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        if (!a) continue;
+        var m = flowActMeta(a.type);
+        if (a.type === 'send_reply') {
+            log.push({ who: 'bot', text: flowPreviewVarText(a.text || '') });
+        } else if (a.type === 'end') {
+            var endTxt = flowPreviewVarText(a.text || '');
+            if (endTxt) log.push({ who: 'bot', text: endTxt });
+            log.push({ who: 'system', text: 'Flow ended' });
+            flowUiState.preview.done = true;
+            return { halted: true };
+        } else if (a.type === 'retry') {
+            var rTxt = flowPreviewVarText(a.text || '');
+            if (rTxt) log.push({ who: 'bot', text: rTxt });
+            flowUiState.preview.retry = true;
+            return { halted: true };
+        } else if (a.type === 'set_var') {
+            var cur = Number(flowUiState.preview.vars[a.name]) || 0;
+            var rawVal = flowPreviewVarText(a.value);
+            var num = Number(rawVal) || 0;
+            var next = a.op === 'add' ? cur + num : (a.op === 'subtract' ? cur - num : rawVal);
+            flowUiState.preview.vars[a.name] = String(next);
+            log.push({ who: 'system', text: m[1] + ': flow.' + a.name + ' = ' + next });
+        } else if (a.type === 'ticket_id') {
+            var tk = (a.prefix || 'TK') + '-DEMO-1234';
+            flowUiState.preview.vars[a.save_var || 'ticket'] = tk;
+            log.push({ who: 'system', text: m[1] + ': flow.' + (a.save_var || 'ticket') + ' = ' + tk });
+        } else if (a.type === 'go_to') {
+            var idx = flowStepsArr().findIndex(function (s) { return s.id === a.step_id; });
+            if (idx >= 0) flowUiState.preview.goto = idx;
+            log.push({ who: 'system', text: m[1] + ': ' + a.step_id });
+            return { halted: true };
+        } else {
+            log.push({ who: 'system', text: m[1] + (a.command ? ': ' + a.command : '') + (a.media_id ? ': #' + a.media_id : '') });
         }
     }
-    return { ok: true, json: collectFlowJsonFromUi() };
+    return { halted: false };
+}
+function flowPreviewValidateInput(s, rawVal) {
+    var t = s.input_type || 'text';
+    var v = String(rawVal !== undefined && rawVal !== null ? rawVal : '').trim();
+    if (s.required === true && !v && t !== 'review') return false;
+    if (t === 'number') {
+        if (!/^-?\\d+(?:\\.\\d+)?$/.test(v)) return false;
+        var num = Number(v);
+        if (s.min_num !== null && s.min_num !== undefined && s.min_num !== '' && num < Number(s.min_num)) return false;
+        if (s.max_num !== null && s.max_num !== undefined && s.max_num !== '' && num > Number(s.max_num)) return false;
+    } else if (t === 'email') {
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v)) return false;
+    } else if (t === 'phone') {
+        if (!/^\\+?[\\d\\s\\-()]{7,20}$/.test(v)) return false;
+    }
+    if (s.regex && v) {
+        try { if (!new RegExp(s.regex).test(v)) return false; } catch (e) {}
+    }
+    if (s.min_length && v.length < s.min_length) return false;
+    if (s.max_length && v.length > s.max_length) return false;
+    return true;
+}
+function flowPreviewPushStep(p, idx) {
+    var steps = flowStepsArr();
+    p.si = idx;
+    p.ms = {};
+    if (steps[idx]) {
+        p.log.push({ who: 'bot', stepIdx: idx, text: flowPreviewBuildStepText(steps[idx]) });
+    }
+}
+function flowPreviewAnswer(val, displayLabel) {
+    var p = flowUiState.preview;
+    if (!p || p.done) return;
+    var steps = flowStepsArr();
+    var s = steps[p.si];
+    if (!s) return;
+    p.log.push({ who: 'user', text: displayLabel !== undefined ? displayLabel : val });
+    if (!flowPreviewValidateInput(s, val)) {
+        p.log.push({ who: 'bot', text: s.invalid_message || '⚠️ Invalid input. Please try again:' });
+        flowPreviewPushStep(p, p.si);
+        renderFlowPreview();
+        return;
+    }
+    var vn = s.var_name || s.id;
+    if (s.save_var !== false && (s.input_type || 'text') !== 'review') p.vars[vn] = val;
+    var actions = null;
+    for (var bi = 0; bi < (s.branches || []).length; bi++) {
+        if (flowPreviewBranchPass(s.branches[bi], val)) { actions = s.branches[bi].actions; break; }
+    }
+    if (!actions) actions = s.else_actions || [];
+    p.goto = -1;
+    p.retry = false;
+    flowPreviewApply(actions, p.log);
+    if (p.done) { renderFlowPreview(); return; }
+    if (p.retry) { flowPreviewPushStep(p, p.si); renderFlowPreview(); return; }
+    if (p.goto >= 0) { flowPreviewPushStep(p, p.goto); renderFlowPreview(); return; }
+    if (p.si + 1 < steps.length) {
+        flowPreviewPushStep(p, p.si + 1);
+    } else {
+        p.done = true;
+        p.log.push({ who: 'system', text: 'Flow finished' });
+    }
+    renderFlowPreview();
+}
+function flowPreviewBack() {
+    var p = flowUiState.preview;
+    if (!p || p.done || p.si <= 0) return;
+    p.log.push({ who: 'user', text: '⬅️ Back' });
+    flowPreviewPushStep(p, p.si - 1);
+    renderFlowPreview();
+}
+function flowPreviewSkip() {
+    var p = flowUiState.preview;
+    if (!p || p.done) return;
+    var steps = flowStepsArr();
+    var s = steps[p.si];
+    if (!s) return;
+    p.log.push({ who: 'user', text: '⏭ Skip' });
+    var val = String(s.skip_value || '');
+    var vn = s.var_name || s.id;
+    if (s.save_var !== false && (s.input_type || 'text') !== 'review') p.vars[vn] = val;
+    if (p.si + 1 < steps.length) {
+        flowPreviewPushStep(p, p.si + 1);
+    } else {
+        p.done = true;
+        p.log.push({ who: 'system', text: 'Flow finished' });
+    }
+    renderFlowPreview();
+}
+function flowPreviewToggleMs(ci) {
+    var p = flowUiState.preview;
+    if (!p || p.done) return;
+    p.ms = p.ms || {};
+    p.ms[ci] = !p.ms[ci];
+    renderFlowPreview();
+}
+function flowPreviewDoneMs() {
+    var p = flowUiState.preview;
+    if (!p || p.done) return;
+    var s = flowStepsArr()[p.si];
+    if (!s) return;
+    var choices = s.choices || [];
+    var vals = [], labels = [];
+    choices.forEach(function (c, ci) {
+        if (p.ms && p.ms[ci]) {
+            vals.push(String(c.value !== undefined && c.value !== '' ? c.value : c.label));
+            labels.push(String(c.label));
+        }
+    });
+    if (vals.length < (s.min_selected || 0)) { flowToast('Pick at least ' + s.min_selected + '.'); return; }
+    if (vals.length > (s.max_selected || 24)) { flowToast('Pick at most ' + s.max_selected + '.'); return; }
+    flowPreviewAnswer(vals.join('||'), labels.join(', ') || '(none)');
+}
+function renderFlowPreview() {
+    var box = $('flow-preview-panel');
+    if (!box) return;
+    var p = flowUiState.preview;
+    if (!p) { box.innerHTML = ''; return; }
+    var steps = flowStepsArr();
+    var s = (!p.done && steps[p.si]) ? steps[p.si] : null;
+    var lastBotLogIdx = -1;
+    for (var li = p.log.length - 1; li >= 0; li--) {
+        if (p.log[li].who === 'bot' && p.log[li].stepIdx !== undefined) { lastBotLogIdx = li; break; }
+    }
+    var logHtml = p.log.map(function (e, idx) {
+        if (e.who === 'system') {
+            return '<div class="tiny muted" style="text-align:center;margin:6px 0;"><span style="background:var(--surface);border:1px solid var(--hairline);padding:2px 8px;border-radius:999px;"><i class="fa-solid fa-gear"></i> ' + esc(e.text) + '</span></div>';
+        }
+        var mine = e.who === 'user';
+        var bodyText = e.text;
+        if (!mine && !p.done && idx === lastBotLogIdx && s && e.stepIdx === p.si) {
+            bodyText = flowPreviewBuildStepText(s);
+        }
+        var cleanText = String(bodyText || '').replace(/<[^>]*>/g, '');
+        return '<div dir="auto" style="display:flex;justify-content:' + (mine ? 'flex-end' : 'flex-start') + ';margin:4px 0;">' +
+            '<div style="max-width:86%;padding:7px 11px;border-radius:12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;background:' + (mine ? 'var(--accent)' : 'var(--surface)') + ';color:' + (mine ? '#fff' : 'var(--text)') + ';' + (mine ? 'border-bottom-right-radius:4px;' : 'border:1px solid var(--hairline);border-bottom-left-radius:4px;') + '">' + esc(cleanText) + '</div></div>';
+    }).join('');
+
+    var controls = '';
+    if (p.done) {
+        controls = '<div class="tiny muted" style="padding:4px 0;"><i class="fa-solid fa-flag-checkered"></i> Conversation finished. Tap <b>Reset</b> to test another path.</div>';
+    } else if (s) {
+        var t = s.input_type || 'text';
+        var extraBtns = '';
+        if (t !== 'review' && s.allow_back === true && p.si > 0) extraBtns += '<button type="button" class="btn btn-gray btn-sm" onclick="flowPreviewBack()">⬅️ Back</button>';
+        if (t !== 'review' && s.allow_skip === true && s.required !== true) extraBtns += '<button type="button" class="btn btn-gray btn-sm" onclick="flowPreviewSkip()">⏭ Skip</button>';
+
+        if (t === 'confirm') {
+            controls = '<button type="button" class="btn btn-primary btn-sm" onclick="flowPreviewAnswer(\\'yes\\',' + "'" + esc(String(s.yes_label || '✅ Yes').replace(/'/g, '')) + "'" + ')">' + esc(s.yes_label || '✅ Yes') + '</button>' +
+                '<button type="button" class="btn btn-gray btn-sm" onclick="flowPreviewAnswer(\\'no\\',' + "'" + esc(String(s.no_label || '❌ No').replace(/'/g, '')) + "'" + ')">' + esc(s.no_label || '❌ No') + '</button>' + extraBtns;
+        } else if (t === 'choice') {
+            controls = (s.choices || []).map(function (c) {
+                var valArg = esc(String(c.value !== undefined && c.value !== '' ? c.value : c.label).replace(/'/g, ''));
+                var lblArg = esc(String(c.label || '').replace(/'/g, ''));
+                return '<button type="button" class="btn btn-gray btn-sm" onclick="flowPreviewAnswer(' + "'" + valArg + "','" + lblArg + "'" + ')">' + esc(c.label) + '</button>';
+            }).join('') + extraBtns;
+        } else if (t === 'rating') {
+            for (var i = 1; i <= (s.rating_max || 5); i++) {
+                controls += '<button type="button" class="btn btn-gray btn-sm" onclick="flowPreviewAnswer(' + "'" + i + "','⭐ " + i + "'" + ')">⭐ ' + i + '</button>';
+            }
+            controls += extraBtns;
+        } else if (t === 'multiselect') {
+            controls = (s.choices || []).map(function (c, ci) {
+                var picked = !!(p.ms && p.ms[ci]);
+                return '<button type="button" class="btn ' + (picked ? 'btn-primary' : 'btn-gray') + ' btn-sm" onclick="flowPreviewToggleMs(' + ci + ')">' + (picked ? '✅ ' : '⬜ ') + esc(c.label) + '</button>';
+            }).join('') + '<button type="button" class="btn btn-primary btn-sm" onclick="flowPreviewDoneMs()">✔️ Done</button>' + extraBtns;
+        } else if (t === 'review') {
+            controls = '<button type="button" class="btn btn-primary btn-sm" onclick="flowPreviewAnswer(\\'confirmed\\',\\'✅ Confirm\\')">✅ Confirm</button>' +
+                (s.allow_back !== false && p.si > 0 ? '<button type="button" class="btn btn-gray btn-sm" onclick="flowPreviewBack()">⬅️ Back</button>' : '');
+        } else {
+            controls = '<input class="input" id="flow-preview-input" placeholder="Type an answer… (Enter to send)" onkeydown="flowPreviewKey(event)" style="flex:1;min-width:160px;height:32px;font-size:12px;">' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="flowPreviewSend()">Send</button>' + extraBtns;
+        }
+    }
+    box.innerHTML = '<div class="card compact" style="margin-bottom:12px;border:1.5px solid var(--accent);background:var(--surface-2);">' +
+        '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<strong class="tiny"><i class="fa-solid fa-play" style="color:var(--accent);"></i> Preview (no messages are sent)</strong>' +
+            '<div class="row" style="gap:4px;">' +
+                '<button type="button" class="btn btn-gray btn-sm" onclick="flowResetPreview()">Reset</button>' +
+                '<button type="button" class="btn btn-gray btn-sm" onclick="flowTogglePreview()">Close</button>' +
+            '</div>' +
+        '</div>' +
+        '<div id="flow-preview-scroll" style="max-height:240px;overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--hairline);border-radius:10px;">' + logHtml + '</div>' +
+        '<div class="row" style="flex-wrap:wrap;gap:5px;margin-top:8px;">' + controls + '</div>' +
+        '<div class="tiny muted" style="margin-top:6px;">Test only. Access changes, tickets, admin buttons and HTTP calls are shown but not run.</div>' +
+    '</div>';
+    var sc = $('flow-preview-scroll');
+    if (sc) sc.scrollTop = sc.scrollHeight;
+}
+function flowPreviewKey(e) {
+    if (e && e.key === 'Enter') {
+        e.preventDefault();
+        flowPreviewSend();
+    }
+}
+function flowPreviewSend() {
+    var el = $('flow-preview-input');
+    if (!el) return;
+    var v = String(el.value || '').trim();
+    if (!v) return;
+    flowPreviewAnswer(v);
 }
 function applyEditTriggersUi(raw) {
     var set = {};
@@ -10022,6 +11640,9 @@ async function openCommandModal(cmd, parent, cloneMode) {
         applyEditTriggersUi(srcCmd.edit_triggers || 'inline,reply,command');
         toggleSwitch('cmd-protect', !!srcCmd.protect_content);
         toggleSwitch('cmd-inline-query', !!srcCmd.inline_enabled);
+    renderInlineMode('cmd');
+    applyInlineModeConfig('cmd', inlineModeConfigFromJson(srcCmd.buttons_json));
+    toggleInlineMode('cmd', !!srcCmd.inline_enabled);
         toggleSwitch('cmd-enabled', srcCmd.enabled != 0);
         setSeg('cmd-inline-access', srcCmd.inline_access_level || 'everyone');
         if ($('cmd-inline-allowed')) $('cmd-inline-allowed').value = srcCmd.inline_allowed_users || '';
@@ -10057,6 +11678,9 @@ async function openCommandModal(cmd, parent, cloneMode) {
         applyEditTriggersUi('inline,reply,command');
         toggleSwitch('cmd-protect', false);
         toggleSwitch('cmd-inline-query', false);
+        renderInlineMode('cmd');
+        applyInlineModeConfig('cmd', {});
+        toggleInlineMode('cmd', false);
         setSeg('cmd-inline-access', 'everyone');
         if ($('cmd-inline-allowed')) $('cmd-inline-allowed').value = '';
         if ($('cmd-inline-disallowed')) $('cmd-inline-disallowed').value = '';
@@ -10179,7 +11803,7 @@ async function saveCommand() {
         expires_at: $('cmd-expires-at') ? toIsoFromLocalInput($('cmd-expires-at').value) : '',
         is_admin_only: accessLevel === 'admin' ? 1 : 0,
         enabled: sw('cmd-enabled') ? 1 : 0,
-        buttons_json: kbCmd.inlineJSON() ? JSON.stringify(kbCmd.inlineJSON()) : '',
+        buttons_json: inlineButtonsJsonWithConfig('cmd', kbCmd.inlineJSON()),
         inline_access_level: getSeg('cmd-inline-access') || 'everyone',
         inline_allowed_users: $('cmd-inline-allowed') ? $('cmd-inline-allowed').value.trim() : '',
         inline_disallowed_users: $('cmd-inline-disallowed') ? $('cmd-inline-disallowed').value.trim() : '',
@@ -10221,6 +11845,7 @@ function buildCommandRowPayload(c) {
         content: c.content || '', media_url: c.media_url || '', attachments: parseStoredMediaItems(c),
         flow_json: c.flow_json || '',
         inline_buttons: (c.buttons_json ? (JSON.parse(c.buttons_json).inline || []) : []),
+        inline_config: inlineModeConfigFromJson(c.buttons_json),
         inline_access: { access_level: c.inline_access_level || 'everyone', allowed_users: c.inline_allowed_users || '', disallowed_users: c.inline_disallowed_users || '' },
         reply_keyboard: (c.reply_keyboard_json ? (JSON.parse(c.reply_keyboard_json).reply || null) : null),
         remove_reply_keyboard: !!c.remove_reply_keyboard, protect_content: !!c.protect_content,
@@ -11430,7 +13055,7 @@ function setNotificationPreference(key, value) {
 }
 function getNotificationCursor() {
     var value = getNotificationPreference(NOTIFICATION_CURSOR_KEY);
-    if (value === null || !/^\d+$/.test(value)) return notificationMemoryCursor;
+    if (value === null || !/^\\d+$/.test(value)) return notificationMemoryCursor;
     var cursor = Number(value);
     if (!Number.isSafeInteger(cursor) || cursor < 0) return notificationMemoryCursor;
     return Number.isSafeInteger(notificationMemoryCursor) ? Math.max(cursor, notificationMemoryCursor) : cursor;
@@ -11623,7 +13248,7 @@ async function pollContactNotifications() {
             if (preview ? preview.checked : getNotificationPreference(NOTIFICATION_PREVIEW_KEY) === '1') {
                 var sender = String(latestMessage.first_name || 'Unknown');
                 if (latestMessage.username) sender += ' (@' + String(latestMessage.username) + ')';
-                var text = String(latestMessage.text || '').replace(/\s+/g, ' ').trim();
+                var text = String(latestMessage.text || '').replace(/\\s+/g, ' ').trim();
                 body = sender + (text ? ': ' + text : ' sent you a message.');
             }
             await sendServiceWorkerNotification(title, body, 'nyxx-contact-' + cursor);
@@ -12707,7 +14332,7 @@ async function submitForwardMessages() {
 var NYXX_APP_VERSION = '${VERSION}';
 var NYXX_SCHEMA_VERSION = ${SCHEMA_VERSION};
 var MODAL_JSON_SHARED_KEYS = ['response_type', 'content', 'media_url', 'attachments', 'inline_buttons', 'inline_access', 'reply_keyboard', 'remove_reply_keyboard', 'protect_content'];
-var MODAL_JSON_CMD_KEYS = ['command', 'parent', 'enabled', 'inline_enabled', 'edit_message', 'edit_triggers', 'inline_auto_back', 'inline_back_label', 'auto_back', 'back_label', 'access_level', 'allowed_users', 'disallowed_users', 'allowed_chat_types', 'allowed_chat_ids', 'force_join_mode', 'password_prompt', 'password_dismiss_label', 'expires_at', 'flow_json'];
+var MODAL_JSON_CMD_KEYS = ['command', 'parent', 'enabled', 'inline_enabled', 'edit_message', 'edit_triggers', 'inline_auto_back', 'inline_back_label', 'auto_back', 'back_label', 'access_level', 'allowed_users', 'disallowed_users', 'allowed_chat_types', 'allowed_chat_ids', 'force_join_mode', 'password_prompt', 'password_dismiss_label', 'expires_at', 'flow_json', 'inline_config'];
 
 window.NyxxJson = (function () {
     var MAX_BYTES = 1024 * 1024;
@@ -13281,6 +14906,7 @@ function buildExportPayloadFromModal(target) {
             remove_reply_keyboard: sw('cmd-remove-reply'),
             protect_content: sw('cmd-protect'),
             inline_enabled: sw('cmd-inline-query'),
+            inline_config: collectInlineModeConfig('cmd'),
             edit_message: sw('cmd-edit-message'),
             edit_triggers: collectEditTriggersUi() || 'inline,reply,command',
             inline_auto_back: sw('cmd-inline-auto-back'),
@@ -13374,6 +15000,8 @@ function buildModalJsonImportCfg(target) {
                 toggleSwitch('cmd-remove-reply', !!merged.remove_reply_keyboard && !replyObj);
                 toggleSwitch('cmd-protect', !!merged.protect_content);
                 if (d.inline_enabled !== undefined) toggleSwitch('cmd-inline-query', !!d.inline_enabled);
+                applyInlineModeConfig('cmd', d.inline_config || {});
+                toggleInlineMode('cmd', sw('cmd-inline-query'));
                 if (d.edit_message !== undefined) { toggleSwitch('cmd-edit-message', !!d.edit_message); show($('cmd-edit-triggers-wrap'), !!d.edit_message); }
                 if (d.edit_triggers !== undefined) applyEditTriggersUi(d.edit_triggers);
                 if (d.inline_auto_back !== undefined) { toggleSwitch('cmd-inline-auto-back', !!d.inline_auto_back); show($('cmd-inline-back-label-wrap'), !!d.inline_auto_back); }
@@ -15170,7 +16798,7 @@ function mediaSizeLabel(m) {
 }
 function mediaAllowedList(m) {
     if (!m || !m.allowed_users) return [];
-    return String(m.allowed_users).trim().split(/[\s,;]+/).filter(Boolean);
+    return String(m.allowed_users).trim().split(/[\\s,;]+/).filter(Boolean);
 }
 function mediaStatusBadges(m) {
     var b = '';
@@ -16785,10 +18413,24 @@ function createKeyboardBuilder(prefix, opts) {
         var style = el('inline-style') ? el('inline-style').value : '';
         var rowTarget = el('inline-row') ? el('inline-row').value : 'auto';
         if (!lbl) { toast('Enter a label.', 'error'); return; }
-        if (!val) { toast('Enter a command or value.', 'error'); return; }
-        if (type === 'command' && val.charAt(0) !== '/') val = '/' + val;
+        if (type === 'command') {
+            if (!val) { toast('Enter a command or value.', 'error'); return; }
+            if (val.charAt(0) !== '/') val = '/' + val;
+        } else if (type === 'copy') {
+            if (val.length > 256) { toast('Copy text must be 256 characters or fewer.', 'error'); return; }
+        } else if (type === 'login_url' || type === 'web_app') {
+            if (!/^https:\\/\\//i.test(val)) { toast('Enter a full https:// URL.', 'error'); return; }
+        } else if (type === 'switch_inline_query' || type === 'switch_inline_query_current_chat' || type === 'switch_inline_query_chosen_chat') {
+            if (val.length > 256) { toast('Inline query text must be 256 characters or fewer.', 'error'); return; }
+        } else if (!val) {
+            toast('Enter a command or value.', 'error'); return;
+        }
         var v = readVis('inline');
         var btnObj = { text: lbl, type: type, value: val, style: style || '' };
+        if (type === 'switch_inline_query_chosen_chat') {
+            var chatSel = el('inline-chat');
+            btnObj.allow = chatSel ? (chatSel.value || 'user,group') : 'user,group';
+        }
         if (v.vis && v.vis !== 'everyone') btnObj.vis = v.vis;
         if (v.vis_allowed) btnObj.vis_allowed = v.vis_allowed;
         if (v.vis_disallowed) btnObj.vis_disallowed = v.vis_disallowed;
@@ -16812,12 +18454,26 @@ function createKeyboardBuilder(prefix, opts) {
     function replyAdd() {
         var lbl = el('reply-label').value.trim();
         if (!lbl) { toast('Enter button text.', 'error'); return; }
+        var rtype = el('reply-type') ? el('reply-type').value : '';
         var act = el('reply-value').value.trim();
         var style = el('reply-style') ? el('reply-style').value : '';
         var rowTarget = el('reply-row') ? el('reply-row').value : 'auto';
-        if (act && act.charAt(0) !== '/') act = '/' + act;
+        var btnValue = '';
+        if (rtype === '') {
+            if (act && act.charAt(0) !== '/') act = '/' + act;
+        } else if (rtype === 'request_poll') {
+            btnValue = act === 'quiz' ? 'quiz' : 'regular';
+        } else if (rtype === 'request_users' || rtype === 'request_chat') {
+            if (!/^\\d{1,10}$/.test(act)) { toast('Enter a numeric request ID (for example 1).', 'error'); return; }
+            btnValue = act;
+        } else if (rtype === 'web_app') {
+            if (!/^https:\\/\\//i.test(act)) { toast('Enter a full https:// URL for the web app.', 'error'); return; }
+            btnValue = act;
+        }
         var v = readVis('reply');
         var btnObj = { text: lbl, command: '', style: style || '' };
+        if (rtype) btnObj.type = rtype;
+        if (btnValue) btnObj.value = btnValue;
         if (v.vis && v.vis !== 'everyone') btnObj.vis = v.vis;
         if (v.vis_allowed) btnObj.vis_allowed = v.vis_allowed;
         if (v.vis_disallowed) btnObj.vis_disallowed = v.vis_disallowed;
@@ -16827,16 +18483,20 @@ function createKeyboardBuilder(prefix, opts) {
             var oldText = reply.rows[editingReply.ri][editingReply.bi].text;
             reply.rows[editingReply.ri][editingReply.bi] = btnObj;
             if (oldText !== lbl) delete reply.actions[oldText];
-            if (act) reply.actions[lbl] = act;
+            if (rtype === '' && act) reply.actions[lbl] = act;
+            else if (rtype !== '') delete reply.actions[lbl];
             editingReply = null;
         } else {
             editingReply = null;
             pushToTargetRow(reply.rows, rowTarget, btnObj, 3, 12);
-            if (act) reply.actions[lbl] = act;
+            if (rtype === '' && act) reply.actions[lbl] = act;
+            else if (rtype !== '') delete reply.actions[lbl];
         }
         var addBtn = el('reply-add-btn');
         if (addBtn) addBtn.innerHTML = '<i class="fa-solid fa-plus"></i>';
         el('reply-label').value = ''; el('reply-value').value = '';
+        if (el('reply-type')) el('reply-type').value = '';
+        if (typeof kbReplyTypeToggle === 'function') kbReplyTypeToggle(prefix);
         if (el('reply-style')) el('reply-style').value = '';
         writeVis('reply', null);
         renderReply();
@@ -16920,6 +18580,7 @@ function createKeyboardBuilder(prefix, opts) {
         el('inline-type').value = b.type;
         el('inline-value').value = b.value || '';
         if (el('inline-style')) el('inline-style').value = b.style || '';
+        if (el('inline-chat')) el('inline-chat').value = b.allow || 'user,group';
         writeVis('inline', b);
         if (typeof kbInlineTypeToggle === 'function') kbInlineTypeToggle(prefix);
         editingInline = { ri: ri, bi: bi };
@@ -16932,8 +18593,10 @@ function createKeyboardBuilder(prefix, opts) {
     function editReply(ri, bi) {
         var b = reply.rows[ri][bi];
         el('reply-label').value = b.text;
-        el('reply-value').value = reply.actions[b.text] || '';
+        if (el('reply-type')) el('reply-type').value = b.type || '';
+        el('reply-value').value = b.type ? (b.value || '') : (reply.actions[b.text] || '');
         if (el('reply-style')) el('reply-style').value = b.style || '';
+        if (typeof kbReplyTypeToggle === 'function') kbReplyTypeToggle(prefix);
         writeVis('reply', b);
         editingReply = { ri: ri, bi: bi };
         var addBtn = el('reply-add-btn');
@@ -17007,6 +18670,7 @@ function createKeyboardBuilder(prefix, opts) {
                 if (o.v === 2 && o.inline) inline = o.inline.map(function (r) {
                     return r.map(function (b) {
                         var item = { text: b.text, type: b.type || 'callback', value: b.value || '', style: b.style || '' };
+                        if (b.allow) item.allow = b.allow;
                         if (b.vis && b.vis !== 'everyone') item.vis = b.vis;
                         if (b.vis_allowed) item.vis_allowed = b.vis_allowed;
                         if (b.vis_disallowed) item.vis_disallowed = b.vis_disallowed;
@@ -17048,6 +18712,8 @@ function createKeyboardBuilder(prefix, opts) {
                         return (Array.isArray(r) ? r : [r]).map(function (b) {
                             if (typeof b !== 'object' || !b) return { text: String(b || ''), command: '', style: '' };
                             var item = { text: b.text, command: b.command || '', style: b.style || '' };
+                            if (b.type) item.type = b.type;
+                            if (b.value) item.value = b.value;
                             if (b.vis && b.vis !== 'everyone') item.vis = b.vis;
                             if (b.vis_allowed) item.vis_allowed = b.vis_allowed;
                             if (b.vis_disallowed) item.vis_disallowed = b.vis_disallowed;
@@ -17127,17 +18793,42 @@ function kbInlineTypeToggle(prefix) {
     var valEl = $(prefix + '-inline-value');
     var wrap = $(prefix + '-inline-wrap');
     var isCmd = type === 'command';
+    var chatSel = $(prefix + '-inline-chat');
+    if (chatSel) chatSel.classList.toggle('hidden', type !== 'switch_inline_query_chosen_chat');
     if (valEl) {
         valEl.dataset.acEnabled = isCmd ? '1' : '0';
-        valEl.placeholder = isCmd
-            ? '/command (search or type custom)'
-            : (type === 'url' ? 'https://… (or https://t.me/proxy?…)' : (type === 'alert' ? 'Centered popup text (max 200 chars)…' : (type === 'toast' ? 'Top toast text (max 200 chars)…' : 'Callback data (or PROXY:…)')));
+        var ph = '/command (search or type custom)';
+        if (!isCmd) {
+            if (type === 'url') ph = 'https://… (or https://t.me/proxy?…)';
+            else if (type === 'login_url') ph = 'https://… (login URL)';
+            else if (type === 'web_app') ph = 'https://… (web app URL, private chats only)';
+            else if (type === 'copy') ph = 'Text to copy (empty = this command\\'s reply text, max 256)';
+            else if (type === 'switch_inline_query') ph = 'Inline query text (max 256)…';
+            else if (type === 'switch_inline_query_current_chat') ph = 'Inline query text (max 256)…';
+            else if (type === 'switch_inline_query_chosen_chat') ph = 'Inline query text (max 256)…';
+            else if (type === 'alert') ph = 'Centered popup text (max 200 chars)…';
+            else if (type === 'toast') ph = 'Top toast text (max 200 chars)…';
+            else ph = 'Callback data (or PROXY:…)';
+        }
+        valEl.placeholder = ph;
     }
     if (wrap) {
         wrap.classList.toggle('ac-plain', !isCmd);
         var menu = wrap.querySelector('.cmd-ac-menu');
         if (!isCmd && menu) resetFloatingMenu(menu);
     }
+}
+function kbReplyTypeToggle(prefix) {
+    var sel = $(prefix + '-reply-type');
+    var type = sel ? sel.value : '';
+    var valEl = $(prefix + '-reply-value');
+    if (!valEl) return;
+    valEl.dataset.acEnabled = type === '' ? '1' : '0';
+    if (type === '') valEl.placeholder = 'Run /command (search or type custom)';
+    else if (type === 'request_poll') valEl.placeholder = 'regular or quiz';
+    else if (type === 'request_users' || type === 'request_chat') valEl.placeholder = 'Numeric request ID (for example 1)';
+    else if (type === 'web_app') valEl.placeholder = 'https://… (web app URL, private chats only)';
+    else valEl.placeholder = 'No value needed';
 }
 (function initCommandAutocomplete() {
     var MAX_RESULTS = 60;
@@ -19627,6 +21318,9 @@ function openGameEditModal(gid) {
     $('ge-title').textContent = 'Edit ' + g.name;
     toggleSwitch('ge-enabled', c.enabled !== false);
     toggleSwitch('ge-inline', !!c.inline_enabled);
+    renderInlineMode('ge');
+    applyInlineModeConfig('ge', c.inline_config || {});
+    toggleInlineMode('ge', !!c.inline_enabled);
     setSeg('ge-access', c.access || 'everyone');
     $('ge-allowed').value = c.allowed || '';
     $('ge-disallowed').value = c.disallowed || '';
@@ -19651,7 +21345,8 @@ async function saveGameEditModal() {
         allowed: $('ge-allowed').value.trim(),
         disallowed: $('ge-disallowed').value.trim(),
         chat_types: getChatTypeCheckboxes('ge-chat-types'),
-        chat_ids: $('ge-chat-ids').value.trim()
+        chat_ids: $('ge-chat-ids').value.trim(),
+        inline_config: collectInlineModeConfig('ge') || undefined
     };
     closeGameEditModal();
     renderGamesCards();
@@ -20569,7 +22264,7 @@ function buildFeaturedModalData() {
         disallowed_users: $('featured-disallowed-users') ? $('featured-disallowed-users').value.trim() : '',
         allowed_chat_types: getChatTypeCheckboxes('featured-chat-types'),
         allowed_chat_ids: $('featured-allowed-chats') ? $('featured-allowed-chats').value.trim() : '',
-        extra_config: collectFeaturedExtraFields(featuredKind),
+        extra_config: featuredExtraWithInlineConfig(),
         delete_user_message: sw('featured-delete-msg') ? 1 : 0,
         inline_enabled: sw('featured-inline-query') ? 1 : 0,
         enabled: sw('featured-enabled') ? 1 : 0,
@@ -20626,6 +22321,8 @@ function getFeaturedModalImportCfg() {
             if (d.inline_enabled !== undefined) toggleSwitch('featured-inline-query', !!d.inline_enabled);
             if (d.enabled !== undefined) toggleSwitch('featured-enabled', !!d.enabled);
             if (d.extra_config) renderFeaturedExtraFields(featuredKind, d.extra_config);
+            applyInlineModeConfig('featured', (d.extra_config && d.extra_config.inline_config) || {});
+            toggleInlineMode('featured', sw('featured-inline-query'));
             updateFeaturedGroupAdminVis();
             toast('Applied into Featured modal.');
         }
@@ -20810,7 +22507,8 @@ function getGameModalData() {
         enabled: sw('ge-enabled'), inline_enabled: sw('ge-inline'),
         access: getSeg('ge-access') || 'everyone',
         allowed: $('ge-allowed').value.trim(), disallowed: $('ge-disallowed').value.trim(),
-        chat_types: getChatTypeCheckboxes('ge-chat-types'), chat_ids: $('ge-chat-ids').value.trim()
+        chat_types: getChatTypeCheckboxes('ge-chat-types'), chat_ids: $('ge-chat-ids').value.trim(),
+        inline_config: collectInlineModeConfig('ge')
     };
 }
 function getGameModalImportCfg() {
@@ -20825,6 +22523,8 @@ function getGameModalImportCfg() {
             $('ge-disallowed').value = m.disallowed || '';
             setChatTypeCheckboxes('ge-chat-types', m.chat_types || '');
             $('ge-chat-ids').value = m.chat_ids || '';
+            applyInlineModeConfig('ge', m.inline_config || {});
+            toggleInlineMode('ge', !!m.inline_enabled);
             updateGameGroupAdminVis();
             toast('Applied into Game modal.');
         }
@@ -29127,15 +30827,21 @@ function kbNormalizeInline(raw) {
     if (typeof raw === 'string') { try { obj = JSON.parse(raw); } catch (e) { return null; } }
     if (!obj || typeof obj !== 'object') return null;
     let rows = null;
+    const INLINE_TYPES = ['url', 'command', 'callback', 'alert', 'toast', 'copy', 'login_url', 'web_app', 'switch_inline_query', 'switch_inline_query_current_chat', 'switch_inline_query_chosen_chat'];
     if (obj.v === 2 && obj.inline) {
         rows = (Array.isArray(obj.inline) ? obj.inline : []).map(row =>
             (Array.isArray(row) ? row : [row]).map(b => {
-                const type = b.type === 'url' ? 'url'
-                    : b.type === 'alert' ? 'alert'
-                    : b.type === 'toast' ? 'toast'
-                    : (b.type === 'command' || String(b.value || '').startsWith('/') ? 'command' : 'callback');
+                let type = String(b.type || '');
+                if (!INLINE_TYPES.includes(type)) {
+                    type = b.type === 'url' ? 'url'
+                        : b.type === 'alert' ? 'alert'
+                        : b.type === 'toast' ? 'toast'
+                        : (b.type === 'command' || String(b.value || '').startsWith('/') ? 'command' : 'callback');
+                }
                 const v = kbNormalizeButtonVis(b);
-                return { text: String(b.text || ''), type, value: String(b.value || ''), style: b.style || '', ...v };
+                const out = { text: String(b.text || ''), type, value: String(b.value || ''), style: b.style || '', ...v };
+                if (type === 'switch_inline_query_chosen_chat') out.allow = String(b.allow || 'user,group');
+                return out;
             }).filter(b => b.text)
         ).filter(row => row.length);
     } else if (Array.isArray(obj.inline_keyboard)) {
@@ -29144,6 +30850,16 @@ function kbNormalizeInline(raw) {
                 if (!b || !b.text) return null;
                 const v = kbNormalizeButtonVis(b);
                 if (b.url) return { text: String(b.text), type: 'url', value: String(b.url), ...v };
+                if (b.copy_text) return { text: String(b.text), type: 'copy', value: String(b.copy_text.text || ''), ...v };
+                if (b.login_url) return { text: String(b.text), type: 'login_url', value: String(b.login_url.url || ''), ...v };
+                if (b.web_app) return { text: String(b.text), type: 'web_app', value: String(b.web_app.url || ''), ...v };
+                if (b.switch_inline_query !== undefined) return { text: String(b.text), type: 'switch_inline_query', value: String(b.switch_inline_query || ''), ...v };
+                if (b.switch_inline_query_current_chat !== undefined) return { text: String(b.text), type: 'switch_inline_query_current_chat', value: String(b.switch_inline_query_current_chat || ''), ...v };
+                if (b.switch_inline_query_chosen_chat) {
+                    const sc = b.switch_inline_query_chosen_chat || {};
+                    const allow = [sc.allow_user_chats ? 'user' : '', sc.allow_group_chats ? 'group' : '', sc.allow_channel_chats ? 'channel' : ''].filter(Boolean).join(',') || 'user,group';
+                    return { text: String(b.text), type: 'switch_inline_query_chosen_chat', value: String(sc.query || ''), allow, ...v };
+                }
                 const value = String(b.callback_data || '');
                 return { text: String(b.text), type: value.startsWith('/') ? 'command' : 'callback', value, ...v };
             }).filter(Boolean)
@@ -29161,7 +30877,27 @@ function kbNormalizeReply(raw) {
         if (typeof item === 'string') return { text: item, command: '', vis: 'everyone', vis_allowed: '', vis_disallowed: '' };
         if (item && typeof item === 'object') {
             const v = kbNormalizeButtonVis(item);
-            return { text: String(item.text || ''), command: String(item.command || item.value || ''), style: item.style || '', ...v };
+            let rtype = String(item.type || '');
+            if (!['request_contact', 'request_location', 'request_poll', 'request_users', 'request_chat', 'web_app', 'command'].includes(rtype)) rtype = '';
+            if (!rtype) {
+                if (item.request_contact) rtype = 'request_contact';
+                else if (item.request_location) rtype = 'request_location';
+                else if (item.request_poll) rtype = 'request_poll';
+                else if (item.request_users) rtype = 'request_users';
+                else if (item.request_chat) rtype = 'request_chat';
+                else if (item.web_app) rtype = 'web_app';
+            }
+            let value = String(item.value || '');
+            if (!value) {
+                if (rtype === 'request_poll') value = String((item.request_poll && item.request_poll.type) || 'regular');
+                else if (rtype === 'request_users') value = String((item.request_users && item.request_users.request_id) || '');
+                else if (rtype === 'request_chat') value = String((item.request_chat && item.request_chat.request_id) || '');
+                else if (rtype === 'web_app') value = String((item.web_app && item.web_app.url) || '');
+            }
+            const isAction = !rtype || rtype === 'command';
+            const out = { text: String(item.text || ''), command: isAction ? String(item.command || item.value || '') : '', style: item.style || '', ...v };
+            if (rtype) { out.type = rtype; out.value = value; }
+            return out;
         }
         return null;
     };
@@ -29213,10 +30949,29 @@ function kbInlineCallbackValue(b) {
     if (b.type === 'toast') return val.startsWith('TOAST:') ? val : ('TOAST:' + val);
     return val;
 }
+const KB_INLINE_PLAIN_TYPES = ['url', 'copy', 'login_url', 'web_app', 'switch_inline_query', 'switch_inline_query_current_chat', 'switch_inline_query_chosen_chat'];
+function kbInlineBtnCore(b, val) {
+    const text = b.text;
+    if (b.type === 'url') return { text, url: val };
+    if (b.type === 'copy') return { text, copy_text: { text: String(val || text || '').slice(0, 256) } };
+    if (b.type === 'login_url') return { text, login_url: { url: val } };
+    if (b.type === 'web_app') return { text, web_app: { url: val } };
+    if (b.type === 'switch_inline_query') return val ? { text, switch_inline_query: String(val).slice(0, 256) } : { text, switch_inline_query: '' };
+    if (b.type === 'switch_inline_query_current_chat') return { text, switch_inline_query_current_chat: String(val || '').slice(0, 256) };
+    if (b.type === 'switch_inline_query_chosen_chat') {
+        const allow = String(b.allow || 'user,group');
+        const sc = { allow_user_chats: /(^|,)user(,|$)/.test(allow), allow_group_chats: /(^|,)group(,|$)/.test(allow), allow_channel_chats: /(^|,)channel(,|$)/.test(allow) };
+        if (val) sc.query = String(val).slice(0, 256);
+        if (!sc.allow_user_chats && !sc.allow_group_chats && !sc.allow_channel_chats) sc.allow_user_chats = true;
+        return { text, switch_inline_query_chosen_chat: sc };
+    }
+    return { text, callback_data: val };
+}
 function kbInlineMarkup(rows) {
     if (!rows || !rows.length) return null;
     return { inline_keyboard: rows.map(row => row.map(b => {
-        const btn = b.type === 'url' ? { text: b.text, url: b.value } : { text: b.text, callback_data: kbInlineCallbackValue(b) };
+        const isPlain = KB_INLINE_PLAIN_TYPES.includes(b.type);
+        const btn = kbInlineBtnCore(b, isPlain ? b.value : kbInlineCallbackValue(b));
         if (b.style) btn.style = b.style;
         return btn;
     })) };
@@ -29227,9 +30982,8 @@ async function kbInlineMarkupSafe(db, rows) {
     for (const row of rows) {
         const outRow = [];
         for (const b of row) {
-            const btn = b.type === 'url'
-                ? { text: b.text, url: b.value }
-                : { text: b.text, callback_data: await encodeCallbackValue(db, kbInlineCallbackValue(b)) };
+            const isPlain = KB_INLINE_PLAIN_TYPES.includes(b.type);
+            const btn = kbInlineBtnCore(b, isPlain ? b.value : await encodeCallbackValue(db, kbInlineCallbackValue(b)));
             if (b.style) btn.style = b.style;
             outRow.push(btn);
         }
@@ -29239,11 +30993,29 @@ async function kbInlineMarkupSafe(db, rows) {
 }
 function kbReplyMarkup(spec) {
     if (!spec || !spec.rows || !spec.rows.length) return null;
-    const markup = { keyboard: spec.rows.map(row => row.map(b => {
+    const toBtn = (b) => {
         const btn = { text: b.text };
+        if (b.type === 'request_contact') btn.request_contact = true;
+        else if (b.type === 'request_location') btn.request_location = true;
+        else if (b.type === 'request_poll') btn.request_poll = b.value === 'quiz' ? { type: 'quiz' } : {};
+        else if (b.type === 'request_users') {
+            const rid = parseInt(b.value, 10);
+            if (!(rid > 0)) return null;
+            btn.request_users = { request_id: rid };
+        } else if (b.type === 'request_chat') {
+            const rid = parseInt(b.value, 10);
+            if (!(rid > 0)) return null;
+            btn.request_chat = { request_id: rid };
+        } else if (b.type === 'web_app') {
+            if (!/^https:\/\//i.test(String(b.value || ''))) return null;
+            btn.web_app = { url: b.value };
+        }
         if (b.style) btn.style = b.style;
         return btn;
-    })) };
+    };
+    const keyboard = spec.rows.map(row => row.map(toBtn).filter(Boolean)).filter(row => row.length);
+    if (!keyboard.length) return null;
+    const markup = { keyboard };
     markup.resize_keyboard = spec.resize !== false;
     markup.one_time_keyboard = !!spec.one_time;
     if (spec.persistent) markup.is_persistent = true;
@@ -29471,12 +31243,29 @@ function resolveCommandAccessInput(value, adminOnlyValue, existing) {
     if (adminOnlyValue !== undefined && adminOnlyValue !== null) return adminOnlyValue ? 'admin' : 'everyone';
     return effectiveCommandAccess(existing);
 }
-const FLOW_INPUT_TYPES = ['text', 'number', 'email', 'phone', 'choice', 'photo', 'document', 'video', 'voice', 'audio', 'any_media', 'any'];
-const FLOW_CONDITIONS = ['always', 'equals', 'not_equals', 'contains', 'starts_with', 'regex', 'gt', 'lt', 'gte', 'lte'];
-const FLOW_ACTION_TYPES = ['send_reply', 'run_command', 'notify', 'run_ai', 'go_to', 'retry', 'end'];
+const FLOW_INPUT_TYPES = ['text', 'number', 'email', 'phone', 'choice', 'confirm', 'multiselect', 'rating', 'review', 'photo', 'document', 'video', 'voice', 'audio', 'any_media', 'any'];
+const FLOW_CONDITIONS = ['always', 'equals', 'not_equals', 'contains', 'contains_any', 'not_contains', 'starts_with', 'in', 'regex', 'gt', 'lt', 'gte', 'lte', 'is_admin', 'has_username', 'is_premium', 'chat_type', 'language', 'var_equals', 'var_contains', 'var_gt', 'var_lt'];
+const FLOW_ACTION_TYPES = ['send_reply', 'run_command', 'notify', 'run_ai', 'go_to', 'retry', 'end', 'set_var', 'grant_access', 'send_media', 'delete_message', 'ticket_id', 'admin_review', 'http_request'];
+const FLOW_ADMIN_ACTIONS = ['approve', 'mute', 'unmute', 'ban', 'unban', 'restrict', 'unrestrict', 'none'];
 const MAX_FLOW_BYTES = 65536;
 const MAX_FLOW_DEPTH = 10;
 const MAX_FLOW_STEPS = 25;
+function flowIsPrivateHost(host) {
+    const h = String(host || '').toLowerCase();
+    if (!h) return true;
+    if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal')) return true;
+    if (h.startsWith('[') || h.indexOf(':') >= 0) return true;
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) {
+        const p = h.split('.').map(Number);
+        if (p[0] === 10 || p[0] === 127 || p[0] === 0) return true;
+        if (p[0] === 169 && p[1] === 254) return true;
+        if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return true;
+        if (p[0] === 192 && p[1] === 168) return true;
+        if (p[0] === 100 && p[1] >= 64 && p[1] <= 127) return true;
+        return false;
+    }
+    return false;
+}
 const MAX_FLOW_BRANCHES = 12;
 const MAX_FLOW_ACTIONS = 8;
 const MAX_FLOW_REGEX_LEN = 200;
@@ -29565,6 +31354,56 @@ function validateAndNormalizeFlowJson(raw) {
                     save_var: saveVar,
                     send_reply: a.send_reply !== false
                 });
+            } else if (type === 'set_var') {
+                const name = String(a.name || '').trim();
+                if (!/^[a-zA-Z0-9_]{1,32}$/.test(name)) return { ok: false, error: `${ctxLabel} set_var name must be 1–32 chars (a-z, 0-9, _).` };
+                const op = ['set', 'add', 'subtract'].includes(a.op) ? a.op : 'set';
+                const scope = a.scope === 'chat' ? 'chat' : 'user';
+                out.push({ type, name, op, scope, value: String(a.value !== undefined && a.value !== null ? a.value : '').slice(0, 500) });
+            } else if (type === 'grant_access') {
+                const target = a.target === 'media' ? 'media' : 'command';
+                const mode = a.mode === 'revoke' ? 'revoke' : 'grant';
+                const command = String(a.command || '').trim().slice(0, 128);
+                const mediaId = parseInt(a.media_id, 10) || 0;
+                if (target === 'command' && !command.startsWith('/')) return { ok: false, error: `${ctxLabel} grant_access command must start with /.` };
+                if (target === 'media' && !(mediaId > 0)) return { ok: false, error: `${ctxLabel} grant_access media_id must be a number.` };
+                out.push({ type, target, mode, command, media_id: mediaId });
+            } else if (type === 'send_media') {
+                const mediaId = parseInt(a.media_id, 10) || 0;
+                if (!(mediaId > 0)) return { ok: false, error: `${ctxLabel} send_media requires a media_id.` };
+                out.push({ type, media_id: mediaId, caption: String(a.caption || '').slice(0, 1000), protect_content: !!a.protect_content });
+            } else if (type === 'delete_message') {
+                out.push({ type });
+            } else if (type === 'ticket_id') {
+                const saveVar = a.save_var ? String(a.save_var).trim() : 'ticket';
+                if (!/^[a-zA-Z0-9_]{1,32}$/.test(saveVar)) return { ok: false, error: `${ctxLabel} ticket_id save_var must be 1–32 chars (a-z, 0-9, _).` };
+                out.push({ type, save_var: saveVar, prefix: String(a.prefix || 'TK').slice(0, 8) });
+            } else if (type === 'admin_review') {
+                const action = FLOW_ADMIN_ACTIONS.includes(a.action) ? a.action : 'approve';
+                const denyAction = FLOW_ADMIN_ACTIONS.includes(a.deny_action) ? a.deny_action : 'none';
+                out.push({
+                    type,
+                    text: String(a.text || '').slice(0, 4000),
+                    action,
+                    deny_action: denyAction,
+                    admin_ids: a.admin_ids ? normalizeAllowedUsersStr(a.admin_ids) : '',
+                    forward_media: a.forward_media !== false
+                });
+            } else if (type === 'http_request') {
+                let u = null;
+                try { u = new URL(String(a.url || '').trim()); } catch (e) { u = null; }
+                if (!u || u.protocol !== 'https:') return { ok: false, error: `${ctxLabel} http_request requires an https:// URL.` };
+                if (flowIsPrivateHost(u.hostname)) return { ok: false, error: `${ctxLabel} http_request URL must be a public host.` };
+                const saveVar = a.save_var ? String(a.save_var).trim() : '';
+                if (saveVar && !/^[a-zA-Z0-9_]{1,32}$/.test(saveVar)) return { ok: false, error: `${ctxLabel} http_request save_var must be 1–32 chars (a-z, 0-9, _).` };
+                out.push({
+                    type,
+                    url: u.toString().slice(0, 1000),
+                    method: a.method === 'POST' ? 'POST' : 'GET',
+                    body: String(a.body || '').slice(0, 2000),
+                    save_var: saveVar,
+                    timeout_ms: Math.min(Math.max(parseInt(a.timeout_ms, 10) || 4000, 500), 5000)
+                });
             } else if (type === 'go_to') {
                 const targetStep = String(a.step_id || '').trim();
                 if (!stepIdSet.has(targetStep)) return { ok: false, error: `${ctxLabel} go_to references unknown step_id "${targetStep}".` };
@@ -29623,10 +31462,31 @@ function validateAndNormalizeFlowJson(raw) {
             }
             const actRes = validateActions(b.actions, `Step "${sid}" branch #${bi + 1}`);
             if (!actRes.ok) return actRes;
+            const conds = [];
+            if (Array.isArray(b.conditions)) {
+                if (b.conditions.length > 8) return { ok: false, error: `Step "${sid}" branch #${bi + 1} exceeds 8 conditions.` };
+                for (const sc of b.conditions) {
+                    if (!sc || typeof sc !== 'object') return { ok: false, error: `Step "${sid}" branch #${bi + 1} condition must be an object.` };
+                    const scCond = String(sc.cond || 'always').trim();
+                    if (!FLOW_CONDITIONS.includes(scCond)) return { ok: false, error: `Invalid condition "${scCond}" on step "${sid}".` };
+                    const scVal = String(sc.value !== undefined && sc.value !== null ? sc.value : '');
+                    const scVar = String(sc.var_name || '').trim();
+                    if ((scCond === 'regex' || scCond === 'var_contains') && scVal.length > MAX_FLOW_REGEX_LEN) return { ok: false, error: `Step "${sid}" branch #${bi + 1} regex/value too long.` };
+                    if (scCond === 'regex' && scVal) {
+                        try { new RegExp(scVal, sc.case_sensitive ? '' : 'i'); } catch (e) { return { ok: false, error: `Step "${sid}" branch #${bi + 1} invalid regex: ${e.message}` }; }
+                    }
+                    if (scVar && !/^[a-zA-Z0-9_]{1,32}$/.test(scVar)) return { ok: false, error: `Step "${sid}" branch #${bi + 1} var_name must be 1–32 chars.` };
+                    conds.push({ cond: scCond, value: scVal.slice(0, 500), var_name: scVar, case_sensitive: !!sc.case_sensitive });
+                }
+            }
+            const logic = b.logic === 'or' ? 'or' : 'and';
             branches.push({
                 cond,
                 value: val.slice(0, 500),
+                var_name: String(b.var_name || '').trim().slice(0, 32),
                 case_sensitive: !!b.case_sensitive,
+                logic,
+                conditions: conds,
                 actions: actRes.actions
             });
         }
@@ -29635,8 +31495,15 @@ function validateAndNormalizeFlowJson(raw) {
         if (!elseRes.ok) return elseRes;
 
         const maxLen = parseInt(s.max_length, 10);
+        const minLenParsed = parseInt(s.min_length, 10);
         const minNum = (s.min_num !== undefined && s.min_num !== '' && s.min_num !== null && !isNaN(Number(s.min_num))) ? Number(s.min_num) : null;
         const maxNum = (s.max_num !== undefined && s.max_num !== '' && s.max_num !== null && !isNaN(Number(s.max_num))) ? Number(s.max_num) : null;
+        const reviewOf = Array.isArray(s.review_of) ? s.review_of.map(v => String(v || '').trim()).filter(Boolean).slice(0, 20) : [];
+        if (Array.isArray(s.review_of) && s.review_of.length > 20) return { ok: false, error: `Step "${sid}" review_of exceeds 20 entries.` };
+        for (const rv of reviewOf) {
+            if (!/^[a-zA-Z0-9_]{1,32}$/.test(rv)) return { ok: false, error: `Step "${sid}" review_of values must be 1–32 chars.` };
+        }
+        if (inputType === 'multiselect' && choices.length < 2) return { ok: false, error: `Step "${sid}" multiselect needs at least 2 choices.` };
 
         normSteps.push({
             id: sid,
@@ -29649,8 +31516,19 @@ function validateAndNormalizeFlowJson(raw) {
             invalid_message: String(s.invalid_message || '').slice(0, 1000),
             regex,
             max_length: Number.isFinite(maxLen) ? Math.min(Math.max(maxLen, 1), 4096) : 2000,
+            min_length: Number.isFinite(minLenParsed) ? Math.min(Math.max(minLenParsed, 0), 4096) : 0,
             min_num: minNum,
             max_num: maxNum,
+            required: s.required === true,
+            allow_back: s.allow_back === true,
+            allow_skip: s.allow_skip === true,
+            skip_value: String(s.skip_value || '').slice(0, 500),
+            yes_label: String(s.yes_label || '').slice(0, 64),
+            no_label: String(s.no_label || '').slice(0, 64),
+            rating_max: Math.min(Math.max(parseInt(s.rating_max, 10) || 5, 2), 10),
+            review_of: reviewOf,
+            min_selected: Math.min(Math.max(parseInt(s.min_selected, 10) || 0, 0), 24),
+            max_selected: Math.min(Math.max(parseInt(s.max_selected, 10) || 24, 1), 24),
             branches,
             else_actions: elseRes.actions,
         });
@@ -29669,9 +31547,11 @@ function validateAndNormalizeFlowJson(raw) {
     cancelWords = cancelWords.map(w => w.slice(0, 64));
 
     const normFlow = {
-        v: 1,
+        v: 2,
         enabled,
         timeout_sec: timeoutSec,
+        max_jumps: Math.min(Math.max(parseInt(obj.max_jumps, 10) || 30, 5), 100),
+        max_visits: Math.min(Math.max(parseInt(obj.max_visits, 10) || 5, 1), 20),
         cancel_words: cancelWords,
         cancel_message: String(obj.cancel_message || '').slice(0, 1000),
         expired_message: String(obj.expired_message || '').slice(0, 1000),
@@ -30030,6 +31910,13 @@ async function importCommandPack(request, env) {
             const access = effectiveCommandAccess(c);
             const fv = validateAndNormalizeFlowJson(c.flow_json);
             const flowJsonStr = fv.ok ? fv.json : '';
+            // Pack files carry inline_buttons + inline_config instead of buttons_json.
+            let packButtonsJson = c.buttons_json || '';
+            if (!packButtonsJson && (Array.isArray(c.inline_buttons) || (c.inline_config && typeof c.inline_config === 'object'))) {
+                const packObj = { v: 2, inline: Array.isArray(c.inline_buttons) ? c.inline_buttons : [] };
+                if (c.inline_config && typeof c.inline_config === 'object') packObj.inline_config = c.inline_config;
+                packButtonsJson = JSON.stringify(packObj);
+            }
             return env.DB.prepare(`
             INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, flow_json, order_idx)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -30050,7 +31937,7 @@ async function importCommandPack(request, env) {
                 show_reply_keyboard = excluded.show_reply_keyboard, reply_keyboard_json = excluded.reply_keyboard_json,
                 auto_back = excluded.auto_back, back_label = excluded.back_label,
                 flow_json = excluded.flow_json
-        `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', c.buttons_json || '', access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', flowJsonStr, i);
+        `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', packButtonsJson, access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', flowJsonStr, i);
         });
         await runBatchChunks(env.DB, stmts);
         if (Array.isArray(data.menu_scopes) && data.menu_scopes.length) {
@@ -36360,7 +38247,7 @@ function buildForceJoinKeyboard(chats, checkLabel) {
     const rows = [];
     for (const c of (chats || [])) {
         const url = c.invite_link || (String(c.id).startsWith('@') ? ('https://t.me/' + String(c.id).slice(1)) : '');
-        if (url) rows.push([{ text: '📢 ' + (c.title || 'Join'), url }]);
+        if (url) rows.push([{ text: '📢 ' + (c.title || sysStr('feat').btn_join), url }]);
     }
     rows.push([{ text: checkLabel || "✅ I've Joined — Check", callback_data: 'FJ:CHECK' }]);
     return { inline_keyboard: rows };
@@ -37548,21 +39435,22 @@ function normalizeInlineBtn(item) {
         : (item.callback_data !== undefined ? item.callback_data
         : (item.url !== undefined ? item.url
         : (item.command !== undefined ? item.command : '')));
-    const value = String(rawValue).trim();
-    if (!value) return null;
-    let type = item.type;
-    if (!type) {
+    let value = String(rawValue).trim();
+    const KNOWN = ['url', 'command', 'callback', 'alert', 'toast', 'copy', 'login_url', 'web_app', 'switch_inline_query', 'switch_inline_query_current_chat', 'switch_inline_query_chosen_chat'];
+    let type = String(item.type || '');
+    if (!KNOWN.includes(type)) {
         if (/^https?:\/\//i.test(value)) type = 'url';
         else if (value.startsWith('/')) type = 'command';
         else if (value.startsWith('ALERT:')) type = 'alert';
         else if (value.startsWith('TOAST:')) type = 'toast';
         else type = 'callback';
     }
-    if (!['url', 'command', 'callback', 'alert', 'toast'].includes(type)) type = 'callback';
+    if (!value && type !== 'copy') return null;
     const rawStyle = String(item.style || '').trim();
     const style = ['primary', 'success', 'danger'].includes(rawStyle) ? rawStyle : '';
     const v = kbNormalizeButtonVis(item);
     const out = { text, type, value: (type === 'command' && value.charAt(0) !== '/') ? ('/' + value) : value, style };
+    if (type === 'switch_inline_query_chosen_chat') out.allow = String(item.allow || 'user,group');
     if (v.vis !== 'everyone') out.vis = v.vis;
     if (v.vis_allowed) out.vis_allowed = v.vis_allowed;
     if (v.vis_disallowed) out.vis_disallowed = v.vis_disallowed;
@@ -37594,11 +39482,18 @@ function normalizeReplyInput(rep) {
         if (typeof x === 'string') return { text: x, command: '', style: '', vis: 'everyone', vis_allowed: '', vis_disallowed: '' };
         if (!x || typeof x !== 'object') return null;
         const text = String(x.text || '');
-        const cmd = String(x.command || x.value || '').trim();
+        let rtype = String(x.type || '');
+        if (!['request_contact', 'request_location', 'request_poll', 'request_users', 'request_chat', 'web_app', 'command'].includes(rtype)) rtype = '';
+        const isAction = !rtype || rtype === 'command';
+        const cmd = isAction ? String(x.command || x.value || '').trim() : '';
+        const val = rtype ? String(x.value !== undefined ? x.value : (x.command || '')).trim() : '';
         const rawStyle = String(x.style || '').trim();
         const style = ['primary', 'success', 'danger'].includes(rawStyle) ? rawStyle : '';
         const v = kbNormalizeButtonVis(x);
-        return text ? { text, command: cmd, style, ...v } : null;
+        if (!text) return null;
+        const out = { text, command: cmd, style, ...v };
+        if (rtype) { out.type = rtype; out.value = val; }
+        return out;
     };
     if (Array.isArray(rep.rows)) {
         for (const r of rep.rows) {
@@ -37634,6 +39529,7 @@ function normalizeReplyInput(rep) {
         rows: rows.map(row => row.map(b => {
             const btn = { text: b.text };
             if (b.style) btn.style = b.style;
+            if (b.type) { btn.type = b.type; btn.value = b.value || ''; }
             if (b.vis && b.vis !== 'everyone') btn.vis = b.vis;
             if (b.vis_allowed) btn.vis_allowed = b.vis_allowed;
             if (b.vis_disallowed) btn.vis_disallowed = b.vis_disallowed;
@@ -37646,6 +39542,14 @@ function normalizeReplyInput(rep) {
         placeholder: String(rep.placeholder || '').slice(0, 64)
     };
 }
+function mergeInlineConfigIntoButtonsJson(buttonsJson, cfg) {
+    let obj = {};
+    if (buttonsJson) { try { obj = JSON.parse(buttonsJson) || {}; } catch (e) { obj = {}; } }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) obj = {};
+    if (cfg && typeof cfg === 'object') obj.inline_config = cfg; else delete obj.inline_config;
+    return (obj.inline || obj.inline_keyboard || obj.inline_config) ? JSON.stringify(obj) : '';
+}
+
 function buildButtonPayloads(args) {
     const hasStructured = args && args.buttons && typeof args.buttons === 'object';
     const hasRawButtons = args && args.buttons_json !== undefined;
@@ -37810,7 +39714,7 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'create_command',
-        description: 'Create a new bot command. Attach keyboards with the `buttons` object: { inline: [{text,type,value}, ...] or [[...rows]], reply: { rows:[[{text}],...], actions:{"Label":"/cmd"}, resize, one_time, persistent, placeholder } }. Supports `flow_json` for interactive multi-step conversation flows.',
+        description: 'Create a new bot command. Attach keyboards with the `buttons` object: { inline: [{text,type,value}, ...] or [[...rows]], reply: { rows:[[{text}],...], actions:{"Label":"/cmd"}, resize, one_time, persistent, placeholder } }. Inline types: command, callback, url, alert, toast, copy (Telegram copy_text; empty value copies the command reply text, max 256 chars), login_url, web_app, switch_inline_query, switch_inline_query_current_chat, switch_inline_query_chosen_chat (pass allow: "user,group"|"user"|"group"|"channel"). Reply button types: request_contact, request_location, request_poll (value regular|quiz), request_users (value = numeric request_id), request_chat (value = numeric request_id), web_app (value = https URL). Supports `flow_json` for interactive multi-step conversation flows. Flow v2: step input_type adds confirm, multiselect, rating and review; steps accept min_length, required, allow_back, allow_skip, skip_value, yes_label, no_label, rating_max, review_of, min_selected, max_selected; branches accept AND/OR groups (logic + conditions[]) and attribute/variable conditions (is_admin, has_username, is_premium, chat_type, language, contains_any, in, var_equals, var_contains, var_gt, var_lt); actions add set_var, grant_access, send_media, delete_message, ticket_id, admin_review and http_request (https only). Use `inline_config` to customize the @bot inline result (title, description, thumbnail, keywords, sort priority, visibility, content override).',
         parameters: { type: 'object', properties: {
             command: { type: 'string', description: 'Command name including slash, e.g. /help' },
             parent: { type: 'string', description: 'Optional parent command name; leave empty for root.' },
@@ -37837,10 +39741,11 @@ function getMcpToolCatalog() {
             cmd_password: { type: 'string', description: 'Optional password required to run this command.' },
             inline_auto_back: { type: 'boolean', description: 'Auto-append an inline Back button to parent command (default false).' },
             inline_back_label: { type: 'string', description: 'Custom inline Back button label.' },
+            inline_config: { type: 'object', description: 'Inline result customization: {title, description, thumb_mode: default|text|url, thumb, keywords, priority (sort), visibility: everyone|admin|specific, allowed_users, override}.' },
             auto_back: { type: 'boolean' },
             back_label: { type: 'string' },
             remove_reply_keyboard: { type: 'boolean' },
-            flow_json: { type: 'string', description: 'JSON string or object defining multi-step conversation flow.' },
+            flow_json: { type: 'string', description: 'Flow v2 JSON string or object for multi-step conversation flows: {v:2, enabled:true, timeout_sec:600, max_jumps:30, max_visits:5, cancel_words:["cancel","/cancel"], cancel_message:"", expired_message:"", save_args:true, entry_step:"s1", steps:[{id:"s1", prompt:"...", input_type:"text|number|email|phone|choice|confirm|multiselect|rating|review|photo|document|video|voice|audio|any_media|any", var_name:"s1", save_var:true, required:false, allow_back:false, allow_skip:false, skip_value:"", min_length:0, max_length:2000, min_num:null, max_num:null, regex:"", invalid_message:"", yes_label:"", no_label:"", rating_max:5, review_of:[], min_selected:0, max_selected:24, choices:[{label,value,style}], branches:[{cond,value,var_name,case_sensitive,logic:"and|or",conditions:[{cond,value,var_name,case_sensitive}],actions:[{type:"send_reply|run_command|notify|run_ai|go_to|retry|end|set_var|grant_access|send_media|delete_message|ticket_id|admin_review|http_request",...}]}], else_actions:[]}]}.' },
             enabled: { type: 'boolean', description: 'Default true.' },
             buttons: { type: 'object' },
             buttons_json: { type: 'string' },
@@ -37851,7 +39756,7 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'update_command',
-        description: 'Update an existing command. `command` is the CURRENT name. To rename, pass `new_command`. All other fields merge with existing values.',
+        description: 'Update an existing command. `command` is the CURRENT name. To rename, pass `new_command`. All other fields merge with existing values. Use `inline_config` to customize the @bot inline result.',
         parameters: { type: 'object', properties: {
             command: { type: 'string', description: 'Current command name (with slash).' },
             new_command: { type: 'string', description: 'New name if renaming (with slash).' },
@@ -37879,10 +39784,11 @@ function getMcpToolCatalog() {
             cmd_password: { type: 'string' },
             inline_auto_back: { type: 'boolean' },
             inline_back_label: { type: 'string' },
+            inline_config: { type: 'object', description: 'Inline result customization: {title, description, thumb_mode: default|text|url, thumb, keywords, priority (sort), visibility: everyone|admin|specific, allowed_users, override}.' },
             auto_back: { type: 'boolean' },
             back_label: { type: 'string' },
             remove_reply_keyboard: { type: 'boolean' },
-            flow_json: { type: 'string' },
+            flow_json: { type: 'string', description: 'Full flow v2 JSON string or object (see create_command flow_json format; pass "" to disable/clear).' },
             enabled: { type: 'boolean' },
             buttons: { type: 'object' },
             buttons_json: { type: 'string' },
@@ -38691,13 +40597,14 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             requireRead();
             // Correlated subquery returns child counts in the same round-trip.
             const rows = await env.DB.prepare(
-                'SELECT c.command, c.parent, c.response_type, c.content, c.enabled, c.is_admin_only, c.access_level, c.buttons_json, c.show_reply_keyboard, (SELECT COUNT(*) FROM commands c2 WHERE c2.parent = c.command) as child_count FROM commands c ORDER BY c.order_idx, c.command'
+                "SELECT c.command, c.parent, c.response_type, c.content, c.enabled, c.is_admin_only, c.access_level, c.buttons_json, c.show_reply_keyboard, CASE WHEN COALESCE(c.flow_json, '') != '' THEN 1 ELSE 0 END AS has_flow, (SELECT COUNT(*) FROM commands c2 WHERE c2.parent = c.command) as child_count FROM commands c ORDER BY c.order_idx, c.command"
             ).all();
             const commands = (rows.results || []).map(r => ({
                 command: r.command, parent: r.parent || null,
                 response_type: r.response_type || 'text',
                 enabled: r.enabled !== 0, is_admin_only: !!r.is_admin_only, access_level: effectiveCommandAccess(r),
                 has_buttons: !!r.buttons_json, has_reply_keyboard: !!r.show_reply_keyboard,
+                has_flow: !!r.has_flow,
                 child_count: r.child_count || 0,
                 content_preview: (r.content || '').slice(0, 120),
             }));
@@ -38710,10 +40617,11 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             if (!cmdName) throw new Error('command is required.');
             const row = await env.DB.prepare('SELECT * FROM commands WHERE command = ?').bind(cmdName).first();
             if (!row) throw new Error(`Command "${cmdName}" not found.`);
-            let buttons = null, replyKb = null, mediaItems = [];
+            let buttons = null, replyKb = null, mediaItems = [], flow = null;
             if (row.buttons_json) { try { buttons = JSON.parse(row.buttons_json); } catch (e) { buttons = row.buttons_json; } }
             if (row.reply_keyboard_json) { try { replyKb = JSON.parse(row.reply_keyboard_json); } catch (e) { replyKb = row.reply_keyboard_json; } }
             if (row.media_items_json) { try { mediaItems = JSON.parse(row.media_items_json); } catch (e) {} }
+            if (row.flow_json) { try { flow = JSON.parse(row.flow_json); } catch (e) { flow = row.flow_json; } }
             return {
                 command: row.command, parent: row.parent || null,
                 response_type: row.response_type || 'text',
@@ -38732,6 +40640,8 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
                 force_join_mode: row.force_join_mode || 'inherit',
                 has_password: !!(row.cmd_password),
                 expires_at: row.expires_at || null,
+                flow_json: row.flow_json || '',
+                flow,
                 is_admin_only: !!row.is_admin_only, access_level: effectiveCommandAccess(row), enabled: row.enabled !== 0,
                 show_reply_keyboard: !!row.show_reply_keyboard,
                 buttons, reply_keyboard: replyKb,
@@ -38795,8 +40705,17 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             requireWrite();
             const cmdName = String(args.command || '').trim();
             if (!cmdName) throw new Error('command is required.');
+            const flowArg = args.flow_json !== undefined ? args.flow_json : args.flow;
+            let flowJsonStr = '';
+            let hasActiveFlow = false;
+            if (flowArg !== undefined && flowArg !== null && flowArg !== '') {
+                const fc = validateAndNormalizeFlowJson(flowArg);
+                if (!fc.ok) throw new Error(fc.error);
+                flowJsonStr = fc.json;
+                hasActiveFlow = !!(fc.flow && fc.flow.enabled);
+            }
             const content = String(args.content || '');
-            if (!content && !args.media_url && !args.file_id && !args.media_items) throw new Error('content or media is required.');
+            if (!content && !args.media_url && !args.file_id && !args.media_items && !hasActiveFlow) throw new Error('content, media, or an enabled flow_json is required.');
             const existing = await env.DB.prepare('SELECT command FROM commands WHERE command = ?').bind(cmdName).first();
             if (existing) throw new Error(`Command "${cmdName}" already exists. Use update_command to modify it.`);
             const payload = {
@@ -38819,6 +40738,7 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
                 auto_back: args.auto_back !== undefined ? (args.auto_back ? 1 : 0) : 1,
                 back_label: args.back_label || '',
                 remove_reply_keyboard: args.remove_reply_keyboard ? 1 : 0,
+                flow_json: flowJsonStr,
                 allowed_users: args.allowed_users || '',
                 disallowed_users: args.disallowed_users || '',
                 allowed_chat_types: args.allowed_chat_types || '',
@@ -38834,6 +40754,7 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             if (bp.buttons_json !== undefined) payload.buttons_json = bp.buttons_json;
             if (bp.reply_keyboard_json !== undefined) payload.reply_keyboard_json = bp.reply_keyboard_json;
             if (bp.show_reply_keyboard !== undefined) payload.show_reply_keyboard = bp.show_reply_keyboard;
+            if (args.inline_config !== undefined) payload.buttons_json = mergeInlineConfigIntoButtonsJson(payload.buttons_json, args.inline_config);
             return await callApi({ path: '/api/commands', method: 'POST', payload, handler: async (r, e) => await createCommand(r, e) });
         }
 
@@ -38844,6 +40765,13 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             const existing = await env.DB.prepare('SELECT * FROM commands WHERE command = ?').bind(oldCommand).first();
             if (!existing) throw new Error(`Command "${oldCommand}" not found.`);
             const newCommand = args.new_command ? String(args.new_command).trim() : oldCommand;
+            const flowArg = args.flow_json !== undefined ? args.flow_json : args.flow;
+            let nextFlowJson = existing.flow_json || '';
+            if (flowArg !== undefined) {
+                const fc = validateAndNormalizeFlowJson(flowArg);
+                if (!fc.ok) throw new Error(fc.error);
+                nextFlowJson = fc.json;
+            }
             const payload = {
                 command: newCommand,
                 parent: args.parent !== undefined ? (args.parent || null) : existing.parent,
@@ -38865,6 +40793,7 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
                 auto_back: args.auto_back !== undefined ? (args.auto_back ? 1 : 0) : (existing.auto_back !== undefined ? existing.auto_back : 1),
                 back_label: args.back_label !== undefined ? String(args.back_label) : (existing.back_label || ''),
                 remove_reply_keyboard: args.remove_reply_keyboard !== undefined ? (args.remove_reply_keyboard ? 1 : 0) : (existing.remove_reply_keyboard ? 1 : 0),
+                flow_json: nextFlowJson,
                 allowed_users: args.allowed_users !== undefined ? String(args.allowed_users) : (existing.allowed_users || ''),
                 disallowed_users: args.disallowed_users !== undefined ? String(args.disallowed_users) : (existing.disallowed_users || ''),
                 allowed_chat_types: args.allowed_chat_types !== undefined ? String(args.allowed_chat_types) : (existing.allowed_chat_types || ''),
@@ -38883,6 +40812,7 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             if (bp.buttons_json !== undefined) payload.buttons_json = bp.buttons_json;
             if (bp.reply_keyboard_json !== undefined) payload.reply_keyboard_json = bp.reply_keyboard_json;
             if (bp.show_reply_keyboard !== undefined) payload.show_reply_keyboard = bp.show_reply_keyboard;
+            if (args.inline_config !== undefined) payload.buttons_json = mergeInlineConfigIntoButtonsJson(payload.buttons_json, args.inline_config);
 
             // No-op short-circuit: nothing changed → don't write, don't log.
             const eq = (a, b) => String(a == null ? '' : a) === String(b == null ? '' : b);
@@ -41836,6 +43766,10 @@ const SYSTEM_STRINGS = {
         games_my_stats: (g, s, r, p) => `🎯 Your ${g} Stats\n\n🏆 Best Score: ${s}\n📊 Chat Rank: #${r}\n🎮 Plays: ${p}`,
         // MCP & Featured
         mcp_disabled_msg: '⚠️ MCP is not enabled. Turn it on in the dashboard (System → MCP).',
+        mcp_usage: 'Usage: <code>{cmd} your question or instruction</code>',
+        mcp_error: '⚠️ MCP error: ',
+        mcp_no_response: '(no response)',
+        mcp_tools_used: 'Tools used:',
         anon_sent: '✅ Sent anonymously.',
         anon_fail: '⚠️ Could not deliver anonymous message.',
         media_no_match: '🔍 No matching files found.',
@@ -41883,6 +43817,177 @@ Guidelines:
         ai_langs: {
             english: 'English', spanish: 'Spanish', french: 'French', german: 'German',
             persian: 'Persian (Farsi)', arabic: 'Arabic', farsi: 'Farsi', russian: 'Russian',
+        },
+        idcard: {
+            title: 'ID Lookup',
+            user_id: 'User ID',
+            username: 'Username',
+            chat_id: 'Chat ID',
+            thread: 'Topic / Thread ID',
+            replied_msg: 'Replied message ID',
+            replied_sender: 'Replied sender ID',
+            forward: 'Forwarded origin ID',
+            file: 'File ID',
+            language: 'Language',
+            copy_user: '📋 Copy User ID',
+            copy_chat: '📋 Copy Chat ID',
+            copy_thread: '📋 Copy Thread ID',
+            copy_msg: '📋 Copy Message ID',
+            copy_sender: '📋 Copy Sender ID',
+            copy_forward: '📋 Copy Origin ID',
+            copy_file: '📋 Copy File ID',
+            unresolved: '⚠️ Could not find {q}. Send a numeric ID, or reply to the user and try again.',
+            need_reply: '↩️ Reply to a message and send this command again.',
+            inline_title: 'My ID card',
+            inline_desc: 'Tap to send your ID card',
+            inline_target: 'ID card for {q}',
+        },
+        suggest: {
+            header: 'Suggestion',
+            usage: 'Send your suggestion after the command. Example: {cmd} Add dark mode.',
+            too_long: '⚠️ Your suggestion is too long (max {n} characters).',
+            cooldown: '⏳ Please wait {n} more second(s) before sending another suggestion.',
+            by: 'By',
+            posted_here: '💡 Suggestion posted.',
+            posted_other: '✅ Suggestion posted in the target chat.',
+            post_failed: '⚠️ Could not post the suggestion:',
+            status_label: 'Status',
+            accepted: '✅ Accepted',
+            rejected: '❌ Rejected',
+            accept_btn: '✅ Accept',
+            reject_btn: '❌ Reject',
+            vote_up: '👍 {n}',
+            vote_down: '👎 {n}',
+            voted: '✅ Vote saved.',
+            removed: '✅ Vote removed.',
+            inline_title: 'Suggestion card',
+            inline_desc: 'Tap to send this suggestion',
+            inline_empty: 'Type a suggestion after @bot to build a card.',
+        },
+        whois: {
+            title: 'User Inspector',
+            name: 'Name',
+            user_id: 'User ID',
+            username: 'Username',
+            role: 'Role',
+            reachable: 'Reachable',
+            yes: 'Yes',
+            no: 'Unknown',
+            not_found: '⚠️ User not found in the database.',
+            copy_id: '📋 Copy User ID',
+            desc: 'Tap to send this card',
+        },
+        ai_prompt: {
+            no_answer: '⚠️ No answer. Check the AI key in the AI tab.',
+            title: 'AI answer',
+        },
+        feat: {
+            usage_poll: 'Usage: <code>{cmd} Question? | Option 1 | Option 2</code>',
+            poll_min_opts: '⚠️ Provide at least 2 poll options.',
+            poll_fail: '⚠️ Could not create poll: ',
+            usage_proxy: 'Paste a proxy link: <code>{cmd} https://t.me/proxy?…</code>',
+            proxy_invalid: '⚠️ No valid proxy link or host:port found.',
+            mod_group_only: '⚠️ Moderation commands only work inside groups.',
+            usage_mod: 'Reply to a user or pass ID / @username: <code>{cmd} warn|mute|unmute|kick|ban|unban [10m] [reason]</code>',
+            mod_no_target: '⚠️ Reply to a user\'s message or pass their numeric ID or @username.',
+            mod_self_admin: '⚠️ Cannot moderate yourself or a bot admin.',
+            warned: '⚠️ <b>{name}</b> warned (warning #{n}).',
+            muted: '🔇 <b>{name}</b> muted for {m} min.',
+            unmuted: '🔊 <b>{name}</b> unmuted.',
+            kicked: '👢 <b>{name}</b> kicked.',
+            banned: '🚫 <b>{name}</b> banned.',
+            unbanned: '✅ <b>{name}</b> unbanned.',
+            fail: '⚠️ Failed: ',
+            no_restrict: 'Missing Restrict permission.',
+            no_ban: 'Missing Ban permission.',
+            reason_prefix: 'Reason',
+            usage_whois: 'Reply to a user or type <code>{cmd} 123456789</code> or <code>@username</code>.',
+            whois_not_found: 'User not found in database.',
+            usage_media: 'Usage: <code>{cmd} search keywords</code> (optional: <code>type:document</code>)',
+            usage_anon: 'Usage: <code>{cmd} your anonymous message</code>',
+            anon_header: '🎭 <b>Anonymous Message</b>',
+            usage_broadcast: 'Usage: <code>{cmd} message to broadcast</code>',
+            broadcast_empty: '⚠️ No reachable users to broadcast to.',
+            broadcast_preview: '📢 <b>Broadcast Preview</b>\nRecipients: <b>{n}</b> (batch size: {b})',
+            bc_batch: '✅ Send batch {i} ({a}/{n})',
+            bc_all: '✅ Send to {n} user(s)',
+            bc_cancel: '❌ Cancel',
+            usage_post: 'Usage: <code>{cmd} @channel | Post text | Btn:https://…</code>',
+            post_need_target: '⚠️ Specify a target channel and post text.',
+            channel_unreachable: '⚠️ Channel unreachable: ',
+            publish_fail: '⚠️ Failed to publish: ',
+            published: '✅ Published to <b>{title}</b>.',
+            usage_ai: 'Usage: <code>{cmd} text</code> or reply to a message.',
+            ai_no_key: '⚠️ AI API key is not configured in the AI tab.',
+            ai_error: '⚠️ AI error: ',
+            usage_temp: 'Usage: <code>{cmd} [20s] temporary text</code>',
+            temp_delete: '🗑️ Delete now',
+            temp_footer: '\n\n<i>⏳ Auto-deletes in {s}s</i>',
+            report_need_reply: '⚠️ Reply to the message you want to report.',
+            report_need_reason: '⚠️ Add a short reason after the command.',
+            usage_report: 'Usage: Reply with <code>{cmd} [reason]</code> or type <code>{cmd} reason</code>.',
+            inline_expired: 'This result is no longer available.',
+            page_prev: '⬅️ Previous',
+            page_next: 'Next ➡️',
+            approved_toast: 'Approved!',
+            left_group: 'Left group.',
+            left_channel: 'Left channel.',
+            blocked_toast: 'Blocked!',
+            cannot_mod_admin: 'Cannot moderate a bot admin.',
+            msg_deleted: '🗑 Message deleted!',
+            delete_failed: 'Could not delete message.',
+            muted_10: '🔇 Muted for 10 minutes!',
+            banned_ok: '🚫 User banned!',
+            picker_expired: 'Picker state expired — run the command again.',
+            search_expired: 'Search expired — run the command again.',
+            no_files: 'No accessible files.',
+            admin_only: 'Admin only.',
+            updated: 'Updated!',
+            sending_batch: 'Sending batch…',
+            btn_reroll: '🎲 Reroll',
+            btn_mute_10: '🔇 Mute 10m',
+            btn_ban: '🚫 Ban',
+            btn_delete_msg: '🗑 Delete Msg',
+            btn_dismiss: '✅ Dismiss',
+            btn_block_all: '🚫 Block All',
+            btn_unblock: '✅ Unblock',
+            btn_block_ai: '🤖 Block AI',
+            btn_block: '🚫 Block',
+            btn_join: 'Join'
+        },
+        flow: {
+            cancelled: '❌ Conversation cancelled.',
+            cancel_toast: 'Cancelled.',
+            expired: 'Conversation expired.',
+            invalid: '⚠️ Invalid input. Please try again:',
+            required: '⚠️ This answer is required.',
+            too_long: '⚠️ This conversation is too long. It has stopped.',
+            repeated: '⚠️ This step repeated too many times. The conversation has stopped.',
+            btn_confirm: '✅ Confirm',
+            btn_back: '⬅️ Back',
+            btn_skip: '⏭ Skip',
+            btn_done: '✔️ Done',
+            btn_cancel: '❌ Cancel',
+            btn_yes: '✅ Yes',
+            btn_no: '❌ No',
+            btn_approve: '✅ Approve',
+            btn_deny: '❌ Deny',
+            media_expected: '⚠️ Expected {t}, received {r}. Please send the correct media type:',
+            media_send: '⚠️ Please send a valid {t}:',
+            admin_only: 'Admins only.',
+            request_expired: 'This request expired.',
+            approved: '✅ Approved',
+            denied: '❌ Denied',
+            saved: 'Saved.',
+            failed: 'Failed: ',
+            review_default: '🧾 Review request',
+            review_line: '• <b>{k}</b>: {v}',
+            no_prev: 'There is no previous step.',
+            cannot_skip: 'This step cannot be skipped.',
+            invalid_rating: 'Invalid rating.',
+            choice_expired: 'This choice expired.',
+            max_pick: 'You can pick at most {n}.',
+            min_pick: 'Pick at least {n}.'
         },
     },
     fa: {
@@ -42026,6 +44131,10 @@ Guidelines:
         games_my_stats: (g, s, r, p) => `🎯 آمار شما در ${g}\n\n🏆 بهترین امتیاز: ${s}\n📊 رتبه در چت: #${r}\n🎮 تعداد بازی: ${p}`,
         // MCP & Featured
         mcp_disabled_msg: '⚠️ MCP فعال نیست. آن را در داشبورد (System → MCP) فعال کنید.',
+        mcp_usage: 'روش استفاده: <code>{cmd} سؤال یا دستور شما</code>',
+        mcp_error: '⚠️ خطای MCP: ',
+        mcp_no_response: '(بدون پاسخ)',
+        mcp_tools_used: 'ابزارهای استفاده‌شده:',
         anon_sent: '✅ به صورت ناشناس ارسال شد.',
         anon_fail: '⚠️ ارسال پیام ناشناس ممکن نشد.',
         media_no_match: '🔍 فایل مطابقی یافت نشد.',
@@ -42074,6 +44183,177 @@ Guidelines:
             english: 'انگلیسی', spanish: 'اسپانیایی', french: 'فرانسوی', german: 'آلمانی',
             persian: 'فارسی', arabic: 'عربی', farsi: 'فارسی', russian: 'روسی',
         },
+        idcard: {
+            title: 'شناسه',
+            user_id: 'شناسه کاربر',
+            username: 'نام کاربری',
+            chat_id: 'شناسه چت',
+            thread: 'شناسه تاپیک / رشته',
+            replied_msg: 'شناسه پیام پاسخ',
+            replied_sender: 'شناسه فرستنده پاسخ',
+            forward: 'شناسه مبدأ فوروارد',
+            file: 'شناسه فایل',
+            language: 'زبان',
+            copy_user: '📋 کپی شناسه کاربر',
+            copy_chat: '📋 کپی شناسه چت',
+            copy_thread: '📋 کپی شناسه تاپیک',
+            copy_msg: '📋 کپی شناسه پیام',
+            copy_sender: '📋 کپی شناسه فرستنده',
+            copy_forward: '📋 کپی شناسه مبدأ',
+            copy_file: '📋 کپی شناسه فایل',
+            unresolved: '⚠️ {q} پیدا نشد. شناسه عددی بفرستید یا به پیام کاربر پاسخ دهید.',
+            need_reply: '↩️ به یک پیام پاسخ دهید و این دستور را دوباره بفرستید.',
+            inline_title: 'کارت شناسه من',
+            inline_desc: 'برای ارسال کارت شناسه ضربه بزنید',
+            inline_target: 'کارت شناسه {q}',
+        },
+        suggest: {
+            header: 'پیشنهاد',
+            usage: 'پیشنهاد خود را بعد از دستور بنویسید. مثال: {cmd} حالت تاریک اضافه شود.',
+            too_long: '⚠️ پیشنهاد شما طولانی است (حداکثر {n} نویسه).',
+            cooldown: '⏳ لطفاً {n} ثانیه دیگر صبر کنید و دوباره پیشنهاد بفرستید.',
+            by: 'از طرف',
+            posted_here: '💡 پیشنهاد ثبت شد.',
+            posted_other: '✅ پیشنهاد در چت مقصد منتشر شد.',
+            post_failed: '⚠️ ارسال پیشنهاد انجام نشد:',
+            status_label: 'وضعیت',
+            accepted: '✅ پذیرفته شد',
+            rejected: '❌ رد شد',
+            accept_btn: '✅ پذیرفتن',
+            reject_btn: '❌ رد کردن',
+            vote_up: '👍 {n}',
+            vote_down: '👎 {n}',
+            voted: '✅ رأی ثبت شد.',
+            removed: '✅ رأی حذف شد.',
+            inline_title: 'کارت پیشنهاد',
+            inline_desc: 'برای ارسال این پیشنهاد ضربه بزنید',
+            inline_empty: 'برای ساخت کارت، متن پیشنهاد را بعد از @bot بنویسید.',
+        },
+        whois: {
+            title: 'بازرسی کاربر',
+            name: 'نام',
+            user_id: 'شناسه کاربر',
+            username: 'نام کاربری',
+            role: 'نقش',
+            reachable: 'قابل دسترس',
+            yes: 'بله',
+            no: 'نامشخص',
+            not_found: '⚠️ کاربر در پایگاه داده پیدا نشد.',
+            copy_id: '📋 کپی شناسه کاربر',
+            desc: 'برای ارسال این کارت ضربه بزنید',
+        },
+        ai_prompt: {
+            no_answer: '⚠️ پاسخی دریافت نشد. کلید هوش مصنوعی را در تب AI بررسی کنید.',
+            title: 'پاسخ هوش مصنوعی',
+        },
+        feat: {
+            usage_poll: 'روش استفاده: <code>{cmd} سؤال؟ | گزینه ۱ | گزینه ۲</code>',
+            poll_min_opts: '⚠️ حداقل ۲ گزینه برای نظرسنجی بدهید.',
+            poll_fail: '⚠️ ساخت نظرسنجی ممکن نشد: ',
+            usage_proxy: 'لینک پروکسی را بفرستید: <code>{cmd} https://t.me/proxy?…</code>',
+            proxy_invalid: '⚠️ هیچ لینک پروکسی یا host:port معتبری پیدا نشد.',
+            mod_group_only: '⚠️ دستورهای مدیریتی فقط در گروه کار می‌کنند.',
+            usage_mod: 'به پیام کاربر پاسخ دهید یا شناسه / @username بدهید: <code>{cmd} warn|mute|unmute|kick|ban|unban [10m] [دلیل]</code>',
+            mod_no_target: '⚠️ به پیام کاربر پاسخ دهید یا شناسه عددی یا @username او را بدهید.',
+            mod_self_admin: '⚠️ نمی‌توانید خودتان یا مدیر ربات را مدیریت کنید.',
+            warned: '⚠️ <b>{name}</b> اخطار گرفت (اخطار #{n}).',
+            muted: '🔇 <b>{name}</b> برای {m} دقیقه سکوت شد.',
+            unmuted: '🔊 سکوت <b>{name}</b> برداشته شد.',
+            kicked: '👢 <b>{name}</b> اخراج شد.',
+            banned: '🚫 <b>{name}</b> بن شد.',
+            unbanned: '✅ <b>{name}</b> آنبن شد.',
+            fail: '⚠️ ناموفق: ',
+            no_restrict: 'دسترسی محدودسازی وجود ندارد.',
+            no_ban: 'دسترسی بن وجود ندارد.',
+            reason_prefix: 'دلیل',
+            usage_whois: 'به پیام کاربر پاسخ دهید یا <code>{cmd} 123456789</code> یا <code>@username</code> بفرستید.',
+            whois_not_found: 'کاربر در پایگاه داده پیدا نشد.',
+            usage_media: 'روش استفاده: <code>{cmd} کلمه جستجو</code> (اختیاری: <code>type:document</code>)',
+            usage_anon: 'روش استفاده: <code>{cmd} پیام ناشناس شما</code>',
+            anon_header: '🎭 <b>پیام ناشناس</b>',
+            usage_broadcast: 'روش استفاده: <code>{cmd} متن پیام همگانی</code>',
+            broadcast_empty: '⚠️ کاربر قابل دسترسی برای ارسال همگانی نیست.',
+            broadcast_preview: '📢 <b>پیش‌نمایش ارسال همگانی</b>\nگیرندگان: <b>{n}</b> (اندازه دسته: {b})',
+            bc_batch: '✅ ارسال دسته {i} ({a}/{n})',
+            bc_all: '✅ ارسال به {n} کاربر',
+            bc_cancel: '❌ لغو',
+            usage_post: 'روش استفاده: <code>{cmd} @channel | متن پست | Btn:https://…</code>',
+            post_need_target: '⚠️ کانال هدف و متن پست را مشخص کنید.',
+            channel_unreachable: '⚠️ کانال در دسترس نیست: ',
+            publish_fail: '⚠️ انتشار ممکن نشد: ',
+            published: '✅ در <b>{title}</b> منتشر شد.',
+            usage_ai: 'روش استفاده: <code>{cmd} متن</code> یا به یک پیام پاسخ دهید.',
+            ai_no_key: '⚠️ کلید هوش مصنوعی در تب AI تنظیم نشده است.',
+            ai_error: '⚠️ خطای هوش مصنوعی: ',
+            usage_temp: 'روش استفاده: <code>{cmd} [20s] متن موقت</code>',
+            temp_delete: '🗑️ حذف فوری',
+            temp_footer: '\n\n<i>⏳ حذف خودکار در {s} ثانیه</i>',
+            report_need_reply: '⚠️ به پیامی که می‌خواهید گزارش دهید پاسخ دهید.',
+            report_need_reason: '⚠️ بعد از دستور یک دلیل کوتاه بنویسید.',
+            usage_report: 'روش استفاده: با <code>{cmd} [دلیل]</code> پاسخ دهید یا <code>{cmd} دلیل</code> بنویسید.',
+            inline_expired: 'این نتیجه دیگر در دسترس نیست.',
+            page_prev: '⬅️ قبلی',
+            page_next: 'بعدی ➡️',
+            approved_toast: 'تأیید شد!',
+            left_group: 'گروه ترک شد.',
+            left_channel: 'کانال ترک شد.',
+            blocked_toast: 'مسدود شد!',
+            cannot_mod_admin: 'نمی‌توان مدیر ربات را مدیریت کرد.',
+            msg_deleted: '🗑 پیام حذف شد!',
+            delete_failed: 'حذف پیام ممکن نشد.',
+            muted_10: '🔇 برای ۱۰ دقیقه سکوت شد!',
+            banned_ok: '🚫 کاربر بن شد!',
+            picker_expired: 'وضعیت انتخابگر منقضی شد — دستور را دوباره اجرا کنید.',
+            search_expired: 'جستجو منقضی شد — دستور را دوباره اجرا کنید.',
+            no_files: 'فایل قابل دسترسی نیست.',
+            admin_only: 'فقط مدیران.',
+            updated: 'به‌روزرسانی شد!',
+            sending_batch: 'در حال ارسال دسته…',
+            btn_reroll: '🎲 انتخاب دوباره',
+            btn_mute_10: '🔇 سکوت ۱۰ دقیقه',
+            btn_ban: '🚫 بن',
+            btn_delete_msg: '🗑 حذف پیام',
+            btn_dismiss: '✅ رد کردن',
+            btn_block_all: '🚫 مسدود کردن کامل',
+            btn_unblock: '✅ رفع مسدودی',
+            btn_block_ai: '🤖 مسدود کردن AI',
+            btn_block: '🚫 مسدود کردن',
+            btn_join: 'عضویت'
+        },
+        flow: {
+            cancelled: '❌ گفتگو لغو شد.',
+            cancel_toast: 'لغو شد.',
+            expired: 'گفتگو منقضی شد.',
+            invalid: '⚠️ ورودی نامعتبر است. دوباره تلاش کنید:',
+            required: '⚠️ پاسخ به این مرحله لازم است.',
+            too_long: '⚠️ گفتگو بیش از حد طولانی شد و متوقف شد.',
+            repeated: '⚠️ این مرحله بیش از حد تکرار شد و گفتگو متوقف شد.',
+            btn_confirm: '✅ تأیید',
+            btn_back: '⬅️ بازگشت',
+            btn_skip: '⏭ رد کردن',
+            btn_done: '✔️ پایان',
+            btn_cancel: '❌ لغو',
+            btn_yes: '✅ بله',
+            btn_no: '❌ خیر',
+            btn_approve: '✅ تأیید',
+            btn_deny: '❌ رد',
+            media_expected: '⚠️ انتظار {t} بود، {r} رسید. نوع درست را بفرستید:',
+            media_send: '⚠️ یک {t} معتبر بفرستید:',
+            admin_only: 'فقط مدیران.',
+            request_expired: 'این درخواست منقضی شد.',
+            approved: '✅ تأیید شد',
+            denied: '❌ رد شد',
+            saved: 'ذخیره شد.',
+            failed: 'ناموفق: ',
+            review_default: '🧾 درخواست بررسی',
+            review_line: '• <b>{k}</b>: {v}',
+            no_prev: 'مرحله قبلی وجود ندارد.',
+            cannot_skip: 'از این مرحله نمی‌توان رد شد.',
+            invalid_rating: 'امتیاز نامعتبر است.',
+            choice_expired: 'این گزینه منقضی شد.',
+            max_pick: 'حداکثر {n} گزینه می‌توانید انتخاب کنید.',
+            min_pick: 'حداقل {n} گزینه انتخاب کنید.'
+        },
     },
 };
 let cachedSystemLang = { lang: 'en', sections: {}, epoch: null };
@@ -42106,7 +44386,11 @@ function currentSystemLang(section, lang) {
     }
     return cachedSystemLang.lang || 'en';
 }
-function sysStr(section, lang) { return SYSTEM_STRINGS[currentSystemLang(section, lang)] || SYSTEM_STRINGS.en; }
+function sysStr(section, lang) {
+    const root = SYSTEM_STRINGS[currentSystemLang(section, lang)] || SYSTEM_STRINGS.en;
+    if (root && section && root[section] && typeof root[section] === 'object' && !Array.isArray(root[section])) return root[section];
+    return root;
+}
 function botStrings(section, lang) { return sysStr(section, lang); }
 function isBackWord(text) {
     const t = (text || '').trim().toLowerCase();
@@ -43939,7 +46223,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                 const uLabel = escapeTelegramHTML(cleanUserDisplayName(msg.from.first_name, 48) || 'User') + (msg.from.username ? ' (@' + escapeTelegramHTML(msg.from.username) + ')' : '');
                                 const kb = { inline_keyboard: [[
                                     { text: Lcore.group_approve_btn, callback_data: 'USRAPP:APPROVE:' + userId, style: 'success' },
-                                    { text: '🚫 Block', callback_data: 'USRAPP:BLOCK:' + userId, style: 'danger' }
+                                    { text: sysStr('feat').btn_block, callback_data: 'USRAPP:BLOCK:' + userId, style: 'danger' }
                                 ]] };
                                 for (const aid of admins) {
                                     if (Number(aid) !== Number(userId)) await sendRichText(BOT_TOKEN, aid, Lcore.dm_approval_request(uLabel, userId), { reply_markup: kb });
@@ -44124,7 +46408,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                 }
                                 if (!argsTrimmed) {
                                     if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
-                                    else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>/mcp your question or instruction</code>');
+                                    else await sendRichText(BOT_TOKEN, chatId, sysStr('featured').mcp_usage.replace('{cmd}', escapeTelegramHTML(feat.command)));
                                     return;
                                 }
                                 await tgCall(BOT_TOKEN, 'sendChatAction', { chat_id: chatId, action: 'typing' });
@@ -44135,10 +46419,10 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                         await sendMessage(chatId, formatAiReply(result.finalMessage), BOT_TOKEN, 'HTML', threadId);
                                         return;
                                     }
-                                    const lines = [formatAiReply(result.finalMessage || '(no response)')];
+                                    const lines = [formatAiReply(result.finalMessage || sysStr('featured').mcp_no_response)];
                                     if (result.toolCalls && result.toolCalls.length) {
                                         lines.push('');
-                                        lines.push('<i>Tools used:</i>');
+                                        lines.push('<i>' + escapeTelegramHTML(sysStr('featured').mcp_tools_used) + '</i>');
                                         for (const tc of result.toolCalls) {
                                             const mark = tc.error ? '✗' : '✓';
                                             lines.push(`• ${mark} ${tc.name}`);
@@ -44146,7 +46430,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                     }
                                     await sendMessage(chatId, lines.join('\n'), BOT_TOKEN, 'HTML', threadId);
                                 } catch (err) {
-                                    await sendRichText(BOT_TOKEN, chatId, '⚠️ MCP error: ' + String(err.message || err).slice(0, 400));
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr('featured').mcp_error + String(err.message || err).slice(0, 400));
                                 }
                                 return;
                             }
@@ -44539,14 +46823,14 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                     await env.DB.prepare('UPDATE groups SET approved = 1, is_active = 1 WHERE id = ?').bind(targetChatId).run();
                     await bumpDomainEpoch(env.DB, 'groups');
                     await logAction(env.DB, cb.from.id, `Group ${targetChatId} approved via DM`);
-                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Approved!' });
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').approved_toast });
                     await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.group_approved_ok(gTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
                 } else if (action === 'LEAVE' && targetChatId) {
                     await tgCall(BOT_TOKEN, 'leaveChat', { chat_id: targetChatId }, { retry: false });
                     await env.DB.prepare('UPDATE groups SET is_active = 0, approved = 0 WHERE id = ?').bind(targetChatId).run();
                     await bumpDomainEpoch(env.DB, 'groups');
                     await logAction(env.DB, cb.from.id, `Left pending group ${targetChatId} via DM`);
-                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Left group.' });
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').left_group });
                     await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.group_left_ok(gTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
                 }
                 return;
@@ -44566,14 +46850,14 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                     await env.DB.prepare('UPDATE channels SET approved = 1, is_active = 1 WHERE id = ?').bind(targetChatId).run();
                     await bumpDomainEpoch(env.DB, 'groups');
                     await logAction(env.DB, cb.from.id, `Channel ${targetChatId} approved via DM`);
-                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Approved!' });
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').approved_toast });
                     await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.group_approved_ok(cTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
                 } else if (action === 'LEAVE' && targetChatId) {
                     await tgCall(BOT_TOKEN, 'leaveChat', { chat_id: targetChatId }, { retry: false });
                     await env.DB.prepare('UPDATE channels SET is_active = 0, approved = 0 WHERE id = ?').bind(targetChatId).run();
                     await bumpDomainEpoch(env.DB, 'groups');
                     await logAction(env.DB, cb.from.id, `Left pending channel ${targetChatId} via DM`);
-                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Left channel.' });
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').left_channel });
                     await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.group_left_ok(cTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
                 }
                 return;
@@ -44592,14 +46876,14 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 if (action === 'APPROVE' && targetUid) {
                     await env.DB.prepare('UPDATE users SET approved = 1 WHERE id = ?').bind(targetUid).run();
                     await logAction(env.DB, targetUid, 'User DM approved via admin DM');
-                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Approved!' });
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').approved_toast });
                     await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.user_approved_ok(uTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
                     await sendRichText(BOT_TOKEN, targetUid, L.dm_approved_notice);
                 } else if (action === 'BLOCK' && targetUid) {
                     await env.DB.prepare("INSERT INTO blocked_users (user_id, block_type) VALUES (?, 'full') ON CONFLICT(user_id) DO UPDATE SET block_type = 'full', blocked_at = CURRENT_TIMESTAMP").bind(targetUid).run();
                     await bumpDomainEpoch(env.DB, 'blocks');
                     await logAction(env.DB, targetUid, 'User blocked via approval DM');
-                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Blocked!' });
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').blocked_toast });
                     await tgCall(BOT_TOKEN, 'editMessageText', { chat_id: chatId, message_id: cb.message.message_id, text: L.user_blocked_ok(uTitle), parse_mode: 'HTML', reply_markup: { inline_keyboard: [] } }, { retry: false });
                 }
                 return;
@@ -44722,6 +47006,46 @@ async function processTelegramUpdate(update, env, ctx, origin) {
             }
             if (!isInlineMsg && data && data.startsWith('FLOW:') && cb.from) {
                 await handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, cbChatLang);
+                return;
+            }
+            if (!isInlineMsg && data && data.startsWith('FLOWADM:') && cb.from) {
+                const fparts = data.split(':');
+                const tok = String(fparts[1] || '');
+                const decide = fparts[2] === 'A' ? 'A' : 'D';
+                if (!/^[a-zA-Z0-9]{8,32}$/.test(tok)) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+                    return;
+                }
+                if (!await isAdminUser(env, cb.from.id)) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: FA.admin_only, show_alert: true });
+                    return;
+                }
+                const FA = sysStr('flow', cbChatLang);
+                const rawPending = await getSetting(env.DB, 'flwa_' + tok);
+                let pending = null;
+                try { pending = rawPending ? JSON.parse(rawPending) : null; } catch (e) { pending = null; }
+                if (!pending || !pending.user_id) {
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: FA.request_expired, show_alert: true });
+                    return;
+                }
+                if (Date.now() - (pending.ts || 0) > 7 * 86400000) {
+                    await setSetting(env.DB, 'flwa_' + tok, '');
+                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: FA.request_expired, show_alert: true });
+                    return;
+                }
+                await setSetting(env.DB, 'flwa_' + tok, '');
+                const act = decide === 'A' ? pending.action : pending.deny_action;
+                const result = await flowPerformAdminAction(env, BOT_TOKEN, pending.chat_id, pending.user_id, act);
+                try {
+                    await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }, { retry: false });
+                    await tgCall(BOT_TOKEN, 'editMessageText', {
+                        chat_id: chatId,
+                        message_id: cb.message.message_id,
+                        text: (decide === 'A' ? FA.approved : FA.denied) + ' · ' + escapeTelegramHTML(String(cb.from.first_name || 'admin')) + (result.note ? ' — ' + escapeTelegramHTML(String(result.note)) : ''),
+                        reply_markup: { inline_keyboard: [] }
+                    }, { retry: false });
+                } catch (e) {}
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: result.ok ? FA.saved : (FA.failed + String(result.note || 'unknown')) });
                 return;
             }
             if (!isInlineMsg && cb.from && !await checkInlineAcl(env, chatId, cb.message.message_id, cb.from.id, rawData, data, chatType, BOT_TOKEN)) {
@@ -45687,6 +48011,70 @@ async function handleBuiltInGroupModCommand(env, BOT_TOKEN, msg, chatId, modRole
     return false;
 }
 
+/* ===== Shared inline-mode customization (server) ===== */
+function resolveInlineModeOptions(raw) {
+    let obj = raw;
+    if (typeof raw === 'string') { try { obj = JSON.parse(raw); } catch (e) { return null; } }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    const str = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+    const cfg = {
+        title: str(obj.title, 80),
+        description: str(obj.description, 120),
+        thumb_mode: ['default', 'text', 'url'].includes(obj.thumb_mode) ? obj.thumb_mode : 'default',
+        thumb: str(obj.thumb, 500),
+        keywords: str(obj.keywords, 300).toLowerCase(),
+        priority: Math.max(-100, Math.min(100, parseInt(obj.priority, 10) || 0)),
+        visibility: ['everyone', 'admin', 'specific'].includes(obj.visibility) ? obj.visibility : 'everyone',
+        allowed_users: str(obj.allowed_users, 2000),
+        override: str(obj.override, 4096)
+    };
+    if (cfg.thumb_mode === 'default') cfg.thumb = '';
+    if (cfg.visibility !== 'specific') cfg.allowed_users = '';
+    const blank = !cfg.title && !cfg.description && !cfg.thumb && !cfg.keywords && !cfg.priority && cfg.visibility === 'everyone' && !cfg.override;
+    return blank ? null : cfg;
+}
+function inlineModeOptionsFromButtons(raw) {
+    let obj = raw;
+    if (typeof raw === 'string') { try { obj = JSON.parse(raw); } catch (e) { return null; } }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    return resolveInlineModeOptions(obj.inline_config);
+}
+function inlineModeOptionsFromExtra(raw) {
+    let obj = raw;
+    if (typeof raw === 'string') { try { obj = JSON.parse(raw); } catch (e) { return null; } }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    return resolveInlineModeOptions(obj.inline_config);
+}
+function inlineModeVisibleTo(cfg, userId, isAdmin) {
+    if (!cfg || cfg.visibility === 'everyone') return true;
+    if (cfg.visibility === 'admin') return !!isAdmin;
+    const alw = parseAllowedUserIds(cfg.allowed_users);
+    return alw.size === 0 || alw.has(Number(userId));
+}
+function inlineModeMatchesQuery(cfg, q, base) {
+    if (!q) return true;
+    const hay = (String(base || '') + ' ' + (cfg && cfg.keywords ? cfg.keywords : '')).toLowerCase();
+    return hay.includes(q);
+}
+function applyInlineModeToInlineResult(item, cfg) {
+    if (!item || !cfg) return item;
+    if (cfg.title) item.title = cfg.title.slice(0, 120);
+    if (cfg.thumb_mode === 'text' && cfg.thumb) item.title = (cfg.thumb + ' ' + (item.title || '')).slice(0, 120);
+    if (cfg.description && item.type !== 'sticker') item.description = cfg.description;
+    if (cfg.thumb_mode === 'url' && /^https?:\/\//i.test(cfg.thumb) && item.type !== 'photo') item.thumbnail_url = cfg.thumb;
+    if (cfg.override) {
+        const over = escapeTelegramHTML(cfg.override);
+        if (item.type === 'article') {
+            item.input_message_content = { message_text: over.slice(0, 4096), parse_mode: 'HTML' };
+        } else if (item.type !== 'sticker') {
+            item.caption = over.slice(0, 1024);
+            item.parse_mode = 'HTML';
+        }
+    }
+    if (cfg.priority) item.__inlPrio = cfg.priority;
+    return item;
+}
+
 async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
     const userId = iq.from && iq.from.id;
     const q = String(iq.query || '').trim().toLowerCase();
@@ -45716,7 +48104,9 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
         for (const c of (cmds.results || [])) {
             if (results.length >= 25) break;
             if (!cmdPermOk) break;
-            if (q && String(c.command + ' ' + (c.content || '')).toLowerCase().indexOf(q) < 0) continue;
+            const inCfg = inlineModeOptionsFromButtons(c.buttons_json);
+            if (!inlineModeVisibleTo(inCfg, userId, isAdmin)) continue;
+            if (q && !inlineModeMatchesQuery(inCfg, q, String(c.command + ' ' + (c.content || '')))) continue;
             if (hideOn && !(await checkMenuScopePermission(env, BOT_TOKEN, userId, c.command, 0, iqChatType, iq.from, null))) continue;
             if (hideOn && c.allowed_chat_types) {
                 const types = normalizeAllowedChatTypes(c.allowed_chat_types).split(',').filter(Boolean);
@@ -45803,7 +48193,7 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                 };
             }
             if (replyMarkup) item.reply_markup = replyMarkup;
-            results.push(item);
+            results.push(applyInlineModeToInlineResult(item, inCfg));
         }
     } catch (e) {}
 
@@ -45814,7 +48204,10 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
         for (const f of (feats.results || [])) {
             if (results.length >= 25) break;
             if (!featPermOk) break;
-            if (q && String(f.command + ' ' + (f.content || '')).toLowerCase().indexOf(q) < 0) continue;
+            const fCfg = inlineModeOptionsFromExtra(f.extra_config);
+            if (!inlineModeVisibleTo(fCfg, userId, isAdmin)) continue;
+            const INLINE_ANY = ['id', 'suggest', 'text', 'buttons', 'media', 'proxy_check', 'whois', 'ai_prompt'];
+            if (INLINE_ANY.indexOf(f.kind) < 0 && q && !inlineModeMatchesQuery(fCfg, q, String(f.command + ' ' + (f.content || '')))) continue;
             if (hideOn && !(await checkMenuScopePermission(env, BOT_TOKEN, userId, f.command, 0, iqChatType, iq.from, null))) continue;
             if (hideOn && f.kind === 'mcp' && !(await checkPermission(env, userId, 'mcp_telegram'))) continue;
             if (hideOn && f.allowed_chat_types) {
@@ -45833,36 +48226,248 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
             let fExtra = {};
             try { fExtra = JSON.parse(f.extra_config || '{}') || {}; } catch (e) {}
             if (f.kind === 'id') {
-                const idText = `🪪 <b>Your Telegram ID</b>\n• User ID: <code>${userId}</code>` + (iq.from && iq.from.username ? `\n• Username: @${escapeTelegramHTML(iq.from.username)}` : '');
-                const item = {
-                    type: 'article',
-                    id: 'feat_' + f.id,
-                    title: f.command + ' — Show Your User ID',
-                    description: `Your User ID: ${userId}`,
-                    input_message_content: { message_text: idText, parse_mode: 'HTML' }
-                };
-                if (fExtra.copy_buttons !== false) {
-                    item.reply_markup = { inline_keyboard: [[{ text: `📋 Copy ID (${userId})`, copy_text: { text: String(userId) } }]] };
+                const IS = sysStr('idcard');
+                const rawQ = String(iq.query || '').trim();
+                let iTarget = { id: userId, first_name: (iq.from && iq.from.first_name) || '', username: (iq.from && iq.from.username) || '' };
+                let iWanted = '';
+                let iNotice = '';
+                if (rawQ && !/^(me|self|my|خودم|من)$/i.test(rawQ)) {
+                    const resolved = await resolveIdCardUser(env, BOT_TOKEN, rawQ, 0);
+                    if (resolved) { iTarget = resolved; iWanted = rawQ; }
+                    else iNotice = IS.unresolved.replace('{q}', rawQ.slice(0, 64));
                 }
-                results.push(item);
+                const iParts = ['🪪 <b>' + IS.title + '</b>'];
+                if (!fExtra.hide_text) {
+                    if (fExtra.show_user_id !== false) iParts.push('• ' + IS.user_id + ': <code>' + iTarget.id + '</code>');
+                    if (fExtra.show_username !== false && iTarget.username) iParts.push('• ' + IS.username + ': @' + escapeTelegramHTML(iTarget.username));
+                    if (fExtra.show_language) iParts.push('• ' + IS.language + ': ' + (currentSystemLang('idcard') === 'fa' ? 'فارسی' : 'English'));
+                }
+                const iRows = [];
+                if (fExtra.copy_buttons !== false && !fExtra.hide_buttons) {
+                    iRows.push([{ text: IS.copy_user + ' · ' + iTarget.id, copy_text: { text: String(iTarget.id) } }]);
+                }
+                const idItem = {
+                    type: 'article',
+                    id: 'feat_' + f.id + '_' + iTarget.id,
+                    title: iWanted ? IS.inline_target.replace('{q}', iWanted) : IS.inline_title,
+                    description: iNotice || IS.inline_desc,
+                    input_message_content: { message_text: iParts.join('\n').slice(0, 4096), parse_mode: 'HTML' }
+                };
+                if (iRows.length) idItem.reply_markup = { inline_keyboard: iRows };
+                results.push(applyInlineModeToInlineResult(idItem, fCfg));
                 continue;
             }
+            if (f.kind === 'suggest') {
+                const SG = sysStr('suggest');
+                const parsedQ = parseSuggestArgs(String(iq.query || '').trim(), fExtra);
+                const sText = parsedQ.text;
+                if (!sText) {
+                    results.push(applyInlineModeToInlineResult({
+                        type: 'article',
+                        id: 'feat_' + f.id,
+                        title: SG.inline_title,
+                        description: SG.inline_empty,
+                        input_message_content: { message_text: escapeTelegramHTML(SG.inline_empty), parse_mode: 'HTML' }
+                    }, fCfg));
+                    continue;
+                }
+                const anonDefault = fExtra.anonymous_mode ? (fExtra.anonymous_mode === 'anon') : !!fExtra.anonymous_author;
+                const sAnon = parsedQ.anonSpecified ? parsedQ.anonymous : anonDefault;
+                const sHead = (fExtra.show_header !== false && !parsedQ.simple)
+                    ? '💡 <b>' + escapeTelegramHTML(String(fExtra.header_en || SG.header).slice(0, 64)) + '</b>'
+                    : '';
+                const sAuthor = sAnon ? '' : ('\n<i>' + SG.by + ' ' + escapeTelegramHTML(cleanUserDisplayName((iq.from && iq.from.first_name) || 'User', 40)) + (iq.from && iq.from.username ? ' (@' + escapeTelegramHTML(iq.from.username) + ')' : '') + '</i>');
+                const sHtml = (sHead + sAuthor + '\n\n<blockquote>' + escapeTelegramHTML(sText.slice(0, 2000)) + '</blockquote>').slice(0, 4096);
+                const sItem = {
+                    type: 'article',
+                    id: 'feat_' + f.id + '_' + simpleHashStr(sHtml),
+                    title: (sHead ? SG.header : SG.inline_title) + ' — ' + stripTagsForPreview(sText).slice(0, 45),
+                    description: SG.inline_desc,
+                    input_message_content: { message_text: sHtml, parse_mode: 'HTML' }
+                };
+                if (fExtra.show_votes !== false) {
+                    const sRow = [{ text: sugVoteLabel(fExtra.vote_up_format || SG.vote_up, 0), callback_data: 'SUG:UP:' + f.id, style: 'success' }];
+                    if (fExtra.allow_downvote !== false) sRow.push({ text: sugVoteLabel(fExtra.vote_down_format || SG.vote_down, 0), callback_data: 'SUG:DN:' + f.id, style: 'danger' });
+                    sItem.reply_markup = { inline_keyboard: [sRow] };
+                }
+                results.push(applyInlineModeToInlineResult(sItem, fCfg));
+                continue;
+            }
+            if (f.kind === 'text') {
+                const echo = String(iq.query || '').trim() || stripTagsForPreview(String(f.content || '')).trim();
+                if (echo) {
+                    results.push(applyInlineModeToInlineResult({
+                        type: 'article',
+                        id: 'feat_' + f.id + '_' + simpleHashStr(echo),
+                        title: stripTagsForPreview(echo).slice(0, 60) || f.command,
+                        description: stripTagsForPreview(String(f.content || '')).slice(0, 100) || 'Tap to send',
+                        input_message_content: { message_text: escapeTelegramHTML(echo).slice(0, 4096), parse_mode: 'HTML' }
+                    }, fCfg));
+                    continue;
+                }
+            }
+            if (f.kind === 'buttons' && String(iq.query || '').trim()) {
+                let parsedB = { message: '', buttons: [] };
+                try { parsedB = parseButtonsCommandArgs(String(iq.query || '').trim(), { allowCopy: false, allowWebApp: true }) || parsedB; } catch (e) {}
+                const bMsg = String((parsedB && parsedB.message) || '').trim();
+                const bRows = [];
+                for (const b of ((parsedB && parsedB.buttons) || [])) {
+                    if (b && b.type === 'url' && /^https?:\/\//i.test(String(b.value || ''))) {
+                        bRows.push([{ text: String(b.text || 'Open').slice(0, 64), url: String(b.value) }]);
+                        if (bRows.length >= 8) break;
+                    }
+                }
+                if (bMsg) {
+                    const bItem = {
+                        type: 'article',
+                        id: 'feat_' + f.id + '_' + simpleHashStr(bMsg),
+                        title: stripTagsForPreview(bMsg).slice(0, 60) || f.command,
+                        description: 'Tap to send' + (bRows.length ? ' with buttons' : ''),
+                        input_message_content: { message_text: escapeTelegramHTML(bMsg).slice(0, 4096), parse_mode: 'HTML' }
+                    };
+                    if (bRows.length) bItem.reply_markup = { inline_keyboard: bRows };
+                    results.push(applyInlineModeToInlineResult(bItem, fCfg));
+                    continue;
+                }
+            }
+            if (f.kind === 'media' && String(iq.query || '').trim()) {
+                const rawM = String(iq.query || '').trim();
+                const tm = rawM.match(/type:(photo|video|document|audio|voice|animation|sticker|video_note)/i);
+                const mType = tm ? tm[1].toLowerCase() : (fExtra.media_type || '');
+                const mWords = rawM.split(/\s+/).filter(function (w) { return !/^type:/i.test(w); }).slice(0, 6);
+                let mRows = [];
+                try { mRows = await queryAccessibleMediaItems(env, userId, mWords, mType); } catch (e) {}
+                const mMax = Math.min(Math.max(parseInt(fExtra.inline_results) || 5, 1), 10);
+                for (const row of mRows.slice(0, mMax)) {
+                    if (results.length >= 25) break;
+                    const mLabel = String(row.label || row.file_name || row.media_type || 'File').slice(0, 60);
+                    const mKind = row.media_type || 'document';
+                    const mDesc = stripTagsForPreview(row.caption || '').slice(0, 100) || 'Tap to send this file';
+                    let mItem = null;
+                    if (mKind === 'photo' && row.file_id) mItem = { type: 'photo', id: 'ml_' + row.id, photo_file_id: row.file_id, title: mLabel, description: mDesc };
+                    else if (mKind === 'video' && row.file_id) mItem = { type: 'video', id: 'ml_' + row.id, video_file_id: row.file_id, mime_type: 'video/mp4', title: mLabel, description: mDesc };
+                    else if (mKind === 'animation' && row.file_id) mItem = { type: 'gif', id: 'ml_' + row.id, gif_file_id: row.file_id, title: mLabel };
+                    else if (mKind === 'audio' && row.file_id) mItem = { type: 'audio', id: 'ml_' + row.id, audio_file_id: row.file_id, title: mLabel };
+                    else if (mKind === 'voice' && row.file_id) mItem = { type: 'voice', id: 'ml_' + row.id, voice_file_id: row.file_id, title: mLabel };
+                    else if (row.file_id) mItem = { type: 'document', id: 'ml_' + row.id, document_file_id: row.file_id, title: mLabel, description: mDesc };
+                    if (mItem) results.push(applyInlineModeToInlineResult(mItem, fCfg));
+                }
+                continue;
+            }
+            if (f.kind === 'proxy_check' && String(iq.query || '').trim()) {
+                const rawP = String(iq.query || '').trim().toLowerCase();
+                let pRows = [];
+                try { pRows = ((await env.DB.prepare('SELECT * FROM proxies ORDER BY id DESC LIMIT 100').all()).results) || []; } catch (e) {}
+                const pMax = Math.min(Math.max(parseInt(fExtra.inline_results) || 5, 1), 10);
+                const pList = pRows.filter(function (r) {
+                    return [r.label, r.server, r.category, r.country, r.kind].join(' ').toLowerCase().indexOf(rawP) >= 0;
+                }).slice(0, pMax);
+                for (const r of pList) {
+                    if (results.length >= 25) break;
+                    let pLink = String(r.link || '');
+                    try {
+                        const spec = parseProxySpec(pLink || ('https://t.me/proxy?server=' + encodeURIComponent(r.server || '') + '&port=' + (r.port || 443) + '&secret=' + encodeURIComponent(r.secret || '')));
+                        if (spec) pLink = buildProxyLink(spec) || pLink;
+                    } catch (e) {}
+                    const pTitle = String(r.label || r.server || 'Proxy').slice(0, 60);
+                    const pDesc = [r.kind, r.country, r.last_status].filter(Boolean).join(' · ').slice(0, 100);
+                    const pItem = {
+                        type: 'article',
+                        id: 'px_' + r.id,
+                        title: pTitle,
+                        description: pDesc || 'Tap to send',
+                        input_message_content: { message_text: escapeTelegramHTML(pTitle + (pLink ? '\n' + pLink : '')).slice(0, 3000), parse_mode: 'HTML' }
+                    };
+                    if (/^https?:\/\//i.test(pLink)) pItem.reply_markup = { inline_keyboard: [[{ text: '⚡ Connect', url: pLink }]] };
+                    results.push(applyInlineModeToInlineResult(pItem, fCfg));
+                }
+                continue;
+            }
+            if (f.kind === 'whois' && String(iq.query || '').trim()) {
+                const WS = sysStr('whois');
+                const wTok = String(iq.query || '').trim().split(/\s+/)[0];
+                const wTarget = await resolveIdCardUser(env, BOT_TOKEN, wTok, 0);
+                if (!wTarget) {
+                    results.push(applyInlineModeToInlineResult({
+                        type: 'article',
+                        id: 'feat_' + f.id + '_nf',
+                        title: WS.title,
+                        description: WS.not_found,
+                        input_message_content: { message_text: escapeTelegramHTML(WS.not_found), parse_mode: 'HTML' }
+                    }, fCfg));
+                    continue;
+                }
+                const wUser = await env.DB.prepare('SELECT role, private_started FROM users WHERE id = ?').bind(wTarget.id).first();
+                const wParts = ['🪪 <b>' + WS.title + '</b>'];
+                if (fExtra.inline_show_name !== false && wTarget.first_name) wParts.push('• ' + WS.name + ': <b>' + escapeTelegramHTML(String(wTarget.first_name).slice(0, 40)) + '</b>');
+                if (wTarget.username) wParts.push('• ' + WS.username + ': @' + escapeTelegramHTML(wTarget.username));
+                wParts.push('• ' + WS.user_id + ': <code>' + wTarget.id + '</code>');
+                wParts.push('• ' + WS.role + ': ' + escapeTelegramHTML((wUser && wUser.role) || 'user'));
+                wParts.push('• ' + WS.reachable + ': ' + ((wUser && wUser.private_started == 1) ? WS.yes : WS.no));
+                const wItem = {
+                    type: 'article',
+                    id: 'feat_' + f.id + '_' + wTarget.id,
+                    title: WS.title + ' — ' + (wTarget.username ? '@' + wTarget.username : String(wTarget.id)),
+                    description: WS.desc,
+                    input_message_content: { message_text: wParts.join('\n').slice(0, 4096), parse_mode: 'HTML' }
+                };
+                if (fExtra.inline_copy_button !== false) wItem.reply_markup = { inline_keyboard: [[{ text: WS.copy_id, copy_text: { text: String(wTarget.id) } }]] };
+                results.push(applyInlineModeToInlineResult(wItem, fCfg));
+                continue;
+            }
+            if (f.kind === 'ai_prompt') {
+                const rawQ = String(iq.query || '');
+                const trimmedQ = rawQ.trim();
+                // Only call the AI when the user paused (trailing space) or typed enough text.
+                const aiReady = trimmedQ.length >= 3 && (/\s$/.test(rawQ) || trimmedQ.length >= 20);
+                if (!aiReady) continue;
+                const AP = sysStr('ai_prompt');
+                const rawAi = trimmedQ.slice(0, Math.min(Math.max(parseInt(fExtra.inline_max_chars) || 300, 20), 800));
+                let aiOut = '';
+                try {
+                    const aiCfg = await getAiSettingsFromDb(env);
+                    if (aiCfg && aiCfg.ai_api_key) {
+                        const inlCfg = Object.assign({}, aiCfg, {
+                            ai_system_prompt: fExtra.ai_prompt || 'You are a concise, helpful assistant.',
+                            ai_knowledge_bases: '[]',
+                            ai_strict_mode: '0'
+                        });
+                        if (fExtra.temperature !== undefined && fExtra.temperature !== '' && !isNaN(parseFloat(fExtra.temperature))) {
+                            inlCfg.ai_temperature = String(Math.min(Math.max(parseFloat(fExtra.temperature), 0), 2));
+                        }
+                        if (fExtra.max_tokens !== undefined && fExtra.max_tokens !== '' && !isNaN(parseInt(fExtra.max_tokens, 10))) {
+                            inlCfg.ai_max_tokens = String(Math.min(Math.max(parseInt(fExtra.max_tokens, 10), 1), 8192));
+                        }
+                        aiOut = formatAiReply(await callAiCompletion(inlCfg, [], rawAi, { bot_name: aiCfg.ai_display_name || 'Nyxx', user_first_name: (iq.from && iq.from.first_name) || 'User' }, 'main')) || '';
+                    }
+                } catch (e) {}
+                const aiText = aiOut || AP.no_answer;
+                results.push(applyInlineModeToInlineResult({
+                    type: 'article',
+                    id: 'feat_' + f.id + '_' + simpleHashStr(aiText),
+                    title: stripTagsForPreview(aiText).slice(0, 60) || AP.title,
+                    description: stripTagsForPreview(rawAi).slice(0, 100),
+                    input_message_content: { message_text: escapeTelegramHTML(aiText).slice(0, 4096), parse_mode: 'HTML' }
+                }, fCfg));
+                continue;
+            }
+            if (f.kind === 'mod' || f.kind === 'broadcast' || f.kind === 'post' || f.kind === 'report' || f.kind === 'mcp') continue;
             if (f.kind === 'pick') {
                 const rawAfter = q.startsWith(f.command.toLowerCase()) ? String(iq.query || '').trim().slice(f.command.length).trim() : String(iq.query || '').trim();
                 const parsedPick = rawAfter ? parsePickInput(rawAfter, fExtra) : null;
                 if (parsedPick && parsedPick.ok) {
                     const outHtml = formatPickResultHtml(parsedPick);
-                    results.push({
+                    results.push(applyInlineModeToInlineResult({
                         type: 'article',
                         id: 'feat_' + f.id + '_' + simpleHashStr(outHtml),
                         title: f.command + ' — ' + stripTagsForPreview(outHtml).slice(0, 60),
                         description: 'Tap to send random pick result',
                         input_message_content: { message_text: outHtml.slice(0, 4096), parse_mode: 'HTML' }
-                    });
+                    }, fCfg));
                     continue;
                 }
             }
-            results.push({
+            results.push(applyInlineModeToInlineResult({
                 type: 'article',
                 id: 'feat_' + f.id,
                 title: f.command + ' (' + (f.kind || 'featured') + ')',
@@ -45871,7 +48476,7 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                     message_text: escapeTelegramHTML(f.content || f.command).slice(0, 4096),
                     parse_mode: 'HTML'
                 }
-            });
+            }, fCfg));
         }
     } catch (e) {}
 
@@ -45882,11 +48487,13 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
             if (results.length >= 25) break;
             const gc = (gCfg.games && gCfg.games[g.id]) || {};
             if (gc.enabled === false || !gc.inline_enabled) continue;
-            if (q && q !== 'play' && q !== 'game' && q !== 'games' && g.name.toLowerCase().indexOf(q) < 0 && g.id.toLowerCase().indexOf(q) < 0) continue;
+            const gCfg = inlineModeOptionsFromButtons(gc.inline_config);
+            if (!inlineModeVisibleTo(gCfg, userId, isAdmin)) continue;
+            if (q && q !== 'play' && q !== 'game' && q !== 'games' && !inlineModeMatchesQuery(gCfg, q, g.name + ' ' + g.id)) continue;
             const perm = await canPlayGame(env, userId, g.id);
             if (!perm.ok) continue;
             const launchUrl = await signGameParams(env, g.id, userId, userId, (iq.from && iq.from.first_name) || 'Player', (iq.from && iq.from.username) || '', origin);
-            results.push({
+            results.push(applyInlineModeToInlineResult({
                 type: 'article',
                 id: 'game_' + g.id,
                 title: '🎮 Play ' + g.name,
@@ -45896,11 +48503,19 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                     parse_mode: 'HTML'
                 },
                 reply_markup: { inline_keyboard: [[{ text: '🎮 Launch ' + g.name, url: launchUrl }]] }
-            });
+            }, gCfg));
         }
     } catch (e) {}
 
-    await tgCall(BOT_TOKEN, 'answerInlineQuery', { inline_query_id: iq.id, results: results.slice(0, 25), cache_time: 5, is_personal: true });
+    const ordered = results
+        .map((item, idx) => ({ item, idx }))
+        .sort((a, b) => {
+            const d = (b.item.__inlPrio || 0) - (a.item.__inlPrio || 0);
+            return d !== 0 ? d : a.idx - b.idx;
+        })
+        .map(x => x.item);
+    for (const it of ordered) { try { delete it.__inlPrio; } catch (e) {} }
+    await tgCall(BOT_TOKEN, 'answerInlineQuery', { inline_query_id: iq.id, results: ordered.slice(0, 25), cache_time: 5, is_personal: true });
 }
 
 const GAME_CATALOG = {
@@ -47467,7 +50082,7 @@ function buildMediaSearchPagePayload(accessible, page, pageSize, protect, queryS
         const navRow = [];
         if (safePage > 0) navRow.push({ text: '⬅️ Prev', callback_data: `MLPG:${stateHash}:${safePage - 1}` });
         navRow.push({ text: `${safePage + 1} / ${totalPages}`, callback_data: 'MLPG:NOOP' });
-        if (safePage < totalPages - 1) navRow.push({ text: 'Next ➡️', callback_data: `MLPG:${stateHash}:${safePage + 1}` });
+        if (safePage < totalPages - 1) navRow.push({ text: sysStr('feat').page_next, callback_data: `MLPG:${stateHash}:${safePage + 1}` });
         kbRows.push(navRow);
     }
     const header = queryStr
@@ -47476,31 +50091,229 @@ function buildMediaSearchPagePayload(accessible, page, pageSize, protect, queryS
     return { text: header, reply_markup: { inline_keyboard: kbRows } };
 }
 
+/* ===== ID card helpers (shared by /id and inline mode) ===== */
+function idCardForwardOrigin(m) {
+    if (!m) return null;
+    if (m.forward_from) return { id: m.forward_from.id, kind: 'user' };
+    if (m.forward_from_chat) return { id: m.forward_from_chat.id, kind: 'chat' };
+    const fo = m.forward_origin;
+    if (fo) {
+        if (fo.sender_user) return { id: fo.sender_user.id, kind: 'user' };
+        if (fo.chat) return { id: fo.chat.id, kind: 'chat' };
+        if (fo.sender_chat) return { id: fo.sender_chat.id, kind: 'chat' };
+    }
+    return null;
+}
+
+async function resolveIdCardUser(env, BOT_TOKEN, token, chatId) {
+    const t = String(token || '').trim();
+    if (!t) return null;
+    if (/^-?\d{1,16}$/.test(t)) {
+        const id = Number(t);
+        try {
+            const u = await env.DB.prepare('SELECT id, first_name, username FROM users WHERE id = ?').bind(id).first();
+            if (u) return { id: u.id, first_name: u.first_name || '', username: u.username || '' };
+        } catch (e) {}
+        return { id: id, first_name: '', username: '' };
+    }
+    const uname = t.replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9_]{3,32}$/.test(uname)) return null;
+    if (chatId && Number(chatId) < 0) {
+        try {
+            const mr = await env.DB.prepare('SELECT user_id, first_name, username FROM group_members WHERE chat_id = ? AND LOWER(username) = ? LIMIT 1').bind(chatId, uname).first();
+            if (mr) return { id: mr.user_id, first_name: mr.first_name || '', username: mr.username || uname };
+        } catch (e) {}
+    }
+    try {
+        const ur = await env.DB.prepare('SELECT id, first_name, username FROM users WHERE LOWER(username) = ? LIMIT 1').bind(uname).first();
+        if (ur) return { id: ur.id, first_name: ur.first_name || '', username: ur.username || uname };
+    } catch (e) {}
+    try {
+        const r = await tgCall(BOT_TOKEN, 'getChat', { chat_id: '@' + uname }, { retry: false });
+        if (r && r.ok && r.result) {
+            const chat = r.result;
+            return { id: chat.id, first_name: chat.first_name || chat.title || '', username: chat.username || uname };
+        }
+    } catch (e) {}
+    return null;
+}
+
+async function buildFeaturedIdCard(env, BOT_TOKEN, o) {
+    const msg = o.msg || {};
+    const chatId = o.chatId;
+    const userId = o.userId;
+    const extra = o.extra || {};
+    const S = sysStr('idcard', o.lang);
+    const rawArgs = String(o.args || '').trim();
+    const replyMsg = msg.reply_to_message || null;
+    const selfUser = { id: userId, first_name: (msg.from && msg.from.first_name) || '', username: (msg.from && msg.from.username) || '' };
+
+    let mode = 'self';
+    let target = null;
+    if (rawArgs) {
+        const w = rawArgs.toLowerCase();
+        if (/^(me|self|my|خودم|من)$/.test(w)) mode = 'self';
+        else if (/^(chat|group|this|چت|گپ|گروه)$/.test(w)) mode = 'chat';
+        else if (/^(reply|replied|ریپلای|پاسخ|جواب)$/.test(w)) mode = 'reply';
+        else if (/^-?\d{1,16}$/.test(rawArgs)) {
+            if (rawArgs.startsWith('-')) { mode = 'chat_id'; target = { id: Number(rawArgs) }; }
+            else { mode = 'target'; target = await resolveIdCardUser(env, BOT_TOKEN, rawArgs, chatId); }
+        } else if (/^@?[A-Za-z0-9_]{3,32}$/.test(rawArgs)) {
+            mode = 'target';
+            target = await resolveIdCardUser(env, BOT_TOKEN, rawArgs, chatId);
+        }
+        if (mode === 'target' && !target) return { ok: false, error: S.unresolved.replace('{q}', escapeTelegramHTML(rawArgs)) };
+    } else if (replyMsg) {
+        mode = extra.reply_mode === 'both' ? 'both' : (extra.reply_mode === 'self' ? 'self' : 'reply');
+    } else {
+        mode = extra.plain_mode === 'chat' ? 'chat' : 'self';
+    }
+    if (mode === 'reply' && !replyMsg) return { ok: false, error: S.need_reply };
+
+    const showReplyInfo = extra.show_reply_info !== false;
+    const lines = ['🪪 <b>' + S.title + '</b>'];
+    const rows = [];
+    const addText = function (label, value, isCode, suffix) {
+        const v = (value === undefined || value === null) ? '' : String(value);
+        if (!v) return;
+        lines.push('• ' + label + ': ' + (isCode ? '<code>' + escapeTelegramHTML(v) + '</code>' : escapeTelegramHTML(v)) + (suffix ? ' ' + suffix : ''));
+    };
+    const addCopy = function (label, value) {
+        const v = (value === undefined || value === null) ? '' : String(value);
+        if (!v) return;
+        rows.push([{ text: label, copy_text: { text: v } }]);
+    };
+
+    const subjects = [];
+    if (mode === 'self' || mode === 'both') subjects.push(selfUser);
+    if (mode === 'reply' || mode === 'both') {
+        const rf = replyMsg && replyMsg.from;
+        if (rf && !rf.is_bot) subjects.push({ id: rf.id, first_name: rf.first_name || '', username: rf.username || '' });
+        else if (replyMsg && replyMsg.sender_chat) subjects.push({ id: replyMsg.sender_chat.id, first_name: replyMsg.sender_chat.title || '', username: replyMsg.sender_chat.username || '' });
+    }
+    if (mode === 'target' && target) subjects.push(target);
+
+    for (const u of subjects) {
+        if (!u || !u.id) continue;
+        if (extra.show_user_id !== false) addText(S.user_id, u.id, true);
+        if (extra.show_username !== false && u.username) addText(S.username, '@' + u.username, false);
+        if (extra.copy_buttons !== false) addCopy(S.copy_user + ' · ' + u.id, u.id);
+    }
+
+    if (mode === 'chat_id' && target) {
+        addText(S.chat_id, target.id, true);
+        if (extra.copy_buttons !== false) addCopy(S.copy_chat + ' · ' + target.id, target.id);
+    } else if (extra.show_chat_id !== false) {
+        addText(S.chat_id, chatId, true, '(' + ((msg.chat && msg.chat.type) || 'chat') + ')');
+        if (extra.copy_buttons !== false) addCopy(S.copy_chat + ' · ' + chatId, chatId);
+    }
+    if (extra.show_thread_id !== false && msg.is_topic_message && msg.message_thread_id) {
+        addText(S.thread, msg.message_thread_id, true);
+        if (extra.copy_buttons !== false) addCopy(S.copy_thread + ' · ' + msg.message_thread_id, msg.message_thread_id);
+    }
+
+    if (replyMsg && showReplyInfo) {
+        if (extra.show_replied_msg_id !== false && replyMsg.message_id) {
+            addText(S.replied_msg, replyMsg.message_id, true);
+            if (extra.copy_buttons !== false) addCopy(S.copy_msg + ' · ' + replyMsg.message_id, replyMsg.message_id);
+        }
+        if (extra.show_replied_sender_id !== false && replyMsg.from && !replyMsg.from.is_bot) {
+            addText(S.replied_sender, replyMsg.from.id, true);
+            if (extra.copy_buttons !== false) addCopy(S.copy_sender + ' · ' + replyMsg.from.id, replyMsg.from.id);
+        }
+        if (extra.show_forward_origin !== false) {
+            const fo = idCardForwardOrigin(replyMsg);
+            if (fo && fo.id) {
+                addText(S.forward, fo.id, true);
+                if (extra.copy_buttons !== false) addCopy(S.copy_forward + ' · ' + fo.id, fo.id);
+            }
+        }
+        if (extra.show_file_id !== false) {
+            try {
+                if (await isAdminUser(env, userId)) {
+                    const fm = extractMediaFromTgMessage(replyMsg);
+                    if (fm && fm.fileId) {
+                        addText(S.file, fm.fileId, true);
+                        if (extra.copy_buttons !== false) addCopy(S.copy_file, fm.fileId);
+                    }
+                }
+            } catch (e) {}
+        }
+    }
+
+    if (extra.show_language) {
+        const l = currentSystemLang('idcard', o.lang);
+        addText(S.language, l === 'fa' ? 'فارسی' : 'English', false);
+    }
+
+    let html = lines.join('\n');
+    if (extra.hide_text) html = '🪪 ' + S.title;
+    if (extra.hide_buttons) rows.length = 0;
+    return { ok: true, html: html.slice(0, 4096), keyboard: rows.slice(0, 60) };
+}
+
+/* ===== Suggestion box helpers ===== */
+function sugVoteLabel(fmt, n) {
+    const base = (fmt === undefined || fmt === null || String(fmt) === '') ? '👍 {n}' : String(fmt);
+    return base.replace(/\{n\}|\{up\}|\{down\}/g, String(n)).slice(0, 60);
+}
+
+function parseSuggestArgs(rawArgs, extra) {
+    extra = extra || {};
+    const list = function (v, def) {
+        const srcv = (v === undefined || v === null || String(v).trim() === '') ? def : String(v);
+        return srcv.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+    };
+    const kwSimple = list(extra.kw_simple, 'simple,ساده');
+    const kwAnon = list(extra.kw_anon, 'anon,anonymous,ناشناس');
+    const kwNamed = list(extra.kw_named, 'named,public,اسم,نام');
+    let rest = String(rawArgs || '').trim();
+    let simple = false, anonymous = false, anonSpecified = false;
+    for (let i = 0; i < 3; i++) {
+        const m = rest.match(/^(\S+)\s+([\s\S]+)$/);
+        if (!m) break;
+        const w = m[1].toLowerCase();
+        if (kwSimple.indexOf(w) >= 0) { simple = true; rest = m[2].trim(); continue; }
+        if (kwAnon.indexOf(w) >= 0) { if (!anonSpecified) { anonymous = true; anonSpecified = true; } rest = m[2].trim(); continue; }
+        if (kwNamed.indexOf(w) >= 0) { if (!anonSpecified) { anonymous = false; anonSpecified = true; } rest = m[2].trim(); continue; }
+        break;
+    }
+    return { text: rest, simple: simple, anonymous: anonymous, anonSpecified: anonSpecified };
+}
+
 async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, userId, isGroup, isPrivate, threadId, feat, extra, args, lang, opts = {}) {
     const tExtra = threadId ? { message_thread_id: threadId } : {};
+    const F = sysStr('featured', lang);
+    const fCmd = function () { return escapeTelegramHTML(feat.command); };
+    const fReason = function (r) { return r ? '\n' + F.feat.reason_prefix + ': ' + escapeTelegramHTML(r) : ''; };
     const kind = feat.kind;
 
     // 1. POLL (regular + quiz mode + open_period + protect_content)
     if (kind === 'poll') {
-        const parts = String(args || '').split('|').map(s => s.trim()).filter(Boolean);
+        let parts = String(args || '').split('|').map(s => s.trim()).filter(Boolean);
+        if (parts.length < 3 && extra.poll_default_question) {
+            const defOpts = String(extra.poll_default_options || '').split('|').map(s => s.trim()).filter(Boolean);
+            if (defOpts.length >= 2) parts = [String(extra.poll_default_question)].concat(defOpts);
+        }
         if (parts.length < 3) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' Question? | Option 1 | Option 2</code>', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_poll.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const question = parts[0].slice(0, 300);
         const isQuiz = extra.poll_type === 'quiz';
         let explanation = '';
+        const maxOpts = Math.min(Math.max(parseInt(extra.poll_max_options, 10) || 10, 2), 10);
         const rawOpts = [];
         for (const p of parts.slice(1)) {
             if (isQuiz && /^(?:explain|explanation):/i.test(p)) {
                 explanation = p.replace(/^(?:explain|explanation):/i, '').trim().slice(0, 200);
                 continue;
             }
-            if (rawOpts.length < 10) rawOpts.push(p);
+            if (rawOpts.length < maxOpts) rawOpts.push(p);
         }
         if (rawOpts.length < 2) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Provide at least 2 poll options.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.poll_min_opts, tExtra);
             return;
         }
         let starIdx = -1;
@@ -47534,7 +50347,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
 
         const res = await tgCall(BOT_TOKEN, 'sendPoll', Object.assign(payload, tExtra));
         if (!res || !res.ok) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || ('⚠️ Could not create poll: ' + escapeTelegramHTML((res && res.description) || 'error')), tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || (F.feat.poll_fail + escapeTelegramHTML((res && res.description) || 'error')), tExtra);
         } else if (feat.success_text) {
             await sendRichText(BOT_TOKEN, chatId, feat.success_text, tExtra);
         }
@@ -47545,13 +50358,13 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     if (kind === 'proxy_check') {
         if (!args) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Paste a proxy link: <code>' + escapeTelegramHTML(feat.command) + ' https://t.me/proxy?…</code>', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_proxy.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const lines = args.split(/\r?\n|\s+/).map(s => s.trim()).filter(Boolean).slice(0, 5);
         const specs = lines.map(l => ({ raw: l, spec: parseProxySpec(l) })).filter(x => x.spec);
         if (!specs.length) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ No valid proxy link or host:port found.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.proxy_invalid, tExtra);
             return;
         }
         const outBlocks = [];
@@ -47573,7 +50386,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     // 3. QUICK MODERATION (@username via resolveModTarget + muted_until persistence)
     if (kind === 'mod') {
         if (!isGroup) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Moderation commands only work inside groups.');
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.mod_group_only);
             return;
         }
         const VALID_MOD = ['warn', 'mute', 'unmute', 'kick', 'ban', 'unban'];
@@ -47581,22 +50394,24 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         const tokens = args ? args.split(/\s+/).filter(Boolean) : [];
         if (action === 'auto') {
             const first = (tokens[0] || '').toLowerCase();
-            if (!VALID_MOD.includes(first)) {
+            const faActions = { 'اخطار': 'warn', 'سکوت': 'mute', 'رفعسکوت': 'unmute', 'اخراج': 'kick', 'بن': 'ban', 'آنبن': 'unban' };
+            const mappedAction = faActions[first] || first;
+            if (!VALID_MOD.includes(mappedAction)) {
                 if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-                else await sendRichText(BOT_TOKEN, chatId, 'Reply to a user or pass ID / @username: <code>' + escapeTelegramHTML(feat.command) + ' warn|mute|unmute|kick|ban|unban [10m] [reason]</code>', tExtra);
+                else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_mod.replace('{cmd}', fCmd()), tExtra);
                 return;
             }
-            action = first;
+            action = mappedAction;
             tokens.shift();
         }
         const gs = await getGroupSettings(env.DB, chatId);
         const targetUser = await resolveModTarget(env, msg, chatId, tokens, gs);
         if (!targetUser || !targetUser.id) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Reply to a user\'s message or pass their numeric ID or @username.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.mod_no_target, tExtra);
             return;
         }
         if (Number(targetUser.id) === Number(userId) || await isAdminUser(env, targetUser.id)) {
-            await sendRichText(BOT_TOKEN, chatId, '⚠️ Cannot moderate yourself or a bot admin.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, F.feat.mod_self_admin, tExtra);
             return;
         }
         const defMuteMin = Math.min(Math.max(parseInt(extra.default_mute_min, 10) || 10, 1), 525600);
@@ -47605,7 +50420,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             const d = parseDurationSeconds(tokens[0]);
             if (d && d > 0) { durationSec = Math.min(Math.max(d, 60), 365 * 86400); tokens.shift(); }
         }
-        const reason = tokens.join(' ').trim();
+        const reason = tokens.join(' ').trim() || String(extra.mod_default_reason || '').trim().slice(0, 200);
         const tName = escapeTelegramHTML(targetUser.first_name || ('User ' + targetUser.id));
 
         if (action === 'warn') {
@@ -47615,48 +50430,48 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
                 const st = await env.DB.prepare(
                     'INSERT INTO group_strikes (chat_id, user_id, warn_count, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET warn_count = warn_count + 1, updated_at = CURRENT_TIMESTAMP RETURNING warn_count'
                 ).bind(chatId, targetUser.id).first();
-                await sendRichText(BOT_TOKEN, chatId, `⚠️ <b>${tName}</b> warned (warning #${(st && st.warn_count) || 1}).${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
+                await sendRichText(BOT_TOKEN, chatId, F.feat.warned.replace('{name}', tName).replace('{n}', String((st && st.warn_count) || 1)) + fReason(reason), tExtra);
             }
         } else if (action === 'mute') {
             const res = await tgCall(BOT_TOKEN, 'restrictChatMember', { chat_id: chatId, user_id: targetUser.id, permissions: { can_send_messages: false }, until_date: Math.floor(Date.now() / 1000) + durationSec });
             if (!res || !res.ok) {
                 if (isTgAdminRefusal(res)) await notifyTgAdminRefusalOnce(BOT_TOKEN, chatId, targetUser.id, lang);
-                else await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Restrict permission.'), tExtra);
+                else await sendRichText(BOT_TOKEN, chatId, F.feat.fail + escapeTelegramHTML((res && res.description) || F.feat.no_restrict), tExtra);
                 return;
             }
             const muteMin = Math.max(1, Math.round(durationSec / 60));
             await env.DB.prepare(
                 "INSERT INTO group_strikes (chat_id, user_id, mute_count, muted_until, updated_at) VALUES (?, ?, 1, datetime('now', ?), CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET mute_count = mute_count + 1, muted_until = excluded.muted_until, updated_at = CURRENT_TIMESTAMP"
             ).bind(chatId, targetUser.id, '+' + muteMin + ' minutes').run();
-            await sendRichText(BOT_TOKEN, chatId, `🔇 <b>${tName}</b> muted for ${muteMin} min.${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
+            await sendRichText(BOT_TOKEN, chatId, F.feat.muted.replace('{name}', tName).replace('{m}', String(muteMin)) + fReason(reason), tExtra);
         } else if (action === 'unmute') {
             const res = await tgCall(BOT_TOKEN, 'restrictChatMember', { chat_id: chatId, user_id: targetUser.id, permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true } });
-            if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'error'), tExtra); return; }
+            if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, F.feat.fail + escapeTelegramHTML((res && res.description) || 'error'), tExtra); return; }
             await env.DB.prepare('UPDATE group_strikes SET muted_until = NULL, updated_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND user_id = ?').bind(chatId, targetUser.id).run();
-            await sendRichText(BOT_TOKEN, chatId, `🔊 <b>${tName}</b> unmuted.`, tExtra);
+            await sendRichText(BOT_TOKEN, chatId, F.feat.unmuted.replace('{name}', tName), tExtra);
         } else if (action === 'kick') {
             const res = await tgCall(BOT_TOKEN, 'banChatMember', { chat_id: chatId, user_id: targetUser.id });
             if (!res || !res.ok) {
                 if (isTgAdminRefusal(res)) await notifyTgAdminRefusalOnce(BOT_TOKEN, chatId, targetUser.id, lang);
-                else await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Ban permission.'), tExtra);
+                else await sendRichText(BOT_TOKEN, chatId, F.feat.fail + escapeTelegramHTML((res && res.description) || F.feat.no_ban), tExtra);
                 return;
             }
             await tgCall(BOT_TOKEN, 'unbanChatMember', { chat_id: chatId, user_id: targetUser.id, only_if_banned: true });
-            await sendRichText(BOT_TOKEN, chatId, `👢 <b>${tName}</b> kicked.${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
+            await sendRichText(BOT_TOKEN, chatId, F.feat.kicked.replace('{name}', tName) + fReason(reason), tExtra);
         } else if (action === 'ban') {
             const res = await tgCall(BOT_TOKEN, 'banChatMember', { chat_id: chatId, user_id: targetUser.id });
             if (!res || !res.ok) {
                 if (isTgAdminRefusal(res)) await notifyTgAdminRefusalOnce(BOT_TOKEN, chatId, targetUser.id, lang);
-                else await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'Missing Ban permission.'), tExtra);
+                else await sendRichText(BOT_TOKEN, chatId, F.feat.fail + escapeTelegramHTML((res && res.description) || F.feat.no_ban), tExtra);
                 return;
             }
             await env.DB.prepare('INSERT INTO group_strikes (chat_id, user_id, banned, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET banned = 1, updated_at = CURRENT_TIMESTAMP').bind(chatId, targetUser.id).run();
-            await sendRichText(BOT_TOKEN, chatId, `🚫 <b>${tName}</b> banned.${reason ? '\nReason: ' + escapeTelegramHTML(reason) : ''}`, tExtra);
+            await sendRichText(BOT_TOKEN, chatId, F.feat.banned.replace('{name}', tName) + fReason(reason), tExtra);
         } else if (action === 'unban') {
             const res = await tgCall(BOT_TOKEN, 'unbanChatMember', { chat_id: chatId, user_id: targetUser.id, only_if_banned: true });
-            if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, '⚠️ Failed: ' + escapeTelegramHTML((res && res.description) || 'error'), tExtra); return; }
+            if (!res || !res.ok) { await sendRichText(BOT_TOKEN, chatId, F.feat.fail + escapeTelegramHTML((res && res.description) || 'error'), tExtra); return; }
             await env.DB.prepare('UPDATE group_strikes SET banned = 0, updated_at = CURRENT_TIMESTAMP WHERE chat_id = ? AND user_id = ?').bind(chatId, targetUser.id).run();
-            await sendRichText(BOT_TOKEN, chatId, `✅ <b>${tName}</b> unbanned.`, tExtra);
+            await sendRichText(BOT_TOKEN, chatId, F.feat.unbanned.replace('{name}', tName), tExtra);
         }
         if (feat.success_text) await sendRichText(BOT_TOKEN, chatId, feat.success_text, tExtra);
         return;
@@ -47686,7 +50501,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         }
         if (!targetId) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Reply to a user or type <code>' + escapeTelegramHTML(feat.command) + ' 123456789</code> or <code>@username</code>.', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_whois.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const showBtns = (extra.show_admin_buttons !== false) && await isAdminUser(env, userId);
@@ -47694,10 +50509,11 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             chatId,
             isGroup,
             showGroupStats: extra.show_group_stats !== false,
+            showExtraInfo: extra.show_extra_info !== false,
             fallbackUser
         });
         if (!summary) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || 'User not found in database.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.whois_not_found, tExtra);
             return;
         }
         await sendRichText(BOT_TOKEN, chatId, summary.text, Object.assign({}, summary.reply_markup ? { reply_markup: summary.reply_markup } : {}, tExtra));
@@ -47708,7 +50524,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     if (kind === 'media') {
         if (!args && !extra.allow_empty_list) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' search keywords</code> (optional: <code>type:document</code>)', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_media.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const tokens = args ? args.split(/\s+/).filter(Boolean) : [];
@@ -47752,7 +50568,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         const anonMedia = (opts && opts.media && extra.allow_media !== false) ? opts.media : null;
         if (!args && !anonMedia) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' your anonymous message</code>', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_anon.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const limit = parseInt(extra.rate_limit) || parseInt(await getSetting(env.DB, 'contact_rate_limit')) || 0;
@@ -47769,7 +50585,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         const target = String(extra.target_chat_id || '').trim();
         const overrideAdmins = extra.target_admin_ids ? Array.from(parseAllowedUserIds(extra.target_admin_ids)) : [];
         const destIds = target ? [target] : (overrideAdmins.length ? overrideAdmins : await getContactNotifyAdmins(env));
-        const body = '🎭 <b>Anonymous Message</b>' + (args ? ('\n\n' + escapeTelegramHTML(args)) : '');
+        const body = F.feat.anon_header + (args ? ('\n\n' + escapeTelegramHTML(args)) : '');
         let delivered = 0;
         for (const destId of destIds) {
             let res = null;
@@ -47780,8 +50596,9 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             }
             if (res && res.ok) delivered++;
         }
-        const Lfeat = sysStr('featured');
-        if (delivered > 0) await sendRichText(BOT_TOKEN, chatId, feat.success_text || Lfeat.anon_sent, tExtra);
+        const Lfeat = sysStr('featured', lang);
+        const anonAck = (lang === 'fa' ? (extra.ack_text_fa || extra.ack_text_en) : (extra.ack_text_en || extra.ack_text_fa)) || '';
+        if (delivered > 0) await sendRichText(BOT_TOKEN, chatId, feat.success_text || anonAck || Lfeat.anon_sent, tExtra);
         else await sendRichText(BOT_TOKEN, chatId, feat.failure_text || Lfeat.anon_fail, tExtra);
         return;
     }
@@ -47790,27 +50607,27 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     if (kind === 'broadcast') {
         if (!args) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' message to broadcast</code>', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_broadcast.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const cntRow = await env.DB.prepare("SELECT COUNT(*) as n FROM users WHERE private_started = 1 AND id NOT IN (SELECT user_id FROM blocked_users WHERE block_type = 'full')").first();
         const count = (cntRow && cntRow.n) || 0;
         if (!count) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ No reachable users to broadcast to.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.broadcast_empty, tExtra);
             return;
         }
         const batchSize = Math.min(Math.max(parseInt(extra.batch_size, 10) || 25, 5), 35);
         const tok = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
         await setSetting(env.DB, 'bcfeat_' + tok, JSON.stringify({
-            userId, text: args, batchSize, cursorId: 0, total: count, sentTotal: 0, failedTotal: 0, broadcastId: null, createdAt: Date.now()
+            userId, text: (extra.broadcast_header ? String(extra.broadcast_header).slice(0, 200) + '\n\n' : '') + args, batchSize, cursorId: 0, total: count, sentTotal: 0, failedTotal: 0, broadcastId: null, createdAt: Date.now()
         }));
         const firstBatch = Math.min(batchSize, count);
         const kb = { inline_keyboard: [[
-            { text: count > batchSize ? `✅ Send batch 1 (${firstBatch}/${count})` : `✅ Send to ${count} user(s)`, callback_data: `BCFEAT:GO:${tok}`, style: 'success' },
-            { text: '❌ Cancel', callback_data: `BCFEAT:CANCEL:${tok}`, style: 'danger' }
+            { text: count > batchSize ? F.feat.bc_batch.replace('{i}', '1').replace('{a}', String(firstBatch)).replace('{n}', String(count)) : F.feat.bc_all.replace('{n}', String(count)), callback_data: `BCFEAT:GO:${tok}`, style: 'success' },
+            { text: F.feat.bc_cancel, callback_data: `BCFEAT:CANCEL:${tok}`, style: 'danger' }
         ]] };
         await sendRichText(BOT_TOKEN, chatId,
-            `📢 <b>Broadcast Preview</b>\nRecipients: <b>${count}</b> (batch size: ${batchSize})\n\n<blockquote>${escapeTelegramHTML(args.slice(0, 800))}</blockquote>`,
+            F.feat.broadcast_preview.replace('{n}', String(count)).replace('{b}', String(batchSize)) + '\n\n<blockquote>' + escapeTelegramHTML(args.slice(0, 800)) + '</blockquote>',
             Object.assign({ reply_markup: kb }, tExtra)
         );
         return;
@@ -47820,7 +50637,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     if (kind === 'post') {
         if (!args) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' @channel | Post text | Btn:https://…</code>', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_post.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const parts = args.split('|').map(s => s.trim());
@@ -47831,12 +50648,12 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             bodyParts = parts.slice(1);
         }
         if (!chTarget || !bodyParts.length || !bodyParts[0]) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ Specify a target channel and post text.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.post_need_target, tExtra);
             return;
         }
         const info = await tgCall(BOT_TOKEN, 'getChat', { chat_id: chTarget });
         if (!info || !info.ok || !info.result) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || ('⚠️ Channel unreachable: ' + escapeTelegramHTML((info && info.description) || 'error')), tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || (F.feat.channel_unreachable + escapeTelegramHTML((info && info.description) || 'error')), tExtra);
             return;
         }
         const ch = info.result;
@@ -47858,19 +50675,20 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             {},
             markup ? { reply_markup: markup } : {},
             chSettings.protect_by_default ? { protect_content: true } : {},
-            chSettings.silent_by_default ? { disable_notification: true } : {}
+            chSettings.silent_by_default ? { disable_notification: true } : {},
+            extra.disable_notification ? { disable_notification: true } : {}
         );
         const resp = await sendRichText(BOT_TOKEN, ch.id, postText, extraOpts);
         if (!resp || !resp.ok) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || ('⚠️ Failed to publish: ' + escapeTelegramHTML((resp && resp.description) || 'error')), tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || (F.feat.publish_fail + escapeTelegramHTML((resp && resp.description) || 'error')), tExtra);
             return;
         }
         const msgId = resp.result && resp.result.message_id;
-        if (chSettings.auto_pin_posts && msgId) {
+        if ((chSettings.auto_pin_posts || extra.pin_after) && msgId) {
             try { await tgCall(BOT_TOKEN, 'pinChatMessage', { chat_id: ch.id, message_id: msgId, disable_notification: true }); } catch (e) {}
         }
         await logDm(env.DB, ch.id, 'out', 'channel_post', 'text', postText, null, msgId, null);
-        await sendRichText(BOT_TOKEN, chatId, feat.success_text || `✅ Published to <b>${escapeTelegramHTML(ch.title || chTarget)}</b>.`, tExtra);
+        await sendRichText(BOT_TOKEN, chatId, feat.success_text || F.feat.published.replace('{title}', escapeTelegramHTML(ch.title || chTarget)), tExtra);
         return;
     }
 
@@ -47880,12 +50698,12 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         const input = args ? (replyText ? (args + '\n\n---\n' + replyText) : args) : (replyText || '');
         if (!input) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' text</code> or reply to a message.', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_ai.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const aiCfg = await getAiSettingsFromDb(env);
         if (!aiCfg.ai_api_key) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || '⚠️ AI API key is not configured in the AI tab.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || F.feat.ai_no_key, tExtra);
             return;
         }
         const rateLimit = parseInt(aiCfg.ai_rate_limit) || 0;
@@ -47935,7 +50753,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             await sendMessage(chatId, reply, BOT_TOKEN, 'HTML', threadId);
             if (feat.success_text) await sendRichText(BOT_TOKEN, chatId, feat.success_text, tExtra);
         } catch (err) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || ('⚠️ AI error: ' + escapeTelegramHTML(String(err.message || err).slice(0, 200))), tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || (F.feat.ai_error + escapeTelegramHTML(String(err.message || err).slice(0, 200))), tExtra);
         }
         return;
     }
@@ -47944,7 +50762,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     if (kind === 'temp') {
         if (!args) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' [20s] temporary text</code>', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_temp.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const tokens = args.split(/\s+/);
@@ -47955,11 +50773,11 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             ttl = Math.min(Math.max(parsedDur, 1), 25);
             body = tokens.slice(1).join(' ');
         }
-        const footer = ttl > 0 ? `\n\n<i>⏳ Auto-deletes in ${ttl}s</i>` : '';
-        const res = await sendRichText(BOT_TOKEN, chatId, escapeTelegramHTML(body) + footer, Object.assign({
-            protect_content: extra.protect_content !== false,
-            reply_markup: { inline_keyboard: [[{ text: '🗑️ Delete now', callback_data: 'TEMP:DEL', style: 'danger' }]] }
-        }, tExtra));
+        const footer = ttl > 0 ? F.feat.temp_footer.replace('{s}', String(ttl)) : '';
+        const tempLabel = (lang === 'fa' ? (extra.delete_label_fa || extra.delete_label_en) : (extra.delete_label_en || extra.delete_label_fa)) || F.feat.temp_delete;
+        const tempOpts = { protect_content: extra.protect_content !== false };
+        if (extra.show_delete_button !== false) tempOpts.reply_markup = { inline_keyboard: [[{ text: tempLabel, callback_data: 'TEMP:DEL', style: 'danger' }]] };
+        const res = await sendRichText(BOT_TOKEN, chatId, escapeTelegramHTML(body) + footer, Object.assign(tempOpts, tExtra));
         const sentId = extractFirstMessageId(res);
         if (sentId && ttl > 0 && ctx && typeof ctx.waitUntil === 'function') {
             ctx.waitUntil(sleepMs(ttl * 1000).then(() => tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: sentId }, { retry: false })));
@@ -47973,11 +50791,15 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             ? opts.media
             : ((msg.reply_to_message && extra.allow_media !== false) ? extractMediaFromTgMessage(msg.reply_to_message) : null);
         if (extra.require_reply && !msg.reply_to_message) {
-            await sendRichText(BOT_TOKEN, chatId, feat.content || '⚠️ Reply to the message you want to report.', tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.content || F.feat.report_need_reply, tExtra);
+            return;
+        }
+        if (extra.require_reason && !String(args || '').trim()) {
+            await sendRichText(BOT_TOKEN, chatId, feat.content || F.feat.report_need_reason, tExtra);
             return;
         }
         if (!args && !msg.reply_to_message && !repMedia) {
-            await sendRichText(BOT_TOKEN, chatId, feat.content || ('Usage: Reply with <code>' + escapeTelegramHTML(feat.command) + ' [reason]</code> or type <code>' + escapeTelegramHTML(feat.command) + ' reason</code>.'), tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.content || F.feat.usage_report.replace('{cmd}', fCmd()), tExtra);
             return;
         }
         const limit = parseInt(extra.rate_limit) || parseInt(await getSetting(env.DB, 'contact_rate_limit')) || 0;
@@ -48026,16 +50848,16 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         if (extra.include_mod_buttons !== false && isGroup && rMsg) {
             if (rFrom) {
                 kbRows.push([
-                    { text: '🔇 Mute 10m', callback_data: await encodeCallbackValue(env.DB, `RPT:MUTE:${chatId}:${rFrom.id}`) },
-                    { text: '🚫 Ban', callback_data: await encodeCallbackValue(env.DB, `RPT:BAN:${chatId}:${rFrom.id}`), style: 'danger' }
+                    { text: sysStr('feat').btn_mute_10, callback_data: await encodeCallbackValue(env.DB, `RPT:MUTE:${chatId}:${rFrom.id}`) },
+                    { text: sysStr('feat').btn_ban, callback_data: await encodeCallbackValue(env.DB, `RPT:BAN:${chatId}:${rFrom.id}`), style: 'danger' }
                 ]);
             }
             const row2 = [];
-            if (rMsg.message_id) row2.push({ text: '🗑 Delete Msg', callback_data: await encodeCallbackValue(env.DB, `RPT:DEL:${chatId}:${rMsg.message_id}`) });
-            row2.push({ text: '✅ Dismiss', callback_data: 'RPT:DISMISS' });
+            if (rMsg.message_id) row2.push({ text: sysStr('feat').btn_delete_msg, callback_data: await encodeCallbackValue(env.DB, `RPT:DEL:${chatId}:${rMsg.message_id}`) });
+            row2.push({ text: sysStr('feat').btn_dismiss, callback_data: 'RPT:DISMISS' });
             kbRows.push(row2);
         } else {
-            kbRows.push([{ text: '✅ Dismiss', callback_data: 'RPT:DISMISS' }]);
+            kbRows.push([{ text: sysStr('feat').btn_dismiss, callback_data: 'RPT:DISMISS' }]);
         }
         const replyMarkup = { inline_keyboard: kbRows };
         const target = String(extra.target_chat_id || '').trim();
@@ -48055,50 +50877,22 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             if (res && res.ok) delivered++;
         }
         const Lf = sysStr('featured', lang);
-        await sendRichText(BOT_TOKEN, chatId, delivered > 0 ? (feat.success_text || Lf.report_sent) : (feat.failure_text || Lf.report_fail), tExtra);
+        const rptAck = (lang === 'fa' ? (extra.ack_text_fa || extra.ack_text_en) : (extra.ack_text_en || extra.ack_text_fa)) || '';
+        await sendRichText(BOT_TOKEN, chatId, delivered > 0 ? (feat.success_text || rptAck || Lf.report_sent) : (feat.failure_text || Lf.report_fail), tExtra);
         return;
     }
 
-    // 12. ID LOOKUP
+    // 12. ID LOOKUP (card, args, localized)
     if (kind === 'id') {
-        const lines = [`🪪 <b>ID Lookup</b>`];
-        const uUn = (msg.from && msg.from.username) ? ` (@${escapeTelegramHTML(msg.from.username)})` : '';
-        lines.push(`• Your User ID: <code>${userId}</code>${uUn}`);
-        if (extra.show_chat_id !== false) {
-            lines.push(`• Chat ID: <code>${chatId}</code> (${escapeTelegramHTML(msg.chat.type || 'chat')})`);
-            if (msg.is_topic_message && msg.message_thread_id) {
-                lines.push(`• Topic / Thread ID: <code>${msg.message_thread_id}</code>`);
-            }
+        const out = await buildFeaturedIdCard(env, BOT_TOKEN, {
+            msg: msg, chatId: chatId, userId: userId, extra: extra, args: args, lang: lang
+        });
+        if (!out.ok) {
+            await sendRichText(BOT_TOKEN, chatId, out.error, tExtra);
+            return;
         }
-        if (extra.show_reply_info !== false && msg.reply_to_message) {
-            const rm = msg.reply_to_message;
-            lines.push(`• Replied Message ID: <code>${rm.message_id}</code>`);
-            if (rm.from) {
-                const rUn = rm.from.username ? ` (@${escapeTelegramHTML(rm.from.username)})` : '';
-                lines.push(`• Replied User ID: <code>${rm.from.id}</code>${rUn}`);
-            }
-            if (rm.forward_from) {
-                lines.push(`• Forwarded User ID: <code>${rm.forward_from.id}</code>`);
-            } else if (rm.forward_from_chat) {
-                lines.push(`• Forwarded Chat ID: <code>${rm.forward_from_chat.id}</code>`);
-            } else if (rm.forward_origin) {
-                if (rm.forward_origin.sender_user) lines.push(`• Forwarded User ID: <code>${rm.forward_origin.sender_user.id}</code>`);
-                else if (rm.forward_origin.chat) lines.push(`• Forwarded Chat ID: <code>${rm.forward_origin.chat.id}</code>`);
-                else if (rm.forward_origin.sender_chat) lines.push(`• Forwarded Chat ID: <code>${rm.forward_origin.sender_chat.id}</code>`);
-            }
-            if (await isAdminUser(env, userId)) {
-                const exM = extractMediaFromTgMessage(rm);
-                if (exM && exM.fileId) lines.push(`• File ID (${escapeTelegramHTML(exM.mediaType)}): <code>${escapeTelegramHTML(exM.fileId)}</code>`);
-            }
-        }
-        const copyRow = [];
-        if (extra.copy_buttons !== false) {
-            copyRow.push({ text: `📋 Copy User ID`, copy_text: { text: String(userId) } });
-            if (extra.show_chat_id !== false && Number(chatId) !== Number(userId)) {
-                copyRow.push({ text: `📋 Copy Chat ID`, copy_text: { text: String(chatId) } });
-            }
-        }
-        await sendRichText(BOT_TOKEN, chatId, lines.join('\n'), Object.assign({}, copyRow.length ? { reply_markup: { inline_keyboard: [copyRow] } } : {}, tExtra));
+        const idMarkup = out.keyboard.length ? { reply_markup: { inline_keyboard: out.keyboard } } : {};
+        await sendRichText(BOT_TOKEN, chatId, out.html, Object.assign({}, idMarkup, tExtra));
         return;
     }
 
@@ -48115,7 +50909,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         if (extra.allow_reroll !== false) {
             const specKey = simpleHashStr(JSON.stringify({ mode: parsed.mode, items: parsed.pool, min: parsed.min, max: parsed.max, count: parsed.count, chatId: parsed.mode === 'members' ? chatId : 0 }));
             await setSetting(env.DB, 'pk_' + specKey, JSON.stringify({ mode: parsed.mode, pool: parsed.pool, min: parsed.min, max: parsed.max, count: parsed.count, chatId: parsed.mode === 'members' ? chatId : 0 }));
-            replyMarkup = { inline_keyboard: [[{ text: '🎲 Reroll', callback_data: await encodeCallbackValue(env.DB, 'PICK:' + specKey), style: 'primary' }]] };
+            replyMarkup = { inline_keyboard: [[{ text: sysStr('feat').btn_reroll, callback_data: await encodeCallbackValue(env.DB, 'PICK:' + specKey), style: 'primary' }]] };
         }
         await sendRichText(BOT_TOKEN, chatId, outHtml, Object.assign({}, replyMarkup ? { reply_markup: replyMarkup } : {}, tExtra));
         if (feat.success_text) await sendRichText(BOT_TOKEN, chatId, feat.success_text, tExtra);
@@ -48124,35 +50918,63 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
 
     // 14. COMMUNITY SUGGESTION BOX (1 vote per user via featured_votes)
     if (kind === 'suggest') {
-        if (!args) {
+        const S = sysStr('suggest', lang);
+        const parsed = parseSuggestArgs(args, extra);
+        const sugText = parsed.text;
+        if (!sugText) {
             if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
-            else await sendRichText(BOT_TOKEN, chatId, 'Usage: <code>' + escapeTelegramHTML(feat.command) + ' your suggestion</code>', tExtra);
+            else await sendRichText(BOT_TOKEN, chatId, S.usage.replace('{cmd}', '<code>' + escapeTelegramHTML(feat.command) + '</code>'), tExtra);
             return;
+        }
+        const maxLen = Math.min(Math.max(parseInt(extra.max_length, 10) || 2000, 1), 2000);
+        if (sugText.length > maxLen) {
+            await sendRichText(BOT_TOKEN, chatId, S.too_long.replace('{n}', String(maxLen)), tExtra);
+            return;
+        }
+        const cdSec = Math.min(Math.max(parseInt(extra.cooldown_sec, 10) || 0, 0), 86400);
+        if (cdSec > 0) {
+            const cdKey = 'sug_cd_' + (feat.id || 0) + '_' + userId;
+            const last = parseInt(await getSetting(env.DB, cdKey), 10) || 0;
+            const left = Math.ceil((last + cdSec * 1000 - Date.now()) / 1000);
+            if (left > 0) {
+                await sendRichText(BOT_TOKEN, chatId, S.cooldown.replace('{n}', String(left)), tExtra);
+                return;
+            }
+            await setSetting(env.DB, cdKey, String(Date.now()));
         }
         const destChat = String(extra.target_chat_id || '').trim() || chatId;
         const allowDown = extra.allow_downvote !== false;
+        const showVotes = extra.show_votes !== false;
         const showAdminBtns = extra.show_admin_status_buttons !== false;
-        const authorLine = extra.anonymous_author
-            ? ''
-            : `\n<i>By ${escapeTelegramHTML(cleanUserDisplayName((msg.from && msg.from.first_name) || 'User', 40))}${msg.from && msg.from.username ? ' (@' + escapeTelegramHTML(msg.from.username) + ')' : ''}</i>`;
-        const cardHtml = `💡 <b>Suggestion</b>${authorLine}\n\n<blockquote>${escapeTelegramHTML(args.slice(0, 2000))}</blockquote>`;
-        const voteRow = [{ text: '👍 0', callback_data: 'SUG:UP', style: 'success' }];
-        if (allowDown) voteRow.push({ text: '👎 0', callback_data: 'SUG:DN', style: 'danger' });
-        const kbRows = [voteRow];
-        if (showAdminBtns) {
-            kbRows.push([
-                { text: '✅ Accept', callback_data: 'SUG:ACC' },
-                { text: '❌ Reject', callback_data: 'SUG:REJ' }
-            ]);
+        const anonDefault = extra.anonymous_mode ? (extra.anonymous_mode === 'anon') : !!extra.anonymous_author;
+        const isAnon = parsed.anonSpecified ? parsed.anonymous : anonDefault;
+        const authorLine = isAnon ? '' : ('\n<i>' + S.by + ' ' + escapeTelegramHTML(cleanUserDisplayName((msg.from && msg.from.first_name) || 'User', 40)) + (msg.from && msg.from.username ? ' (@' + escapeTelegramHTML(msg.from.username) + ')' : '') + '</i>');
+        const showHeader = extra.show_header !== false && !parsed.simple;
+        const headRaw = (lang === 'fa' ? (extra.header_fa || extra.header_en) : (extra.header_en || extra.header_fa)) || S.header;
+        const headLine = showHeader ? '💡 <b>' + escapeTelegramHTML(String(headRaw).slice(0, 64)) + '</b>' : '';
+        const cardHtml = headLine + authorLine + '\n\n<blockquote>' + escapeTelegramHTML(sugText.slice(0, maxLen)) + '</blockquote>';
+        const upFmt = extra.vote_up_format || S.vote_up;
+        const downFmt = extra.vote_down_format || S.vote_down;
+        const cbSuffix = ':' + (feat.id || 0);
+        const kbRows = [];
+        if (showVotes) {
+            const voteRow = [{ text: sugVoteLabel(upFmt, 0), callback_data: 'SUG:UP' + cbSuffix, style: 'success' }];
+            if (allowDown) voteRow.push({ text: sugVoteLabel(downFmt, 0), callback_data: 'SUG:DN' + cbSuffix, style: 'danger' });
+            kbRows.push(voteRow);
         }
-        const sendOpts = Object.assign({ reply_markup: { inline_keyboard: kbRows } }, String(destChat) === String(chatId) ? tExtra : {});
-        const res = await sendRichText(BOT_TOKEN, destChat, cardHtml, sendOpts);
+        if (showAdminBtns) kbRows.push([
+            { text: S.accept_btn, callback_data: 'SUG:ACC' + cbSuffix },
+            { text: S.reject_btn, callback_data: 'SUG:REJ' + cbSuffix }
+        ]);
+        const sameChat = String(destChat) === String(chatId);
+        const sendOpts = Object.assign({}, kbRows.length ? { reply_markup: { inline_keyboard: kbRows } } : {}, sameChat ? tExtra : {});
+        const res = await sendRichText(BOT_TOKEN, destChat, cardHtml.slice(0, 4096), sendOpts);
         if (!res || !res.ok) {
-            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || ('⚠️ Could not post suggestion: ' + escapeTelegramHTML((res && res.description) || 'error')), tExtra);
+            await sendRichText(BOT_TOKEN, chatId, feat.failure_text || (S.post_failed + ' ' + escapeTelegramHTML((res && res.description) || 'error')), tExtra);
             return;
         }
-        if (String(destChat) !== String(chatId)) {
-            await sendRichText(BOT_TOKEN, chatId, feat.success_text || sysStr('featured', lang).suggest_posted, tExtra);
+        if (!sameChat) {
+            await sendRichText(BOT_TOKEN, chatId, feat.success_text || S.posted_other, tExtra);
         }
         return;
     }
@@ -48201,8 +51023,8 @@ function parsePickInput(rawArgs, extra = {}) {
 
 async function resolvePickSpec(env, chatId, isGroup, rawArgs, extra = {}) {
     const trimmed = String(rawArgs || '').trim();
-    if (isGroup && extra.allow_member_pick !== false && /^(?:(\d+)\s+)?members?$/i.test(trimmed)) {
-        const m = trimmed.match(/^(?:(\d+)\s+)?members?$/i);
+    if (isGroup && extra.allow_member_pick !== false && /^(?:(\d+)\s+)?(?:members?|اعضا|عضو)$/i.test(trimmed)) {
+        const m = trimmed.match(/^(?:(\d+)\s+)?(?:members?|اعضا|عضو)$/i);
         const count = Math.min(Math.max(parseInt((m && m[1]) || extra.default_count || 1, 10), 1), 10);
         const pool = [];
         const seen = new Set();
@@ -48293,11 +51115,13 @@ async function buildWhoisSummary(env, targetId, includeAdminButtons, opts = {}) 
         `• Name: <b>${escapeTelegramHTML(dispName)}</b>${dispUser ? ' (@' + escapeTelegramHTML(dispUser) + ')' : ''}`,
         `• ID: <code>${targetId}</code>`,
         `• Role: <b>${escapeTelegramHTML((u && u.role) || 'user')}</b>`,
-        `• Reachable: ${(u && u.private_started == 1) ? '🟢 Started bot' : '🟡 Not reachable'}`,
-        `• Block status: ${blk ? ('🔴 ' + escapeTelegramHTML(blk.block_type)) : '✅ Active'}`,
-        `• Memory: ${(aiCnt && aiCnt.n) || 0} AI · ${(dmCnt && dmCnt.n) || 0} DM`,
-        `• Last active: ${escapeTelegramHTML(String((u && u.last_active) || (gmRow && gmRow.last_seen) || '—'))}`
+        `• Reachable: ${(u && u.private_started == 1) ? '🟢 Started bot' : '🟡 Not reachable'}`
     ];
+    if (opts.showExtraInfo !== false) {
+        lines.push(`• Block status: ${blk ? ('🔴 ' + escapeTelegramHTML(blk.block_type)) : '✅ Active'}`);
+        lines.push(`• Memory: ${(aiCnt && aiCnt.n) || 0} AI · ${(dmCnt && dmCnt.n) || 0} DM`);
+        lines.push(`• Last active: ${escapeTelegramHTML(String((u && u.last_active) || (gmRow && gmRow.last_seen) || '—'))}`);
+    }
 
     if (showGroupStats && isGroup) {
         const repRow = res[4], strRow = res[5], addRow = res[6], exRow = res[7], gameRow = res[8];
@@ -48325,9 +51149,9 @@ async function buildWhoisSummary(env, targetId, includeAdminButtons, opts = {}) 
         reply_markup = { inline_keyboard: [
             [
                 blk
-                    ? { text: '✅ Unblock', callback_data: `WHOIS:${targetId}:unblock`, style: 'success' }
-                    : { text: '🚫 Block All', callback_data: `WHOIS:${targetId}:block_full`, style: 'danger' },
-                { text: '🤖 Block AI', callback_data: `WHOIS:${targetId}:block_ai` }
+                    ? { text: sysStr('feat').btn_unblock, callback_data: `WHOIS:${targetId}:unblock`, style: 'success' }
+                    : { text: sysStr('feat').btn_block_all, callback_data: `WHOIS:${targetId}:block_full`, style: 'danger' },
+                { text: sysStr('feat').btn_block_ai, callback_data: `WHOIS:${targetId}:block_ai` }
             ],
             [
                 { text: '⬆️ Promote', callback_data: `WHOIS:${targetId}:promote`, style: 'primary' },
@@ -48364,12 +51188,12 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         }
         if (action === 'DEL') {
             const r = await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: targetChatId, message_id: targetObjId }, { retry: false });
-            if (r && r.ok) await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: '🗑 Message deleted!' });
-            else await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: (r && r.description) || 'Could not delete message.', show_alert: true });
+            if (r && r.ok) await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').msg_deleted });
+            else await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: (r && r.description) || sysStr('feat').delete_failed, show_alert: true });
             return;
         }
         if (await isAdminUser(env, targetObjId)) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cannot moderate a bot admin.', show_alert: true });
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').cannot_mod_admin, show_alert: true });
             return;
         }
         if (action === 'MUTE') {
@@ -48380,7 +51204,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             }, { retry: false });
             if (r && r.ok) {
                 await env.DB.prepare("INSERT INTO group_strikes (chat_id, user_id, mute_count, muted_until, updated_at) VALUES (?, ?, 1, datetime('now', '+10 minutes'), CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET mute_count = mute_count + 1, muted_until = excluded.muted_until, updated_at = CURRENT_TIMESTAMP").bind(targetChatId, targetObjId).run();
-                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: '🔇 Muted for 10 minutes!' });
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').muted_10 });
             } else {
                 await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: (r && r.description) || 'Failed to mute.', show_alert: true });
             }
@@ -48390,7 +51214,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             const r = await tgCall(BOT_TOKEN, 'banChatMember', { chat_id: targetChatId, user_id: targetObjId }, { retry: false });
             if (r && r.ok) {
                 await env.DB.prepare('INSERT INTO group_strikes (chat_id, user_id, banned, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id, user_id) DO UPDATE SET banned = 1, updated_at = CURRENT_TIMESTAMP').bind(targetChatId, targetObjId).run();
-                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: '🚫 User banned!' });
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').banned_ok });
                 await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }, { retry: false });
             } else {
                 await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: (r && r.description) || 'Failed to ban.', show_alert: true });
@@ -48403,7 +51227,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         const key = data.slice(5);
         const raw = await getSetting(env.DB, 'pk_' + key);
         if (!raw) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Picker state expired — run the command again.', show_alert: true });
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').picker_expired, show_alert: true });
             return;
         }
         let spec = null;
@@ -48416,15 +51240,27 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             message_id: cb.message.message_id,
             text: outHtml,
             parse_mode: 'HTML',
-            reply_markup: { inline_keyboard: [[{ text: '🎲 Reroll', callback_data: await encodeCallbackValue(env.DB, 'PICK:' + key), style: 'primary' }]] }
+            reply_markup: { inline_keyboard: [[{ text: sysStr('feat').btn_reroll, callback_data: await encodeCallbackValue(env.DB, 'PICK:' + key), style: 'primary' }]] }
         }, { retry: false });
         return;
     }
     if (data.startsWith('SUG:')) {
         const msgId = cb.message && cb.message.message_id;
         if (!msgId || !userId) return;
-        const action = data.slice(4);
-        const Lf = sysStr('featured');
+        const sugParts = String(data).split(':');
+        const action = sugParts[1] || '';
+        const featId = parseInt(sugParts[2], 10) || 0;
+        let sExtra = {};
+        if (featId > 0) {
+            try {
+                const fr = await env.DB.prepare('SELECT extra_config FROM featured_replies WHERE id = ?').bind(featId).first();
+                if (fr && fr.extra_config) sExtra = JSON.parse(fr.extra_config) || {};
+            } catch (e) {}
+        }
+        const S = sysStr('suggest');
+        const upFmt = sExtra.vote_up_format || S.vote_up;
+        const downFmt = sExtra.vote_down_format || S.vote_down;
+        const cbSuffix = featId > 0 ? (':' + featId) : '';
         if (action === 'ACC' || action === 'REJ') {
             const isGroupChat = cb.message && cb.message.chat && (cb.message.chat.type === 'group' || cb.message.chat.type === 'supergroup');
             const gs = isGroupChat ? await getGroupSettings(env.DB, chatId) : null;
@@ -48436,9 +51272,11 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             const counts = await env.DB.prepare(
                 'SELECT COALESCE(SUM(CASE WHEN vote = 1 THEN 1 ELSE 0 END), 0) as up, COALESCE(SUM(CASE WHEN vote = -1 THEN 1 ELSE 0 END), 0) as dn FROM featured_votes WHERE chat_id = ? AND message_id = ?'
             ).bind(chatId, msgId).first();
-            const statusText = action === 'ACC' ? Lf.suggest_accepted : Lf.suggest_rejected;
-            const curText = String((cb.message && cb.message.text) || 'Suggestion');
-            const nextHtml = `${escapeTelegramHTML(curText)}\n\n<b>Status:</b> ${statusText} (👍 ${(counts && counts.up) || 0} / 👎 ${(counts && counts.dn) || 0})`;
+            const up = (counts && counts.up) || 0;
+            const dn = (counts && counts.dn) || 0;
+            const statusText = action === 'ACC' ? S.accepted : S.rejected;
+            const curText = String((cb.message && cb.message.text) || S.header);
+            const nextHtml = curText + '\n\n<b>' + S.status_label + ':</b> ' + statusText + ' (' + sugVoteLabel(upFmt, up) + ' / ' + sugVoteLabel(downFmt, dn) + ')';
             await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: statusText });
             await tgCall(BOT_TOKEN, 'editMessageText', {
                 chat_id: chatId,
@@ -48452,10 +51290,10 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
 
         const desiredVote = action === 'DN' ? -1 : 1;
         const existing = await env.DB.prepare('SELECT vote FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(chatId, msgId, userId).first();
-        let toastMsg = Lf.suggest_voted;
+        let toastMsg = S.voted;
         if (existing && Number(existing.vote) === desiredVote) {
             await env.DB.prepare('DELETE FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(chatId, msgId, userId).run();
-            toastMsg = Lf.suggest_removed;
+            toastMsg = S.removed;
         } else {
             await env.DB.prepare(
                 'INSERT INTO featured_votes (chat_id, message_id, user_id, vote) VALUES (?, ?, ?, ?) ON CONFLICT(chat_id, message_id, user_id) DO UPDATE SET vote = excluded.vote, created_at = CURRENT_TIMESTAMP'
@@ -48470,13 +51308,13 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         // Preserve existing keyboard layout (e.g. whether 👎 or ✅/❌ buttons are shown)
         const oldKb = (cb.message && cb.message.reply_markup && Array.isArray(cb.message.reply_markup.inline_keyboard))
             ? cb.message.reply_markup.inline_keyboard
-            : [[{ text: '👍 0', callback_data: 'SUG:UP', style: 'success' }, { text: '👎 0', callback_data: 'SUG:DN', style: 'danger' }]];
-        const hasDown = oldKb.some(r => r.some(b => b && b.callback_data === 'SUG:DN'));
-        const hasAdminRow = oldKb.some(r => r.some(b => b && (b.callback_data === 'SUG:ACC' || b.callback_data === 'SUG:REJ')));
-        const voteRow = [{ text: `👍 ${up}`, callback_data: 'SUG:UP', style: 'success' }];
-        if (hasDown) voteRow.push({ text: `👎 ${dn}`, callback_data: 'SUG:DN', style: 'danger' });
+            : [[{ text: sugVoteLabel(upFmt, 0), callback_data: 'SUG:UP' + cbSuffix, style: 'success' }, { text: sugVoteLabel(downFmt, 0), callback_data: 'SUG:DN' + cbSuffix, style: 'danger' }]];
+        const hasDown = oldKb.some(function (r) { return r.some(function (b) { return b && b.callback_data && String(b.callback_data).indexOf('SUG:DN') === 0; }); });
+        const hasAdminRow = oldKb.some(function (r) { return r.some(function (b) { return b && b.callback_data && (String(b.callback_data).indexOf('SUG:ACC') === 0 || String(b.callback_data).indexOf('SUG:REJ') === 0); }); });
+        const voteRow = [{ text: sugVoteLabel(upFmt, up), callback_data: 'SUG:UP' + cbSuffix, style: 'success' }];
+        if (hasDown) voteRow.push({ text: sugVoteLabel(downFmt, dn), callback_data: 'SUG:DN' + cbSuffix, style: 'danger' });
         const newKb = [voteRow];
-        if (hasAdminRow) newKb.push([{ text: '✅ Accept', callback_data: 'SUG:ACC' }, { text: '❌ Reject', callback_data: 'SUG:REJ' }]);
+        if (hasAdminRow) newKb.push([{ text: S.accept_btn, callback_data: 'SUG:ACC' + cbSuffix }, { text: S.reject_btn, callback_data: 'SUG:REJ' + cbSuffix }]);
 
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: toastMsg });
         await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
@@ -48496,7 +51334,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         const page = parseInt(parts[2], 10) || 0;
         const raw = stateHash ? await getSetting(env.DB, 'mlq_' + stateHash) : null;
         if (!raw) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Search expired — run the command again.', show_alert: true });
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').search_expired, show_alert: true });
             return;
         }
         let st = null;
@@ -48504,7 +51342,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         if (!st) return;
         const accessible = await queryAccessibleMediaItems(env, userId, st.w || [], st.t || '');
         if (!accessible.length) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'No accessible files.', show_alert: true });
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').no_files, show_alert: true });
             return;
         }
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
@@ -48546,7 +51384,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             }
         }
         if (!items.length) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'No accessible files.', show_alert: true });
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').no_files, show_alert: true });
             return;
         }
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
@@ -48555,7 +51393,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
     }
     if (data.startsWith('WHOIS:')) {
         if (!await isAdminUser(env, userId)) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Admin only.', show_alert: true });
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').admin_only, show_alert: true });
             return;
         }
         const parts = data.split(':');
@@ -48575,7 +51413,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             await env.DB.prepare('UPDATE users SET role = ? WHERE id = ?').bind(next, targetId).run();
             await bumpDomainEpoch(env.DB, 'roles');
         }
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Updated!' });
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').updated });
         const cbIsGroup = !!(cb.message && cb.message.chat && (cb.message.chat.type === 'group' || cb.message.chat.type === 'supergroup'));
         const summary = await buildWhoisSummary(env, targetId, true, { chatId, isGroup: cbIsGroup, showGroupStats: true });
         if (summary) {
@@ -48591,7 +51429,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
     }
     if (data.startsWith('BCFEAT:')) {
         if (!await isAdminUser(env, userId)) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Admin only.', show_alert: true });
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').admin_only, show_alert: true });
             return;
         }
         const parts = data.split(':');
@@ -48612,7 +51450,7 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
 
         const batchSize = Math.min(Math.max(parseInt(draft.batchSize, 10) || 25, 5), 35);
         const cursorId = parseInt(draft.cursorId, 10) || 0;
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Sending batch…' });
+        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('feat').sending_batch });
 
         const rows = await env.DB.prepare(
             "SELECT id FROM users WHERE private_started = 1 AND id > ? AND id NOT IN (SELECT user_id FROM blocked_users WHERE block_type = 'full') ORDER BY id ASC LIMIT ?"
@@ -48771,27 +51609,214 @@ async function saveActiveFlowForChat(db, userId, st) {
     } catch (e) {}
 }
 
+
+function flowVarKey(scope, chatId, userId, name) {
+    return (scope === 'chat' ? 'flvc_' + chatId + '_' : 'flvu_' + userId + '_') + name;
+}
+async function flowReadVar(env, scope, chatId, userId, name) {
+    if (!name) return '';
+    try {
+        const v = await getSetting(env.DB, flowVarKey(scope === 'chat' ? 'chat' : 'user', chatId, userId, name));
+        if (v !== null && v !== undefined) return String(v);
+        if (scope !== 'chat') {
+            const c = await getSetting(env.DB, flowVarKey('chat', chatId, userId, name));
+            if (c !== null && c !== undefined) return String(c);
+        }
+    } catch (e) {}
+    return '';
+}
+async function flowWriteVar(env, scope, chatId, userId, name, op, value) {
+    const key = flowVarKey(scope === 'chat' ? 'chat' : 'user', chatId, userId, name);
+    if (op === 'add' || op === 'subtract') {
+        const cur = Number(await getSetting(env.DB, key)) || 0;
+        const delta = Number(value);
+        if (!isFinite(delta)) return String(cur);
+        const next = op === 'add' ? cur + delta : cur - delta;
+        await setSetting(env.DB, key, String(next));
+        return String(next);
+    }
+    const sv = String(value !== undefined && value !== null ? value : '').slice(0, 500);
+    await setSetting(env.DB, key, sv);
+    return sv;
+}
+function flowContainsAny(hay, list) {
+    const parts = String(list || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    if (!parts.length) return false;
+    const h = String(hay || '').toLowerCase();
+    return parts.some(p => h.indexOf(p) >= 0);
+}
+function flowTicketId(prefix) {
+    const p = String(prefix || 'TK').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'TK';
+    const rnd = (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Math.random()).slice(2)).slice(0, 6).toUpperCase();
+    return p + '-' + Date.now().toString(36).toUpperCase() + '-' + rnd;
+}
+async function flowCondPass(env, c, cleanVal, ctx) {
+    const cond = c.cond || 'always';
+    const raw = String(c.value !== undefined && c.value !== null ? c.value : '');
+    const ci = !!c.case_sensitive;
+    const hay = String(cleanVal || '');
+    const hayCmp = ci ? hay : hay.toLowerCase();
+    const valCmp = ci ? raw : raw.toLowerCase();
+    if (cond === 'always') return true;
+    if (cond === 'equals') return hayCmp === valCmp;
+    if (cond === 'not_equals') return hayCmp !== valCmp;
+    if (cond === 'contains') return hayCmp.indexOf(valCmp) >= 0;
+    if (cond === 'contains_any') return flowContainsAny(hay, raw);
+    if (cond === 'not_contains') return hayCmp.indexOf(valCmp) < 0;
+    if (cond === 'starts_with') return hayCmp.indexOf(valCmp) === 0;
+    if (cond === 'in') return raw.split(',').map(s => s.trim().toLowerCase()).indexOf(hayCmp) >= 0;
+    if (cond === 'regex') { try { return new RegExp(raw, ci ? '' : 'i').test(hay); } catch (e) { return false; } }
+    if (cond === 'is_admin') return !!(ctx && ctx.isAdmin);
+    if (cond === 'has_username') return !!(ctx && ctx.hasUsername);
+    if (cond === 'is_premium') return !!(ctx && ctx.isPremium);
+    if (cond === 'chat_type') return raw.split(',').map(s => s.trim().toLowerCase()).indexOf(String(ctx && ctx.chatType)) >= 0;
+    if (cond === 'language') return raw.split(',').map(s => s.trim().toLowerCase()).indexOf(String(ctx && ctx.lang)) >= 0;
+    const num = Number(hay), ref = Number(raw);
+    if (cond === 'gt' && isFinite(num) && isFinite(ref)) return num > ref;
+    if (cond === 'lt' && isFinite(num) && isFinite(ref)) return num < ref;
+    if (cond === 'gte' && isFinite(num) && isFinite(ref)) return num >= ref;
+    if (cond === 'lte' && isFinite(num) && isFinite(ref)) return num <= ref;
+    if (cond === 'var_equals' || cond === 'var_contains' || cond === 'var_gt' || cond === 'var_lt') {
+        const v = await flowReadVar(env, c.scope === 'chat' ? 'chat' : 'user', ctx.chatId, ctx.userId, c.var_name);
+        if (cond === 'var_equals') return v === raw;
+        if (cond === 'var_contains') { try { return new RegExp(raw, ci ? '' : 'i').test(v); } catch (e) { return v.toLowerCase().indexOf(raw.toLowerCase()) >= 0; } }
+        const vn = Number(v);
+        if (!isFinite(vn) || !isFinite(ref)) return false;
+        if (cond === 'var_gt') return vn > ref;
+        if (cond === 'var_lt') return vn < ref;
+    }
+    return false;
+}
+async function flowBranchPass(env, b, cleanVal, ctx) {
+    const subs = Array.isArray(b.conditions) ? b.conditions : [];
+    if (subs.length) {
+        if (b.logic === 'or') {
+            for (const sc of subs) { if (await flowCondPass(env, sc, cleanVal, ctx)) return true; }
+            return false;
+        }
+        for (const sc of subs) { if (!await flowCondPass(env, sc, cleanVal, ctx)) return false; }
+        return true;
+    }
+    return await flowCondPass(env, b, cleanVal, ctx);
+}
+async function flowPerformAdminAction(env, BOT_TOKEN, chatId, targetId, action) {
+    if (!action || action === 'none') return { ok: true, note: 'no action' };
+    if (action === 'approve') return { ok: true, note: 'approved' };
+    if (!(Number(chatId) < 0)) return { ok: false, note: 'not a group' };
+    if (await isAdminUser(env, targetId)) return { ok: false, note: 'target is a bot admin' };
+    try {
+        const member = await tgCall(BOT_TOKEN, 'getChatMember', { chat_id: chatId, user_id: targetId }, { retry: false });
+        const status = (member && member.ok && member.result) ? member.result.status : '';
+        if (status === 'creator' || status === 'administrator') return { ok: false, note: 'target is a chat admin' };
+        const botId = Number(String(BOT_TOKEN).split(':')[0]) || 0;
+        if (botId) {
+            const botM = await tgCall(BOT_TOKEN, 'getChatMember', { chat_id: chatId, user_id: botId }, { retry: false });
+            const bStatus = (botM && botM.ok && botM.result) ? botM.result.status : '';
+            if (bStatus !== 'administrator' && bStatus !== 'creator') return { ok: false, note: 'bot is not an admin here' };
+        }
+        let r = null;
+        if (action === 'mute' || action === 'restrict') {
+            r = await tgCall(BOT_TOKEN, 'restrictChatMember', { chat_id: chatId, user_id: targetId, permissions: { can_send_messages: false } }, { retry: false });
+        } else if (action === 'unmute' || action === 'unrestrict') {
+            r = await tgCall(BOT_TOKEN, 'restrictChatMember', { chat_id: chatId, user_id: targetId, permissions: { can_send_messages: true, can_send_audios: true, can_send_documents: true, can_send_photos: true, can_send_videos: true, can_send_other_messages: true, can_add_web_page_previews: true } }, { retry: false });
+        } else if (action === 'ban') {
+            r = await tgCall(BOT_TOKEN, 'banChatMember', { chat_id: chatId, user_id: targetId }, { retry: false });
+        } else if (action === 'unban') {
+            r = await tgCall(BOT_TOKEN, 'unbanChatMember', { chat_id: chatId, user_id: targetId, only_if_banned: true }, { retry: false });
+        } else {
+            return { ok: false, note: 'unknown action' };
+        }
+        return { ok: !!(r && r.ok), note: (r && r.ok) ? action : ((r && r.description) || 'failed') };
+    } catch (e) {
+        return { ok: false, note: 'error' };
+    }
+}
+async function flowHttpRequest(act) {
+    const ctl = new AbortController();
+    const ms = Math.min(Math.max(parseInt(act.timeout_ms, 10) || 4000, 500), 5000);
+    const timer = setTimeout(() => { try { ctl.abort(); } catch (e) {} }, ms);
+    try {
+        const res = await fetch(act.url, {
+            method: act.method === 'POST' ? 'POST' : 'GET',
+            body: act.method === 'POST' && act.body ? act.body : undefined,
+            headers: { 'content-type': 'text/plain; charset=utf-8' },
+            signal: ctl.signal,
+            redirect: 'follow'
+        });
+        const txt = await res.text();
+        return String(txt || '').slice(0, 2000);
+    } catch (e) {
+        return '';
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function buildFlowStepRows(step, flowState) {
+    const F = sysStr('flow', flowState.lang);
+    const rows = [];
+    const type = step.input_type || 'text';
+    if (type === 'multiselect') {
+        const picked = (flowState.ms && flowState.ms[step.id]) || {};
+        (step.choices || []).forEach(function (ch, ci) {
+            rows.push([{ text: (picked[String(ci)] ? '✅ ' : '⬜ ') + String(ch.label).slice(0, 60), callback_data: 'FLOW:MS:' + ci }]);
+        });
+        rows.push([{ text: F.btn_done, callback_data: 'FLOW:MSD', style: 'success' }]);
+    }
+    if (step.include_cancel_button !== false) rows.push([{ text: F.btn_cancel, callback_data: 'FLOW:CANCEL', style: 'danger' }]);
+    return rows;
+}
 async function renderFlowStepPrompt(env, BOT_TOKEN, chatId, step, flowState, threadId) {
+    const F = sysStr('flow', flowState.lang);
     const vars = flowState.variables || {};
     let promptText = step.prompt || '';
     for (const [k, v] of Object.entries(vars)) {
         promptText = promptText.split('{{flow.' + k + '}}').join(String(v !== undefined && v !== null ? v : ''));
         promptText = promptText.split('{{' + k + '}}').join(String(v !== undefined && v !== null ? v : ''));
     }
-    const html = sanitizeOwnerHtml(promptText);
+    let html = sanitizeOwnerHtml(promptText);
+    const type = step.input_type || 'text';
     const rows = [];
-    if (Array.isArray(step.choices) && step.choices.length) {
+    if (type === 'review') {
+        const list = (Array.isArray(step.review_of) && step.review_of.length) ? step.review_of : Object.keys(vars);
+        const lines = [];
+        for (const n of list.slice(0, 20)) {
+            const vv = vars[n];
+            if (vv === undefined || vv === null || String(vv) === '') continue;
+            lines.push(F.review_line.replace('{k}', escapeTelegramHTML(String(n).slice(0, 32))).replace('{v}', escapeTelegramHTML(String(vv).slice(0, 300))));
+        }
+        html = (html ? html + '\n\n' : '') + (lines.length ? lines.join('\n') : '—');
+        rows.push([{ text: F.btn_confirm, callback_data: 'FLOW:CONFIRM', style: 'success' }]);
+        if (step.allow_back !== false) rows.push([{ text: F.btn_back, callback_data: 'FLOW:BACK' }]);
+    } else if (type === 'confirm') {
+        rows.push([
+            { text: String(step.yes_label || F.btn_yes).slice(0, 64), callback_data: 'FLOW:CONFIRM:yes', style: 'success' },
+            { text: String(step.no_label || F.btn_no).slice(0, 64), callback_data: 'FLOW:CONFIRM:no', style: 'danger' }
+        ]);
+    } else if (type === 'rating') {
+        const max = Math.min(Math.max(parseInt(step.rating_max, 10) || 5, 2), 10);
+        const line = [];
+        for (let i = 1; i <= max; i++) line.push({ text: String(i), callback_data: 'FLOW:RATE:' + i });
+        rows.push(line);
+    } else if (type === 'multiselect') {
+        const picked = (flowState.ms && flowState.ms[step.id]) || {};
+        (step.choices || []).forEach(function (ch, ci) {
+            rows.push([{ text: (picked[String(ci)] ? '✅ ' : '⬜ ') + String(ch.label).slice(0, 60), callback_data: 'FLOW:MS:' + ci }]);
+        });
+        rows.push([{ text: F.btn_done, callback_data: 'FLOW:MSD', style: 'success' }]);
+    } else if (Array.isArray(step.choices) && step.choices.length) {
         for (let ci = 0; ci < step.choices.length; ci++) {
             const ch = step.choices[ci];
             if (!ch || !ch.label) continue;
-            const cbData = `FLOW:PICK:${ci}`;
-            const btn = { text: String(ch.label).slice(0, 64), callback_data: cbData };
+            const btn = { text: String(ch.label).slice(0, 64), callback_data: 'FLOW:PICK:' + ci };
             if (ch.style) btn.style = ch.style;
             rows.push([btn]);
         }
     }
+    if (type !== 'review' && step.allow_back === true) rows.push([{ text: F.btn_back, callback_data: 'FLOW:BACK' }]);
+    if (type !== 'review' && step.allow_skip === true && step.required !== true) rows.push([{ text: F.btn_skip, callback_data: 'FLOW:SKIP' }]);
     if (step.include_cancel_button !== false) {
-        rows.push([{ text: '❌ Cancel', callback_data: 'FLOW:CANCEL', style: 'danger' }]);
+        rows.push([{ text: F.btn_cancel, callback_data: 'FLOW:CANCEL', style: 'danger' }]);
     }
     const markup = rows.length ? { inline_keyboard: rows } : undefined;
     const extra = Object.assign({}, markup ? { reply_markup: markup } : {}, threadId ? { message_thread_id: threadId } : {});
@@ -48804,7 +51829,8 @@ async function renderFlowStepPrompt(env, BOT_TOKEN, chatId, step, flowState, thr
 }
 
 async function executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, actions, threadId, recursionDepth = 0) {
-    if (recursionDepth > 6) return { halted: false };
+    const F = sysStr('flow', flowState.lang);
+    if (recursionDepth > 6) return { halted: false, capped: true };
     const list = Array.isArray(actions) ? actions : [];
     const vars = flowState.variables || {};
     const replaceVars = (str) => {
@@ -48844,6 +51870,9 @@ async function executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, act
                         lang: flowState.lang,
                         passwordVerified: true
                     });
+                    if (flowState.completed_actions === undefined) flowState.completed_actions = 0;
+                    flowState.completed_actions++;
+                    if (flowState.completed_actions > 40) return { halted: true, ended: true };
                 }
             }
         } else if (act.type === 'notify') {
@@ -48883,11 +51912,95 @@ async function executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, act
                     await logAction(env.DB, userId, 'Flow run_ai error: ' + String(err.message || err).slice(0, 200));
                 }
             }
+        } else if (act.type === 'set_var') {
+            const nm = String(act.name || '').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 32);
+            if (nm) {
+                const val = await flowWriteVar(env, act.scope, chatId, userId, nm, act.op, replaceVars(act.value));
+                flowState.variables[nm] = val;
+                await saveActiveFlowForChat(env.DB, userId, flowState);
+            }
+        } else if (act.type === 'grant_access') {
+            try {
+                const uid = Number(userId);
+                const mode = act.mode === 'revoke' ? 'revoke' : 'grant';
+                if (act.target === 'media') {
+                    const row = await env.DB.prepare('SELECT id, allowed_users FROM media_library WHERE id = ?').bind(act.media_id).first();
+                    if (row) {
+                        const set = new Set(Array.from(parseAllowedUserIds(row.allowed_users)).map(Number));
+                        if (mode === 'revoke') set.delete(uid); else set.add(uid);
+                        await env.DB.prepare('UPDATE media_library SET allowed_users = ? WHERE id = ?').bind(Array.from(set).join(','), act.media_id).run();
+                        await bumpDomainEpoch(env.DB, 'settings');
+                    }
+                } else {
+                    const row = await env.DB.prepare('SELECT command, allowed_users FROM commands WHERE command = ?').bind(act.command).first();
+                    if (row) {
+                        const set = new Set(Array.from(parseAllowedUserIds(row.allowed_users)).map(Number));
+                        if (mode === 'revoke') set.delete(uid); else set.add(uid);
+                        await env.DB.prepare('UPDATE commands SET allowed_users = ? WHERE command = ?').bind(Array.from(set).join(','), act.command).run();
+                        await bumpDomainEpoch(env.DB, 'reply_buttons');
+                        await bumpDomainEpoch(env.DB, 'settings');
+                    }
+                }
+            } catch (e) {
+                await logAction(env.DB, userId, 'Flow grant_access error: ' + String(e.message || e).slice(0, 200));
+            }
+        } else if (act.type === 'send_media') {
+            try {
+                const row = await env.DB.prepare('SELECT * FROM media_library WHERE id = ?').bind(act.media_id).first();
+                if (row) {
+                    const allowed = await canAccessMediaRow(env, userId, row);
+                    if (allowed.ok) {
+                        await sendMediaMessage(BOT_TOKEN, chatId, row.media_type || 'document', row.file_id, replaceVars(act.caption || row.caption || ''), null, parseMediaMeta(row.media_meta), { protect_content: !!act.protect_content });
+                    }
+                }
+            } catch (e) {}
+        } else if (act.type === 'delete_message') {
+            if (flowState.trigger_message_id) {
+                try { await tgCall(BOT_TOKEN, 'deleteMessage', { chat_id: chatId, message_id: flowState.trigger_message_id }, { retry: false }); } catch (e) {}
+            }
+        } else if (act.type === 'ticket_id') {
+            const nm = String(act.save_var || 'ticket').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 32) || 'ticket';
+            flowState.variables[nm] = flowTicketId(act.prefix);
+            await saveActiveFlowForChat(env.DB, userId, flowState);
+        } else if (act.type === 'http_request') {
+            const respText = await flowHttpRequest(act);
+            if (act.save_var) {
+                flowState.variables[String(act.save_var).replace(/[^a-zA-Z0-9_]/g, '_')] = respText;
+                await saveActiveFlowForChat(env.DB, userId, flowState);
+            }
+        } else if (act.type === 'admin_review') {
+            try {
+                const tok = (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Math.random()).slice(2) + String(Date.now())).slice(0, 16);
+                await setSetting(env.DB, 'flwa_' + tok, JSON.stringify({
+                    chat_id: chatId,
+                    user_id: userId,
+                    action: act.action || 'approve',
+                    deny_action: act.deny_action || 'none',
+                    command: flowState.command || '',
+                    ts: Date.now()
+                }));
+                const body = sanitizeOwnerHtml(replaceVars(act.text || '')) || F.review_default;
+                const kb = { inline_keyboard: [[{ text: F.btn_approve, callback_data: 'FLOWADM:' + tok + ':A' }, { text: F.btn_deny, callback_data: 'FLOWADM:' + tok + ':D' }]] };
+                const dests = act.admin_ids ? Array.from(parseAllowedUserIds(act.admin_ids)) : await getContactNotifyAdmins(env);
+                for (const dest of dests) {
+                    if (act.forward_media && flowState.trigger_message_id) {
+                        try { await tgCall(BOT_TOKEN, 'forwardMessage', { chat_id: dest, from_chat_id: chatId, message_id: flowState.trigger_message_id }, { retry: false }); } catch (e) {}
+                    }
+                    await sendRichText(BOT_TOKEN, dest, body, { reply_markup: kb });
+                }
+            } catch (e) {
+                await logAction(env.DB, userId, 'Flow admin_review error: ' + String(e.message || e).slice(0, 200));
+            }
         } else if (act.type === 'go_to') {
             const targetStepId = String(act.step_id || '').trim();
             const steps = flowState.flow.steps || [];
             const nextStep = steps.find(s => s.id === targetStepId);
             if (nextStep) {
+                flowState.jumps = (parseInt(flowState.jumps, 10) || 0) + 1;
+                if (flowState.jumps > (parseInt(flowState.flow.max_jumps, 10) || 30)) {
+                    await clearActiveFlowForChat(env.DB, userId);
+                    return { halted: true, ended: true, capped: true };
+                }
                 flowState.current_step_id = nextStep.id;
                 await saveActiveFlowForChat(env.DB, userId, flowState);
                 await renderFlowStepPrompt(env, BOT_TOKEN, chatId, nextStep, flowState, threadId);
@@ -48912,7 +52025,9 @@ async function executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, act
     return { halted: false };
 }
 
-async function evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, inputVal, threadId) {
+async function evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, inputVal, threadId, opts) {
+    opts = opts || {};
+    const F = sysStr('flow', flowState.lang);
     const steps = flowState.flow.steps || [];
     const curStep = steps.find(s => s.id === flowState.current_step_id);
     if (!curStep) {
@@ -48920,11 +52035,28 @@ async function evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState,
         return;
     }
 
-    // Validate input
+    flowState.jumps = (parseInt(flowState.jumps, 10) || 0) + 1;
+    const maxJumps = Math.min(Math.max(parseInt(flowState.flow.max_jumps, 10) || 30, 5), 100);
+    if (flowState.jumps > maxJumps) {
+        await clearActiveFlowForChat(env.DB, userId);
+        await sendRichText(BOT_TOKEN, chatId, F.too_long, threadId ? { message_thread_id: threadId } : {});
+        return;
+    }
+    flowState.visits = flowState.visits || {};
+    flowState.visits[curStep.id] = (parseInt(flowState.visits[curStep.id], 10) || 0) + 1;
+    const maxVisits = Math.min(Math.max(parseInt(flowState.flow.max_visits, 10) || 5, 1), 20);
+    if (flowState.visits[curStep.id] > maxVisits) {
+        await clearActiveFlowForChat(env.DB, userId);
+        await sendRichText(BOT_TOKEN, chatId, F.repeated, threadId ? { message_thread_id: threadId } : {});
+        return;
+    }
+
     const type = curStep.input_type || 'text';
     let cleanVal = String(inputVal !== undefined && inputVal !== null ? inputVal : '').trim();
     let valid = true;
-    if (type === 'number') {
+    if (opts.skip) {
+        cleanVal = String(curStep.skip_value || '');
+    } else if (type === 'number') {
         if (!/^-?\d+(?:\.\d+)?$/.test(cleanVal)) valid = false;
         else {
             const num = Number(cleanVal);
@@ -48935,74 +52067,85 @@ async function evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState,
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanVal)) valid = false;
     } else if (type === 'phone') {
         if (!/^\+?[\d\s\-()]{7,20}$/.test(cleanVal)) valid = false;
+    } else if (type === 'confirm') {
+        cleanVal = cleanVal.toLowerCase();
+        if (cleanVal !== 'yes' && cleanVal !== 'no' && cleanVal !== 'true' && cleanVal !== 'false') valid = false;
+        else cleanVal = (cleanVal === 'yes' || cleanVal === 'true') ? 'yes' : 'no';
+    } else if (type === 'rating') {
+        const max = Math.min(Math.max(parseInt(curStep.rating_max, 10) || 5, 2), 10);
+        const n = Number(cleanVal);
+        if (!/^\d+$/.test(cleanVal) || !isFinite(n) || n < 1 || n > max) valid = false;
+    } else if (type === 'multiselect') {
+        const choices = curStep.choices || [];
+        const picked = cleanVal ? cleanVal.split('||').map(s => s.trim()).filter(Boolean) : [];
+        const validVals = new Set(choices.map(ch => String(ch.value !== undefined && ch.value !== '' ? ch.value : ch.label)));
+        if (picked.some(p => !validVals.has(p))) valid = false;
+        if (picked.length < (curStep.min_selected || 0)) valid = false;
+        if (picked.length > (curStep.max_selected || 24)) valid = false;
     } else if (type === 'choice') {
         const choices = curStep.choices || [];
         if (choices.length && !choices.some(ch => String(ch.value !== undefined ? ch.value : ch.label) === cleanVal || String(ch.label) === cleanVal)) {
             valid = false;
         }
     }
+    if (!valid && !opts.skip) {
+        const errText = curStep.invalid_message || F.invalid;
+        await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(errText), threadId ? { message_thread_id: threadId } : {});
+        await renderFlowStepPrompt(env, BOT_TOKEN, chatId, curStep, flowState, threadId);
+        return;
+    }
+    if (curStep.required === true && cleanVal === '' && type !== 'review') {
+        await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(curStep.invalid_message || F.required), threadId ? { message_thread_id: threadId } : {});
+        await renderFlowStepPrompt(env, BOT_TOKEN, chatId, curStep, flowState, threadId);
+        return;
+    }
     if (curStep.regex && cleanVal) {
         try { if (!new RegExp(curStep.regex).test(cleanVal)) valid = false; } catch (e) {}
     }
+    if (curStep.min_length && cleanVal.length < curStep.min_length) valid = false;
     if (curStep.max_length && cleanVal.length > curStep.max_length) valid = false;
-
-    if (!valid) {
-        const errText = curStep.invalid_message || '⚠️ Invalid input. Please try again:';
-        await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(errText), threadId ? { message_thread_id: threadId } : {});
+    if (!valid && !opts.skip) {
+        await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(curStep.invalid_message || F.invalid), threadId ? { message_thread_id: threadId } : {});
+        await renderFlowStepPrompt(env, BOT_TOKEN, chatId, curStep, flowState, threadId);
         return;
     }
 
-    // Save variable
-    if (curStep.save_var !== false) {
+    if (curStep.save_var !== false && type !== 'review') {
         const varName = curStep.var_name || curStep.id;
         flowState.variables[varName] = cleanVal;
+        await saveActiveFlowForChat(env.DB, userId, flowState);
     }
 
-    // Evaluate branches top to bottom (first match wins)
+    const ctx = {
+        userId,
+        chatId,
+        chatType: Number(chatId) < 0 ? 'group' : 'private',
+        lang: flowState.lang || 'en',
+        isAdmin: !!(flowState.is_admin),
+        hasUsername: !!(flowState.has_username),
+        isPremium: !!(flowState.is_premium)
+    };
+
     const branches = curStep.branches || [];
     let matched = false;
-    for (let depth = 0; depth < MAX_FLOW_DEPTH && !matched; depth++) {
-        let branchMatched = false;
-        let matchedBranch = null;
-        for (const b of branches) {
-            const cond = b.cond || 'always';
-            const bVal = String(b.value || '');
-            if (cond === 'always') { branchMatched = true; matchedBranch = b; break; }
-            if (cond === 'equals') { if (cleanVal === bVal) { branchMatched = true; matchedBranch = b; break; } }
-            if (cond === 'not_equals') { if (cleanVal !== bVal) { branchMatched = true; matchedBranch = b; break; } }
-            if (cond === 'contains') { if (cleanVal.toLowerCase().includes(bVal.toLowerCase())) { branchMatched = true; matchedBranch = b; break; } }
-            if (cond === 'starts_with') { if (cleanVal.toLowerCase().startsWith(bVal.toLowerCase())) { branchMatched = true; matchedBranch = b; break; } }
-            if (cond === 'regex' && bVal) {
-                try { if (new RegExp(bVal, b.case_sensitive ? '' : 'i').test(cleanVal)) { branchMatched = true; matchedBranch = b; break; } } catch (e) {}
-            }
-            const nClean = Number(cleanVal), nVal = Number(bVal);
-            if (!isNaN(nClean) && !isNaN(nVal)) {
-                if (cond === 'gt' && nClean > nVal) { branchMatched = true; matchedBranch = b; break; }
-                if (cond === 'lt' && nClean < nVal) { branchMatched = true; matchedBranch = b; break; }
-                if (cond === 'gte' && nClean >= nVal) { branchMatched = true; matchedBranch = b; break; }
-                if (cond === 'lte' && nClean <= nVal) { branchMatched = true; matchedBranch = b; break; }
-            }
-        }
-
-        if (branchMatched && matchedBranch) {
+    for (const b of branches) {
+        if (await flowBranchPass(env, b, cleanVal, ctx)) {
             matched = true;
-            const res = await executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, matchedBranch.actions, threadId);
+            const res = await executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, b.actions, threadId);
             if (res.halted) return;
-        } else {
             break;
         }
     }
-
     if (!matched && curStep.else_actions && curStep.else_actions.length) {
         const res = await executeFlowActions(env, BOT_TOKEN, chatId, userId, flowState, curStep.else_actions, threadId);
         if (res.halted) return;
     }
 
-    // Default progression: find step index and advance to next step
     const curIdx = steps.findIndex(s => s.id === curStep.id);
     if (curIdx >= 0 && curIdx + 1 < steps.length) {
         const nextStep = steps[curIdx + 1];
         flowState.current_step_id = nextStep.id;
+        delete flowState.ms;
         await saveActiveFlowForChat(env.DB, userId, flowState);
         await renderFlowStepPrompt(env, BOT_TOKEN, chatId, nextStep, flowState, threadId);
     } else {
@@ -49019,7 +52162,7 @@ async function handleActiveFlowMessage(env, ctx, BOT_TOKEN, msg, chatId, userId,
     const lowerText = text.toLowerCase();
     if (cancelWords.some(cw => lowerText === cw.toLowerCase() || lowerText === '/' + cw.toLowerCase())) {
         await clearActiveFlowForChat(env.DB, userId);
-        const cancelMsg = flowState.flow.cancel_message || '❌ Conversation cancelled.';
+        const cancelMsg = flowState.flow.cancel_message || sysStr('flow', lang).cancelled;
         await sendRichText(BOT_TOKEN, chatId, sanitizeOwnerHtml(cancelMsg), threadId ? { message_thread_id: threadId } : {});
         return true;
     }
@@ -49032,21 +52175,32 @@ async function handleActiveFlowMessage(env, ctx, BOT_TOKEN, msg, chatId, userId,
     }
 
     let inputVal = text;
+    if (!inputVal && msg.contact) {
+        inputVal = String(msg.contact.phone_number || [msg.contact.first_name, msg.contact.last_name].filter(Boolean).join(' ') || '').trim();
+    }
+    if (!inputVal && msg.location) inputVal = String(msg.location.latitude) + ',' + String(msg.location.longitude);
+    if (!inputVal && msg.users_shared && Array.isArray(msg.users_shared.user_ids)) inputVal = msg.users_shared.user_ids.join(',');
+    if (!inputVal && msg.chat_shared) inputVal = String(msg.chat_shared.title || msg.chat_shared.chat_id || '');
     const type = curStep.input_type || 'text';
     if (type === 'photo' || type === 'document' || type === 'video' || type === 'voice' || type === 'audio' || type === 'any_media' || type === 'any') {
         const extracted = extractMediaFromTgMessage(msg);
         if (extracted && extracted.fileId) {
             if (type !== 'any' && type !== 'any_media' && extracted.mediaType !== type && !(type === 'document' && extracted.mediaType === 'animation')) {
-                await sendRichText(BOT_TOKEN, chatId, `⚠️ Expected ${type}, received ${extracted.mediaType}. Please send the correct media type:`, threadId ? { message_thread_id: threadId } : {});
+                await sendRichText(BOT_TOKEN, chatId, sysStr('flow', lang).media_expected.replace('{t}', type).replace('{r}', extracted.mediaType), threadId ? { message_thread_id: threadId } : {});
                 return true;
             }
             inputVal = extracted.fileId;
         } else if (type === 'any' || type === 'text') {
             inputVal = text;
         } else {
-            await sendRichText(BOT_TOKEN, chatId, `⚠️ Please send a valid ${type}:`, threadId ? { message_thread_id: threadId } : {});
+            await sendRichText(BOT_TOKEN, chatId, sysStr('flow', lang).media_send.replace('{t}', type), threadId ? { message_thread_id: threadId } : {});
             return true;
         }
+    }
+
+    if ((curStep.input_type || 'text') === 'review') {
+        await renderFlowStepPrompt(env, BOT_TOKEN, chatId, curStep, flowState, threadId);
+        return true;
     }
 
     if (flowState.prompt_message_id) {
@@ -49066,54 +52220,121 @@ async function handleActiveFlowMessage(env, ctx, BOT_TOKEN, msg, chatId, userId,
 async function handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, lang) {
     const userId = cb.from && cb.from.id;
     if (!userId) return;
+    const F = sysStr('flow', lang);
     const parts = data.split(':');
     const action = parts[1];
+    const threadId = (cb.message && cb.message.is_topic_message && cb.message.message_thread_id) ? cb.message.message_thread_id : undefined;
+    const flowState = await getActiveFlowForChat(env.DB, userId, chatId);
+    const ack = async (text, alert) => { await tgCall(BOT_TOKEN, 'answerCallbackQuery', Object.assign({ callback_query_id: cb.id }, text ? { text: String(text).slice(0, 200) } : {}, alert ? { show_alert: true } : {})); };
+    const clearButtons = async () => {
+        try { await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }, { retry: false }); } catch (e) {}
+    };
     if (action === 'CANCEL') {
         await clearActiveFlowForChat(env.DB, userId);
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cancelled.' });
+        await ack(F.cancel_toast);
         try {
             await tgCall(BOT_TOKEN, 'editMessageText', {
                 chat_id: chatId,
                 message_id: cb.message.message_id,
-                text: '❌ Conversation cancelled.',
+                text: F.cancelled,
                 reply_markup: { inline_keyboard: [] }
             }, { retry: false });
         } catch (e) {}
         return;
     }
-    if (action === 'PICK' || action === 'CHOICE') {
-        const flowState = await getActiveFlowForChat(env.DB, userId, chatId);
-        if (!flowState) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
+    if (!flowState) { await ack(F.expired, true); return; }
+    const steps = (flowState.flow && flowState.flow.steps) || [];
+    const curStep = steps.find(s => s.id === flowState.current_step_id);
+    if (!curStep) { await clearActiveFlowForChat(env.DB, userId); await ack(F.expired, true); return; }
+
+    if (action === 'BACK') {
+        const idx = steps.findIndex(s => s.id === curStep.id);
+        if (idx <= 0) { await ack(F.no_prev); return; }
+        const prev = steps[idx - 1];
+        flowState.current_step_id = prev.id;
+        delete flowState.ms;
+        await saveActiveFlowForChat(env.DB, userId, flowState);
+        await ack();
+        await clearButtons();
+        await renderFlowStepPrompt(env, BOT_TOKEN, chatId, prev, flowState, threadId);
+        return;
+    }
+    if (action === 'SKIP') {
+        if (curStep.allow_skip !== true || curStep.required === true) { await ack(F.cannot_skip, true); return; }
+        await ack();
+        await clearButtons();
+        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, '', threadId, { skip: true });
+        return;
+    }
+    if (action === 'CONFIRM') {
+        if (curStep.input_type === 'review') {
+            await ack();
+            await clearButtons();
+            await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, 'confirmed', threadId);
             return;
         }
+        const val = parts[2] === 'yes' ? 'yes' : 'no';
+        await ack();
+        await clearButtons();
+        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, val, threadId);
+        return;
+    }
+    if (action === 'RATE') {
+        const n = parseInt(parts[2], 10);
+        const max = Math.min(Math.max(parseInt(curStep.rating_max, 10) || 5, 2), 10);
+        if (!(n >= 1 && n <= max)) { await ack(F.invalid_rating, true); return; }
+        await ack('⭐ ' + n);
+        await clearButtons();
+        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, String(n), threadId);
+        return;
+    }
+    if (action === 'MS' || action === 'MSD') {
+        flowState.ms = flowState.ms || {};
+        const picks = flowState.ms[curStep.id] = flowState.ms[curStep.id] || {};
+        if (action === 'MS') {
+            const idx = parseInt(parts[2], 10);
+            const ch = (curStep.choices || [])[idx];
+            if (!ch) { await ack(F.choice_expired, true); return; }
+            const key = String(idx);
+            const maxSel = Math.min(Math.max(parseInt(curStep.max_selected, 10) || 24, 1), 24);
+            if (picks[key]) delete picks[key];
+            else if (Object.keys(picks).length >= maxSel) { await ack(F.max_pick.replace('{n}', String(maxSel)), true); return; }
+            else picks[key] = true;
+            await saveActiveFlowForChat(env.DB, userId, flowState);
+            await ack();
+            try { await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: buildFlowStepRows(curStep, flowState).length ? { inline_keyboard: buildFlowStepRows(curStep, flowState) } : { inline_keyboard: [] } }, { retry: false }); } catch (e) {}
+            return;
+        }
+        const vals = [];
+        for (const k of Object.keys(picks)) {
+            const ch = (curStep.choices || [])[parseInt(k, 10)];
+            if (ch) vals.push(String(ch.value !== undefined && ch.value !== '' ? ch.value : ch.label));
+        }
+        const minSel = Math.min(Math.max(parseInt(curStep.min_selected, 10) || 0, 0), 24);
+        if (vals.length < minSel) { await ack(F.min_pick.replace('{n}', String(minSel)), true); return; }
+        delete flowState.ms;
+        await ack();
+        await clearButtons();
+        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, vals.join('||'), threadId);
+        return;
+    }
+    if (action === 'PICK' || action === 'CHOICE') {
         let val = '';
         if (action === 'PICK') {
             const idx = parseInt(parts[2], 10);
-            const steps = (flowState.flow && flowState.flow.steps) || [];
-            const curStep = steps.find(s => s.id === flowState.current_step_id);
             const choices = (curStep && curStep.choices) || [];
             const ch = choices[idx];
-            if (!ch) {
-                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
-                return;
-            }
+            if (!ch) { await ack(F.expired, true); return; }
             val = ch.value !== undefined && ch.value !== '' ? ch.value : ch.label;
         } else {
             val = parts.slice(3).join(':');
         }
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
-        try {
-            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
-                chat_id: chatId,
-                message_id: cb.message.message_id,
-                reply_markup: { inline_keyboard: [] }
-            }, { retry: false });
-        } catch (e) {}
-        const threadId = (cb.message && cb.message.is_topic_message && cb.message.message_thread_id) ? cb.message.message_thread_id : undefined;
+        await ack();
+        await clearButtons();
         await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, val, threadId);
         return;
     }
+    await ack();
 }
 
 async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatType, args, opts) {
@@ -49185,20 +52406,32 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
             const steps = flow.steps || [];
             if (steps.length > 0) {
                 const firstStep = steps.find(s => s.id === flow.entry_step) || steps[0];
-                const initialVars = {};
+                const initialVars = { user_id: String(userId) };
+                const uInfo = (opts && opts.userInfo) || null;
+                if (uInfo) {
+                    const uname = [uInfo.first_name, uInfo.last_name].filter(Boolean).join(' ').trim() || uInfo.username || '';
+                    if (uname) initialVars.user_name = String(uname).slice(0, 64);
+                }
                 if (flow.save_args !== false && args) {
                     initialVars.args = String(args).trim();
                     const toks = String(args).trim().split(/\s+/).filter(Boolean);
                     for (let ti = 0; ti < toks.length; ti++) initialVars['arg' + (ti + 1)] = toks[ti];
                 }
                 const flowState = {
-                    v: 1,
+                    v: 2,
+                    user_id: userId,
                     command: cmdRecord.command,
                     started_at: Date.now(),
                     flow,
                     current_step_id: firstStep.id,
                     variables: initialVars,
-                    lang: opts.lang
+                    lang: opts.lang,
+                    jumps: 0,
+                    visits: {},
+                    trigger_message_id: (opts && opts.message) ? opts.message.message_id : undefined,
+                    is_admin: await isAdminUser(env, userId),
+                    is_premium: !!(opts && opts.userInfo && opts.userInfo.is_premium),
+                    has_username: !!(opts && opts.userInfo && opts.userInfo.username)
                 };
                 await saveActiveFlowForChat(env.DB, userId, flowState);
                 const threadId = opts.messageThreadId || undefined;
@@ -49298,6 +52531,16 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
     };
 
     let inlineRows = cmdRecord.buttons_json ? kbNormalizeInline(cmdRecord.buttons_json) : null;
+    if (inlineRows && inlineRows.length) {
+        const copyFallback = String(htmlToPlain(finalContent || '') || '').trim().slice(0, 256);
+        for (const row of inlineRows) for (const b of row) {
+            if (b.type === 'copy' && !String(b.value || '').trim()) b.value = copyFallback || b.text;
+            if (chatType !== 'private') {
+                if (b.type === 'web_app') b.type = 'url';
+                else if (b.type === 'request_users' || b.type === 'request_chat') { delete b.type; delete b.value; }
+            }
+        }
+    }
     const inlineAutoBackOn = !!(cmdRecord.inline_auto_back && cmdRecord.inline_auto_back != 0);
     if (inlineAutoBackOn && cmdRecord.parent) {
         if (!inlineRows) inlineRows = [];
@@ -49317,6 +52560,11 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
     let replySpec = (cmdRecord.show_reply_keyboard && cmdRecord.reply_keyboard_json) ? kbNormalizeReply(cmdRecord.reply_keyboard_json) : null;
     if (replySpec && (chatType === 'private' || hideUnauthorized)) {
         replySpec = await filterReplySpecForUser(env, userId, replySpec, btnFilterCtx);
+    }
+    if (replySpec && chatType !== 'private') {
+        for (const row of replySpec.rows) for (const b of row) {
+            if (b.type === 'web_app') { delete b.type; delete b.value; }
+        }
     }
     const autoBackOn = cmdRecord.auto_back === undefined || cmdRecord.auto_back === null ? true : (cmdRecord.auto_back != 0);
     const backLabel = (cmdRecord.back_label && String(cmdRecord.back_label).trim()) || strings.back;

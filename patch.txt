@@ -1,108 +1,40 @@
 @@@@ FILE worker.js
 @@@@ SEARCH
-async function handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, lang) {
-    const userId = cb.from && cb.from.id;
-    if (!userId) return;
-    const parts = data.split(':');
-    const action = parts[1];
-    if (action === 'CANCEL') {
-        await clearActiveFlowForChat(env.DB, userId);
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cancelled.' });
-        try {
-            await tgCall(BOT_TOKEN, 'editMessageText', {
-                chat_id: chatId,
-                message_id: cb.message.message_id,
-                text: '❌ Conversation cancelled.',
-                reply_markup: { inline_keyboard: [] }
-            }, { retry: false });
-        } catch (e) {}
-        return;
-    }
-    if (action === 'PICK' || action === 'CHOICE') {
-        const flowState = await getActiveFlowForChat(env.DB, userId, chatId);
-        if (!flowState) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
-            return;
-        }
-        let val = '';
-        if (action === 'PICK') {
-            const idx = parseInt(parts[2], 10);
-            const steps = (flowState.flow && flowState.flow.steps) || [];
-            const curStep = steps.find(s => s.id === flowState.current_step_id);
-            const choices = (curStep && curStep.choices) || [];
-            const ch = choices[idx];
-            if (!ch) {
-                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
-                return;
-            }
-            val = ch.value !== undefined && ch.value !== '' ? ch.value : ch.label;
-        } else {
-            val = parts.slice(3).join(':');
-        }
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
-        try {
-            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
-                chat_id: chatId,
-                message_id: cb.message.message_id,
-                reply_markup: { inline_keyboard: [] }
-            }, { retry: false });
-        } catch (e) {}
-        const threadId = (cb.message && cb.message.is_topic_message && cb.message.message_thread_id) ? cb.message.message_thread_id : undefined;
-        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, val, threadId);
-        return;
+        text = (text ? text + '\n\n' : '') + (lines.length ? lines.join('\n') : '—');
+@@@@ SPLIT
+        text = (text ? text + '\\n\\n' : '') + (lines.length ? lines.join('\\n') : '—');
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+            controls = '<input class="input" id="flow-preview-input" placeholder="Type an answer… (Enter to send)" onkeydown="if(event.key===\\\'Enter\\\'){event.preventDefault();flowPreviewSend();}" style="flex:1;min-width:160px;height:32px;font-size:12px;">' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="flowPreviewSend()">Send</button>' + extraBtns;
+@@@@ SPLIT
+            controls = '<input class="input" id="flow-preview-input" placeholder="Type an answer… (Enter to send)" onkeydown="flowPreviewKey(event)" style="flex:1;min-width:160px;height:32px;font-size:12px;">' +
+                '<button type="button" class="btn btn-primary btn-sm" onclick="flowPreviewSend()">Send</button>' + extraBtns;
+@@@@ END
+
+@@@@ FILE worker.js
+@@@@ SEARCH
+function flowPreviewSend() {
+    var el = $('flow-preview-input');
+    if (!el) return;
+    var v = String(el.value || '').trim();
+    if (!v) return;
+    flowPreviewAnswer(v);
+}
+@@@@ SPLIT
+function flowPreviewKey(e) {
+    if (e && e.key === 'Enter') {
+        e.preventDefault();
+        flowPreviewSend();
     }
 }
-=======
-async function handleFlowCallback(env, ctx, BOT_TOKEN, chatId, cb, data, chatType, lang) {
-    const userId = cb.from && cb.from.id;
-    if (!userId) return;
-    const parts = data.split(':');
-    const action = parts[1];
-    if (action === 'CANCEL') {
-        await clearActiveFlowForChat(env.DB, userId);
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Cancelled.' });
-        try {
-            await tgCall(BOT_TOKEN, 'editMessageText', {
-                chat_id: chatId,
-                message_id: cb.message.message_id,
-                text: '❌ Conversation cancelled.',
-                reply_markup: { inline_keyboard: [] }
-            }, { retry: false });
-        } catch (e) {}
-        return;
-    }
-    if (action === 'PICK' || action === 'CHOICE') {
-        const flowState = await getActiveFlowForChat(env.DB, userId, chatId);
-        if (!flowState) {
-            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
-            return;
-        }
-        let val = '';
-        if (action === 'PICK') {
-            const idx = parseInt(parts[2], 10);
-            const steps = (flowState.flow && flowState.flow.steps) || [];
-            const curStep = steps.find(s => s.id === flowState.current_step_id);
-            const choices = (curStep && curStep.choices) || [];
-            const ch = choices[idx];
-            if (!ch) {
-                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: 'Conversation expired.', show_alert: true });
-                return;
-            }
-            val = ch.value !== undefined && ch.value !== '' ? ch.value : ch.label;
-        } else {
-            val = parts.slice(3).join(':');
-        }
-        await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
-        try {
-            await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
-                chat_id: chatId,
-                message_id: cb.message.message_id,
-                reply_markup: { inline_keyboard: [] }
-            }, { retry: false });
-        } catch (e) {}
-        const threadId = (cb.message && cb.message.is_topic_message && cb.message.message_thread_id) ? cb.message.message_thread_id : undefined;
-        await evaluateStepAndAdvance(env, BOT_TOKEN, chatId, userId, flowState, val, threadId);
-        return;
-    }
+function flowPreviewSend() {
+    var el = $('flow-preview-input');
+    if (!el) return;
+    var v = String(el.value || '').trim();
+    if (!v) return;
+    flowPreviewAnswer(v);
 }
->>>>>>> REPLACE
+@@@@ END

@@ -44,3 +44,15 @@ grant** enabled if you want automatic refresh. The default hosted relay is updat
 
 Open a private security advisory on the GitHub repository, or contact the maintainer directly.
 Please do not file public issues for undisclosed vulnerabilities.
+
+## Flow actions
+
+Command flows can run actions with the bot's own rights:
+
+- `grant_access` and `revoke` only add or remove a user ID in a command's or Media Library item's `allowed_users` list. Flows cannot change access levels, roles or admin status.
+- `admin_review` sends Approve/Deny buttons to admins. The decision runs only inside a group where the bot is an administrator, and never against a chat admin, the group owner or a Nyxx admin.
+- `http_request` accepts HTTPS URLs only, rejects local and private hosts, has a 5 second timeout, and stores the response text (up to 2000 characters) in a flow variable.
+- Flow variables are saved per user or per chat in the settings table. Treat them as bot data: they are included in backups and are not encrypted separately.
+- Preview in the Flow tab runs on the page only. It never sends messages and never performs access, moderation or HTTP actions.
+
+Review a flow's actions before you enable it. Templates do not change permissions until the command is saved and a user runs it.

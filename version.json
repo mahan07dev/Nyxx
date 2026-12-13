@@ -1,8 +1,8 @@
 {
-    "version": "6.6.0",
-    "released": "2026-12-12",
-    "notes": "🧩 Interactive Flow builder, one-button JSON tools, live /aliases + menu sync, new featured commands & more!",
+    "version": "6.7.0",
+    "released": "2026-12-13",
+    "notes": "🧭 Flow engine v2 with conditions, variables and access actions, a rebuilt Flow tab, deeper featured options and full English/Persian bot replies.",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "6a812e8dfed642f6c021c6541fdf10d118a85d6c8dcad0fac88152e206063cc8",
+    "worker_sha256": "5d657cdb6528e8da62c54b1b63be7c28e990349de1dc2ee283ab4f5e341d87cc",
     "worker_urls": []
 }
