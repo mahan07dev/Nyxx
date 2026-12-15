@@ -43,6 +43,7 @@
 
 ### 🔄 Update and connection fixes
 - **Dashboard updater keeps Worker bindings and compatibility settings.** Updates now re-send D1 bindings explicitly and inherit all other binding types, so vars and secrets are not dropped. The Worker's compatibility date and flags are preserved. The update stops if no D1 binding is found.
+- **Updater finds the right Worker again.** If the saved account or script name does not match (custom domain, renamed Worker, several Cloudflare accounts), the updater now looks up the Worker that serves the dashboard and saves the correct values. When Cloudflare still refuses, the error shows Cloudflare's own status and message.
 - **OAuth calls in the Worker have timeouts** for token exchange, refresh and revoke, and empty account or script values are saved as empty strings.
 - **Consistent versions and hashes.** `version.json`, the installer fallback hash, `KB.txt`, `README.md`, `SECURITY.md` and these release notes match this release.
 

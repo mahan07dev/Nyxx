@@ -38848,6 +38848,118 @@ async function readResponseTextLimited(response, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
+function cfErrorDetail(data) {
+  try {
+    const e = data && Array.isArray(data.errors) && data.errors[0];
+    if (!e) return '';
+    return [e.code, e.message].filter(Boolean).join(': ');
+  } catch (err) { return ''; }
+}
+
+async function cfFetchScriptSettings(token, accountId, scriptName) {
+  try {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(scriptName)}/settings`,
+      { headers: { 'Authorization': 'Bearer ' + token }, signal: AbortSignal.timeout(10000) }
+    );
+    const data = await res.json().catch(() => null);
+    if (res.ok && data && data.success && data.result && Array.isArray(data.result.bindings)) {
+      return { ok: true, status: res.status, settings: data.result };
+    }
+    return { ok: false, status: res.status, error: cfErrorDetail(data) };
+  } catch (e) {
+    return { ok: false, status: 0, error: (e && e.message) || 'network error' };
+  }
+}
+
+// Reads the Worker bindings. If the saved account or script name is wrong
+// (custom domain, renamed Worker, several Cloudflare accounts), it searches
+// the accounts that the token can see and finds the Worker that serves this
+// dashboard.
+async function resolveWorkerSettings(token, ctx) {
+  const validAcc = (a) => typeof a === 'string' && /^[a-f0-9]{32}$/i.test(a);
+  const validName = (n) => typeof n === 'string' && /^[a-z0-9](?:[a-z0-9_-]{0,62})$/i.test(n);
+
+  let first = null;
+  if (validAcc(ctx.accountId) && validName(ctx.scriptName)) {
+    first = await cfFetchScriptSettings(token, ctx.accountId, ctx.scriptName);
+    if (first.ok) return { ok: true, accountId: ctx.accountId, scriptName: ctx.scriptName, settings: first.settings };
+  }
+
+  const tried = new Set();
+  const candidates = [];
+  const add = (acc, name) => {
+    if (!validAcc(acc) || !validName(name)) return;
+    const key = acc + '/' + name;
+    if (tried.has(key) || candidates.length >= 60) return;
+    tried.add(key);
+    candidates.push({ accountId: acc, scriptName: name });
+  };
+  const firstKey = first ? ctx.accountId + '/' + ctx.scriptName : '';
+
+  let host = '';
+  try { host = new URL(ctx.requestUrl).hostname; } catch (e) {}
+  let hostScript = '';
+  if (host.endsWith('.workers.dev')) {
+    const parts = host.split('.');
+    if (parts.length >= 3) hostScript = parts[0];
+  }
+
+  const accounts = [];
+  try {
+    const accRes = await fetch('https://api.cloudflare.com/client/v4/accounts?per_page=50', {
+      headers: { 'Authorization': 'Bearer ' + token }, signal: AbortSignal.timeout(10000),
+    });
+    const accData = await accRes.json().catch(() => null);
+    if (accRes.ok && accData && accData.success && Array.isArray(accData.result)) {
+      for (const a of accData.result) if (a && a.id) accounts.push(a.id);
+    }
+  } catch (e) {}
+
+  const accountIds = [...new Set([ctx.accountId, ctx.storedAccountId, ...accounts].filter(validAcc))].slice(0, 20);
+  const names = [...new Set([ctx.scriptName, ctx.storedScriptName, hostScript].filter(validName))];
+  for (const acc of accountIds) for (const n of names) add(acc, n);
+
+  // Custom domain: ask Cloudflare which Worker serves this hostname.
+  if (host && !host.endsWith('.workers.dev')) {
+    await Promise.all(accountIds.slice(0, 10).map(async (acc) => {
+      try {
+        const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/workers/domains?hostname=${encodeURIComponent(host)}`, {
+          headers: { 'Authorization': 'Bearer ' + token }, signal: AbortSignal.timeout(8000),
+        });
+        const d = await r.json().catch(() => null);
+        if (r.ok && d && d.success && Array.isArray(d.result)) {
+          for (const x of d.result) if (x && x.hostname === host && x.service) add(acc, x.service);
+        }
+      } catch (e) {}
+    }));
+  }
+
+  // Last resort: list the scripts in each account and try them too.
+  await Promise.all(accountIds.slice(0, 10).map(async (acc) => {
+    try {
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/workers/scripts`, {
+        headers: { 'Authorization': 'Bearer ' + token }, signal: AbortSignal.timeout(8000),
+      });
+      const d = await r.json().catch(() => null);
+      if (r.ok && d && d.success && Array.isArray(d.result)) {
+        for (const s of d.result) if (s && s.id) add(acc, s.id);
+      }
+    } catch (e) {}
+  }));
+
+  let lastStatus = first ? first.status : 0;
+  let lastError = first ? first.error : '';
+  for (const c of candidates) {
+    if (first && (c.accountId + '/' + c.scriptName) === firstKey) continue;
+    const res = await cfFetchScriptSettings(token, c.accountId, c.scriptName);
+    if (res.ok) return { ok: true, accountId: c.accountId, scriptName: c.scriptName, settings: res.settings };
+    lastStatus = res.status;
+    if (res.error) lastError = res.error;
+  }
+  return { ok: false, status: lastStatus, error: lastError };
+}
+
 async function performUpdate(request, env) {
   try {
     const body = await request.json();
@@ -38890,24 +39002,47 @@ async function performUpdate(request, env) {
     // Read the current bindings so the deploy keeps D1 (and everything else).
     // This MUST succeed: uploading a module without `bindings` detaches D1 and
     // bricks the Worker, so any failure here aborts the update.
-    let settingsRes;
+    let storedAccountId = '', storedScriptName = '';
+    if (env.DB) {
+      try {
+        await initializeDatabase(env.DB);
+        storedAccountId = (await getSetting(env.DB, 'cf_account_id')) || '';
+        storedScriptName = (await getSetting(env.DB, 'cf_script_name')) || '';
+      } catch (e) {}
+    }
+    let resolved;
     try {
-      settingsRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(scriptName)}/settings`,
-        { headers: { 'Authorization': 'Bearer ' + token } }
-      );
+      resolved = await resolveWorkerSettings(token, {
+        requestUrl: request.url,
+        accountId,
+        scriptName,
+        storedAccountId,
+        storedScriptName,
+      });
     } catch (e) {
       return apiJson({ success: false, error: 'Could not reach Cloudflare to read Worker settings. Update aborted; your Worker was not changed.' }, 400);
     }
-    if (!settingsRes.ok) {
-      return apiJson({ success: false, error: `Cloudflare returned ${settingsRes.status} while reading Worker settings. Update aborted so your D1 binding is not lost.` }, 400);
+    if (!resolved.ok) {
+      const status = resolved.status ? `returned ${resolved.status}` : 'could not be reached';
+      const detail = resolved.error ? ` (${resolved.error})` : '';
+      return apiJson({ success: false, error: `Cloudflare ${status} while reading Worker settings${detail}. Update aborted so your D1 binding is not lost.` }, 400);
     }
-    const settingsData = await settingsRes.json().catch(() => null);
-    if (!settingsData || !settingsData.success || !settingsData.result || !Array.isArray(settingsData.result.bindings)) {
-      return apiJson({ success: false, error: 'Could not read the current Worker bindings (D1, KV, etc.). Update aborted so they are not lost.' }, 400);
+    const bindings = resolved.settings.bindings;
+    const workerSettings = resolved.settings;
+    if (resolved.accountId !== accountId || resolved.scriptName !== scriptName) {
+      accountId = resolved.accountId;
+      scriptName = resolved.scriptName;
+      if (env.DB) {
+        try {
+          await setSetting(env.DB, 'cf_account_id', accountId);
+          await setSetting(env.DB, 'cf_script_name', scriptName);
+          if (oauthTokens) {
+            const t = await getStoredCfOAuth(env.DB);
+            await saveCfOAuth(env.DB, { ...t, account_id: accountId, script_name: scriptName });
+          }
+        } catch (e) {}
+      }
     }
-    const bindings = settingsData.result.bindings;
-    const workerSettings = settingsData.result;
 
     const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js';
     const ALLOWED_UPDATE_PREFIX = 'https://raw.githubusercontent.com/Mahan07dev/Nyxx/';
