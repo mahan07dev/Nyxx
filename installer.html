@@ -1912,7 +1912,7 @@ async function verifyCustomProxy() {
     await delay(300);
     if (seq !== customProxyVerifySeq) return;
     const testUrl = normalized + '?url=' + encodeURIComponent('https://api.cloudflare.com/client/v4/ips');
-    const res = await fetchWithTimeout(testUrl, { method: 'GET', cache: 'no-store' }, 15000);
+    const res = await fetchWithTimeout(testUrl, { method: 'GET', cache: 'no-store' }, 30000);
     if (seq !== customProxyVerifySeq) return;
     if (res.ok) {
       const data = await res.json();
@@ -2014,8 +2014,14 @@ async function checkProxyHealth(force) {
   try {
     const proxy = config.proxyUrl || DEFAULT_PROXY;
     const probe = proxy + (proxy.endsWith('/') ? '' : '/') + '?url=' + encodeURIComponent('https://api.cloudflare.com/client/v4/ips');
-    const res = await fetchWithTimeout(probe, { cache: 'no-store' }, 12000);
-    proxyHealth.ok = res.ok;
+    let ok = false;
+    for (let i = 0; i < 2 && !ok; i++) {
+      try {
+        const res = await fetchWithTimeout(probe, { cache: 'no-store' }, 30000);
+        ok = res.ok;
+      } catch (e) {}
+    }
+    proxyHealth.ok = ok;
   } catch (e) {
     proxyHealth.ok = false;
   }
