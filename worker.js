@@ -1,12 +1,12 @@
 // @ts-nocheck
 
-// NYXX — v6.8.0-beta
+// NYXX — v6.8.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.8.0-beta';
+const VERSION = '6.8.0';
 const SCHEMA_VERSION = 47;
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
