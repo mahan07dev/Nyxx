@@ -4,6 +4,8 @@
 // --------------
 // * Only allow-listed hosts can be proxied (ALLOWED_HOSTS binding).
 //   Opt into open mode with ALLOW_ALL = "true".
+// * Targets must be https unless ALLOW_HTTP = "true" is set. URLs with embedded
+//   credentials are rejected.
 // * Every target is validated against a block-list of private, loopback,
 //   link-local, CGNAT and metadata address ranges (direct IP check + DNS-over-
 //   HTTPS resolution), so an allow-listed hostname cannot be pointed at
@@ -52,6 +54,7 @@ const IP_BLOCK_RANGES = [
   ['224.0.0.0', 4], ['240.0.0.0', 4],
   ['::1', 128], ['::', 128], ['100::', 64], ['fc00::', 7], ['fe80::', 10],
   ['ff00::', 8], ['2001::', 23], ['2001:db8::', 32], ['2002::', 16],
+  ['64:ff9b::', 96], // NAT64 well-known prefix
 ];
 
 const CORS_HEADERS = {
@@ -86,6 +89,14 @@ const DROP_REQUEST_HEADERS = new Set([
   // upstream and at worst authenticate the wrong session. ACAO:* should mean
   // the browser doesn't send cookies, but a same-origin caller can.
   'cookie',
+  // Never let a caller spoof forwarding hints to the upstream.
+  'forwarded',
+  'x-forwarded-for',
+  'x-forwarded-host',
+  'x-forwarded-proto',
+  'x-forwarded-port',
+  'x-original-url',
+  'x-rewrite-url',
 ]);
 
 // Headers that must NOT be copied from the upstream response.
@@ -199,10 +210,12 @@ function ipInRange(ipBytes, rangeStart, prefixLen) {
 function isBlockedIp(ip) {
   let bytes = ip.includes(':') ? ipv6ToBytes(ip) : ipv4ToBytes(ip);
   if (!bytes) return true; // unparsable => fail closed
-  // IPv4-mapped IPv6 (::ffff:a.b.c.d) must be judged as IPv4.
+  // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible (::a.b.c.d) IPv6
+  // addresses must be judged as IPv4.
   const mapped = bytes.length === 16 && bytes[10] === 0xff && bytes[11] === 0xff &&
     bytes.slice(0, 10).every(b => b === 0);
-  if (mapped) bytes = bytes.slice(12);
+  const compat = bytes.length === 16 && bytes.slice(0, 12).every(b => b === 0);
+  if (mapped || compat) bytes = bytes.slice(12);
   return IP_BLOCK_RANGES.some(([start, len]) => ipInRange(bytes, start, len));
 }
 
@@ -275,7 +288,13 @@ async function resolvesToBlockedAddress(hostname) {
   }
   // Only cache definite answers. Caching a transient DoH failure would
   // pin an allow decision for DNS_TTL_MS.
-  if (result.known) dnsCache.set(hostname, { result, ts: now });
+  if (result.known) {
+    if (dnsCache.size >= 500) {
+      const oldest = dnsCache.keys().next().value;
+      if (oldest !== undefined) dnsCache.delete(oldest);
+    }
+    dnsCache.set(hostname, { result, ts: now });
+  }
   return result;
 }
 
@@ -365,9 +384,13 @@ async function handleRequest(request, env) {
     return errorResponse('Invalid ?url= parameter', 400);
   }
 
-  if (target.protocol !== 'http:' && target.protocol !== 'https:') {
-    return errorResponse('Only http/https targets are allowed', 400);
+  if (target.protocol !== 'https:' && !(target.protocol === 'http:' && env.ALLOW_HTTP === 'true')) {
+    return errorResponse('Only https targets are allowed (set ALLOW_HTTP = "true" to also allow http).', 400);
   }
+  if (target.username || target.password) {
+    return errorResponse('Target URL must not include credentials.', 400);
+  }
+  target.hash = '';
 
   if (!isAllowed(target, env)) {
     return errorResponse(`Target host '${target.hostname}' is not in the proxy allow-list.`, 403);
@@ -502,7 +525,7 @@ async function handleRequest(request, env) {
 //                            refresh token and stay connected. Requires the OAuth
 //                            client to allow the refresh_token grant (Manage Account →
 //                            OAuth clients). If Cloudflare rejects the scope the relay
-//                            retries once without it. Default: off.
+//                            retries once without it. Default: on; set "false" to disable.
 const RELAY_OAUTH_KEYS = {
   AUTH_URL: 'https://dash.cloudflare.com/oauth2/auth',
   TOKEN_URL: 'https://dash.cloudflare.com/oauth2/token',
@@ -598,13 +621,23 @@ function escapeHtml(s) {
 // Browser-facing page. Callers must escape any dynamic value they put in bodyHtml.
 function relayPage(title, bodyHtml, status = 200) {
   const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+    '<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">' +
     '<title>' + escapeHtml(title) + '</title><style>' +
-    ':root{color-scheme:light dark}' +
-    'body{font:16px/1.5 system-ui,sans-serif;max-width:30rem;margin:12vh auto;padding:0 1.25rem}' +
-    'h1{font-size:1.3rem}code{padding:.15em .4em;border-radius:4px;background:rgba(127,127,127,.2);word-break:break-all}' +
-    '.btn{display:inline-block;margin-top:1rem;padding:.65rem 1.2rem;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-weight:600}' +
-    '</style></head><body>' + bodyHtml + '</body></html>';
+    ':root{color-scheme:light;--bg:#f5f5f7;--surface:#fff;--text:#1d1d1f;--text-2:#5f5f64;--accent:#0a84ff;--accent-soft:rgba(10,132,255,.12);--hairline:rgba(0,0,0,.09);--shadow:0 4px 16px rgba(0,0,0,.07)}' +
+    '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000;--surface:#1c1c1e;--text:#f5f5f7;--text-2:#98989d;--accent:#409cff;--accent-soft:rgba(64,156,255,.2);--hairline:rgba(255,255,255,.12);--shadow:0 6px 20px rgba(0,0,0,.5)}}' +
+    '*{box-sizing:border-box}' +
+    'body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}' +
+    '.card{width:100%;max-width:30rem;background:var(--surface);border:1px solid var(--hairline);border-radius:24px;padding:32px 24px;box-shadow:var(--shadow)}' +
+    '.brand{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--accent);margin:0 0 14px}' +
+    'h1{font-size:22px;line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}' +
+    'p{color:var(--text-2);margin:0 0 12px}p:last-child{margin-bottom:0}' +
+    'code{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:2px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);word-break:break-all}' +
+    '.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;width:100%;margin-top:16px;padding:0 22px;border-radius:14px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:17px}' +
+    '.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.98)}' +
+    ':focus-visible{outline:3px solid var(--accent);outline-offset:2px}' +
+    '@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}' +
+    '</style></head><body><main class="card"><div class="brand">Nyxx</div>' + bodyHtml + '</main></body></html>';
   return new Response(html, {
     status,
     headers: {
@@ -616,6 +649,21 @@ function relayPage(title, bodyHtml, status = 200) {
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     },
   });
+}
+
+function relayRedirect(location) {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      'Location': location,
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+    },
+  });
+}
+
+function relayFetch(url, init, ms) {
+  return fetch(url, { ...(init || {}), signal: AbortSignal.timeout(ms || 10000) });
 }
 
 function b64url(bytes) {
@@ -644,7 +692,7 @@ async function discoverRelayAccount(accessToken, tenantCallback) {
       if (parts.length >= 3) scriptName = parts[0];
     }
     const auth = { Authorization: 'Bearer ' + accessToken };
-    const accRes = await fetch('https://api.cloudflare.com/client/v4/accounts?per_page=50', { headers: auth });
+    const accRes = await relayFetch('https://api.cloudflare.com/client/v4/accounts?per_page=50', { headers: auth });
     const accData = await accRes.json();
     const accounts = (accData && accData.success && accData.result) || [];
     if (accounts.length) {
@@ -652,14 +700,14 @@ async function discoverRelayAccount(accessToken, tenantCallback) {
       if (scriptName) {
         if (accounts.length > 1) {
           const hits = await Promise.all(accounts.slice(0, 10).map(a =>
-            fetch('https://api.cloudflare.com/client/v4/accounts/' + a.id + '/workers/scripts/' + encodeURIComponent(scriptName) + '/settings', { headers: auth })
+            relayFetch('https://api.cloudflare.com/client/v4/accounts/' + a.id + '/workers/scripts/' + encodeURIComponent(scriptName) + '/settings', { headers: auth })
               .then(r => (r.ok ? a.id : null)).catch(() => null)));
           accountId = hits.find(Boolean) || accountId;
         }
       } else if (!host.endsWith('.workers.dev')) {
         // Custom domain: ask Cloudflare which worker serves this hostname.
         const hits = await Promise.all(accounts.slice(0, 10).map(a =>
-          fetch('https://api.cloudflare.com/client/v4/accounts/' + a.id + '/workers/domains?hostname=' + encodeURIComponent(host), { headers: auth })
+          relayFetch('https://api.cloudflare.com/client/v4/accounts/' + a.id + '/workers/domains?hostname=' + encodeURIComponent(host), { headers: auth })
             .then(r => (r.ok ? r.json() : null))
             .then(j => {
               const d = j && j.success && (j.result || []).find(x => x && x.hostname === host && x.service);
@@ -731,7 +779,7 @@ async function handleRelayOAuthContinue(request, env) {
     code_challenge: await pkceChallenge(row.verifier),
     code_challenge_method: 'S256',
   });
-  return Response.redirect(RELAY_OAUTH_KEYS.AUTH_URL + '?' + p.toString(), 302);
+  return relayRedirect(RELAY_OAUTH_KEYS.AUTH_URL + '?' + p.toString());
 }
 
 async function handleRelayOAuthCallback(request, env) {
@@ -743,15 +791,24 @@ async function handleRelayOAuthCallback(request, env) {
   const retried = rawState.endsWith('~');
   const state = retried ? rawState.slice(0, -1) : rawState;
   const error = url.searchParams.get('error');
+  const iss = url.searchParams.get('iss');
+  if (iss && iss !== 'https://dash.cloudflare.com') {
+    return relayPage('Sign-in failed',
+      '<h1>Unexpected sign-in issuer</h1><p>The sign-in response did not come from Cloudflare. Go back to your Nyxx dashboard to try again.</p>', 400);
+  }
   if (error) {
     // The OAuth client may not allow refresh tokens: retry once without offline_access.
     if (!retried && state && relayWantsRefresh(env) && ['invalid_scope', 'invalid_request', 'unauthorized_client'].includes(error)) {
-      return Response.redirect(url.origin + '/oauth/continue?state=' + encodeURIComponent(state) + '&norefresh=1', 302);
+      return relayRedirect(url.origin + '/oauth/continue?state=' + encodeURIComponent(state) + '&norefresh=1');
     }
     return relayPage('Sign-in cancelled',
       '<h1>Sign-in was not completed</h1><p>Cloudflare reported: <code>' + escapeHtml(error) + '</code></p><p>Go back to your Nyxx dashboard to try again.</p>', 400);
   }
   if (!code || !state) return relayPage('Invalid request', '<h1>Missing code or state</h1>', 400);
+
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(state)) {
+    return relayPage('Invalid request', '<h1>Missing or invalid state</h1>', 400);
+  }
 
   // Atomic single-use: only one request can ever consume a given state.
   const { results } = await env.DB.prepare(
@@ -770,12 +827,18 @@ async function handleRelayOAuthCallback(request, env) {
     client_id: relayClientId(env),
     code_verifier: row.verifier,
   });
-  const tokenRes = await fetch(RELAY_OAUTH_KEYS.TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: body.toString(),
-  });
-  const tokenData = await tokenRes.json().catch(() => ({}));
+  let tokenRes, tokenData = {};
+  try {
+    tokenRes = await relayFetch(RELAY_OAUTH_KEYS.TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+      body: body.toString(),
+    }, 15000);
+    tokenData = await tokenRes.json().catch(() => ({}));
+  } catch (e) {
+    return relayPage('Sign-in failed',
+      '<h1>Could not reach Cloudflare</h1><p>The token exchange timed out or the network failed. Go back to your Nyxx dashboard to try again.</p>', 502);
+  }
   if (!tokenRes.ok || !tokenData.access_token) {
     return relayPage('Sign-in failed',
       '<h1>Cloudflare sign-in failed</h1><p><code>' + escapeHtml(tokenData.error_description || tokenData.error || 'unknown error') + '</code></p><p>Go back to your Nyxx dashboard to try again.</p>', 400);
@@ -790,14 +853,14 @@ async function handleRelayOAuthCallback(request, env) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `).bind(exchangeCode, row.tenant_challenge, tokenData.access_token, tokenData.refresh_token || null, expiresAt, accountId, scriptName, Date.now()).run();
 
-  return Response.redirect(row.tenant_callback + '?exchange_code=' + exchangeCode, 302);
+  return relayRedirect(row.tenant_callback + '?exchange_code=' + exchangeCode);
 }
 
 async function handleRelayExchange(request, env) {
   if (request.method !== 'POST') return relayJson({ error: 'Method not allowed.' }, 405);
   if (!env.DB) return relayJson({ error: 'DB binding missing on relay.' }, 500);
   const { exchange_code, tenant_verifier } = await request.json().catch(() => ({}));
-  if (typeof exchange_code !== 'string' || !exchange_code ||
+  if (typeof exchange_code !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(exchange_code) ||
       typeof tenant_verifier !== 'string' || !/^[A-Za-z0-9_-]{43,128}$/.test(tenant_verifier)) {
     return relayJson({ error: 'Missing exchange_code or tenant_verifier.' }, 400);
   }
@@ -824,22 +887,27 @@ async function handleRelayExchange(request, env) {
 
 async function handleRelayRefresh(request, env) {
   if (request.method !== 'POST') return relayJson({ error: 'Method not allowed.' }, 405);
-  const { refresh_token, client_id } = await request.json().catch(() => ({}));
-  if (typeof refresh_token !== 'string' || !refresh_token) {
-    return relayJson({ error: 'Missing refresh_token.' }, 400);
+  const { refresh_token } = await request.json().catch(() => ({}));
+  if (typeof refresh_token !== 'string' || !refresh_token || refresh_token.length > 4096) {
+    return relayJson({ error: 'Missing or invalid refresh_token.' }, 400);
   }
   const params = {
     grant_type: 'refresh_token',
     refresh_token,
-    client_id: (typeof client_id === 'string' && client_id) ? client_id : relayClientId(env),
+    client_id: relayClientId(env),
   };
   if (env && env.CF_OAUTH_CLIENT_SECRET) params.client_secret = env.CF_OAUTH_CLIENT_SECRET;
-  const tokenRes = await fetch(RELAY_OAUTH_KEYS.TOKEN_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
-    body: new URLSearchParams(params).toString(),
-  });
-  const tokenData = await tokenRes.json().catch(() => ({}));
+  let tokenRes, tokenData = {};
+  try {
+    tokenRes = await relayFetch(RELAY_OAUTH_KEYS.TOKEN_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+      body: new URLSearchParams(params).toString(),
+    }, 15000);
+    tokenData = await tokenRes.json().catch(() => ({}));
+  } catch (e) {
+    return relayJson({ error: 'refresh_failed', error_description: 'Could not reach Cloudflare.' }, 502);
+  }
   if (!tokenRes.ok || !tokenData.access_token) {
     return relayJson({
       error: tokenData.error || 'refresh_failed',

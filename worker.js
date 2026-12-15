@@ -1,19 +1,19 @@
 // @ts-nocheck
 
-// NYXX — v6.7.0
+// NYXX — v6.8.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.7.0';
+const VERSION = '6.8.0';
 const SCHEMA_VERSION = 47;
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.7.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.8.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -34,10 +34,10 @@ INSTALL & PAGES
 
 COMMANDS, MENU & FEATURED
 - Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Inline button types: Command, Callback, URL, Popup alert, Toast, Copy text (Telegram copy_text; empty custom text copies the command's own reply text or caption, max 256 chars), Login URL, Web App, and inline-query sharing (any chat, this chat, or chosen chat with allowed chat types). Reply keyboard buttons: command, Request contact, Request location, Request poll (regular/quiz), Request users, Request chat, and Web App; shared contact/location/user/chat replies become flow variables. Both Command and Message modals have a dedicated JSON tab that opens the unified JSON Data Transfer modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
-- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Admins only / Specific users), and content override; empty fields keep the default result. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
-- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with URL buttons; Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
+- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with URL buttons; Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history).
@@ -173,18 +173,19 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
     --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 24px; --r-pill: 999px;
     --fs-large: 34px; --fs-title1: 28px; --fs-title2: 22px; --fs-title3: 20px;
-    --fs-headline: 17px; --fs-body: 16px; --fs-callout: 15px; --fs-subhead: 14px;
+    --fs-headline: 17px; --fs-body: 17px; --fs-callout: 16px; --fs-subhead: 15px;
     --fs-footnote: 13px; --fs-caption: 12px; --fs-caption2: 11px;
     --fill-1: rgba(120,120,128,0.10);
     --fill-2: rgba(120,120,128,0.16);
     --fill-3: rgba(120,120,128,0.24);
-    --h-control: 38px; --h-control-sm: 32px; --h-control-lg: 44px;
+    --h-control: 44px; --h-control-sm: 36px; --h-control-lg: 50px;
 }
 html[data-theme="light"] {
+    color-scheme: light;
     --bg: #f5f5f7; --bg-elev: #ffffff;
     --surface: #ffffff; --surface-2: #f5f5f7; --surface-3: #ebebed;
-    --text: #1d1d1f; --text-2: #424245; --text-3: #6e6e73; --text-4: #86868b;
-    --accent: #0071e3; --accent-2: #0066cc; --accent-soft: rgba(0,113,227,0.10);
+    --text: #1d1d1f; --text-2: #424245; --text-3: #5f5f64; --text-4: #6e6e73;
+    --accent: #0a84ff; --accent-2: #3395ff; --accent-soft: rgba(10,132,255,0.12);
     --green: #34c759; --green-soft: rgba(52,199,89,0.12);
     --red: #ff3b30; --red-soft: rgba(255,59,48,0.10);
     --orange: #ff9500; --orange-soft: rgba(255,149,0,0.12);
@@ -197,10 +198,11 @@ html[data-theme="light"] {
     --hairline: rgba(0,0,0,0.09);
 }
 html[data-theme="dark"] {
+    color-scheme: dark;
     --bg: #000000; --bg-elev: #1c1c1e;
     --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #3a3a3c;
     --text: #f5f5f7; --text-2: #d1d1d6; --text-3: #98989d; --text-4: #8e8e93;
-    --accent: #0a84ff; --accent-2: #409cff; --accent-soft: rgba(10,132,255,0.18);
+    --accent: #409cff; --accent-2: #64b5ff; --accent-soft: rgba(64,156,255,0.20);
     --green: #30d158; --green-soft: rgba(48,209,88,0.16);
     --red: #ff453a; --red-soft: rgba(255,69,58,0.16);
     --orange: #ff9f0a; --orange-soft: rgba(255,159,10,0.16);
@@ -217,10 +219,11 @@ html[data-theme="dark"] {
 }
 @media (prefers-color-scheme: dark) {
     html[data-theme="auto"] {
+        color-scheme: dark;
         --bg: #000000; --bg-elev: #1c1c1e;
         --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #3a3a3c;
         --text: #f5f5f7; --text-2: #d1d1d6; --text-3: #98989d; --text-4: #8e8e93;
-        --accent: #0a84ff; --accent-2: #409cff; --accent-soft: rgba(10,132,255,0.18);
+        --accent: #409cff; --accent-2: #64b5ff; --accent-soft: rgba(64,156,255,0.20);
         --green: #30d158; --green-soft: rgba(48,209,88,0.16);
         --red: #ff453a; --red-soft: rgba(255,69,58,0.16);
         --orange: #ff9f0a; --orange-soft: rgba(255,159,10,0.16);
@@ -238,10 +241,11 @@ html[data-theme="dark"] {
 }
 @media (prefers-color-scheme: light) {
     html[data-theme="auto"] {
+        color-scheme: light;
         --bg: #f5f5f7; --bg-elev: #ffffff;
         --surface: #ffffff; --surface-2: #f5f5f7; --surface-3: #ebebed;
-        --text: #1d1d1f; --text-2: #424245; --text-3: #6e6e73; --text-4: #86868b;
-        --accent: #0071e3; --accent-2: #0066cc; --accent-soft: rgba(0,113,227,0.10);
+        --text: #1d1d1f; --text-2: #424245; --text-3: #5f5f64; --text-4: #6e6e73;
+        --accent: #0a84ff; --accent-2: #3395ff; --accent-soft: rgba(10,132,255,0.12);
         --green: #34c759; --green-soft: rgba(52,199,89,0.12);
         --red: #ff3b30; --red-soft: rgba(255,59,48,0.10);
         --orange: #ff9500; --orange-soft: rgba(255,149,0,0.12);
@@ -258,7 +262,7 @@ html[data-theme="dark"] {
 html, body { height: 100%; }
 body {
     margin: 0; background: var(--bg); color: var(--text);
-    font-family: var(--font); font-size: var(--fs-body); line-height: 1.5;
+    font-family: var(--font); font-size: var(--fs-body); line-height: 1.47;
     letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 h1,h2,h3,h4 { margin: 0; letter-spacing: -0.022em; line-height: 1.18; font-weight: 700; }
@@ -270,7 +274,7 @@ code, .mono { font-family: var(--mono); font-size: 0.88em; }
 code { background: var(--fill-1); padding: 2px 6px; border-radius: var(--r-xs); }
 ::selection { background: var(--accent-soft); }
 input, textarea, select, button { font-family: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background: var(--fill-3); background-clip: content-box; }
@@ -1828,6 +1832,105 @@ details.help.danger > summary { color: var(--red); }
     .pv-kb-btn { padding: 5px 6px; font-size: 11px; }
     .chat-compose .textarea { min-height: 38px; font-size: 14px; }
 }
+/* ===== Apple HIG pass: readable type, clear targets, visible disclosures ===== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { line-height: 1.47; }
+h1, h2, h3, h4 { text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+details > summary:focus-visible { outline-offset: -3px; border-radius: var(--r-sm); }
+.switch::before { content: ''; position: absolute; inset: -7px; border-radius: var(--r-pill); }
+.nav-item { min-height: 44px; }
+.nav-item:active { background: var(--fill-2); transform: scale(0.985); }
+.icon-btn { width: 40px; height: 40px; }
+.tabbar button { min-height: 44px; transition: color 0.16s ease, background 0.16s ease; }
+.tabbar button:hover { color: var(--text-2); background: var(--fill-1); border-radius: var(--r-sm) var(--r-sm) 0 0; }
+.tabbar button:active { background: var(--fill-2); }
+.chip { min-height: 36px; }
+.btn-plain { min-height: var(--h-control-sm); }
+.sheet-close { width: 36px; height: 36px; }
+.sheet-foot { padding-bottom: max(var(--s3), env(safe-area-inset-bottom)); }
+.fr-picker-card:active, .nav-preset-card:active, .ov-action:active, .media-dropzone:active { transform: scale(0.985); }
+.nav-search input { font-size: 16px; }
+.chat-compose .textarea { font-size: var(--fs-callout); }
+
+/* Help disclosures */
+details.help { background: var(--accent-soft); border: 1px solid transparent; border-radius: var(--r-md); margin-bottom: var(--s4); overflow: hidden; transition: border-color 0.16s ease, background 0.16s ease; }
+details.help > summary { cursor: pointer; padding: 12px 16px; min-height: var(--h-control); font-size: var(--fs-footnote); font-weight: 600; color: var(--accent); list-style: none; display: flex; align-items: center; gap: 10px; user-select: none; transition: background 0.16s ease, color 0.16s ease; }
+details.help > summary:hover { background: var(--fill-1); }
+details.help > summary:active { background: var(--fill-2); }
+details.help > summary::-webkit-details-marker { display: none; }
+details.help > summary::after { content: '\\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-left: auto; transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), background 0.16s ease, color 0.16s ease; font-size: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--fill-1); color: var(--text-3); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+details.help > summary:hover::after { background: var(--accent); color: #fff; }
+details.help[open] > summary { border-bottom: 1px solid var(--fill-2); }
+details.help[open] > summary::after { transform: rotate(180deg); background: var(--accent); color: #fff; }
+details.help > div { padding: 12px 16px 14px; font-size: var(--fs-footnote); line-height: 1.55; }
+details.help.warn { background: var(--orange-soft); border-left: 3px solid var(--orange); }
+details.help.warn > summary { color: var(--orange); }
+details.help.warn > summary:hover::after, details.help.warn[open] > summary::after { background: var(--orange); color: #fff; }
+details.help.danger { background: var(--red-soft); border-left: 3px solid var(--red); }
+details.help.danger > summary { color: var(--red); }
+details.help.danger > summary:hover::after, details.help.danger[open] > summary::after { background: var(--red); color: #fff; }
+
+/* Compact "optional" disclosure rows (button visibility, user IDs, inline options) */
+.perm-acl-details { margin-top: 10px; width: 100%; border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--surface-2); padding: 0; overflow: hidden; transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease; }
+.perm-acl-details > summary { cursor: pointer; font-size: var(--fs-footnote); font-weight: 600; color: var(--text-2); list-style: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--h-control); padding: 10px 14px; user-select: none; transition: background 0.16s ease, color 0.16s ease; }
+.perm-acl-details > summary > i { color: var(--accent); width: 18px; text-align: center; flex-shrink: 0; }
+.perm-acl-details > summary:hover { background: var(--fill-1); color: var(--text); }
+.perm-acl-details > summary:active { background: var(--fill-2); }
+.perm-acl-details > summary::-webkit-details-marker { display: none; }
+.perm-acl-details > summary::after { content: '\\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-left: auto; font-size: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--fill-1); color: var(--text-3); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), background 0.16s ease, color 0.16s ease; }
+.perm-acl-details > summary:hover::after { background: var(--accent); color: #fff; }
+.perm-acl-details[open] { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-soft); padding: 0 14px 14px; }
+.perm-acl-details[open] > summary { width: calc(100% + 28px); margin: 0 -14px 12px; border-bottom: 1px solid var(--hairline); color: var(--text); }
+.perm-acl-details[open] > summary::after { transform: rotate(180deg); background: var(--accent); color: #fff; }
+
+/* Media upload options */
+.media-upload-opts { margin-top: 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-2); overflow: hidden; transition: border-color 0.16s ease, background 0.16s ease; }
+.media-upload-opts > summary { cursor: pointer; padding: 10px 14px; min-height: var(--h-control); font-size: var(--fs-footnote); font-weight: 600; color: var(--text-2); list-style: none; display: flex; align-items: center; gap: 10px; user-select: none; transition: background 0.16s ease, color 0.16s ease; }
+.media-upload-opts > summary > i { color: var(--accent); flex-shrink: 0; }
+.media-upload-opts > summary:hover { background: var(--fill-1); color: var(--text); }
+.media-upload-opts > summary:active { background: var(--fill-2); }
+.media-upload-opts > summary::-webkit-details-marker { display: none; }
+.media-upload-opts > summary::after { content: '\\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-left: auto; font-size: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--fill-1); color: var(--text-3); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), background 0.16s ease, color 0.16s ease; }
+.media-upload-opts > summary:hover::after { background: var(--accent); color: #fff; }
+.media-upload-opts[open] { background: var(--surface); }
+.media-upload-opts[open] > summary { border-bottom: 1px solid var(--hairline); }
+.media-upload-opts[open] > summary::after { transform: rotate(180deg); background: var(--accent); color: #fff; }
+.media-upload-opts-body { padding: 12px 14px 14px; }
+
+/* MCP active tools and edit history */
+.mcp-tools-details { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--hairline); }
+.mcp-tools-details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 0; font-size: var(--fs-caption); font-weight: 600; color: var(--accent); user-select: none; border-radius: var(--r-xs); }
+.mcp-tools-details > summary:hover { color: var(--accent-2); }
+.mcp-tools-details > summary::-webkit-details-marker { display: none; }
+.mcp-tools-details > summary::after { content: '\\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 9px; margin-left: auto; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+.mcp-tools-details[open] > summary::after { transform: rotate(180deg); }
+.pv-edit-hist { margin-top: 6px; font-size: var(--fs-caption2); opacity: 0.9; }
+.pv-edit-hist summary { cursor: pointer; user-select: none; font-weight: 600; color: inherit; display: inline-flex; align-items: center; gap: 5px; padding: 4px 0; list-style: none; }
+.pv-edit-hist summary::-webkit-details-marker { display: none; }
+.pv-edit-hist summary::after { content: '\\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 9px; transition: transform 0.2s ease; }
+.pv-edit-hist[open] summary::after { transform: rotate(180deg); }
+
+/* Apple HIG: respect system accessibility settings */
+@media (prefers-reduced-transparency: reduce) {
+    .topbar, .sheet-head, .sidebar, .sticky-actions, .app.nav-style-glass .sidebar { background: var(--bg-elev) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (prefers-contrast: more) {
+    html[data-theme="light"] { --hairline: rgba(0,0,0,0.28); --text-3: #3a3a3c; --text-4: #48484a; --fill-1: rgba(120,120,128,0.18); }
+    html[data-theme="dark"] { --hairline: rgba(255,255,255,0.32); --text-3: #d1d1d6; --text-4: #c7c7cc; }
+    html[data-theme="auto"] { --hairline: rgba(120,120,128,0.5); --fill-1: rgba(120,120,128,0.18); }
+    .btn-bordered, .card, .switch-row, .list, .input, .textarea, select.input { border-color: var(--hairline); }
+}
+@media (pointer: coarse) {
+    .btn, .btn-sm, .icon-btn, .sheet-close, .pw-toggle, .tabbar button, .segmented button, .chip, .nav-item, .nav-label, summary { min-height: 44px; }
+    .icon-btn, .sheet-close, .pw-toggle { min-width: 44px; }
+    .kb-chip .arw, .kb-btn-card .arw { min-width: 40px; min-height: 40px; }
+}
+@media (max-width: 640px) {
+    .input, .textarea, select.input, .search input, .nav-search input, .chat-compose .textarea, .cmd-ac-wrap .input { font-size: 16px; }
+    .topbar { padding-left: max(var(--s4), env(safe-area-inset-left)); padding-right: max(var(--s4), env(safe-area-inset-right)); }
+    .sheet-foot { padding-bottom: max(var(--s3), env(safe-area-inset-bottom)); }
+}
 </style>
 </head>
 <body>
@@ -2418,7 +2521,7 @@ details.help.danger > summary { color: var(--red); }
                             </div>
                         </div>
                     </div>
-                    <details class="perm-acl-details" id="menu-scope-perm-details" style="margin-top:0;margin-bottom:14px;border-top:none;padding-top:0;">
+                    <details class="perm-acl-details" id="menu-scope-perm-details" style="margin-top:0;margin-bottom:14px;">
                         <summary><i class="fa-solid fa-shield-halved"></i> Scope permission gate <span class="badge blue hidden" id="menu-scope-perm-badge">Custom</span></summary>
                         <div class="card compact" style="margin-top:8px;margin-bottom:0;background:var(--surface-2);">
                             <div class="field" style="margin-bottom:10px;">
@@ -5956,10 +6059,10 @@ crons = ["0 3 * * *"]</code></pre>
 
             <section class="page" id="page-backup">
                 <div class="page-head"><div class="lead"><h1>Backup</h1><p>Download or restore a snapshot of your bot.</p></div></div>
-                <div class="hint-banner">
-                    <i class="fa-solid fa-code"></i>
+                <details class="help">
+                    <summary><i class="fa-solid fa-code"></i> JSON tools: copy, paste, export, or import a single area</summary>
                     <div><b>JSON tools:</b> Use <b>Full</b> or <b>Custom backup</b> below for a full bot snapshot. Need to copy or transfer a single area instead? Every settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters &amp; Auto-Answers, Memory policies, General &amp; UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP) and individual items (Commands, Messages, Groups, Channels, Menus, Featured, Proxies, Accounts) include <b>Copy / Paste / Export / Import JSON</b> buttons with validation and preview-before-apply. Secrets are never exported and never blanked on import.</div>
-                </div>
+                </details>
                 <div class="hint-banner warn">
                     <i class="fa-solid fa-shield-halved"></i>
                     <div>Backups support <b>AES-256-GCM encryption</b>! Provide an encryption passphrase below to encrypt AI API keys and optionally include &amp; encrypt your Bot Token, Webhook Secret, and Cloudflare credentials.</div>
@@ -6510,7 +6613,10 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 </div>
                 <div class="switch-row"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent users from forwarding or saving files/messages in Telegram.</div></div><button class="switch" id="cmd-protect" onclick="toggleSwitch('cmd-protect')"></button></div>
                 <div class="switch-row"><div><div class="sw-label">Available in inline queries (@bot)</div><div class="sw-sub">Lets users search &amp; send this command in any chat via <code>@yourbot</code>. Requires <b>/setinline</b> enabled in <b>@BotFather</b>.</div></div><button type="button" class="switch" id="cmd-inline-query" onclick="toggleInlineMode('cmd')"></button></div>
-                <div id="cmd-inline-customize" class="hidden" style="padding:0 2px 12px;"></div>
+                <details class="perm-acl-details" id="cmd-inline-details" style="display:none;margin:0 0 12px 0;">
+                    <summary><i class="fa-solid fa-sliders"></i> Optional inline settings <span class="muted small">(click to open)</span></summary>
+                    <div id="cmd-inline-customize" style="padding:0 2px 4px;"></div>
+                </details>
                 <div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Enabled</div><div class="sw-sub">Disabled commands are hidden.</div></div><button class="switch on" id="cmd-enabled" onclick="toggleSwitch('cmd-enabled')"></button></div>
             </div>
 
@@ -6979,7 +7085,10 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div><div class="sw-label">Available in inline queries (@bot)</div><div class="sw-sub">Show this featured command when users type <code>@yourbot</code>. Requires <b>/setinline</b> in <b>@BotFather</b>.</div></div>
                 <button type="button" class="switch" id="featured-inline-query" onclick="toggleInlineMode('featured')"></button>
             </div>
-            <div id="featured-inline-customize" class="hidden" style="padding:0 2px 12px;"></div>
+            <details class="perm-acl-details" id="featured-inline-details" style="display:none;margin:0 0 12px 0;">
+                <summary><i class="fa-solid fa-sliders"></i> Optional inline settings <span class="muted small">(click to open)</span></summary>
+                <div id="featured-inline-customize" style="padding:0 2px 4px;"></div>
+            </details>
             <div class="switch-row" style="margin-bottom:0;">
                 <div><div class="sw-label">Enabled</div><div class="sw-sub">Disabled entries stay here but the bot won't respond to them.</div></div>
                 <button type="button" class="switch on" id="featured-enabled" onclick="toggleSwitch('featured-enabled')"></button>
@@ -7471,7 +7580,10 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div><div class="sw-label">Inline query (@bot)</div><div class="sw-sub">Show in @bot inline search (enable <code>/setinline</code> in <code>@BotFather</code>).</div></div>
                 <button type="button" class="switch" id="ge-inline" onclick="toggleInlineMode('ge')"></button>
             </div>
-            <div id="ge-inline-customize" class="hidden" style="padding:0 2px 12px;"></div>
+            <details class="perm-acl-details" id="ge-inline-details" style="display:none;margin:0 0 12px 0;">
+                <summary><i class="fa-solid fa-sliders"></i> Optional inline settings <span class="muted small">(click to open)</span></summary>
+                <div id="ge-inline-customize" style="padding:0 2px 4px;"></div>
+            </details>
             <div class="field">
                 <label class="field-label">Who can play?</label>
                 <div class="segmented segmented_mobile" id="ge-access">
@@ -7976,12 +8088,21 @@ function toggleSwitch(id, force) {
 function sw(id) { var el = $(id); return !!(el && el.classList.contains('on')); }
 
 /* ===== Shared inline-mode customization (client) ===== */
+function inlineModeVisPick(btn) {
+    var seg = btn && btn.parentNode;
+    if (!seg) return;
+    seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    var wrap = seg.parentNode ? seg.parentNode.parentNode : null;
+    if (wrap && wrap.id) inlineModeVisChange(String(wrap.id).replace(/-inlcfg-vis$/, ''));
+}
 function renderInlineMode(prefix) {
     var box = $(prefix + '-inline-customize');
     if (!box) return;
+    var det = $(prefix + '-inline-details');
+    if (det) det.open = false;
     var p = prefix;
     box.innerHTML =
-        '<div class="field-hint" style="margin-bottom:10px;">Optional. Empty fields keep the default inline result.</div>' +
+        '<div class="field-hint" style="margin-bottom:10px;">Optional. Empty fields keep the default inline result. Visibility and chat types default to Everyone and everywhere.</div>' +
         '<div class="grid grid-2">' +
             '<div class="field"><label class="field-label tiny">Result title</label><input class="input" id="' + p + '-inlcfg-title" maxlength="80" placeholder="Command name"></div>' +
             '<div class="field"><label class="field-label tiny">Sort priority</label><input type="number" class="input" id="' + p + '-inlcfg-sort" min="-100" max="100" value="0"><span class="field-hint">Higher shows first. 0 = normal.</span></div>' +
@@ -7992,43 +8113,71 @@ function renderInlineMode(prefix) {
             '<div class="field"><label class="field-label tiny">Thumbnail value</label><input class="input" id="' + p + '-inlcfg-thumb" maxlength="500" placeholder="Emoji or https:// image URL"></div>' +
         '</div>' +
         '<div class="field"><label class="field-label tiny">Search keywords <span class="muted small">(optional)</span></label><input class="input" id="' + p + '-inlcfg-keywords" maxlength="300" placeholder="Extra words, comma separated"></div>' +
+        '<div class="field"><label class="field-label tiny">Who can see it in inline queries?</label>' +
+            '<div class="segmented segmented_mobile" id="' + p + '-inlcfg-vis">' +
+                '<button type="button" data-v="everyone" onclick="inlineModeVisPick(this)">Everyone</button>' +
+                '<button type="button" data-v="specific" onclick="inlineModeVisPick(this)">Specific users</button>' +
+                '<button type="button" data-v="moderator" onclick="inlineModeVisPick(this)">Moderator+</button>' +
+                '<button type="button" data-v="group_admins" onclick="inlineModeVisPick(this)">Group admins</button>' +
+                '<button type="button" data-v="admin" onclick="inlineModeVisPick(this)">Admin only</button>' +
+            '</div>' +
+            '<span class="field-hint">Optional. Admins always pass the user scope. Group admins uses the global Moderator+ role for inline queries because Telegram does not send the chat ID.</span>' +
+        '</div>' +
         '<div class="grid grid-2">' +
-            '<div class="field"><label class="field-label tiny">Who can see it</label><select class="input" id="' + p + '-inlcfg-vis"><option value="everyone">Everyone</option><option value="admin">Admins only</option><option value="specific">Specific users</option></select></div>' +
-            '<div class="field" id="' + p + '-inlcfg-allowed-wrap"><label class="field-label tiny">Allowed user IDs</label><input class="input mono" id="' + p + '-inlcfg-allowed" maxlength="2000" placeholder="123456789, 987654321"></div>' +
+            '<div class="field" id="' + p + '-inlcfg-allowed-wrap"><label class="field-label tiny">Allowed user IDs <span class="muted small">(optional)</span></label><textarea class="textarea mono" id="' + p + '-inlcfg-allowed" rows="2" maxlength="2000" placeholder="123456789, 987654321"></textarea></div>' +
+            '<div class="field" id="' + p + '-inlcfg-disallowed-wrap"><label class="field-label tiny">Disallowed user IDs <span class="muted small">(optional)</span></label><textarea class="textarea mono" id="' + p + '-inlcfg-disallowed" rows="2" maxlength="2000" placeholder="555666777"></textarea></div>' +
+        '</div>' +
+        '<div class="field"><label class="field-label tiny">Allowed chat types <span class="muted small">(optional - leave all unchecked for everywhere)</span></label>' +
+            '<div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:4px;" id="' + p + '-inlcfg-chat-types">' +
+                '<label class="check"><input type="checkbox" value="private"> <span>Private DM</span></label>' +
+                '<label class="check"><input type="checkbox" value="group"> <span>Group</span></label>' +
+                '<label class="check"><input type="checkbox" value="supergroup"> <span>Supergroup</span></label>' +
+                '<label class="check"><input type="checkbox" value="channel"> <span>Channel</span></label>' +
+            '</div>' +
+            '<span class="field-hint">Restricts where this inline result can appear. Empty = everywhere.</span>' +
         '</div>' +
         '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Result content override <span class="muted small">(optional)</span></label><textarea class="textarea" id="' + p + '-inlcfg-override" rows="2" maxlength="4096" placeholder="Text sent when this result is picked"></textarea></div>';
-    var vis = $(p + '-inlcfg-vis'); if (vis) vis.onchange = function () { inlineModeVisChange(p); };
     inlineModeVisChange(p);
 }
 function inlineModeVisChange(prefix) {
-    var vis = $(prefix + '-inlcfg-vis');
-    show($(prefix + '-inlcfg-allowed-wrap'), !!(vis && vis.value === 'specific'));
+    // Allowed and disallowed user lists stay visible for every scope.
+}
+function inlineSwitchId(prefix) {
+    return prefix === 'ge' ? 'ge-inline' : (prefix + '-inline-query');
 }
 function toggleInlineMode(prefix, force) {
-    var on = toggleSwitch(prefix + '-inline-query', force);
+    var on = toggleSwitch(inlineSwitchId(prefix), force);
+    var det = $(prefix + '-inline-details');
     var box = $(prefix + '-inline-customize');
-    if (box) box.classList.toggle('hidden', !on);
+    if (det) det.style.display = on ? '' : 'none';
+    else if (box) box.classList.toggle('hidden', !on);
     return on;
 }
 function applyInlineModeConfig(prefix, cfg) {
     cfg = cfg || {};
     var val = function (id, v) { var el = $(prefix + '-' + id); if (el) el.value = (v === null || v === undefined) ? '' : String(v); };
     var sel = function (id, v) { var el = $(prefix + '-' + id); if (el) el.value = v; };
+    var visVals = ['everyone', 'specific', 'moderator', 'group_admins', 'admin'];
     val('inlcfg-title', cfg.title);
     val('inlcfg-desc', cfg.description);
     sel('inlcfg-thumb-mode', ['default', 'text', 'url'].indexOf(cfg.thumb_mode) >= 0 ? cfg.thumb_mode : 'default');
     val('inlcfg-thumb', cfg.thumb);
     val('inlcfg-keywords', cfg.keywords);
     val('inlcfg-sort', cfg.priority === undefined || cfg.priority === null ? '' : cfg.priority);
-    sel('inlcfg-vis', ['everyone', 'admin', 'specific'].indexOf(cfg.visibility) >= 0 ? cfg.visibility : 'everyone');
+    var visVal = (typeof cfg.visibility === 'string' && visVals.indexOf(cfg.visibility) >= 0) ? cfg.visibility : 'everyone';
+    setSeg(prefix + '-inlcfg-vis', visVal);
     val('inlcfg-allowed', cfg.allowed_users);
+    val('inlcfg-disallowed', cfg.disallowed_users);
+    setChatTypeCheckboxes(prefix + '-inlcfg-chat-types', cfg.chat_types || '');
     val('inlcfg-override', cfg.override);
     inlineModeVisChange(prefix);
 }
 function collectInlineModeConfig(prefix) {
     var g = function (id) { var el = $(prefix + '-' + id); return el ? String(el.value === null || el.value === undefined ? '' : el.value).trim() : ''; };
     var mode = g('inlcfg-thumb-mode') || 'default';
-    var vis = g('inlcfg-vis') || 'everyone';
+    var visVals = ['everyone', 'specific', 'moderator', 'group_admins', 'admin'];
+    var vis = getSeg(prefix + '-inlcfg-vis') || 'everyone';
+    if (visVals.indexOf(vis) < 0) vis = 'everyone';
     var prio = parseInt(g('inlcfg-sort'), 10); if (isNaN(prio)) prio = 0;
     prio = Math.max(-100, Math.min(100, prio));
     var out = {
@@ -8039,10 +8188,12 @@ function collectInlineModeConfig(prefix) {
         keywords: g('inlcfg-keywords').slice(0, 300),
         priority: prio,
         visibility: vis,
-        allowed_users: vis === 'specific' ? g('inlcfg-allowed').slice(0, 2000) : '',
+        allowed_users: g('inlcfg-allowed').slice(0, 2000),
+        disallowed_users: g('inlcfg-disallowed').slice(0, 2000),
+        chat_types: getChatTypeCheckboxes(prefix + '-inlcfg-chat-types'),
         override: g('inlcfg-override').slice(0, 4096)
     };
-    var blank = !out.title && !out.description && !out.thumb && !out.keywords && !out.priority && out.visibility === 'everyone' && !out.override;
+    var blank = !out.title && !out.description && !out.thumb && !out.keywords && !out.priority && out.visibility === 'everyone' && !out.allowed_users && !out.disallowed_users && !out.chat_types && !out.override;
     return blank ? null : out;
 }
 function inlineModeConfigFromJson(raw) {
@@ -26403,8 +26554,8 @@ function renderMcpScopes() {
                 '<button type="button" class="switch ' + (on ? 'on' : '') + '" onclick="toggleMcpScope(\\'' + esc(sc.id) + '\\')" aria-label="Toggle ' + esc(sc.title) + '"></button>' +
             '</div>' +
             '<div class="tiny muted" style="line-height:1.45;">' + esc(sc.desc) + '</div>' +
-            '<details style="margin-top:auto;">' +
-                '<summary class="tiny" style="cursor:pointer;color:var(--accent);font-weight:600;user-select:none;">View active tools (' + matching.length + ')</summary>' +
+            '<details class="mcp-tools-details">' +
+                '<summary class="tiny">View active tools (' + matching.length + ')</summary>' +
                 '<div class="mcp-scope-tools">' + namesHtml + '</div>' +
             '</details>' +
         '</div>';
@@ -33125,6 +33276,10 @@ function normalizeFeaturedExtra(raw) {
         if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return '{}';
         const clean = Object.assign({}, obj);
         if (clean.target_admin_ids !== undefined) clean.target_admin_ids = normalizeAllowedUsersStr(clean.target_admin_ids);
+        if (clean.inline_config !== undefined) {
+            const inl = resolveInlineModeOptions(clean.inline_config);
+            if (inl) clean.inline_config = inl; else delete clean.inline_config;
+        }
         return JSON.stringify(clean);
     } catch (e) { return '{}'; }
 }
@@ -38752,6 +38907,7 @@ async function performUpdate(request, env) {
       return apiJson({ success: false, error: 'Could not read the current Worker bindings (D1, KV, etc.). Update aborted so they are not lost.' }, 400);
     }
     const bindings = settingsData.result.bindings;
+    const workerSettings = settingsData.result;
 
     const DEFAULT_UPDATE_URL = 'https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js';
     const ALLOWED_UPDATE_PREFIX = 'https://raw.githubusercontent.com/Mahan07dev/Nyxx/';
@@ -38799,7 +38955,25 @@ async function performUpdate(request, env) {
       return apiJson({ success: false, error: 'Downloaded update failed release integrity verification. Aborted; your Worker was not changed.' }, 400);
     }
 
-    const metadata = { main_module: 'worker.js', bindings };
+    // Re-send D1 bindings explicitly and inherit every other binding type
+    // (secrets, vars, KV, R2, queues, ...). Secret values are not returned by
+    // the API, so passing them back directly would drop them.
+    const d1Bindings = bindings
+      .filter(b => b && b.type === 'd1' && b.name && (b.database_id || b.id))
+      .map(b => ({ type: 'd1', name: b.name, id: b.database_id || b.id }));
+    if (!d1Bindings.length) {
+      return apiJson({ success: false, error: 'No D1 binding found on this Worker. Update aborted so the database binding is not lost.' }, 400);
+    }
+    const keptTypes = [...new Set(bindings.map(b => b && b.type).filter(t => t && t !== 'd1'))];
+    const metadata = {
+      main_module: 'worker.js',
+      bindings: d1Bindings,
+      ...(keptTypes.length ? { keep_bindings: keptTypes } : {}),
+      ...(typeof workerSettings.compatibility_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(workerSettings.compatibility_date)
+        ? { compatibility_date: workerSettings.compatibility_date } : {}),
+      ...(Array.isArray(workerSettings.compatibility_flags) && workerSettings.compatibility_flags.length
+        ? { compatibility_flags: workerSettings.compatibility_flags } : {}),
+    };
     const formData = new FormData();
     formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
     formData.append('worker.js', new Blob([scriptText], { type: 'application/javascript+module' }), 'worker.js');
@@ -38902,6 +39076,7 @@ async function refreshCfOAuthToken(db, tokens, env) {
       method:  'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
       body:    body.toString(),
+      signal:  AbortSignal.timeout(12000),
     });
     json = await res.json().catch(() => null);
   } catch (e) { res = null; }
@@ -38913,6 +39088,7 @@ async function refreshCfOAuthToken(db, tokens, env) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ refresh_token: tokens.refresh_token, client_id: clientId }),
+        signal: AbortSignal.timeout(12000),
       });
       if (rRes.status !== 404 && rRes.status !== 405) {
         res = rRes;
@@ -38978,7 +39154,9 @@ async function handleCfOAuthCallback(request, env) {
   if (!(await getSession(request, env))) return new Response('Please sign in to the dashboard first, then reconnect Cloudflare.', { status: 401 });
   const url = new URL(request.url);
   const exchangeCode = url.searchParams.get('exchange_code');
-  if (!exchangeCode) return new Response('Missing exchange code', { status: 400 });
+  if (!exchangeCode || !/^[A-Za-z0-9_-]{16,128}$/.test(exchangeCode)) {
+    return new Response('Missing or invalid exchange code', { status: 400 });
+  }
 
   let res, tokens;
   try {
@@ -38989,6 +39167,7 @@ async function handleCfOAuthCallback(request, env) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ exchange_code: exchangeCode, tenant_verifier: verifier }),
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return new Response('Token exchange failed', { status: 502 });
     tokens = await res.json();
@@ -39000,8 +39179,8 @@ async function handleCfOAuthCallback(request, env) {
     access_token: tokens.access_token,
     refresh_token: tokens.refresh_token || '',
     expires_at: normalizeCfExpiresAt(tokens) || (Date.now() + 3600 * 1000),
-    account_id: tokens.account_id,
-    script_name: tokens.script_name,
+    account_id: tokens.account_id || '',
+    script_name: tokens.script_name || '',
     client_id: tokens.client_id || '',
   });
   await logAction(env.DB, null, 'Cloudflare OAuth connected via relay');
@@ -39055,6 +39234,7 @@ async function handleCfOAuthDisconnect(request, env) {
         method:  'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body:    body.toString(),
+        signal:  AbortSignal.timeout(8000),
       }).catch(() => {});
     }
     await clearCfOAuth(env.DB);
@@ -39741,7 +39921,7 @@ function getMcpToolCatalog() {
             cmd_password: { type: 'string', description: 'Optional password required to run this command.' },
             inline_auto_back: { type: 'boolean', description: 'Auto-append an inline Back button to parent command (default false).' },
             inline_back_label: { type: 'string', description: 'Custom inline Back button label.' },
-            inline_config: { type: 'object', description: 'Inline result customization: {title, description, thumb_mode: default|text|url, thumb, keywords, priority (sort), visibility: everyone|admin|specific, allowed_users, override}.' },
+            inline_config: { type: 'object', description: 'Inline result customization: {title, description, thumb_mode: default|text|url, thumb, keywords, priority (-100..100), visibility: everyone|specific|moderator|group_admins|admin, allowed_users, disallowed_users, chat_types, override}.' },
             auto_back: { type: 'boolean' },
             back_label: { type: 'string' },
             remove_reply_keyboard: { type: 'boolean' },
@@ -39784,7 +39964,7 @@ function getMcpToolCatalog() {
             cmd_password: { type: 'string' },
             inline_auto_back: { type: 'boolean' },
             inline_back_label: { type: 'string' },
-            inline_config: { type: 'object', description: 'Inline result customization: {title, description, thumb_mode: default|text|url, thumb, keywords, priority (sort), visibility: everyone|admin|specific, allowed_users, override}.' },
+            inline_config: { type: 'object', description: 'Inline result customization: {title, description, thumb_mode: default|text|url, thumb, keywords, priority (-100..100), visibility: everyone|specific|moderator|group_admins|admin, allowed_users, disallowed_users, chat_types, override}.' },
             auto_back: { type: 'boolean' },
             back_label: { type: 'string' },
             remove_reply_keyboard: { type: 'boolean' },
@@ -47133,7 +47313,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 }
                 return;
             }
-            if (!isInlineMsg && data && (data.startsWith('MLGET:') || data.startsWith('MLALL:') || data.startsWith('MLPG:') || data.startsWith('WHOIS:') || data.startsWith('BCFEAT:') || data.startsWith('RPT:') || data.startsWith('PICK:') || data.startsWith('SUG:') || data === 'TEMP:DEL')) {
+            if (data && (data.startsWith('SUG:') || (!isInlineMsg && (data.startsWith('MLGET:') || data.startsWith('MLALL:') || data.startsWith('MLPG:') || data.startsWith('WHOIS:') || data.startsWith('BCFEAT:') || data.startsWith('RPT:') || data.startsWith('PICK:') || data === 'TEMP:DEL')))) {
                 await handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data);
                 return;
             }
@@ -48024,13 +48204,15 @@ function resolveInlineModeOptions(raw) {
         thumb: str(obj.thumb, 500),
         keywords: str(obj.keywords, 300).toLowerCase(),
         priority: Math.max(-100, Math.min(100, parseInt(obj.priority, 10) || 0)),
-        visibility: ['everyone', 'admin', 'specific'].includes(obj.visibility) ? obj.visibility : 'everyone',
-        allowed_users: str(obj.allowed_users, 2000),
+        visibility: ['everyone', 'specific', 'moderator', 'group_admins', 'admin'].includes(obj.visibility) ? obj.visibility : 'everyone',
+        allowed_users: normalizeAllowedUsersStr(obj.allowed_users || ''),
+        disallowed_users: normalizeAllowedUsersStr(obj.disallowed_users || ''),
+        chat_types: normalizeAllowedChatTypes(obj.chat_types || ''),
         override: str(obj.override, 4096)
     };
     if (cfg.thumb_mode === 'default') cfg.thumb = '';
-    if (cfg.visibility !== 'specific') cfg.allowed_users = '';
-    const blank = !cfg.title && !cfg.description && !cfg.thumb && !cfg.keywords && !cfg.priority && cfg.visibility === 'everyone' && !cfg.override;
+    const anyScope = cfg.visibility !== 'everyone' || !!cfg.allowed_users || !!cfg.disallowed_users || !!cfg.chat_types;
+    const blank = !cfg.title && !cfg.description && !cfg.thumb && !cfg.keywords && !cfg.priority && !anyScope && !cfg.override;
     return blank ? null : cfg;
 }
 function inlineModeOptionsFromButtons(raw) {
@@ -48045,11 +48227,33 @@ function inlineModeOptionsFromExtra(raw) {
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
     return resolveInlineModeOptions(obj.inline_config);
 }
-function inlineModeVisibleTo(cfg, userId, isAdmin) {
-    if (!cfg || cfg.visibility === 'everyone') return true;
-    if (cfg.visibility === 'admin') return !!isAdmin;
+async function inlineModeVisibleTo(env, cfg, userId, isAdmin, chatType, botToken) {
+    if (!cfg) return true;
+    const ct = String(chatType || 'private');
+    if (cfg.chat_types) {
+        const types = normalizeAllowedChatTypes(cfg.chat_types).split(',').filter(Boolean);
+        if (types.length && !types.includes(ct)) return false;
+    }
+    if (isAdmin) return true;
+    const vis = ['everyone', 'specific', 'moderator', 'group_admins', 'admin'].includes(cfg.visibility) ? cfg.visibility : 'everyone';
     const alw = parseAllowedUserIds(cfg.allowed_users);
-    return alw.size === 0 || alw.has(Number(userId));
+    const dis = parseAllowedUserIds(cfg.disallowed_users || '');
+    if (dis.has(Number(userId))) return false;
+    if (alw.has(Number(userId))) return true;
+    if (vis === 'everyone') return alw.size === 0;
+    if (vis === 'specific' || vis === 'admin') return false;
+    const role = await getUserRole(env, userId);
+    return role === 'admin' || role === 'moderator';
+}
+async function checkInlineQueryAccess(env, userId, key, chatType) {
+    const { perms, acl } = await getPermissionsCached(env);
+    const entry = (acl && acl[key]) || {};
+    const ct = String(chatType || 'private');
+    if (entry.chat_types) {
+        const types = normalizeAllowedChatTypes(entry.chat_types).split(',').filter(Boolean);
+        if (types.length && !types.includes(ct)) return false;
+    }
+    return await checkPermission(env, userId, key, { permsCache: { perms, acl }, chatId: 0, chatType: ct, allowGroupElevation: false });
 }
 function inlineModeMatchesQuery(cfg, q, base) {
     if (!q) return true;
@@ -48082,9 +48286,10 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
     if (!userId) return;
     if ((await isUserBlocked(env, userId)) === 'full') { await empty(); return; }
     const iqChatType = (iq.chat_type === 'sender' || !iq.chat_type) ? 'private' : iq.chat_type;
-    if (!await checkPermissionForChat(env, userId, 'inline_queries', 0, iqChatType, '')) { await empty(); return; }
+    const isAdmin = await isAdminUser(env, userId);
+    if (!await checkInlineQueryAccess(env, userId, 'inline_queries', iqChatType)) { await empty(); return; }
     const hideOn = await isHideUnauthorizedOn(env.DB);
-    if (hideOn && !(await isAdminUser(env, userId))) {
+    if (!isAdmin) {
         const gba = await getGlobalBotAccess(env.DB);
         if (gba.maintenance_mode) { await empty(); return; }
         if (gba.premium_only && iq.from && !iq.from.is_premium) { await empty(); return; }
@@ -48092,36 +48297,33 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
         if (parseAllowedUserIds(gba.disallowed_users).has(Number(userId))) { await empty(); return; }
         const gAlw = parseAllowedUserIds(gba.allowed_users);
         if (gAlw.size > 0 && !gAlw.has(Number(userId))) { await empty(); return; }
+        if (gba.chat_types) {
+            const gTypes = normalizeAllowedChatTypes(gba.chat_types).split(',').filter(Boolean);
+            if (gTypes.length && !gTypes.includes(iqChatType)) { await empty(); return; }
+        }
     }
 
-    const isAdmin = await isAdminUser(env, userId);
     const results = [];
 
     // 1. Inline-enabled Commands (supports text, attached media, and inline buttons)
     try {
         const cmds = await env.DB.prepare('SELECT * FROM commands WHERE enabled = 1 AND inline_enabled = 1 ORDER BY order_idx, command LIMIT 40').all();
-        const cmdPermOk = !hideOn || await checkPermission(env, userId, 'commands');
+        const cmdPermOk = !hideOn || await checkInlineQueryAccess(env, userId, 'commands', iqChatType);
         for (const c of (cmds.results || [])) {
             if (results.length >= 25) break;
             if (!cmdPermOk) break;
             const inCfg = inlineModeOptionsFromButtons(c.buttons_json);
-            if (!inlineModeVisibleTo(inCfg, userId, isAdmin)) continue;
+            if (!(await inlineModeVisibleTo(env, inCfg, userId, isAdmin, iqChatType, BOT_TOKEN))) continue;
             if (q && !inlineModeMatchesQuery(inCfg, q, String(c.command + ' ' + (c.content || '')))) continue;
-            if (hideOn && !(await checkMenuScopePermission(env, BOT_TOKEN, userId, c.command, 0, iqChatType, iq.from, null))) continue;
-            if (hideOn && c.allowed_chat_types) {
-                const types = normalizeAllowedChatTypes(c.allowed_chat_types).split(',').filter(Boolean);
-                if (types.length && !types.includes(iqChatType)) continue;
-            }
-            const acc = effectiveCommandAccess(c);
-            if (acc === 'group_admins') continue;
             if (!isAdmin) {
-                if (parseAllowedUserIds(c.disallowed_users).has(Number(userId))) continue;
                 if (c.expires_at && parseDbTimestamp(c.expires_at) && Date.now() > parseDbTimestamp(c.expires_at)) continue;
-                const alw = parseAllowedUserIds(c.allowed_users);
-                if (acc === 'specific' && !alw.has(Number(userId))) continue;
-                if (acc !== 'everyone' && !alw.has(Number(userId)) && !await canUseCommandAccess(env, userId, acc)) continue;
-                if (acc === 'everyone' && alw.size > 0 && !alw.has(Number(userId))) continue;
+                const acc = effectiveCommandAccess(c);
+                const accOk = await evaluateGateWithContext(env, userId, acc, c.allowed_users, c.disallowed_users, {
+                    chatId: 0, chatType: iqChatType, botToken: BOT_TOKEN, allowGroupElevation: false, strictAllowWhenEveryone: true
+                });
+                if (!accOk) continue;
             }
+
             let inlineRows = c.buttons_json ? kbNormalizeInline(c.buttons_json) : null;
             if (c.inline_auto_back && c.parent) {
                 if (!inlineRows) inlineRows = [];
@@ -48200,28 +48402,21 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
     // 2. Inline-enabled Featured Commands
     try {
         const feats = await env.DB.prepare('SELECT * FROM featured_replies WHERE enabled = 1 AND inline_enabled = 1 ORDER BY id DESC LIMIT 20').all();
-        const featPermOk = !hideOn || await checkPermission(env, userId, 'featured_commands');
+        const featPermOk = !hideOn || await checkInlineQueryAccess(env, userId, 'featured_commands', iqChatType);
         for (const f of (feats.results || [])) {
             if (results.length >= 25) break;
             if (!featPermOk) break;
             const fCfg = inlineModeOptionsFromExtra(f.extra_config);
-            if (!inlineModeVisibleTo(fCfg, userId, isAdmin)) continue;
+            if (!(await inlineModeVisibleTo(env, fCfg, userId, isAdmin, iqChatType, BOT_TOKEN))) continue;
             const INLINE_ANY = ['id', 'suggest', 'text', 'buttons', 'media', 'proxy_check', 'whois', 'ai_prompt'];
             if (INLINE_ANY.indexOf(f.kind) < 0 && q && !inlineModeMatchesQuery(fCfg, q, String(f.command + ' ' + (f.content || '')))) continue;
-            if (hideOn && !(await checkMenuScopePermission(env, BOT_TOKEN, userId, f.command, 0, iqChatType, iq.from, null))) continue;
-            if (hideOn && f.kind === 'mcp' && !(await checkPermission(env, userId, 'mcp_telegram'))) continue;
-            if (hideOn && f.allowed_chat_types) {
-                const types = normalizeAllowedChatTypes(f.allowed_chat_types).split(',').filter(Boolean);
-                if (types.length && !types.includes(iqChatType)) continue;
-            }
-            const acc = f.access_level || (f.admin_only ? 'admin' : 'everyone');
-            if (acc === 'group_admins') continue;
+            if (hideOn && f.kind === 'mcp' && !(await checkInlineQueryAccess(env, userId, 'mcp_telegram', iqChatType))) continue;
             if (!isAdmin) {
-                if (parseAllowedUserIds(f.disallowed_users).has(Number(userId))) continue;
-                const alw = parseAllowedUserIds(f.allowed_users);
-                if (acc === 'specific' && !alw.has(Number(userId))) continue;
-                if (acc !== 'everyone' && !alw.has(Number(userId)) && !await canUseCommandAccess(env, userId, acc)) continue;
-                if (acc === 'everyone' && alw.size > 0 && !alw.has(Number(userId))) continue;
+                const acc = ['everyone', 'specific', 'moderator', 'group_admins', 'admin'].includes(f.access_level) ? f.access_level : (f.admin_only ? 'admin' : 'everyone');
+                const accOk = await evaluateGateWithContext(env, userId, acc, f.allowed_users, f.disallowed_users, {
+                    chatId: 0, chatType: iqChatType, botToken: BOT_TOKEN, allowGroupElevation: false, strictAllowWhenEveryone: true
+                });
+                if (!accOk) continue;
             }
             let fExtra = {};
             try { fExtra = JSON.parse(f.extra_config || '{}') || {}; } catch (e) {}
@@ -48487,10 +48682,10 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
             if (results.length >= 25) break;
             const gc = (gCfg.games && gCfg.games[g.id]) || {};
             if (gc.enabled === false || !gc.inline_enabled) continue;
-            const gCfg = inlineModeOptionsFromButtons(gc.inline_config);
-            if (!inlineModeVisibleTo(gCfg, userId, isAdmin)) continue;
-            if (q && q !== 'play' && q !== 'game' && q !== 'games' && !inlineModeMatchesQuery(gCfg, q, g.name + ' ' + g.id)) continue;
-            const perm = await canPlayGame(env, userId, g.id);
+            const gInl = resolveInlineModeOptions(gc.inline_config);
+            if (!(await inlineModeVisibleTo(env, gInl, userId, isAdmin, iqChatType, BOT_TOKEN))) continue;
+            if (q && q !== 'play' && q !== 'game' && q !== 'games' && !inlineModeMatchesQuery(gInl, q, g.name + ' ' + g.id)) continue;
+            const perm = await canPlayGame(env, userId, g.id, iqChatType, 0, '', { gamesCfg: gCfg, botToken: BOT_TOKEN });
             if (!perm.ok) continue;
             const launchUrl = await signGameParams(env, g.id, userId, userId, (iq.from && iq.from.first_name) || 'Player', (iq.from && iq.from.username) || '', origin);
             results.push(applyInlineModeToInlineResult({
@@ -48503,7 +48698,7 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                     parse_mode: 'HTML'
                 },
                 reply_markup: { inline_keyboard: [[{ text: '🎮 Launch ' + g.name, url: launchUrl }]] }
-            }, gCfg));
+            }, gInl));
         }
     } catch (e) {}
 
@@ -48561,6 +48756,7 @@ function normalizeGamesConfigObject(p, opts) {
             disallowed: normalizeAllowedUsersStr(g.disallowed || ''),
             chat_types: normalizeAllowedChatTypes(g.chat_types || ''),
             chat_ids: normalizeAllowedChatIds(g.chat_ids || ''),
+            inline_config: resolveInlineModeOptions(g.inline_config) || undefined,
         };
     }
     const domainEnabled = p.domain_enabled !== undefined
@@ -51245,11 +51441,34 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         return;
     }
     if (data.startsWith('SUG:')) {
-        const msgId = cb.message && cb.message.message_id;
-        if (!msgId || !userId) return;
+        const inlineMsgId = cb.inline_message_id || '';
+        const isInlineSug = !cb.message && !!inlineMsgId;
         const sugParts = String(data).split(':');
         const action = sugParts[1] || '';
         const featId = parseInt(sugParts[2], 10) || 0;
+        if (!userId) return;
+        if (!isInlineSug && !(cb.message && cb.message.message_id)) return;
+        if (action !== 'UP' && action !== 'DN' && action !== 'ACC' && action !== 'REJ') {
+            await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
+            return;
+        }
+        const msgId = cb.message ? cb.message.message_id : 0;
+        const inlineHashKey = function (text) {
+            let h = 0;
+            for (let i = 0; i < text.length; i++) { h = ((h << 5) - h) + text.charCodeAt(i); h |= 0; }
+            return (Math.abs(h) % 2000000000) + 1;
+        };
+        let voteKey = msgId || 0;
+        let voteChatId = chatId;
+        if (isInlineSug) {
+            voteKey = inlineHashKey(inlineMsgId);
+            // Inline callbacks have no message object. Telegram sends chat_instance,
+            // which identifies the chat where the card was sent. Store it in a positive
+            // reserved chat_id range so every chat keeps separate counts and the orphan
+            // cleanup never removes inline votes.
+            const inlineChatRef = String(cb.chat_instance || '').trim();
+            voteChatId = inlineChatRef ? 2000000000000 + inlineHashKey(inlineChatRef) : 0;
+        }
         let sExtra = {};
         if (featId > 0) {
             try {
@@ -51261,7 +51480,17 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
         const upFmt = sExtra.vote_up_format || S.vote_up;
         const downFmt = sExtra.vote_down_format || S.vote_down;
         const cbSuffix = featId > 0 ? (':' + featId) : '';
+        const editSugMarkup = async (kb) => tgCall(BOT_TOKEN, 'editMessageReplyMarkup', isInlineSug
+            ? { inline_message_id: inlineMsgId, reply_markup: kb }
+            : { chat_id: chatId, message_id: msgId, reply_markup: kb }, { retry: false });
+        const editSugText = async (text, kb) => tgCall(BOT_TOKEN, 'editMessageText', isInlineSug
+            ? { inline_message_id: inlineMsgId, text, parse_mode: 'HTML', reply_markup: kb }
+            : { chat_id: chatId, message_id: msgId, text, parse_mode: 'HTML', reply_markup: kb }, { retry: false });
         if (action === 'ACC' || action === 'REJ') {
+            if (isInlineSug) {
+                await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: sysStr('moderation').mod_only, show_alert: true });
+                return;
+            }
             const isGroupChat = cb.message && cb.message.chat && (cb.message.chat.type === 'group' || cb.message.chat.type === 'supergroup');
             const gs = isGroupChat ? await getGroupSettings(env.DB, chatId) : null;
             const effRole = isGroupChat ? await getEffectiveGroupRole(env, chatId, userId, gs, BOT_TOKEN) : (await getUserRole(env, userId) || 'user');
@@ -51271,57 +51500,48 @@ async function handleExtendedFeaturedCallback(env, BOT_TOKEN, chatId, cb, data) 
             }
             const counts = await env.DB.prepare(
                 'SELECT COALESCE(SUM(CASE WHEN vote = 1 THEN 1 ELSE 0 END), 0) as up, COALESCE(SUM(CASE WHEN vote = -1 THEN 1 ELSE 0 END), 0) as dn FROM featured_votes WHERE chat_id = ? AND message_id = ?'
-            ).bind(chatId, msgId).first();
+            ).bind(voteChatId, voteKey).first();
             const up = (counts && counts.up) || 0;
             const dn = (counts && counts.dn) || 0;
             const statusText = action === 'ACC' ? S.accepted : S.rejected;
             const curText = String((cb.message && cb.message.text) || S.header);
             const nextHtml = curText + '\n\n<b>' + S.status_label + ':</b> ' + statusText + ' (' + sugVoteLabel(upFmt, up) + ' / ' + sugVoteLabel(downFmt, dn) + ')';
             await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: statusText });
-            await tgCall(BOT_TOKEN, 'editMessageText', {
-                chat_id: chatId,
-                message_id: msgId,
-                text: nextHtml.slice(0, 4096),
-                parse_mode: 'HTML',
-                reply_markup: { inline_keyboard: [] }
-            }, { retry: false });
+            await editSugText(nextHtml.slice(0, 4096), { inline_keyboard: [] });
             return;
         }
 
         const desiredVote = action === 'DN' ? -1 : 1;
-        const existing = await env.DB.prepare('SELECT vote FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(chatId, msgId, userId).first();
+        const existing = await env.DB.prepare('SELECT vote FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(voteChatId, voteKey, userId).first();
         let toastMsg = S.voted;
         if (existing && Number(existing.vote) === desiredVote) {
-            await env.DB.prepare('DELETE FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(chatId, msgId, userId).run();
+            await env.DB.prepare('DELETE FROM featured_votes WHERE chat_id = ? AND message_id = ? AND user_id = ?').bind(voteChatId, voteKey, userId).run();
             toastMsg = S.removed;
         } else {
             await env.DB.prepare(
                 'INSERT INTO featured_votes (chat_id, message_id, user_id, vote) VALUES (?, ?, ?, ?) ON CONFLICT(chat_id, message_id, user_id) DO UPDATE SET vote = excluded.vote, created_at = CURRENT_TIMESTAMP'
-            ).bind(chatId, msgId, userId, desiredVote).run();
+            ).bind(voteChatId, voteKey, userId, desiredVote).run();
         }
         const counts = await env.DB.prepare(
             'SELECT COALESCE(SUM(CASE WHEN vote = 1 THEN 1 ELSE 0 END), 0) as up, COALESCE(SUM(CASE WHEN vote = -1 THEN 1 ELSE 0 END), 0) as dn FROM featured_votes WHERE chat_id = ? AND message_id = ?'
-        ).bind(chatId, msgId).first();
+        ).bind(voteChatId, voteKey).first();
         const up = (counts && counts.up) || 0;
         const dn = (counts && counts.dn) || 0;
 
-        // Preserve existing keyboard layout (e.g. whether 👎 or ✅/❌ buttons are shown)
-        const oldKb = (cb.message && cb.message.reply_markup && Array.isArray(cb.message.reply_markup.inline_keyboard))
-            ? cb.message.reply_markup.inline_keyboard
-            : [[{ text: sugVoteLabel(upFmt, 0), callback_data: 'SUG:UP' + cbSuffix, style: 'success' }, { text: sugVoteLabel(downFmt, 0), callback_data: 'SUG:DN' + cbSuffix, style: 'danger' }]];
-        const hasDown = oldKb.some(function (r) { return r.some(function (b) { return b && b.callback_data && String(b.callback_data).indexOf('SUG:DN') === 0; }); });
-        const hasAdminRow = oldKb.some(function (r) { return r.some(function (b) { return b && b.callback_data && (String(b.callback_data).indexOf('SUG:ACC') === 0 || String(b.callback_data).indexOf('SUG:REJ') === 0); }); });
+        // Preserve existing keyboard layout (e.g. whether the down vote or admin buttons are shown)
+        const hasExistingKb = !!(cb.message && cb.message.reply_markup && Array.isArray(cb.message.reply_markup.inline_keyboard));
+        const oldKb = hasExistingKb ? cb.message.reply_markup.inline_keyboard : [];
+        const hasDown = hasExistingKb
+            ? oldKb.some(function (r) { return r.some(function (b) { return b && b.callback_data && String(b.callback_data).indexOf('SUG:DN') === 0; }); })
+            : (sExtra.allow_downvote !== false);
+        const hasAdminRow = hasExistingKb && oldKb.some(function (r) { return r.some(function (b) { return b && b.callback_data && (String(b.callback_data).indexOf('SUG:ACC') === 0 || String(b.callback_data).indexOf('SUG:REJ') === 0); }); });
         const voteRow = [{ text: sugVoteLabel(upFmt, up), callback_data: 'SUG:UP' + cbSuffix, style: 'success' }];
         if (hasDown) voteRow.push({ text: sugVoteLabel(downFmt, dn), callback_data: 'SUG:DN' + cbSuffix, style: 'danger' });
         const newKb = [voteRow];
         if (hasAdminRow) newKb.push([{ text: S.accept_btn, callback_data: 'SUG:ACC' + cbSuffix }, { text: S.reject_btn, callback_data: 'SUG:REJ' + cbSuffix }]);
 
         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: toastMsg });
-        await tgCall(BOT_TOKEN, 'editMessageReplyMarkup', {
-            chat_id: chatId,
-            message_id: msgId,
-            reply_markup: { inline_keyboard: newKb }
-        }, { retry: false });
+        await editSugMarkup({ inline_keyboard: newKb });
         return;
     }
     if (data === 'MLPG:NOOP') {

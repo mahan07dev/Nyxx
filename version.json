@@ -1,8 +1,8 @@
 {
-    "version": "6.7.0",
-    "released": "2026-12-13",
-    "notes": "🧭 Flow engine v2 with conditions, variables and access actions, a rebuilt Flow tab, deeper featured options and full English/Persian bot replies.",
+    "version": "6.8.0",
+    "released": "2026-12-15",
+    "notes": "🔍 Inline query scopes and visibility fixed for commands, featured commands and mini-games, collapsed optional inline settings, and working Suggestion Box voting on inline cards.",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "5d657cdb6528e8da62c54b1b63be7c28e990349de1dc2ee283ab4f5e341d87cc",
+    "worker_sha256": "1e4bcaf0c593b199a57a202df692f20b7bb9d2895299360164d21718a07bba9f",
     "worker_urls": []
 }

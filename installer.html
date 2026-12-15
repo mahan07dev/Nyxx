@@ -4,10 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Nyxx – Installer</title>
 <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/Mahan07dev/Nyxx@main/logo.webp" type="image/x-icon">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
 <style>
 :root {
@@ -23,34 +27,40 @@
     --fs-headline: 17px; --fs-body: 17px; --fs-callout: 16px; --fs-subhead: 15px;
     --fs-footnote: 13px; --fs-caption: 12px; --fs-caption2: 11px;
 
-    --fill-1: rgba(120,120,128,0.12);
+    --fill-1: rgba(120,120,128,0.10);
     --fill-2: rgba(120,120,128,0.16);
     --fill-3: rgba(120,120,128,0.24);
+    --h-control: 44px; --h-control-sm: 36px; --h-control-lg: 50px;
 }
 
 html[data-theme="light"] {
-    --bg: #f2f2f7; --bg-elev: #ffffff;
-    --surface: #ffffff; --surface-2: #f2f2f7; --surface-3: #e5e5ea;
-    --text: #1c1c1e; --text-2: #3a3a3c; --text-3: #6e6e73; --text-4: #8e8e93;
-    --accent: #007aff; --accent-2: #0066cc; --accent-soft: rgba(0,122,255,0.10);
+    color-scheme: light;
+    --bg: #f5f5f7; --bg-elev: #ffffff;
+    --surface: #ffffff; --surface-2: #f5f5f7; --surface-3: #ebebed;
+    --text: #1d1d1f; --text-2: #424245; --text-3: #5f5f64; --text-4: #6e6e73;
+    --accent: #0a84ff; --accent-2: #3395ff; --accent-soft: rgba(10,132,255,0.12);
     --green: #34c759; --green-soft: rgba(52,199,89,0.12);
     --red: #ff3b30; --red-soft: rgba(255,59,48,0.10);
     --orange: #ff9500; --orange-soft: rgba(255,149,0,0.12);
     --yellow: #ffcc00; --purple: #5e5ce6; --purple-soft: rgba(94,92,230,0.12);
     --teal: #30b0c7;
     --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
-    --shadow-lg: 0 18px 50px rgba(0,0,0,0.14);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.07);
+    --shadow-lg: 0 18px 50px rgba(0,0,0,0.16);
     --glass: rgba(255,255,255,0.72);
-    --hairline: rgba(60,60,67,0.13);
-    --hairline-2: rgba(60,60,67,0.08);
+    --hairline: rgba(0,0,0,0.09);
+    --hairline-2: rgba(0,0,0,0.06);
+    --fill-1: rgba(120,120,128,0.10);
+    --fill-2: rgba(120,120,128,0.16);
+    --fill-3: rgba(120,120,128,0.24);
 }
 
 html[data-theme="dark"] {
+    color-scheme: dark;
     --bg: #000000; --bg-elev: #1c1c1e;
     --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #3a3a3c;
-    --text: #f2f2f7; --text-2: #d1d1d6; --text-3: #98989d; --text-4: #8e8e93;
-    --accent: #0a84ff; --accent-2: #409cff; --accent-soft: rgba(10,132,255,0.18);
+    --text: #f5f5f7; --text-2: #d1d1d6; --text-3: #98989d; --text-4: #8e8e93;
+    --accent: #409cff; --accent-2: #64b5ff; --accent-soft: rgba(64,156,255,0.20);
     --green: #30d158; --green-soft: rgba(48,209,88,0.16);
     --red: #ff453a; --red-soft: rgba(255,69,58,0.16);
     --orange: #ff9f0a; --orange-soft: rgba(255,159,10,0.16);
@@ -60,8 +70,8 @@ html[data-theme="dark"] {
     --shadow-md: 0 6px 20px rgba(0,0,0,0.5);
     --shadow-lg: 0 24px 60px rgba(0,0,0,0.7);
     --glass: rgba(28,28,30,0.72);
-    --hairline: rgba(120,120,128,0.32);
-    --hairline-2: rgba(120,120,128,0.20);
+    --hairline: rgba(255,255,255,0.12);
+    --hairline-2: rgba(255,255,255,0.08);
     --fill-1: rgba(120,120,128,0.24);
     --fill-2: rgba(120,120,128,0.32);
     --fill-3: rgba(120,120,128,0.42);
@@ -69,10 +79,11 @@ html[data-theme="dark"] {
 
 @media (prefers-color-scheme: dark) {
     html[data-theme="auto"] {
+        color-scheme: dark;
         --bg: #000000; --bg-elev: #1c1c1e;
         --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #3a3a3c;
-        --text: #f2f2f7; --text-2: #d1d1d6; --text-3: #98989d; --text-4: #8e8e93;
-        --accent: #0a84ff; --accent-2: #409cff; --accent-soft: rgba(10,132,255,0.18);
+        --text: #f5f5f7; --text-2: #d1d1d6; --text-3: #98989d; --text-4: #8e8e93;
+        --accent: #409cff; --accent-2: #64b5ff; --accent-soft: rgba(64,156,255,0.20);
         --green: #30d158; --green-soft: rgba(48,209,88,0.16);
         --red: #ff453a; --red-soft: rgba(255,69,58,0.16);
         --orange: #ff9f0a; --orange-soft: rgba(255,159,10,0.16);
@@ -82,8 +93,8 @@ html[data-theme="dark"] {
         --shadow-md: 0 6px 20px rgba(0,0,0,0.5);
         --shadow-lg: 0 24px 60px rgba(0,0,0,0.7);
         --glass: rgba(28,28,30,0.72);
-        --hairline: rgba(120,120,128,0.32);
-        --hairline-2: rgba(120,120,128,0.20);
+        --hairline: rgba(255,255,255,0.12);
+        --hairline-2: rgba(255,255,255,0.08);
         --fill-1: rgba(120,120,128,0.24);
         --fill-2: rgba(120,120,128,0.32);
         --fill-3: rgba(120,120,128,0.42);
@@ -91,29 +102,30 @@ html[data-theme="dark"] {
 }
 @media (prefers-color-scheme: light) {
     html[data-theme="auto"] {
-        --bg: #f2f2f7; --bg-elev: #ffffff;
-        --surface: #ffffff; --surface-2: #f2f2f7; --surface-3: #e5e5ea;
-        --text: #1c1c1e; --text-2: #3a3a3c; --text-3: #6e6e73; --text-4: #8e8e93;
-        --accent: #007aff; --accent-2: #0066cc; --accent-soft: rgba(0,122,255,0.10);
+        color-scheme: light;
+        --bg: #f5f5f7; --bg-elev: #ffffff;
+        --surface: #ffffff; --surface-2: #f5f5f7; --surface-3: #ebebed;
+        --text: #1d1d1f; --text-2: #424245; --text-3: #5f5f64; --text-4: #6e6e73;
+        --accent: #0a84ff; --accent-2: #3395ff; --accent-soft: rgba(10,132,255,0.12);
         --green: #34c759; --green-soft: rgba(52,199,89,0.12);
         --red: #ff3b30; --red-soft: rgba(255,59,48,0.10);
         --orange: #ff9500; --orange-soft: rgba(255,149,0,0.12);
         --yellow: #ffcc00; --purple: #5e5ce6; --purple-soft: rgba(94,92,230,0.12);
         --teal: #30b0c7;
         --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-        --shadow-md: 0 4px 16px rgba(0,0,0,0.06);
-        --shadow-lg: 0 18px 50px rgba(0,0,0,0.14);
+        --shadow-md: 0 4px 16px rgba(0,0,0,0.07);
+        --shadow-lg: 0 18px 50px rgba(0,0,0,0.16);
         --glass: rgba(255,255,255,0.72);
-        --hairline: rgba(60,60,67,0.13);
-        --hairline-2: rgba(60,60,67,0.08);
-        --fill-1: rgba(120,120,128,0.12);
+        --hairline: rgba(0,0,0,0.09);
+        --hairline-2: rgba(0,0,0,0.06);
+        --fill-1: rgba(120,120,128,0.10);
         --fill-2: rgba(120,120,128,0.16);
         --fill-3: rgba(120,120,128,0.24);
     }
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
     margin: 0; background: var(--bg); color: var(--text);
     font-family: var(--font); font-size: var(--fs-body); line-height: 1.47;
@@ -124,7 +136,7 @@ body {
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     display: flex; justify-content: center; align-items: flex-start;
 }
-h1, h2, h3, h4 { margin: 0; letter-spacing: -0.024em; line-height: 1.15; font-weight: 700; color: var(--text); }
+h1, h2, h3, h4 { margin: 0; letter-spacing: -0.022em; line-height: 1.18; font-weight: 700; color: var(--text); text-wrap: balance; }
 h1 { font-size: var(--fs-large); }
 h2 { font-size: var(--fs-title2); }
 h3 { font-size: var(--fs-title3); }
@@ -136,7 +148,8 @@ code, .mono { font-family: var(--mono); font-size: 0.88em; }
 code { background: var(--fill-1); padding: 2px 6px; border-radius: var(--r-xs); color: var(--text-2); }
 ::selection { background: var(--accent-soft); }
 input, textarea, select, button { font-family: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs); }
+details > summary:focus-visible { outline-offset: -3px; border-radius: var(--r-sm); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background: var(--fill-3); background-clip: content-box; }
@@ -150,7 +163,7 @@ input, textarea, select, button { font-family: inherit; }
    ============================================================ */
 .wrap {
     max-width: 640px; width: 100%; position: relative;
-    padding: var(--s4) var(--s4) var(--s12);
+    padding: calc(env(safe-area-inset-top) + 64px) var(--s4) var(--s12);
 }
 @media (min-width: 768px) {
     .wrap { padding: var(--s10) var(--s6) var(--s16); }
@@ -160,12 +173,12 @@ input, textarea, select, button { font-family: inherit; }
 .theme-toggle {
     position: fixed;
     top: calc(env(safe-area-inset-top) + 12px); right: 12px; z-index: 90;
-    width: 40px; height: 40px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     background: var(--glass);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     border: 1px solid var(--hairline);
-    color: var(--text-2); cursor: pointer; font-size: 15px;
+    color: var(--text-2); cursor: pointer; font-size: 16px;
     display: inline-flex; align-items: center; justify-content: center;
     box-shadow: var(--shadow-sm);
     transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s, color 0.16s;
@@ -294,7 +307,7 @@ input, textarea, select, button { font-family: inherit; }
 #splash { text-align: center; padding: var(--s4) 0 var(--s2); }
 #splash .logo img {
     width: 80px; height: 80px; border-radius: 20px;
-    box-shadow: 0 12px 32px -10px rgba(0,122,255,0.35), 0 2px 6px rgba(0,0,0,0.06);
+    box-shadow: 0 12px 32px -10px rgba(10,132,255,0.35), 0 2px 6px rgba(0,0,0,0.06);
 }
 @media (min-width: 768px) {
     #splash { padding: var(--s6) 0 var(--s2); }
@@ -326,11 +339,12 @@ input, textarea, select, button { font-family: inherit; }
 #splash .creator i { font-size: 0.9em; }
 
 #version-chip {
-    display: inline-block; align-items: center; gap: 6px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    flex-wrap: wrap; max-width: 100%;
     font-size: var(--fs-caption); font-weight: 600;
     color: var(--accent); background: var(--accent-soft);
     border-radius: var(--r-pill); padding: 6px 12px;
-    margin-bottom: var(--s3); letter-spacing: 0.01em;
+    margin-bottom: var(--s3); letter-spacing: 0.01em; line-height: 1.4;
 }
 #version-chip i { font-size: 11px; opacity: 0.9; }
 
@@ -945,19 +959,23 @@ input::placeholder, textarea::placeholder { color: var(--text-4); }
         background: linear-gradient(to bottom, transparent, var(--surface) 30%);
         z-index: 5;
     }
-    .step-card .sticky-cta .btn { box-shadow: 0 8px 24px -8px rgba(0,122,255,0.4); }
+    .step-card .sticky-cta .btn { box-shadow: 0 8px 24px -8px rgba(10,132,255,0.4); }
 }
 
 /* ---- OAuth connect ---- */
 details.fallback { margin-top: var(--s4); margin-bottom: var(--s4); }
 details.fallback > summary {
     list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 12px; border-radius: var(--r-md); background: var(--fill-1); color: var(--text-2);
-    font-size: var(--fs-subhead); font-weight: 600;
+    min-height: var(--h-control); padding: 10px 14px; border-radius: var(--r-md);
+    background: var(--fill-1); color: var(--text-2);
+    font-size: var(--fs-subhead); font-weight: 600; user-select: none;
+    transition: background 0.16s ease, color 0.16s ease;
 }
+details.fallback > summary:hover { background: var(--fill-2); color: var(--text); }
+details.fallback > summary:active { background: var(--fill-3); }
 details.fallback > summary::-webkit-details-marker { display: none; }
-details.fallback > summary i { font-size: 0.8em; transition: transform 0.2s; }
-details.fallback[open] > summary { margin-bottom: var(--s3); }
+details.fallback > summary i { font-size: 0.8em; transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1); }
+details.fallback[open] > summary { margin-bottom: var(--s3); background: var(--accent-soft); color: var(--accent); }
 details.fallback[open] > summary i { transform: rotate(90deg); }
 #oauth-status { word-break: break-word; }
 
@@ -1056,6 +1074,28 @@ details.fallback[open] > summary i { transform: rotate(90deg); }
 .proxy-options-group { display: flex; flex-direction: column; }
 
 .domain-help { margin-top: var(--s3); }
+
+/* ============================================================
+   ACCESSIBILITY & TOUCH TARGETS (Apple HIG)
+   ============================================================ */
+.choice-card:active, .proxy-option:active, .account-option:active { transform: scale(0.985); }
+.account-option { min-height: var(--h-control); }
+details.fallback > summary { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-transparency: reduce) {
+    .theme-toggle, .toast { background: var(--bg-elev) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (prefers-contrast: more) {
+    html[data-theme="light"] { --hairline: rgba(0,0,0,0.28); --hairline-2: rgba(0,0,0,0.18); --text-3: #3a3a3c; --text-4: #48484a; --fill-1: rgba(120,120,128,0.18); }
+    html[data-theme="dark"] { --hairline: rgba(255,255,255,0.32); --hairline-2: rgba(255,255,255,0.20); --text-3: #d1d1d6; --text-4: #c7c7cc; }
+    html[data-theme="auto"] { --hairline: rgba(120,120,128,0.5); --fill-1: rgba(120,120,128,0.18); }
+    .card, .group, .proxy-option, .table-wrap, .callout, input[type="text"], input[type="password"], input[type="url"], input[type="number"], textarea, select { border-color: var(--hairline); }
+}
+@media (pointer: coarse) {
+    .btn, .btn-sm, .resource-row .actions button, .resource-table .actions button, .prow .retry-btn,
+    .result-box .url-box button, .theme-toggle, .back-link, .account-option, summary { min-height: 44px; }
+    .btn-sm { padding-left: 16px; padding-right: 16px; }
+}
 </style>
 </head>
 <body>
@@ -1105,7 +1145,7 @@ details.fallback[open] > summary i { transform: rotate(90deg); }
 
     <!-- STEP 2: ACCOUNT & TOKEN -->
     <div id="step-account" class="card hidden step-card">
-        <div class="stepper">
+        <div class="stepper" aria-hidden="true">
             <div class="step-dot completed"></div>
             <div class="step-line completed"></div>
             <div class="step-dot active"></div>
@@ -1200,7 +1240,7 @@ details.fallback[open] > summary i { transform: rotate(90deg); }
 
     <!-- STEP 3: SECURITY / PROXY -->
     <div id="step-security" class="card hidden step-card">
-        <div class="stepper">
+        <div class="stepper" aria-hidden="true">
             <div class="step-dot completed"></div>
             <div class="step-line completed"></div>
             <div class="step-dot completed"></div>
@@ -1237,8 +1277,8 @@ details.fallback[open] > summary i { transform: rotate(90deg); }
                 <li><span class="num">3</span><div>Paste the proxy code, deploy, and copy the worker URL</div></li>
                 <li><span class="num">4</span><div>Paste it below — we verify it works instantly</div></li>
             </ol>
-            <input type="text" id="custom-proxy-url" placeholder="https://your-proxy.workers.dev/" oninput="verifyCustomProxy()" spellcheck="false" />
-            <div id="custom-proxy-status" class="field-hint" style="min-height:20px;"></div>
+            <input type="text" id="custom-proxy-url" placeholder="https://your-proxy.workers.dev/" oninput="verifyCustomProxyDebounced()" spellcheck="false" />
+            <div id="custom-proxy-status" class="field-hint" role="status" aria-live="polite" style="min-height:20px;"></div>
             <div class="field-hint" style="margin-top:6px;"><i class="fa-solid fa-circle-info"></i> This check only confirms the proxy is reachable — it cannot verify that the proxy owner is trustworthy. Self-host if that matters to you.</div>
         </div>
 
@@ -1249,7 +1289,7 @@ details.fallback[open] > summary i { transform: rotate(90deg); }
 
     <!-- STEP 4: INSTALLER CHOICE -->
     <div id="step-installer" class="card hidden step-card">
-        <div class="stepper">
+        <div class="stepper" aria-hidden="true">
             <div class="step-dot completed"></div>
             <div class="step-line completed"></div>
             <div class="step-dot completed"></div>
@@ -1290,7 +1330,7 @@ details.fallback[open] > summary i { transform: rotate(90deg); }
 
     <!-- STEP 5: CREATE / UPDATE -->
     <div id="step-create" class="card hidden step-card">
-        <div class="stepper">
+        <div class="stepper" aria-hidden="true">
             <div class="step-dot completed"></div>
             <div class="step-line completed"></div>
             <div class="step-dot completed"></div>
@@ -1386,7 +1426,8 @@ const DEFAULT_PROXY = "https://nyxx-proxy.nova-06272b19.workers.dev/";
 const PROXY_JS_URL = "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/proxy.js";
 const WORKER_JS_URL = "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js";
 const VERSION_JSON_URL = "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/version.json";
-const WORKER_JS_SHA256 = "5d657cdb6528e8da62c54b1b63be7c28e990349de1dc2ee283ab4f5e341d87cc";
+const WORKER_COMPAT_DATE = "2026-08-16";
+const WORKER_JS_SHA256 = "1e4bcaf0c593b199a57a202df692f20b7bb9d2895299360164d21718a07bba9f";
 const API_TIMEOUT_MS = 100000;
 const WORKER_NAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 const TOKEN_DEEPLINK = "https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%5D&accountId=*&zoneId=all&name=Nyxx%20Installer";
@@ -1430,12 +1471,18 @@ const STEP_ORDER = ['welcome', 'account', 'security', 'installer', 'create', 're
 // ============================
 // STATE
 // ============================
-let config = { proxyMode: 'default', proxyUrl: DEFAULT_PROXY, token: '', tokenVerified: false, authMode: 'token' };
-let installState = {
-  accountId: null, subName: '', dbId: null, dbName: '', workerName: '', panelUrl: '',
-  workerCode: null, completedSteps: [], failedStep: null, errorMessage: null,
-  scanResults: { workers: [], databases: [] }, updateMode: false, updateTarget: null, workerVersion: null
-};
+const DEFAULT_CONFIG = { proxyMode: 'default', proxyUrl: DEFAULT_PROXY, token: '', tokenVerified: false, authMode: 'token' };
+function defaultInstallState() {
+  return {
+    accountId: null, subName: '', dbId: null, dbName: '', workerName: '', panelUrl: '',
+    workerCode: null, completedSteps: [], failedStep: null, errorMessage: null,
+    scanResults: { workers: [], databases: [] }, updateMode: false, updateTarget: null,
+    workerVersion: null, currentStep: 'welcome',
+    updateBindings: null, updateKeepBindings: null, updateCompatDate: '', updateCompatFlags: null
+  };
+}
+let config = { ...DEFAULT_CONFIG };
+let installState = defaultInstallState();
 let currentStepIndex = -1;
 let customProxyVerified = false;
 let isInstalling = false;
@@ -1659,7 +1706,7 @@ async function resumeInstallation() {
 function discardResume() {
   if (!confirm('Discard the unfinished installation? The D1 database already created on Cloudflare will NOT be deleted automatically — you can remove it via Scan Account later.')) return;
   localStorage.removeItem(STORAGE_KEY);
-  installState = { accountId: null, subName: '', dbId: null, dbName: '', workerName: '', panelUrl: '', workerCode: null, completedSteps: [], failedStep: null, errorMessage: null, scanResults: { workers: [], databases: [] }, updateMode: false, updateTarget: null, workerVersion: null, currentStep: 'welcome' };
+  installState = defaultInstallState();
   updateResumeBanner();
   showToast('Installation discarded', 'warn');
 }
@@ -1763,8 +1810,18 @@ function saveConfig() {
   } catch (e) {}
 }
 function loadConfig() {
-  try { const raw = localStorage.getItem(CONFIG_KEY); if (raw) config = JSON.parse(raw); restoreOAuth(); }
-  catch (e) { config = { proxyMode: 'default', proxyUrl: DEFAULT_PROXY, token: '', tokenVerified: false, authMode: 'token' }; }
+  try {
+    const raw = localStorage.getItem(CONFIG_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    const merged = { ...DEFAULT_CONFIG, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+    config = merged;
+    if (config.proxyMode !== 'custom') config.proxyMode = 'default';
+    if (typeof config.proxyUrl !== 'string' || !/^https:\/\//.test(config.proxyUrl)) config.proxyUrl = DEFAULT_PROXY;
+    if (typeof config.token !== 'string') config.token = '';
+    if (config.authMode !== 'oauth') config.authMode = 'token';
+    config.tokenVerified = config.tokenVerified === true;
+    restoreOAuth();
+  } catch (e) { config = { ...DEFAULT_CONFIG }; }
 }
 function saveState() {
   try {
@@ -1773,16 +1830,24 @@ function saveState() {
   } catch (e) {}
 }
 function loadState() {
-  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) installState = JSON.parse(raw); }
-  catch (e) { installState = { accountId: null, subName: '', dbId: null, dbName: '', workerName: '', panelUrl: '', workerCode: null, completedSteps: [], failedStep: null, errorMessage: null, scanResults: { workers: [], databases: [] }, updateMode: false, updateTarget: null, workerVersion: null }; }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    installState = { ...defaultInstallState(), ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+    if (!Array.isArray(installState.completedSteps)) installState.completedSteps = [];
+    if (!installState.scanResults || typeof installState.scanResults !== 'object') installState.scanResults = { workers: [], databases: [] };
+    if (!Array.isArray(installState.scanResults.workers)) installState.scanResults.workers = [];
+    if (!Array.isArray(installState.scanResults.databases)) installState.scanResults.databases = [];
+    installState.updateMode = installState.updateMode === true;
+  } catch (e) { installState = defaultInstallState(); }
 }
 function clearState() {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(CONFIG_KEY);
   localStorage.removeItem(CACHE_KEY);
   resetOAuthMemory();
-  installState = { accountId: null, subName: '', dbId: null, dbName: '', workerName: '', panelUrl: '', workerCode: null, completedSteps: [], failedStep: null, errorMessage: null, scanResults: { workers: [], databases: [] }, updateMode: false, updateTarget: null, workerVersion: null };
-  config = { proxyMode: 'default', proxyUrl: DEFAULT_PROXY, token: '', tokenVerified: false, authMode: 'token' };
+  installState = defaultInstallState();
+  config = { ...DEFAULT_CONFIG };
 }
 
 // ============================
@@ -1809,30 +1874,49 @@ function selectProxy(mode, shouldFocus = true) {
     document.getElementById('custom-proxy-section').classList.add('hidden');
     config.proxyUrl = DEFAULT_PROXY;
     customProxyVerified = true;
+    customProxyVerifySeq++;
   }
   saveConfig();
   updateProxyFoot();
 }
 
+let customProxyVerifySeq = 0;
+let customProxyDebounceTimer = null;
+function normalizeProxyUrl(url) {
+  const u = (url || '').trim();
+  if (!u) return '';
+  return u.endsWith('/') ? u : u + '/';
+}
+function verifyCustomProxyDebounced() {
+  clearTimeout(customProxyDebounceTimer);
+  customProxyVerified = false;
+  const statusEl = document.getElementById('custom-proxy-status');
+  if (statusEl) { statusEl.textContent = ''; statusEl.style.color = ''; }
+  customProxyDebounceTimer = setTimeout(verifyCustomProxy, 450);
+}
+
 async function verifyCustomProxy() {
+  const seq = ++customProxyVerifySeq;
   const url = document.getElementById('custom-proxy-url').value.trim();
   const statusEl = document.getElementById('custom-proxy-status');
 
   if (!url) { statusEl.textContent = ''; customProxyVerified = false; return; }
   if (!url.startsWith('https://')) { statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> URL must start with https://'; statusEl.style.color = 'var(--red)'; customProxyVerified = false; return; }
 
-  let normalized = url;
-  if (!normalized.endsWith('/')) normalized += '/';
+  const normalized = normalizeProxyUrl(url);
 
   statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Testing proxy...';
   statusEl.style.color = 'var(--text-4)';
 
   try {
     await delay(300);
+    if (seq !== customProxyVerifySeq) return;
     const testUrl = normalized + '?url=' + encodeURIComponent('https://api.cloudflare.com/client/v4/ips');
     const res = await fetchWithTimeout(testUrl, { method: 'GET', cache: 'no-store' }, 15000);
+    if (seq !== customProxyVerifySeq) return;
     if (res.ok) {
       const data = await res.json();
+      if (seq !== customProxyVerifySeq) return;
       if (data && (data.result || data.success !== undefined)) {
         statusEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Proxy is working.';
         statusEl.style.color = 'var(--green)';
@@ -1847,6 +1931,7 @@ async function verifyCustomProxy() {
     statusEl.style.color = 'var(--red)';
     customProxyVerified = false;
   } catch (e) {
+    if (seq !== customProxyVerifySeq) return;
     statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Cannot reach proxy';
     statusEl.style.color = 'var(--red)';
     customProxyVerified = false;
@@ -1854,11 +1939,16 @@ async function verifyCustomProxy() {
 }
 
 function confirmProxyAndProceed() {
-  if (config.proxyMode === 'custom' && !customProxyVerified) {
-    const statusEl = document.getElementById('custom-proxy-status');
-    statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Please verify your proxy URL first, or switch to the default proxy.';
-    statusEl.style.color = 'var(--red)';
-    return;
+  if (config.proxyMode === 'custom') {
+    const input = document.getElementById('custom-proxy-url');
+    const current = normalizeProxyUrl(input ? input.value : '');
+    const matches = current && current === config.proxyUrl;
+    if (!customProxyVerified || !matches) {
+      const statusEl = document.getElementById('custom-proxy-status');
+      statusEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Please verify your proxy URL first, or switch to the default proxy.';
+      statusEl.style.color = 'var(--red)';
+      return;
+    }
   }
   saveConfig();
   goToStep('installer');
@@ -1992,11 +2082,6 @@ function shuffleName() {
   const input = document.getElementById('worker-name');
   input.value = 'nyxx-' + rname();
   onWorkerNameInput();
-  const status = document.getElementById('worker-name-status');
-  if (status) {
-    status.innerHTML = '<i class="fa-solid fa-circle-check"></i> Name available — using: ' + input.value;
-    status.style.color = 'var(--green)';
-  }
 }
 
 async function workerNameTaken(name, token) {
@@ -2342,15 +2427,24 @@ async function startScan() {
       }
     }));
 
-    // Fetch D1s (paginated — fetch up to 200 to be safe).
+    // Fetch D1s (up to 5 pages of 100, deduplicated by id).
     await delay(150);
-    const dbRes = await api('GET', `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database?per_page=100&page=1`, token);
-    if (!cfOk(dbRes)) {
-      contentDiv.innerHTML = '<div class="scan-empty"><div class="icon" style="background:var(--red-soft);color:var(--red);"><i class="fa-solid fa-lock"></i></div><p>Your token cannot list D1 databases.</p><p style="font-size:var(--fs-footnote);color:var(--text-4);margin-top:8px;">Add <code>D1:Read</code> to your token.</p></div>';
-      document.getElementById('scan-badge').textContent = 'error';
-      return;
+    const databases = [];
+    const seenDbIds = new Set();
+    for (let page = 1; page <= 5; page++) {
+      const dbRes = await api('GET', `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database?per_page=100&page=${page}`, token);
+      if (!cfOk(dbRes)) {
+        contentDiv.innerHTML = '<div class="scan-empty"><div class="icon" style="background:var(--red-soft);color:var(--red);"><i class="fa-solid fa-lock"></i></div><p>Your token cannot list D1 databases.</p><p style="font-size:var(--fs-footnote);color:var(--text-4);margin-top:8px;">Add <code>D1:Read</code> to your token.</p></div>';
+        document.getElementById('scan-badge').textContent = 'error';
+        return;
+      }
+      const batch = Array.isArray(dbRes.json?.result) ? dbRes.json.result : [];
+      let added = 0;
+      batch.forEach(d => {
+        if (d && d.uuid && !seenDbIds.has(d.uuid)) { databases.push(d); seenDbIds.add(d.uuid); added++; }
+      });
+      if (batch.length < 100 || added === 0) break;
     }
-    const databases = Array.isArray(dbRes.json?.result) ? dbRes.json.result : [];
     const nyxxDbs = databases.filter(d => d.name && d.name.toLowerCase().includes('nyxx'));
     const dbById = {};
     nyxxDbs.forEach(d => { dbById[d.uuid] = d; });
@@ -2595,6 +2689,10 @@ async function startUpdate(workerName) {
   installState.failedStep = null;
   installState.errorMessage = null;
   installState.deployedVersion = null;
+  installState.updateBindings = null;
+  installState.updateKeepBindings = null;
+  installState.updateCompatDate = '';
+  installState.updateCompatFlags = null;
   saveState();
 
   document.getElementById('create-title').innerHTML = '<span class="grad">Update</span> Panel';
@@ -2631,6 +2729,10 @@ async function startUpdate(workerName) {
 function goToCreate() {
   installState.updateMode = false;
   installState.updateTarget = null;
+  installState.updateBindings = null;
+  installState.updateKeepBindings = null;
+  installState.updateCompatDate = '';
+  installState.updateCompatFlags = null;
   saveState();
 
   document.getElementById('create-title').innerHTML = '<span class="grad">Create</span> New Panel';
@@ -2663,16 +2765,46 @@ async function resolveUpdateDatabase(token) {
   if (!workerName) throw new InstallError('No Worker was selected for update.', 'VALIDATION');
 
   const settings = await api('GET', `https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${encodeURIComponent(workerName)}/settings`, token);
-  const bindings = cfOk(settings) && Array.isArray(settings.json?.result?.bindings) ? settings.json.result.bindings : [];
-  const database = bindings.find(binding => binding.type === 'd1' && binding.name === 'DB') || bindings.find(binding => binding.type === 'd1');
+  if (!cfOk(settings) || !Array.isArray(settings.json?.result?.bindings)) {
+    throw new InstallError('Could not read the current Worker bindings. Update stopped so your bindings are not lost.', 'API');
+  }
+  const result = settings.json.result;
+  const bindings = result.bindings;
+  const database = bindings.find(binding => binding && binding.type === 'd1' && binding.name === 'DB') ||
+                   bindings.find(binding => binding && binding.type === 'd1');
   const databaseId = database?.database_id || database?.id;
   if (!databaseId) throw new InstallError('This Worker has no D1 database binding to preserve. Select a Nyxx Worker with a DB binding.', 'VALIDATION');
+
+  // Re-send D1 bindings explicitly; inherit every other binding type (vars,
+  // secrets, KV, R2, queues, ...) so an update never loses them.
+  const d1Bindings = bindings
+    .filter(b => b && b.type === 'd1' && b.name && (b.database_id || b.id))
+    .map(b => ({ type: 'd1', name: b.name, id: b.database_id || b.id }));
+  installState.updateBindings = d1Bindings;
+  installState.updateKeepBindings = [...new Set(bindings.map(b => b && b.type).filter(t => t && t !== 'd1'))];
+  installState.updateCompatDate = (typeof result.compatibility_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(result.compatibility_date)) ? result.compatibility_date : '';
+  installState.updateCompatFlags = Array.isArray(result.compatibility_flags) ? result.compatibility_flags.filter(f => typeof f === 'string') : null;
 
   installState.dbId = databaseId;
   installState.dbName = database.name || 'DB';
   installState.workerName = workerName;
   saveState();
   return databaseId;
+}
+
+function buildDeployMetadata() {
+  const metadata = { main_module: 'worker.js', compatibility_date: installState.updateCompatDate || WORKER_COMPAT_DATE };
+  const isUpdate = installState.updateMode && installState.updateTarget;
+  if (isUpdate) {
+    const d1 = Array.isArray(installState.updateBindings) ? installState.updateBindings : [];
+    metadata.bindings = d1.length ? d1 : [{ type: 'd1', name: 'DB', database_id: installState.dbId }];
+    const keep = Array.isArray(installState.updateKeepBindings) ? installState.updateKeepBindings : [];
+    if (keep.length) metadata.keep_bindings = keep;
+    if (Array.isArray(installState.updateCompatFlags) && installState.updateCompatFlags.length) metadata.compatibility_flags = installState.updateCompatFlags;
+  } else {
+    metadata.bindings = [{ type: 'd1', name: 'DB', database_id: installState.dbId }];
+  }
+  return metadata;
 }
 
 // ============================
@@ -2805,14 +2937,9 @@ async function install() {
     await runStep('deploy', async () => {
       await delay(200);
       const accountId = installState.accountId;
-      const dbId = installState.dbId;
       const workerName = installState.workerName;
 
-      const metadata = {
-        main_module: 'worker.js',
-        compatibility_date: '2024-12-18',
-        bindings: [{ type: 'd1', name: 'DB', database_id: dbId }]
-      };
+      const metadata = buildDeployMetadata();
 
       const boundary = '----NyxxBoundary' + randomHex(8);
       const crlf = String.fromCharCode(13, 10);
@@ -2937,6 +3064,9 @@ async function retryCurrentStep() {
   hideErr();
   const failedStep = installState.failedStep;
   if (!failedStep) return;
+  installState.failedStep = null;
+  installState.errorMessage = null;
+  saveState();
   for (let i = STEPS.indexOf(failedStep); i < STEPS.length; i++) setStep(STEPS[i], '');
   await continueFromStep(failedStep);
 }
@@ -2944,6 +3074,9 @@ async function retryCurrentStep() {
 async function retryStep(stepName) {
   if (isInstalling) return;
   hideErr();
+  installState.failedStep = null;
+  installState.errorMessage = null;
+  saveState();
   for (let i = STEPS.indexOf(stepName); i < STEPS.length; i++) setStep(STEPS[i], '');
   await continueFromStep(stepName);
 }
@@ -3017,7 +3150,7 @@ async function continueFromStep(startStep) {
             await delay(200);
             const workerName = installState.updateMode ? installState.updateTarget : (installState.workerName || 'nyxx-' + rname());
             if (!installState.updateMode) installState.workerName = workerName;
-            const metadata = { main_module: 'worker.js', compatibility_date: '2024-12-18', bindings: [{ type: 'd1', name: 'DB', database_id: installState.dbId }] };
+            const metadata = buildDeployMetadata();
             const boundary = '----NyxxBoundary' + randomHex(8);
             const crlf = String.fromCharCode(13, 10);
             const metaJson = JSON.stringify(metadata);
@@ -3046,7 +3179,7 @@ async function continueFromStep(startStep) {
             return true;
           });
           break;
-        case 'online':
+        case 'online': {
           const panelUrl = `https://${installState.workerName}.${installState.subName}.workers.dev`;
           installState.panelUrl = panelUrl; saveState();
           await runStep('online', async () => {
@@ -3066,9 +3199,12 @@ async function continueFromStep(startStep) {
               }
               await delay(5000);
             }
+            if (!online) showToast('Panel deployed but may need a few more minutes to propagate globally.', 'warn');
             return true;
           });
           showResult(panelUrl, installState.updateMode);
+          break;
+        }
       }
     }
     goBtn.disabled = false;
@@ -3245,7 +3381,7 @@ function clearAllData() {
 
 function startAnotherPanel() {
   localStorage.removeItem(STORAGE_KEY);
-  installState = { accountId: null, subName: '', dbId: null, dbName: '', workerName: '', panelUrl: '', workerCode: null, completedSteps: [], failedStep: null, errorMessage: null, scanResults: { workers: [], databases: [] }, updateMode: false, updateTarget: null, workerVersion: null };
+  installState = defaultInstallState();
   document.getElementById('progress-card').classList.add('hidden');
   document.getElementById('scan-results').classList.add('hidden');
   goToStep('installer');
