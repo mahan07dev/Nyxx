@@ -1,8 +1,8 @@
 {
-    "version": "6.8.0",
+    "version": "6.8.1",
     "released": "2026-12-15",
-    "notes": "🔍 Inline query scopes and visibility fixed for commands, featured commands and mini-games, collapsed optional inline settings, and working Suggestion Box voting on inline cards.",
+    "notes": "⚡ Faster settings reads and writes: bounded hot-config cache with batched key lookups, targeted epoch invalidation, 1s epoch polling, and complete cache invalidation on user/channel deletes.",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "6fb08ea0db70a054bc5714974b05555d781818ab3b360c3e09f949669d55b26a",
+    "worker_sha256": "66f986ba0c5ea2c541b667c96a5b741035d31e278f9980285affdacb2f54c44e",
     "worker_urls": []
 }

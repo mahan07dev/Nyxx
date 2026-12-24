@@ -1,56 +1,25 @@
-## Nyxx v6.8.0
+## Nyxx v6.8.1
 
-### 🔎 Inline query fixes
-- **Inline results show everywhere by default again.** Inline visibility no longer depends on the Telegram menu scope gates or the command's chat-type gate. When a command, featured command or mini-game is set as available in inline queries, it shows in every chat type unless you restrict it in the item's own inline settings.
-- **Unified inline visibility scope.** The "Who can see it in inline queries?" control now uses the same segmented permission scope style as the rest of the project: **Everyone / Specific users / Moderator+ / Group admins / Admin only**, with optional allowed and disallowed user IDs. Admins pass the user scope. Group admins uses the global Moderator+ role for inline queries because Telegram does not send the chat ID.
-- **Everywhere chat scope.** Inline settings now include optional **Allowed chat types** (Private DM / Group / Supergroup / Channel) and are empty (everywhere) by default.
-- **Collapsed optional settings.** The optional inline settings panel stays collapsed until you click it. Turning the available-in-inline switch on or off no longer opens or closes the options automatically.
-- **Mini-game inline settings now save.** Per-game inline customization is stored again and no longer dropped by the server when saving Mini-Games settings.
-- **Fixed game inline switch.** The Mini-Games inline switch now toggles correctly.
-- **Fixed runtime scopes.** Inline queries now check the global bot access gate and the `inline_queries` permission chat types for every request, apply each item's own access level and inline visibility scope, and let admins see group-admin-only items inline.
-- **Mini-games respect chat-type and access rules inline.** Inline mini-game results now pass the inline chat type and the games config, so game gates work the same way as in the bot.
-- **MCP tool descriptions updated.** The MCP `inline_config` schema descriptions now list the visibility scopes, disallowed users, chat types and priority range.
+### ⚡ Performance improvements
+- **Scoped settings reads (`getSettingsMany`).** Added a batched `WHERE key IN (...)` helper (max 90 bound parameters per statement, single `db.batch()` call, no caching) and removed all direct `settingsCache.data` reads outside `getSetting()` across `getStatus`, `getCronSettingsFromDb`, `getContactSettingsFromDb`, `getAiSettingsFromDb`, and `getMcpSettingsFromDb`.
+- **Bounded `settingsCache` (`HOT_SETTING_KEYS`).** `getSetting()` no longer runs a full-table `SELECT key, value FROM settings`. Only small, fixed-name hot config keys enter `settingsCache`; all `ai_*` keys, large JSON blobs (WebApp files, undo snapshots, menu override state, knowledge bases, Business AI config, etc.), and unbounded dynamic keys (`cbcmd_*`, `cbv_*`, `mlq_*`, `pk_*`, `bcfeat_*`, `flvu_*`, `flvc_*`, `flwa_*`, `sug_cd_*`) are read directly via primary-key lookup without touching `settingsCache`.
+- **Targeted cache invalidation.** `setSetting()` and `setSettingsBatch()` now bump `epoch:settings` and clear `settingsCache` only when at least one written key is in `HOT_SETTING_KEYS`. Domain-specific keys (such as `ai_*`, `permissions_json`, `reply_actions`, `system_language`) still bump their own domain epoch, and non-hot keys with no specific domain perform a plain single-row write with no epoch bump.
+- **Reduced epoch polling.** Raised `EPOCH_CHECK_INTERVAL_MS` from `100` ms to `1000` ms so back-to-back dashboard and webhook requests reuse cached epoch values longer. Other isolates see changes within ~1 second; same-isolate writes still apply immediately.
+- **Consistent invalidation and ETag accuracy.**
+  - `getOverview()` ETag now includes the `ai` epoch alongside `settings` and `roles`, so toggling `ai_enabled` never returns a stale `304`.
+  - `deleteUser()` now bumps `['settings', 'roles', 'blocks']`.
+  - `deleteUnreachableUsers()` now bumps `['settings', 'blocks']`.
+  - `deleteChannel()` now bumps `'groups'` so `channelApprovedCache` clears immediately.
+  - `runScheduledCleanup()` now bumps `['roles', 'blocks', 'groups']` when deleting inactive users and their `blocked_users` / `group_exempt` rows.
 
-### 💡 Suggestion Box voting
-- **Voting works on inline-sent suggestion cards.** Callback queries from cards sent through inline mode arrive with `inline_message_id` instead of a message object. Votes now work in that case and update the vote buttons with the new counts.
-- **Works in DMs, groups and channels with separate counts per chat.** Bot-sent cards keep the existing per-chat vote counters; inline-sent cards are keyed by the callback's `chat_instance` plus `inline_message_id`, so different chats keep separate counts for the same card.
-- **Suggestion card layout is preserved.** Down-vote buttons, admin Accept/Reject rows and the configured vote labels stay intact after each vote. Admin actions are rejected on inline-sent cards, where no chat ID is available.
-- **Safer callback parsing.** Unknown `SUG:` callback actions are ignored instead of being counted as up-votes.
-
-### 🎨 Dashboard polish
-- **Apple HIG pass.** Larger readable text, 44px touch targets, clearer focus rings, safe-area padding, and support for reduced motion, reduced transparency and high contrast settings.
-- **Brighter accent color.** Light theme now uses `#0a84ff` and dark theme uses `#409cff`, with matching hover colors and soft tints in all four theme blocks.
-- **Visible disclosure rows.** Optional sections such as permission ACLs, media upload options, MCP tools and edit history now use clear, tappable disclosure rows.
-- **Backup tab hint banner collapsed.** The blue "JSON tools" hint is now a collapsed disclosure row so the Backup page is shorter. Warning banners stay visible.
-- **Settings text now wraps cleanly** on narrow screens.
-
-### 🛠️ Installer improvements
-- **Updated design to match the dashboard.** Same colors, spacing, shadows, light/dark tokens and control sizes as the dashboard. Fixed old accent shadows and duplicate focus styles.
-- **Mobile and accessibility fixes.** The theme button is 44px and no longer overlaps step cards. Added high-contrast and reduced-transparency support, press feedback, and screen-reader-friendly steppers.
-- **Safer update deploys.** Updating a Worker now keeps all existing bindings (D1, vars, secrets, KV, R2, queues and others) and keeps the Worker's compatibility date and flags. If bindings cannot be read, the update stops before touching the Worker.
-- **New installs use compatibility date `2026-08-16`**, matching the README.
-- **Better custom proxy check.** Typing in the proxy URL is debounced, stale test results are ignored, and Continue checks that the verified URL matches the input.
-- **Safer saved state.** Saved settings and install progress are validated and merged with defaults, so old or damaged browser data cannot break the installer.
-- **Retry and scan fixes.** Retry clears the old failed-step state. D1 account scan now reads up to 500 databases instead of only the first 100. The random name button no longer claims a name is available without checking.
-- **Faster loading.** Font Awesome loads without blocking first paint, and extra preconnect hints were added.
-- **Fallback SHA updated** to match this release's `worker.js`.
-
-### 🛡️ Proxy and OAuth relay improvements
-- **HTTPS-only targets by default.** Plain `http` targets need `ALLOW_HTTP = "true"`. URLs with embedded credentials are rejected and URL hashes are removed.
-- **Stronger SSRF checks.** Added IPv4-compatible IPv6 handling, the NAT64 prefix block, forwarding-header stripping and a 500-entry cap on the DNS cache.
-- **Relay hardening.** OAuth token exchange and refresh calls have timeouts and clear error pages. The callback checks the issuer, validates state and exchange-code formats, and uses no-store redirects. `/oauth/refresh` uses the relay's own client ID.
-- **Relay page redesign.** Confirmation and error pages now match the dashboard style with light/dark support and a mobile-friendly card layout.
-
-### 🔄 Update and connection fixes
-- **Dashboard updater keeps Worker bindings and compatibility settings.** Updates now re-send D1 bindings explicitly and inherit all other binding types, so vars and secrets are not dropped. The Worker's compatibility date and flags are preserved. The update stops if no D1 binding is found.
-- **Updater finds the right Worker again.** If the saved account or script name does not match (custom domain, renamed Worker, several Cloudflare accounts), the updater now looks up the Worker that serves the dashboard and saves the correct values. When Cloudflare still refuses, the error shows Cloudflare's own status and message.
-- **OAuth calls in the Worker have timeouts** for token exchange, refresh and revoke, and empty account or script values are saved as empty strings.
-- **Consistent versions and hashes.** `version.json`, the installer fallback hash, `KB.txt`, `README.md`, `SECURITY.md` and these release notes match this release.
+### 📈 Estimated performance & time boost overview
+*(Directional estimates based on code paths; not live production benchmarks. Actual gains depend on your `settings` table size, D1 region latency, and traffic volume.)*
+- **Hot-path `settingsCache` miss (cold isolate or after a config write):** D1 `rows_read` drops from **every row in `settings`** (including WebApp bundles, undo snapshots, KBs, and accumulated dynamic keys) to **~91 fixed small keys** (2 chunked statements in 1 `db.batch()`). Large blobs are no longer transferred or allocated in Worker memory on unrelated requests like `GET /`, `/api/status`, or `/webhook`.
+- **Dynamic/ephemeral writes (`sug_cd_*`, `flvu_*`, `mlq_*`, `pk_*`, `cbcmd_*`, `cbv_*`, `cron_last_run`):** Each write drops from **2 statements (key + `epoch:settings`) plus a global cache wipe across all isolates** to **1 statement with zero cache thrashing**, eliminating the downstream full-table reload on the next request.
+- **AI setting writes (`ai_*`):** No longer invalidate `settingsCache` for unrelated dashboard and webhook reads; only `epoch:ai` bumps.
+- **Back-to-back requests within 1 second:** Raising `EPOCH_CHECK_INTERVAL_MS` from `100` ms to `1000` ms cuts repeated 10-key epoch lookup queries by up to **~90%** on busy isolates (saving one D1 round-trip on most consecutive API calls and webhook bursts).
+- **Dashboard & API reads of non-hot keys:** One direct primary-key lookup (`1 row read`) instead of pulling the full `settings` table.
 
 ### 🗄️ Maintenance
-- No schema change: the database stays at version 47. No new database columns or tables.
-- Version, support knowledge base and release files updated to 6.8.0.
-
-### ⚠️ Before you deploy
-- Deploy the updated `proxy.js` to the hosted proxy Worker.
-- Publish `worker.js`, `installer.html` and `version.json` together. The installer and the dashboard updater verify the `worker.js` SHA from `version.json`, so a mismatch blocks installs and updates.
+- No schema change: the database stays at version 47. No new tables, columns, or migrations.
+- `worker.js`, `KB.txt`, `version.json`, `README.md`, and these release notes updated to `6.8.1`.

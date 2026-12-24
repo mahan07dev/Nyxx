@@ -1,4 +1,4 @@
-Nyxx KB v6.8.0
+Nyxx KB v6.8.1
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.

@@ -1,0 +1,88 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+                    await db.prepare(`DELETE FROM sessions WHERE user_id IN (${ph}) AND token LIKE 'bot-%'`).bind(...ids).run();
+                    summary.users = await changes(db.prepare(`DELETE FROM users WHERE id IN (${ph})`).bind(...ids));
+                }
+            }
+        }
+        try {
+@@@@ SPLIT
+                    await db.prepare(`DELETE FROM sessions WHERE user_id IN (${ph}) AND token LIKE 'bot-%'`).bind(...ids).run();
+                    summary.users = await changes(db.prepare(`DELETE FROM users WHERE id IN (${ph})`).bind(...ids));
+                    await bumpDomainEpochs(db, ['roles', 'blocks', 'groups']);
+                }
+            }
+        }
+        try {
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+const EPOCH_CHECK_INTERVAL_MS = 100;
+const EPOCH_DOMAINS = [
+@@@@ SPLIT
+const EPOCH_CHECK_INTERVAL_MS = 1000;
+const EPOCH_DOMAINS = [
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+            env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token LIKE 'bot-%'").bind(id),
+        ]);
+        await bumpEpoch(env.DB);
+        await logAction(env.DB, id, 'User deleted');
+        scheduleMenuSync(env);
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+@@@@ SPLIT
+            env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token LIKE 'bot-%'").bind(id),
+        ]);
+        await bumpDomainEpochs(env.DB, ['settings', 'roles', 'blocks']);
+        await logAction(env.DB, id, 'User deleted');
+        scheduleMenuSync(env);
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+            ]);
+        }
+        await bumpEpoch(env.DB);
+        await logAction(env.DB, null, `Deleted ${ids.length} unreachable users`);
+        return apiJson({ success: true, deleted: ids.length });
+    } catch (err) { return internalError(err); }
+}
+@@@@ SPLIT
+            ]);
+        }
+        await bumpDomainEpochs(env.DB, ['settings', 'blocks']);
+        await logAction(env.DB, null, `Deleted ${ids.length} unreachable users`);
+        return apiJson({ success: true, deleted: ids.length });
+    } catch (err) { return internalError(err); }
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function deleteChannel(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/').pop());
+        await initializeDatabase(env.DB);
+        await env.DB.prepare('DELETE FROM channels WHERE id = ?').bind(id).run();
+        await logAction(env.DB, null, `Channel ${id} removed from dashboard`);
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+@@@@ SPLIT
+async function deleteChannel(env, url) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const id = parseInt(url.pathname.split('/').pop());
+        await initializeDatabase(env.DB);
+        await env.DB.prepare('DELETE FROM channels WHERE id = ?').bind(id).run();
+        await bumpDomainEpoch(env.DB, 'groups');
+        await logAction(env.DB, null, `Channel ${id} removed from dashboard`);
+        return apiJson({ success: true });
+    } catch (err) { return internalError(err); }
+}
+@@@@ END

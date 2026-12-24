@@ -1,19 +1,19 @@
 // @ts-nocheck
 
-// NYXX — v6.8.0
+// NYXX — v6.8.1
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.8.0';
+const VERSION = '6.8.1';
 const SCHEMA_VERSION = 47;
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.8.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.8.1
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -27273,19 +27273,7 @@ const CRON_BOUNDS = {
 
 async function getCronSettingsFromDb(env) {
     const keys = Object.keys(CRON_DEFAULTS);
-    // Prime the epoch-checked settings cache once, then read from memory.
-    try { await getSetting(env.DB, 'cron_enabled'); } catch (e) {}
-    const raw = {};
-    if (settingsCache.data) {
-        for (const k of keys) {
-            const v = settingsCache.data[k];
-            if (v !== undefined && v !== null) raw[k] = v;
-        }
-    } else {
-        const placeholders = keys.map(() => '?').join(', ');
-        const rows = await env.DB.prepare(`SELECT key, value FROM settings WHERE key IN (${placeholders})`).bind(...keys).all();
-        for (const row of (rows.results || [])) raw[row.key] = row.value;
-    }
+    const raw = await getSettingsMany(env.DB, keys);
     const cfg = { cron_enabled: raw.cron_enabled === '1' ? '1' : '0' };
     for (const key of keys) {
         if (key === 'cron_enabled') continue;
@@ -27375,6 +27363,7 @@ async function runScheduledCleanup(env) {
                     await db.prepare(`DELETE FROM group_captcha WHERE user_id IN (${ph})`).bind(...ids).run();
                     await db.prepare(`DELETE FROM sessions WHERE user_id IN (${ph}) AND token LIKE 'bot-%'`).bind(...ids).run();
                     summary.users = await changes(db.prepare(`DELETE FROM users WHERE id IN (${ph})`).bind(...ids));
+                    await bumpDomainEpochs(db, ['roles', 'blocks', 'groups']);
                 }
             }
         }
@@ -29498,7 +29487,7 @@ async function initializeDatabase(db) {
 // A write to one domain invalidates only that domain's cache — not everything.
 // All domain epochs are refreshed together in one SELECT (cheap: 10 primary-
 // key lookups), cached in memory for EPOCH_CHECK_INTERVAL_MS.
-const EPOCH_CHECK_INTERVAL_MS = 100;
+const EPOCH_CHECK_INTERVAL_MS = 1000;
 const EPOCH_DOMAINS = [
     'settings',      // misc settings, contact, cron, broadcast, mcp settings, menu, media, bot
     'ai',            // ai_* settings
@@ -29588,18 +29577,55 @@ async function bumpAllEpochs(db) {
 // Kept as an alias so any leftover call sites still work.
 async function bumpEpoch(db) { return bumpDomainEpoch(db, 'settings'); }
 
+const HOT_SETTING_KEYS = new Set([
+    'admin_password', 'password_version',
+    'bot_token', 'bot_id', 'bot_username', 'bot_name',
+    'webhook_url', 'webhook_secret', 'webhook_updates_version',
+    'media_storage_chat_id', 'media_storage_delete_after_upload',
+    'nav_style', 'nav_structure', 'hide_unauthorized_commands',
+    'custom_domain', 'custom_domain_id', 'custom_domain_zone_id',
+    'custom_domain_redirect', 'custom_domain_use_webhook', 'fallback_workers_url',
+    'system_language', 'system_language_sections',
+    'dm_access_policy', 'group_access_policy', 'channel_access_policy',
+    'global_antiflood_enabled', 'global_antiflood_limit', 'global_antiflood_action',
+    'global_antiflood_mute_minutes', 'global_antiflood_kick_after',
+    'global_antiflood_ban_after', 'global_antiflood_exempt', 'global_antiflood_exempt_admins',
+    'dm_save_private', 'dm_save_featured',
+    'auto_remove_enabled', 'auto_remove_dm_value', 'auto_remove_dm_unit',
+    'log_clean_enabled', 'log_clean_days',
+    'broadcast_batch_size', 'broadcast_delay_ms', 'broadcast_timeout_ms',
+    'contact_notify_enabled', 'contact_notify_admins', 'contact_notify_include_user',
+    'contact_autoreply_enabled', 'contact_autoreply_text',
+    'contact_away_enabled', 'contact_away_text', 'contact_away_start_hour',
+    'contact_away_end_hour', 'contact_rate_limit', 'contact_last_read_at',
+    'cron_enabled', 'cron_sessions_days', 'cron_bot_sessions_days',
+    'cron_login_attempts_hours', 'cron_rate_limits_hours', 'cron_logs_days',
+    'cron_ai_messages_days', 'cron_broadcast_days', 'cron_game_scores_days',
+    'cron_featured_votes_days', 'cron_biz_messages_days', 'cron_biz_history_days',
+    'cron_biz_logs_days', 'cron_biz_drafts_days', 'cron_inactive_users_days',
+    'cron_dm_messages_days',
+    'mcp_enabled', 'mcp_ai_provider', 'mcp_ai_model', 'mcp_ai_base_url',
+    'mcp_ai_api_key', 'mcp_categories', 'mcp_scopes', 'mcp_lite_mode',
+    'mcp_memory_limit', 'mcp_memory_ttl_hours', 'mcp_rate_limit', 'mcp_rate_limit_window',
+    'biz_enabled', 'biz_inbox_enabled', 'biz_connect_access',
+    'webapp_enabled', 'webapp_spa_fallback',
+    'cf_api_token', 'cf_domain_token', 'cf_account_id', 'cf_script_name',
+]);
+
 let settingsCache = { data: null, epoch: null };
 
 async function getSetting(db, key) {
+    if (!HOT_SETTING_KEYS.has(key)) {
+        const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+        return row ? row.value : null;
+    }
     const currentEpoch = await getDomainEpoch(db, 'settings');
     if (settingsCache.data && settingsCache.epoch === currentEpoch) {
         const v = settingsCache.data[key];
         return v !== undefined ? v : null;
     }
     try {
-        const rows = await db.prepare('SELECT key, value FROM settings').all();
-        const map = {};
-        for (const row of (rows.results || [])) map[row.key] = row.value;
+        const map = await getSettingsMany(db, [...HOT_SETTING_KEYS]);
         settingsCache = { data: map, epoch: currentEpoch };
         const v = map[key];
         return v !== undefined ? v : null;
@@ -29611,30 +29637,42 @@ async function getSetting(db, key) {
 
 async function setSetting(db, key, value) {
     const sv = String(value);
-    const newEpoch = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const isHot = HOT_SETTING_KEYS.has(key);
     const domain = domainForKey(key);
+    const domains = [];
+    if (isHot) domains.push('settings');
+    if (domain !== 'settings') domains.push(domain);
+    if (!domains.length) {
+        await db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind(key, sv).run();
+        return;
+    }
+    const newEpoch = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
     const stmts = [
         db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind(key, sv),
-        db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind('epoch:settings', newEpoch),
+        ...domains.map(d => db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind('epoch:' + d, newEpoch)),
     ];
-    if (domain !== 'settings') {
-        stmts.push(db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).bind('epoch:' + domain, newEpoch));
-    }
     await db.batch(stmts);
-    epochCache.settings = newEpoch;
-    if (domain !== 'settings') epochCache[domain] = newEpoch;
+    for (const d of domains) epochCache[d] = newEpoch;
     lastEpochCheck = Date.now();
-    settingsCache = { data: null, epoch: null };
+    if (isHot) settingsCache = { data: null, epoch: null };
 }
 
 async function setSettingsBatch(db, entries) {
     if (!entries || !entries.length) return;
-    const domains = new Set(['settings']);
-    for (const [key] of entries) domains.add(domainForKey(key));
-    const newEpoch = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const domains = new Set();
+    let touchesHot = false;
+    for (const [key] of entries) {
+        if (HOT_SETTING_KEYS.has(key)) {
+            touchesHot = true;
+            domains.add('settings');
+        }
+        const d = domainForKey(key);
+        if (d !== 'settings') domains.add(d);
+    }
     const stmts = entries.map(([key, value]) => db.prepare(
         `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`
     ).bind(key, String(value)));
+    const newEpoch = domains.size ? (Date.now() + '_' + Math.random().toString(36).slice(2, 8)) : null;
     for (const d of domains) {
         stmts.push(db.prepare(
             `INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`
@@ -29642,9 +29680,32 @@ async function setSettingsBatch(db, entries) {
     }
     const CHUNK = 60;
     for (let i = 0; i < stmts.length; i += CHUNK) await db.batch(stmts.slice(i, i + CHUNK));
-    for (const d of domains) epochCache[d] = newEpoch;
-    lastEpochCheck = Date.now();
-    settingsCache = { data: null, epoch: null };
+    if (domains.size) {
+        for (const d of domains) epochCache[d] = newEpoch;
+        lastEpochCheck = Date.now();
+    }
+    if (touchesHot) settingsCache = { data: null, epoch: null };
+}
+
+async function getSettingsMany(db, keys) {
+    const out = {};
+    if (!db || !Array.isArray(keys) || !keys.length) return out;
+    const uniqueKeys = [...new Set(keys.filter(k => typeof k === 'string' && k.length > 0))];
+    if (!uniqueKeys.length) return out;
+    const CHUNK = 90;
+    const stmts = [];
+    for (let i = 0; i < uniqueKeys.length; i += CHUNK) {
+        const slice = uniqueKeys.slice(i, i + CHUNK);
+        const placeholders = slice.map(() => '?').join(', ');
+        stmts.push(db.prepare(`SELECT key, value FROM settings WHERE key IN (${placeholders})`).bind(...slice));
+    }
+    const results = await db.batch(stmts);
+    for (const res of (results || [])) {
+        for (const row of (res && res.results ? res.results : [])) {
+            if (row && row.value !== undefined && row.value !== null) out[row.key] = row.value;
+        }
+    }
+    return out;
 }
 async function logAction(db, userId, action) {
     try { await db.prepare('INSERT INTO logs (user_id, action) VALUES (?, ?)').bind(userId === undefined || userId === null ? null : userId, String(action)).run(); }
@@ -29714,16 +29775,12 @@ async function getStatus(env) {
     if (!env.DB) return apiJson({ d1_bound: false });
     try {
         await initializeDatabase(env.DB);
-        // getSetting() primes the cache once, then serves every subsequent
-        // call from memory. Previously this endpoint ran 4 queries per call.
-        const adminPass = await getSetting(env.DB, 'admin_password');
-        const botToken = await getSetting(env.DB, 'bot_token');
-        const botUsername = await getSetting(env.DB, 'bot_username');
+        const raw = await getSettingsMany(env.DB, ['admin_password', 'bot_token', 'bot_username']);
         return apiJson({
             d1_bound: true,
-            admin_password_set: !!adminPass || !!env.ADMIN_PASS,
-            tg_configured: !!botToken,
-            bot_username: botUsername || ''
+            admin_password_set: !!raw.admin_password || !!env.ADMIN_PASS,
+            tg_configured: !!raw.bot_token,
+            bot_username: raw.bot_username || ''
         });
     } catch (e) { return apiJson({ d1_bound: false }); }
 }
@@ -30078,7 +30135,7 @@ async function getOverview(env, request) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
-        const etag = 'W/"ov-' + await getDomainEpoch(env.DB, 'settings') + '-' + await getDomainEpoch(env.DB, 'roles') + '"';
+        const etag = 'W/"ov-' + await getDomainEpoch(env.DB, 'settings') + '-' + await getDomainEpoch(env.DB, 'ai') + '-' + await getDomainEpoch(env.DB, 'roles') + '"';
         if (request && request.headers.get('If-None-Match') === etag) {
             return new Response(null, { status: 304, headers: Object.assign({}, JSON_HEADERS, { 'ETag': etag }) });
         }
@@ -30205,19 +30262,11 @@ const CONTACT_KEYS = [
 async function getContactSettingsFromDb(db) {
     const out = {};
     for (const k of CONTACT_KEYS) out[k] = '';
-    // Prime the cache if not already loaded (single table-wide read).
-    try { await getSetting(db, 'contact_notify_enabled'); } catch (e) {}
-    if (settingsCache.data) {
-        for (const k of CONTACT_KEYS) {
-            const v = settingsCache.data[k];
-            if (v !== undefined && v !== null) out[k] = v;
-        }
-        return out;
+    const raw = await getSettingsMany(db, CONTACT_KEYS);
+    for (const k of CONTACT_KEYS) {
+        const v = raw[k];
+        if (v !== undefined && v !== null) out[k] = v;
     }
-    // Fallback before the cache primes.
-    const placeholders = CONTACT_KEYS.map(() => '?').join(', ');
-    const rows = await db.prepare(`SELECT key, value FROM settings WHERE key IN (${placeholders})`).bind(...CONTACT_KEYS).all();
-    for (const row of (rows.results || [])) out[row.key] = row.value;
     return out;
 }
 async function getContactSettings(env) {
@@ -33708,7 +33757,7 @@ async function deleteUser(request, env, url) {
             env.DB.prepare('DELETE FROM broadcast_recipients WHERE chat_id = ?').bind(id),
             env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token LIKE 'bot-%'").bind(id),
         ]);
-        await bumpEpoch(env.DB);
+        await bumpDomainEpochs(env.DB, ['settings', 'roles', 'blocks']);
         await logAction(env.DB, id, 'User deleted');
         scheduleMenuSync(env);
         return apiJson({ success: true });
@@ -33817,7 +33866,7 @@ async function deleteUnreachableUsers(env, request) {
                 env.DB.prepare(`DELETE FROM sessions      WHERE user_id IN (${ph}) AND token LIKE 'bot-%'`).bind(...slice),
             ]);
         }
-        await bumpEpoch(env.DB);
+        await bumpDomainEpochs(env.DB, ['settings', 'blocks']);
         await logAction(env.DB, null, `Deleted ${ids.length} unreachable users`);
         return apiJson({ success: true, deleted: ids.length });
     } catch (err) { return internalError(err); }
@@ -35123,6 +35172,7 @@ async function deleteChannel(env, url) {
         const id = parseInt(url.pathname.split('/').pop());
         await initializeDatabase(env.DB);
         await env.DB.prepare('DELETE FROM channels WHERE id = ?').bind(id).run();
+        await bumpDomainEpoch(env.DB, 'groups');
         await logAction(env.DB, null, `Channel ${id} removed from dashboard`);
         return apiJson({ success: true });
     } catch (err) { return internalError(err); }
@@ -35816,19 +35866,11 @@ const aiSettingsCache = { data: null, epoch: null };
 async function getAiSettingsFromDb(env) {
     const currentEpoch = await getDomainEpoch(env.DB, 'ai');
     if (aiSettingsCache.data && aiSettingsCache.epoch === currentEpoch) return Object.assign({}, aiSettingsCache.data);
-    // Prime settingsCache so we can build the AI map from it.
-    try { await getSetting(env.DB, 'ai_enabled'); } catch (e) {}
+    const raw = await getSettingsMany(env.DB, AI_KEYS);
     const settings = {};
-    for (const k of AI_KEYS) settings[k] = '';
-    if (settingsCache.data) {
-        for (const k of AI_KEYS) {
-            const v = settingsCache.data[k];
-            if (v !== undefined && v !== null) settings[k] = v;
-        }
-    } else {
-        const placeholders = AI_KEYS.map(() => '?').join(', ');
-        const rows = await env.DB.prepare(`SELECT key, value FROM settings WHERE key IN (${placeholders})`).bind(...AI_KEYS).all();
-        for (const row of (rows.results || [])) if (row.value !== null && row.value !== undefined) settings[row.key] = row.value;
+    for (const k of AI_KEYS) {
+        const v = raw[k];
+        settings[k] = (v !== undefined && v !== null) ? v : '';
     }
     const defaults = {
         ai_enabled: '0', ai_provider: 'openai', ai_model: '', ai_trigger: 'no_command',
@@ -39492,17 +39534,11 @@ const mcpTokenCache = new Map();
 
 async function getMcpSettingsFromDb(env) {
     const keys = Object.keys(MCP_DEFAULT_SETTINGS).concat(['mcp_ai_api_key']);
-    try { await getSetting(env.DB, 'mcp_enabled'); } catch (e) {}
+    const raw = await getSettingsMany(env.DB, keys);
     const out = Object.assign({}, MCP_DEFAULT_SETTINGS);
-    if (settingsCache.data) {
-        for (const k of keys) {
-            const v = settingsCache.data[k];
-            if (v !== undefined && v !== null) out[k] = v;
-        }
-    } else {
-        const placeholders = keys.map(() => '?').join(', ');
-        const rows = await env.DB.prepare(`SELECT key, value FROM settings WHERE key IN (${placeholders})`).bind(...keys).all();
-        for (const row of (rows.results || [])) out[row.key] = row.value;
+    for (const k of keys) {
+        const v = raw[k];
+        if (v !== undefined && v !== null) out[k] = v;
     }
     return out;
 }
