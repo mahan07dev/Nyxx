@@ -1,25 +1,35 @@
-## Nyxx v6.8.1
+## Nyxx v6.9.0
 
-### ⚡ Performance improvements
-- **Scoped settings reads (`getSettingsMany`).** Added a batched `WHERE key IN (...)` helper (max 90 bound parameters per statement, single `db.batch()` call, no caching) and removed all direct `settingsCache.data` reads outside `getSetting()` across `getStatus`, `getCronSettingsFromDb`, `getContactSettingsFromDb`, `getAiSettingsFromDb`, and `getMcpSettingsFromDb`.
-- **Bounded `settingsCache` (`HOT_SETTING_KEYS`).** `getSetting()` no longer runs a full-table `SELECT key, value FROM settings`. Only small, fixed-name hot config keys enter `settingsCache`; all `ai_*` keys, large JSON blobs (WebApp files, undo snapshots, menu override state, knowledge bases, Business AI config, etc.), and unbounded dynamic keys (`cbcmd_*`, `cbv_*`, `mlq_*`, `pk_*`, `bcfeat_*`, `flvu_*`, `flvc_*`, `flwa_*`, `sug_cd_*`) are read directly via primary-key lookup without touching `settingsCache`.
-- **Targeted cache invalidation.** `setSetting()` and `setSettingsBatch()` now bump `epoch:settings` and clear `settingsCache` only when at least one written key is in `HOT_SETTING_KEYS`. Domain-specific keys (such as `ai_*`, `permissions_json`, `reply_actions`, `system_language`) still bump their own domain epoch, and non-hot keys with no specific domain perform a plain single-row write with no epoch bump.
-- **Reduced epoch polling.** Raised `EPOCH_CHECK_INTERVAL_MS` from `100` ms to `1000` ms so back-to-back dashboard and webhook requests reuse cached epoch values longer. Other isolates see changes within ~1 second; same-isolate writes still apply immediately.
-- **Consistent invalidation and ETag accuracy.**
-  - `getOverview()` ETag now includes the `ai` epoch alongside `settings` and `roles`, so toggling `ai_enabled` never returns a stale `304`.
-  - `deleteUser()` now bumps `['settings', 'roles', 'blocks']`.
-  - `deleteUnreachableUsers()` now bumps `['settings', 'blocks']`.
-  - `deleteChannel()` now bumps `'groups'` so `channelApprovedCache` clears immediately.
-  - `runScheduledCleanup()` now bumps `['roles', 'blocks', 'groups']` when deleting inactive users and their `blocked_users` / `group_exempt` rows.
+### 🧭 Trace Simulator (System → Trace)
+- **Dry-run updates.** Send a simulated Telegram message as `private`, `group` or `supergroup` with a sender user ID and chat ID. A visible **Dry run** label makes it clear that no Telegram messages are sent and no D1 writes are saved.
+- **In-memory chat UI.** Your messages and the bot replies are rendered from the trace `replies` response. Text and edited messages, media placeholders (photo, video, document, audio, voice, sticker, round video, location, contact, poll, dice, media groups) and inline keyboard buttons are supported. Chat history stays in memory only and is cleared on reload or with **Clear chat**.
+- **Callback simulation.** Clicking an inline callback button sends a simulated `callback_query` through `POST /api/trace/run` (`callbackData` plus the original chat context and message text), so callback flows can be traced from the browser.
+- **Per-bubble Trace timeline.** Every user and bot bubble has a **Trace** button. The timeline renders steps from first to last with status colors, step type and detail, measured ms or a dash for `null`, total time at the top, the slowest step highlighted, skipped steps collapsed by default, and a **Copy trace JSON** action.
+- **Safe rendering.** All dynamic content (messages, button labels, callback data, URLs, trace details) is escaped before rendering; link buttons allow only `http(s)` and `tg` URLs.
+- **Permissions and layout.** Trace lives under **System** in the sidebar and topbar navigation, follows the existing mobile and theme patterns, and is covered by the new **Trace Simulator** account area. Sub-admins need that area (or the legacy `trace`/`commands` API prefix access) to use it.
 
-### 📈 Estimated performance & time boost overview
-*(Directional estimates based on code paths; not live production benchmarks. Actual gains depend on your `settings` table size, D1 region latency, and traffic volume.)*
-- **Hot-path `settingsCache` miss (cold isolate or after a config write):** D1 `rows_read` drops from **every row in `settings`** (including WebApp bundles, undo snapshots, KBs, and accumulated dynamic keys) to **~91 fixed small keys** (2 chunked statements in 1 `db.batch()`). Large blobs are no longer transferred or allocated in Worker memory on unrelated requests like `GET /`, `/api/status`, or `/webhook`.
-- **Dynamic/ephemeral writes (`sug_cd_*`, `flvu_*`, `mlq_*`, `pk_*`, `cbcmd_*`, `cbv_*`, `cron_last_run`):** Each write drops from **2 statements (key + `epoch:settings`) plus a global cache wipe across all isolates** to **1 statement with zero cache thrashing**, eliminating the downstream full-table reload on the next request.
-- **AI setting writes (`ai_*`):** No longer invalidate `settingsCache` for unrelated dashboard and webhook reads; only `epoch:ai` bumps.
-- **Back-to-back requests within 1 second:** Raising `EPOCH_CHECK_INTERVAL_MS` from `100` ms to `1000` ms cuts repeated 10-key epoch lookup queries by up to **~90%** on busy isolates (saving one D1 round-trip on most consecutive API calls and webhook bursts).
-- **Dashboard & API reads of non-hot keys:** One direct primary-key lookup (`1 row read`) instead of pulling the full `settings` table.
+### 🔍 Decision trace engine
+- Added a no-op-safe `traceStep(env, type, name, status, detail)` helper and instrumented `processTelegramUpdate` routing, access gates, flood and filters, flows, commands, auto-answers, AI providers and fallbacks, contact handling, permission/menu/force-join/global-access helpers.
+- Pure-logic steps report `ms: null`; D1, Telegram and fetch steps keep measured milliseconds. Skipped Telegram side effects remain visible as skipped steps.
+- Unmatched rules report a `skip` step with a rule count for DM filters, group filters, auto-answers and command matching; behavior is unchanged.
+- `POST /api/trace/run` now accepts `callbackData` (or `callback_data`), optional `callbackText` and optional `messageId` in addition to the existing message fields, and builds a `callback_query` update when callback data is present.
+
+### 🧠 Memory hub (Memory & D1)
+- **One memory hub.** The **Memory & D1** tab now manages all stored data in one place: AI memory messages, direct messages, saved users, group member records, groups with memory, Business AI memory, and the D1 storage breakdown.
+- **Per-part saving toggles.** New **Memory hub — saving controls** card:
+  - **Private AI memory** and **Group AI memory** limits (Disabled, 5, 10, 20, 50, 100 messages), synced with the AI tab. Per-group overrides in Groups still apply.
+  - **Save Business AI memory** toggle for the separate `business` namespace (AI auto-replies, approved drafts and panel replies).
+  - **Save user list** toggle: when OFF, new users and profile updates are not saved automatically. Users under DM approval are still saved so approval keeps working.
+  - **Save group member activity** toggle for the member index (join time, last seen, message count).
+  - Existing direct-message saving controls and auto-remove schedule stay in the same tab.
+- **Manage and clear memory.** Added clear buttons for **private AI memory**, **group AI memory**, all AI memory, direct messages, **Business AI memory**, the **group member index**, and everything; plus memory JSON export/import now includes the new toggles and limits.
+- **Backend API.** `GET/POST /api/memory/auto_remove` now returns and saves `ai_memory`, `ai_group_memory`, `save_user_list`, `save_group_members` and `save_business_memory`; `POST /api/memory/clear` accepts `private_ai`, `group_ai` and `group_members` scopes. New settings default to existing behavior (saving ON, AI memory OFF).
+
+### ⚡ Faster bot replies
+- **Background work.** The AI typing indicator is no longer awaited, and AI memory writes (DM, group, MCP-tool path and Business AI) run in the background through `waitUntil` instead of blocking the reply. History trimming moved into the same background task.
+- **Batched D1 work.** Independent AI-path reads (settings flag, user row, enabled commands, conversation history) run together with `Promise.all`; user and assistant memory rows are written in one D1 batch; history trimming is one delete statement; per-user and per-minute global rate-limit increments use one `RETURNING` query.
+- **Background user save.** Automatic user-list upserts run in the background for non-approval updates; approval-mode DMs still save before the pending check.
 
 ### 🗄️ Maintenance
-- No schema change: the database stays at version 47. No new tables, columns, or migrations.
-- `worker.js`, `KB.txt`, `version.json`, `README.md`, and these release notes updated to `6.8.1`.
+- No schema change: the database stays at version 47. No new tables, columns or migrations. New settings keys are inserted with defaults automatically.
+- Updated `worker.js`, embedded support KB, `KB.txt`, `README.md`, `installer.html` worker hash, `version.json` notes/hash, and these release notes. Version stays `6.9.0`.

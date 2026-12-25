@@ -1,8 +1,8 @@
 {
-    "version": "6.8.1",
-    "released": "2026-12-15",
-    "notes": "⚡ Faster settings reads and writes: bounded hot-config cache with batched key lookups, targeted epoch invalidation, 1s epoch polling, and complete cache invalidation on user/channel deletes.",
+    "version": "6.9.0",
+    "released": "2026-12-25",
+    "notes": "🧭 Trace Simulator (dry-run Telegram updates, decision traces, callback simulation, Copy trace JSON) + 🧠 Memory hub (per-part saving toggles, AI memory limits, user-list and group-member saving switches, Business AI memory toggle, per-part clear actions) + ⚡ faster replies (background memory writes, parallel D1 reads, batched writes).",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "66f986ba0c5ea2c541b667c96a5b741035d31e278f9980285affdacb2f54c44e",
+    "worker_sha256": "6d197c3c0014063ef41d5b43a91492a80baf99de4f32528f940107d585c57bf5",
     "worker_urls": []
 }

@@ -1,0 +1,715 @@
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function getUserRole(env, userId) {
+    if (!userId) return null;
+    const isTrace = !!(env && (env.__trace || (env.DB && env.DB.__trace)));
+    const currentEpoch = await getDomainEpoch(env.DB, 'roles');
+    const cached = userRoleCache.get(userId);
+    if (cached && cached.epoch === currentEpoch) return cached.role;
+    try {
+        const row = await env.DB.prepare('SELECT role FROM users WHERE id = ?').bind(userId).first();
+        const role = row ? row.role : null;
+        if (!isTrace) {
+            userRoleCache.set(userId, { role, epoch: currentEpoch });
+            if (userRoleCache.size > 5000) {
+                for (const [k, v] of userRoleCache) if (v.epoch !== currentEpoch) userRoleCache.delete(k);
+            }
+        }
+        return role;
+    } catch (e) { return null; }
+}
+async function isAdminUser(env, userId) {
+    return (await getUserRole(env, userId)) === 'admin';
+}
+async function isModeratorOrAbove(env, userId) {
+    const role = await getUserRole(env, userId);
+    return role === 'admin' || role === 'moderator';
+}
+let _permCache = { data: null, acl: null, epoch: null };
+async function getPermissionsCached(env) {
+    const isTrace = !!(env && (env.__trace || (env.DB && env.DB.__trace)));
+    const currentEpoch = await getDomainEpoch(env.DB, 'perms');
+    if (_permCache.data && _permCache.epoch === currentEpoch) return { perms: _permCache.data, acl: _permCache.acl || {} };
+    const [fresh, acl] = await Promise.all([getPermissions(env), getPermissionsAcl(env)]);
+    if (!isTrace) _permCache = { data: fresh, acl, epoch: currentEpoch };
+    return { perms: fresh, acl };
+}
+@@@@ SPLIT
+async function getUserRole(env, userId) {
+    if (!userId) return null;
+    const currentEpoch = await getDomainEpoch(env.DB, 'roles');
+    const cached = userRoleCache.get(userId);
+    if (cached && cached.epoch === currentEpoch) return cached.role;
+    try {
+        const row = await env.DB.prepare('SELECT role FROM users WHERE id = ?').bind(userId).first();
+        const role = row ? row.role : null;
+        userRoleCache.set(userId, { role, epoch: currentEpoch });
+        if (userRoleCache.size > 5000) {
+            for (const [k, v] of userRoleCache) if (v.epoch !== currentEpoch) userRoleCache.delete(k);
+        }
+        return role;
+    } catch (e) { return null; }
+}
+async function isAdminUser(env, userId) {
+    return (await getUserRole(env, userId)) === 'admin';
+}
+async function isModeratorOrAbove(env, userId) {
+    const role = await getUserRole(env, userId);
+    return role === 'admin' || role === 'moderator';
+}
+let _permCache = { data: null, acl: null, epoch: null };
+async function getPermissionsCached(env) {
+    const currentEpoch = await getDomainEpoch(env.DB, 'perms');
+    if (_permCache.data && _permCache.epoch === currentEpoch) return { perms: _permCache.data, acl: _permCache.acl || {} };
+    const [fresh, acl] = await Promise.all([getPermissions(env), getPermissionsAcl(env)]);
+    _permCache = { data: fresh, acl, epoch: currentEpoch };
+    return { perms: fresh, acl };
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function getSetting(db, key) {
+    if (db && db.__trace) {
+        let val = null;
+        if (HOT_SETTING_KEYS.has(key)) {
+            const currentEpoch = await getDomainEpoch(db, 'settings');
+            if (settingsCache.data && settingsCache.epoch === currentEpoch) {
+                const v = settingsCache.data[key];
+                val = v !== undefined ? v : null;
+            } else {
+                const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+                val = row ? row.value : null;
+            }
+        } else {
+            const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+            val = row ? row.value : null;
+        }
+        if (key === 'bot_token' && val) return makeTraceToken(db.__trace.runId, val);
+        return val;
+    }
+    if (!HOT_SETTING_KEYS.has(key)) {
+        const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+        return row ? row.value : null;
+    }
+    const currentEpoch = await getDomainEpoch(db, 'settings');
+    if (settingsCache.data && settingsCache.epoch === currentEpoch) {
+        const v = settingsCache.data[key];
+        return v !== undefined ? v : null;
+    }
+    try {
+        const map = await getSettingsMany(db, [...HOT_SETTING_KEYS]);
+        settingsCache = { data: map, epoch: currentEpoch };
+        const v = map[key];
+        return v !== undefined ? v : null;
+    } catch (e) {
+        const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+        return row ? row.value : null;
+    }
+}
+@@@@ SPLIT
+async function getSetting(db, key) {
+    const isTrace = !!(db && db.__trace);
+    const wrapToken = (v) => (isTrace && key === 'bot_token' && v) ? makeTraceToken(db.__trace.runId, v) : v;
+    if (!HOT_SETTING_KEYS.has(key)) {
+        const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+        return wrapToken(row ? row.value : null);
+    }
+    const currentEpoch = await getDomainEpoch(db, 'settings');
+    if (settingsCache.data && settingsCache.epoch === currentEpoch) {
+        const v = settingsCache.data[key];
+        return wrapToken(v !== undefined ? v : null);
+    }
+    try {
+        const map = await getSettingsMany(db, [...HOT_SETTING_KEYS]);
+        settingsCache = { data: map, epoch: currentEpoch };
+        const v = map[key];
+        return wrapToken(v !== undefined ? v : null);
+    } catch (e) {
+        const row = await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first();
+        return wrapToken(row ? row.value : null);
+    }
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+let replyActionsCache = { data: null, epoch: null };
+async function getReplyActions(db) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'reply_actions');
+    if (replyActionsCache.data && replyActionsCache.epoch === currentEpoch) return replyActionsCache.data;
+    let map = {};
+    try { const raw = await getSetting(db, 'reply_actions'); if (raw) map = JSON.parse(raw) || {}; } catch (e) {}
+    if (!isTrace) replyActionsCache = { data: map, epoch: currentEpoch };
+    return map;
+}
+@@@@ SPLIT
+let replyActionsCache = { data: null, epoch: null };
+async function getReplyActions(db) {
+    const currentEpoch = await getDomainEpoch(db, 'reply_actions');
+    if (replyActionsCache.data && replyActionsCache.epoch === currentEpoch) return replyActionsCache.data;
+    let map = {};
+    try { const raw = await getSetting(db, 'reply_actions'); if (raw) map = JSON.parse(raw) || {}; } catch (e) {}
+    replyActionsCache = { data: map, epoch: currentEpoch };
+    return map;
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+let replyButtonMapCache = { data: null, acl: null, epoch: null };
+async function getReplyButtonMap(db) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'reply_buttons');
+    if (replyButtonMapCache.data && replyButtonMapCache.epoch === currentEpoch) return replyButtonMapCache.data;
+    const map = {};
+    const acl = {};
+    try {
+        const rows = await db.prepare('SELECT reply_keyboard_json FROM commands WHERE enabled = 1 AND show_reply_keyboard = 1').all();
+        for (const row of (rows.results || [])) {
+            if (!row.reply_keyboard_json) continue;
+            const spec = kbNormalizeReply(row.reply_keyboard_json);
+            if (!spec) continue;
+            for (const btnRow of spec.rows) {
+                for (const btn of btnRow) {
+                    if (btn.text && btn.command) map[btn.text] = btn.command;
+                    if (btn.text && ((btn.vis && btn.vis !== 'everyone') || btn.vis_allowed || btn.vis_disallowed)) {
+                        acl[btn.text] = { vis: btn.vis || 'everyone', vis_allowed: btn.vis_allowed || '', vis_disallowed: btn.vis_disallowed || '' };
+                    }
+                }
+            }
+            if (spec.actions && typeof spec.actions === 'object') {
+                for (const [text, cmd] of Object.entries(spec.actions)) {
+                    if (text && cmd) map[text] = cmd;
+                }
+            }
+        }
+    } catch (e) {}
+    if (!isTrace) replyButtonMapCache = { data: map, acl, epoch: currentEpoch };
+    return map;
+}
+async function getReplyButtonAclMap(db) {
+    if (db && db.__trace) {
+        const acl = {};
+        try {
+            const rows = await db.prepare('SELECT reply_keyboard_json FROM commands WHERE enabled = 1 AND show_reply_keyboard = 1').all();
+            for (const row of (rows.results || [])) {
+                if (!row.reply_keyboard_json) continue;
+                const spec = kbNormalizeReply(row.reply_keyboard_json);
+                if (!spec) continue;
+                for (const btnRow of spec.rows) {
+                    for (const btn of btnRow) {
+                        if (btn.text && ((btn.vis && btn.vis !== 'everyone') || btn.vis_allowed || btn.vis_disallowed)) {
+                            acl[btn.text] = { vis: btn.vis || 'everyone', vis_allowed: btn.vis_allowed || '', vis_disallowed: btn.vis_disallowed || '' };
+                        }
+                    }
+                }
+            }
+        } catch (e) {}
+        return acl;
+    }
+    await getReplyButtonMap(db);
+    return replyButtonMapCache.acl || {};
+}
+@@@@ SPLIT
+let replyButtonMapCache = { data: null, acl: null, epoch: null };
+async function getReplyButtonMap(db) {
+    const currentEpoch = await getDomainEpoch(db, 'reply_buttons');
+    if (replyButtonMapCache.data && replyButtonMapCache.epoch === currentEpoch) return replyButtonMapCache.data;
+    const map = {};
+    const acl = {};
+    try {
+        const rows = await db.prepare('SELECT reply_keyboard_json FROM commands WHERE enabled = 1 AND show_reply_keyboard = 1').all();
+        for (const row of (rows.results || [])) {
+            if (!row.reply_keyboard_json) continue;
+            const spec = kbNormalizeReply(row.reply_keyboard_json);
+            if (!spec) continue;
+            for (const btnRow of spec.rows) {
+                for (const btn of btnRow) {
+                    if (btn.text && btn.command) map[btn.text] = btn.command;
+                    if (btn.text && ((btn.vis && btn.vis !== 'everyone') || btn.vis_allowed || btn.vis_disallowed)) {
+                        acl[btn.text] = { vis: btn.vis || 'everyone', vis_allowed: btn.vis_allowed || '', vis_disallowed: btn.vis_disallowed || '' };
+                    }
+                }
+            }
+            if (spec.actions && typeof spec.actions === 'object') {
+                for (const [text, cmd] of Object.entries(spec.actions)) {
+                    if (text && cmd) map[text] = cmd;
+                }
+            }
+        }
+    } catch (e) {}
+    replyButtonMapCache = { data: map, acl, epoch: currentEpoch };
+    return map;
+}
+async function getReplyButtonAclMap(db) {
+    await getReplyButtonMap(db);
+    return replyButtonMapCache.acl || {};
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function isUserBlocked(env, userId) {
+    if (!env.DB) return null;
+    const isTrace = !!(env.__trace || (env.DB && env.DB.__trace));
+    const currentEpoch = await getDomainEpoch(env.DB, 'blocks');
+    const cached = blockedCache.get(userId);
+    if (cached && cached.epoch === currentEpoch) return cached.type;
+    try {
+        await initializeDatabase(env.DB);
+        const row = await env.DB.prepare('SELECT block_type FROM blocked_users WHERE user_id = ?').bind(userId).first();
+        const result = row ? row.block_type : null;
+        if (!isTrace) {
+            blockedCache.set(userId, { type: result, epoch: currentEpoch });
+            if (blockedCache.size > 2000) {
+                for (const [k, v] of blockedCache) if (v.epoch !== currentEpoch) blockedCache.delete(k);
+            }
+        }
+        return result;
+    } catch (e) { return null; }
+}
+@@@@ SPLIT
+async function isUserBlocked(env, userId) {
+    if (!env.DB) return null;
+    const currentEpoch = await getDomainEpoch(env.DB, 'blocks');
+    const cached = blockedCache.get(userId);
+    if (cached && cached.epoch === currentEpoch) return cached.type;
+    try {
+        await initializeDatabase(env.DB);
+        const row = await env.DB.prepare('SELECT block_type FROM blocked_users WHERE user_id = ?').bind(userId).first();
+        const result = row ? row.block_type : null;
+        blockedCache.set(userId, { type: result, epoch: currentEpoch });
+        if (blockedCache.size > 2000) {
+            for (const [k, v] of blockedCache) if (v.epoch !== currentEpoch) blockedCache.delete(k);
+        }
+        return result;
+    } catch (e) { return null; }
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function getGroupSettings(db, chatId) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = groupSettingsCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return Object.assign({}, cached.data);
+    try {
+        const row = await db.prepare('SELECT settings_json FROM groups WHERE id = ?').bind(chatId).first();
+        let s = {};
+        if (row && row.settings_json) { try { s = JSON.parse(row.settings_json); } catch (e) {} }
+        else {
+            try {
+                const rawDef = await getSetting(db, 'group_defaults_json');
+                if (rawDef) s = JSON.parse(rawDef) || {};
+            } catch (e) {}
+        }
+        const resolved = normalizeGroupSettings(s);
+        if (!isTrace) {
+            groupSettingsCache.set(chatId, { data: resolved, epoch: currentEpoch });
+            if (groupSettingsCache.size > 1000) {
+                for (const [k, v] of groupSettingsCache) if (v.epoch !== currentEpoch) groupSettingsCache.delete(k);
+            }
+        }
+        return Object.assign({}, resolved);
+    } catch (e) { return normalizeGroupSettings({}); }
+}
+@@@@ SPLIT
+async function getGroupSettings(db, chatId) {
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = groupSettingsCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return Object.assign({}, cached.data);
+    try {
+        const row = await db.prepare('SELECT settings_json FROM groups WHERE id = ?').bind(chatId).first();
+        let s = {};
+        if (row && row.settings_json) { try { s = JSON.parse(row.settings_json); } catch (e) {} }
+        else {
+            try {
+                const rawDef = await getSetting(db, 'group_defaults_json');
+                if (rawDef) s = JSON.parse(rawDef) || {};
+            } catch (e) {}
+        }
+        const resolved = normalizeGroupSettings(s);
+        groupSettingsCache.set(chatId, { data: resolved, epoch: currentEpoch });
+        if (groupSettingsCache.size > 1000) {
+            for (const [k, v] of groupSettingsCache) if (v.epoch !== currentEpoch) groupSettingsCache.delete(k);
+        }
+        return Object.assign({}, resolved);
+    } catch (e) { return normalizeGroupSettings({}); }
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function isChannelApproved(db, chatId) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = channelApprovedCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return cached.approved;
+    let approved = true;
+    try {
+        const row = await db.prepare('SELECT approved FROM channels WHERE id = ?').bind(chatId).first();
+        if (row && row.approved === 0) approved = false;
+    } catch (e) {}
+    if (!isTrace) {
+        if (channelApprovedCache.size > 1000) {
+            for (const [k, v] of channelApprovedCache) if (v.epoch !== currentEpoch) channelApprovedCache.delete(k);
+        }
+        channelApprovedCache.set(chatId, { approved, epoch: currentEpoch });
+    }
+    return approved;
+}
+@@@@ SPLIT
+async function isChannelApproved(db, chatId) {
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = channelApprovedCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return cached.approved;
+    let approved = true;
+    try {
+        const row = await db.prepare('SELECT approved FROM channels WHERE id = ?').bind(chatId).first();
+        if (row && row.approved === 0) approved = false;
+    } catch (e) {}
+    if (channelApprovedCache.size > 1000) {
+        for (const [k, v] of channelApprovedCache) if (v.epoch !== currentEpoch) channelApprovedCache.delete(k);
+    }
+    channelApprovedCache.set(chatId, { approved, epoch: currentEpoch });
+    return approved;
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function getAiSettingsFromDb(env) {
+    const isTrace = !!(env && (env.__trace || (env.DB && env.DB.__trace)));
+    const currentEpoch = await getDomainEpoch(env.DB, 'ai');
+    if (aiSettingsCache.data && aiSettingsCache.epoch === currentEpoch) return Object.assign({}, aiSettingsCache.data);
+    const raw = await getSettingsMany(env.DB, AI_KEYS);
+    const settings = {};
+    for (const k of AI_KEYS) {
+        const v = raw[k];
+        settings[k] = (v !== undefined && v !== null) ? v : '';
+    }
+    const defaults = {
+        ai_enabled: '0', ai_provider: 'openai', ai_model: '', ai_trigger: 'no_command',
+        ai_memory: '0', ai_group_memory: '0', ai_fallback: 'Sorry, I am currently unavailable. Please try again later.',
+        ai_temperature: '0.7', ai_max_tokens: '1024', ai_top_p: '1.0', ai_suggested_questions_enabled: '0', ai_suggested_one_time: '1',
+        ai_rate_limit: '10', ai_global_rate_limit: '30', ai_global_rate_window: 'minute', ai_ignore_prefixes: '/, !, #',
+        ai_group_mention: '1', ai_private_reply: '1', ai_group_reply: '1', ai_ignore_bots: '1', ai_ignore_forwarded: '1',
+        ai_typing_indicator: '1', ai_retry_on_failure: '0', ai_knowledge_bases: '[]', ai_suggested_questions: '[]',
+        ai_streaming: '0', ai_strict_mode: '0', ai_rtl_support: '0',
+        ai_use_mcp_tools: '0', ai_mcp_prompt_mode: 'auto', ai_mcp_categories: '',
+    };
+    for (const [k, v] of Object.entries(defaults)) if (!settings[k]) settings[k] = v;
+    if (!settings.ai_group_trigger) settings.ai_group_trigger = settings.ai_group_mention === '0' ? 'none' : 'mention';
+    if (!isTrace) {
+        aiSettingsCache.data = settings;
+        aiSettingsCache.epoch = currentEpoch;
+    }
+    return Object.assign({}, settings);
+}
+@@@@ SPLIT
+async function getAiSettingsFromDb(env) {
+    const currentEpoch = await getDomainEpoch(env.DB, 'ai');
+    if (aiSettingsCache.data && aiSettingsCache.epoch === currentEpoch) return Object.assign({}, aiSettingsCache.data);
+    const raw = await getSettingsMany(env.DB, AI_KEYS);
+    const settings = {};
+    for (const k of AI_KEYS) {
+        const v = raw[k];
+        settings[k] = (v !== undefined && v !== null) ? v : '';
+    }
+    const defaults = {
+        ai_enabled: '0', ai_provider: 'openai', ai_model: '', ai_trigger: 'no_command',
+        ai_memory: '0', ai_group_memory: '0', ai_fallback: 'Sorry, I am currently unavailable. Please try again later.',
+        ai_temperature: '0.7', ai_max_tokens: '1024', ai_top_p: '1.0', ai_suggested_questions_enabled: '0', ai_suggested_one_time: '1',
+        ai_rate_limit: '10', ai_global_rate_limit: '30', ai_global_rate_window: 'minute', ai_ignore_prefixes: '/, !, #',
+        ai_group_mention: '1', ai_private_reply: '1', ai_group_reply: '1', ai_ignore_bots: '1', ai_ignore_forwarded: '1',
+        ai_typing_indicator: '1', ai_retry_on_failure: '0', ai_knowledge_bases: '[]', ai_suggested_questions: '[]',
+        ai_streaming: '0', ai_strict_mode: '0', ai_rtl_support: '0',
+        ai_use_mcp_tools: '0', ai_mcp_prompt_mode: 'auto', ai_mcp_categories: '',
+    };
+    for (const [k, v] of Object.entries(defaults)) if (!settings[k]) settings[k] = v;
+    if (!settings.ai_group_trigger) settings.ai_group_trigger = settings.ai_group_mention === '0' ? 'none' : 'mention';
+    aiSettingsCache.data = settings;
+    aiSettingsCache.epoch = currentEpoch;
+    return Object.assign({}, settings);
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function getSystemLanguageFromDb(env) {
+    if (!env || !env.DB) return 'en';
+    const isTrace = !!(env.__trace || (env.DB && env.DB.__trace));
+    try {
+        const currentEpoch = await getDomainEpoch(env.DB, 'sys_lang');
+        if (cachedSystemLang.lang && cachedSystemLang.epoch === currentEpoch) {
+            return cachedSystemLang.lang;
+        }
+        const [val, secRaw] = await Promise.all([
+            getSetting(env.DB, 'system_language'),
+            getSetting(env.DB, 'system_language_sections')
+        ]);
+        const lang = val === 'fa' ? 'fa' : 'en';
+        let sections = {};
+        try { if (secRaw) sections = JSON.parse(secRaw) || {}; } catch (e) {}
+        if (!isTrace) cachedSystemLang = { lang, sections, epoch: currentEpoch };
+        return lang;
+    } catch (e) {
+        return cachedSystemLang.lang || 'en';
+    }
+}
+@@@@ SPLIT
+async function getSystemLanguageFromDb(env) {
+    if (!env || !env.DB) return 'en';
+    try {
+        const currentEpoch = await getDomainEpoch(env.DB, 'sys_lang');
+        if (cachedSystemLang.lang && cachedSystemLang.epoch === currentEpoch) {
+            return cachedSystemLang.lang;
+        }
+        const [val, secRaw] = await Promise.all([
+            getSetting(env.DB, 'system_language'),
+            getSetting(env.DB, 'system_language_sections')
+        ]);
+        const lang = val === 'fa' ? 'fa' : 'en';
+        let sections = {};
+        try { if (secRaw) sections = JSON.parse(secRaw) || {}; } catch (e) {}
+        cachedSystemLang = { lang, sections, epoch: currentEpoch };
+        return lang;
+    } catch (e) {
+        return cachedSystemLang.lang || 'en';
+    }
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function getMenuScopesRuntime(db) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'settings');
+    if (menuScopesRuntimeCache.data && menuScopesRuntimeCache.epoch === currentEpoch) {
+        return menuScopesRuntimeCache.data;
+    }
+    const map = {};
+    let hasAnyGate = false;
+    try {
+        const rows = (await db.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes").all()).results || [];
+        for (const r of rows) {
+            let cmds = [];
+            try { cmds = JSON.parse(r.commands_json || '[]'); } catch (e) {}
+            const list = Array.isArray(cmds) ? cmds : [];
+            const gate = {
+                access: normalizeMenuPermLevel(r.access_level),
+                allowed: r.allowed_users || '',
+                disallowed: r.disallowed_users || ''
+            };
+            if (gate.access !== 'inherit' || gate.allowed || gate.disallowed) hasAnyGate = true;
+            const cmdGates = {};
+            const cmdSet = new Set();
+            for (const c of list) {
+                if (!c || !c.command) continue;
+                const cname = String(c.command).replace(/^\/+/, '').trim().toLowerCase();
+                if (!cname) continue;
+                cmdSet.add(cname);
+                const cAcc = normalizeMenuPermLevel(c.access_level);
+                const cAlw = c.allowed_users || '';
+                const cDis = c.disallowed_users || '';
+                if (cAcc !== 'inherit' || cAlw || cDis) {
+                    hasAnyGate = true;
+                    cmdGates[cname] = { access: cAcc, allowed: cAlw, disallowed: cDis };
+                }
+            }
+            map[`${r.scope}:${r.language_code || ''}`] = {
+                scope: r.scope,
+                language_code: r.language_code || '',
+                hasCommands: list.length > 0,
+                cmdSet,
+                gate,
+                cmdGates
+            };
+        }
+    } catch (e) {}
+    const out = { map, hasAnyGate };
+    if (!isTrace) menuScopesRuntimeCache = { data: out, epoch: currentEpoch };
+    return out;
+}
+@@@@ SPLIT
+async function getMenuScopesRuntime(db) {
+    const currentEpoch = await getDomainEpoch(db, 'settings');
+    if (menuScopesRuntimeCache.data && menuScopesRuntimeCache.epoch === currentEpoch) {
+        return menuScopesRuntimeCache.data;
+    }
+    const map = {};
+    let hasAnyGate = false;
+    try {
+        const rows = (await db.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes").all()).results || [];
+        for (const r of rows) {
+            let cmds = [];
+            try { cmds = JSON.parse(r.commands_json || '[]'); } catch (e) {}
+            const list = Array.isArray(cmds) ? cmds : [];
+            const gate = {
+                access: normalizeMenuPermLevel(r.access_level),
+                allowed: r.allowed_users || '',
+                disallowed: r.disallowed_users || ''
+            };
+            if (gate.access !== 'inherit' || gate.allowed || gate.disallowed) hasAnyGate = true;
+            const cmdGates = {};
+            const cmdSet = new Set();
+            for (const c of list) {
+                if (!c || !c.command) continue;
+                const cname = String(c.command).replace(/^\/+/, '').trim().toLowerCase();
+                if (!cname) continue;
+                cmdSet.add(cname);
+                const cAcc = normalizeMenuPermLevel(c.access_level);
+                const cAlw = c.allowed_users || '';
+                const cDis = c.disallowed_users || '';
+                if (cAcc !== 'inherit' || cAlw || cDis) {
+                    hasAnyGate = true;
+                    cmdGates[cname] = { access: cAcc, allowed: cAlw, disallowed: cDis };
+                }
+            }
+            map[`${r.scope}:${r.language_code || ''}`] = {
+                scope: r.scope,
+                language_code: r.language_code || '',
+                hasCommands: list.length > 0,
+                cmdSet,
+                gate,
+                cmdGates
+            };
+        }
+    } catch (e) {}
+    const out = { map, hasAnyGate };
+    menuScopesRuntimeCache = { data: out, epoch: currentEpoch };
+    return out;
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function isGroupApproved(db, chatId) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = groupApprovedCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return cached.approved;
+    let approved = true;
+    try {
+        const row = await db.prepare('SELECT approved FROM groups WHERE id = ?').bind(chatId).first();
+        if (row && row.approved === 0) approved = false;
+    } catch (e) {}
+    if (!isTrace) {
+        if (groupApprovedCache.size > 1000) {
+            for (const [k, v] of groupApprovedCache) if (v.epoch !== currentEpoch) groupApprovedCache.delete(k);
+        }
+        groupApprovedCache.set(chatId, { approved, epoch: currentEpoch });
+    }
+    return approved;
+}
+const groupExemptCache = new Map();
+async function getGroupExemptSet(db, chatId) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = groupExemptCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return cached.set;
+    const set = new Set();
+    try {
+        const rows = await db.prepare('SELECT user_id FROM group_exempt WHERE chat_id = ?').bind(chatId).all();
+        for (const r of (rows.results || [])) set.add(Number(r.user_id));
+    } catch (e) {}
+    if (!isTrace) {
+        if (groupExemptCache.size > 1000) {
+            for (const [k, v] of groupExemptCache) if (v.epoch !== currentEpoch) groupExemptCache.delete(k);
+        }
+        groupExemptCache.set(chatId, { set, epoch: currentEpoch });
+    }
+    return set;
+}
+@@@@ SPLIT
+async function isGroupApproved(db, chatId) {
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = groupApprovedCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return cached.approved;
+    let approved = true;
+    try {
+        const row = await db.prepare('SELECT approved FROM groups WHERE id = ?').bind(chatId).first();
+        if (row && row.approved === 0) approved = false;
+    } catch (e) {}
+    if (groupApprovedCache.size > 1000) {
+        for (const [k, v] of groupApprovedCache) if (v.epoch !== currentEpoch) groupApprovedCache.delete(k);
+    }
+    groupApprovedCache.set(chatId, { approved, epoch: currentEpoch });
+    return approved;
+}
+const groupExemptCache = new Map();
+async function getGroupExemptSet(db, chatId) {
+    const currentEpoch = await getDomainEpoch(db, 'groups');
+    const cached = groupExemptCache.get(chatId);
+    if (cached && cached.epoch === currentEpoch) return cached.set;
+    const set = new Set();
+    try {
+        const rows = await db.prepare('SELECT user_id FROM group_exempt WHERE chat_id = ?').bind(chatId).all();
+        for (const r of (rows.results || [])) set.add(Number(r.user_id));
+    } catch (e) {}
+    if (groupExemptCache.size > 1000) {
+        for (const [k, v] of groupExemptCache) if (v.epoch !== currentEpoch) groupExemptCache.delete(k);
+    }
+    groupExemptCache.set(chatId, { set, epoch: currentEpoch });
+    return set;
+}
+@@@@ END
+@@@@ FILE worker.js
+@@@@ SEARCH
+async function getCommandsRuntime(db) {
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'reply_buttons');
+    if (!isTrace && commandsRuntimeCache.rows && commandsRuntimeCache.epoch === currentEpoch) return commandsRuntimeCache;
+    const res = await db.prepare('SELECT * FROM commands').all();
+    const rows = res.results || [];
+    const byName = {};
+    const enabledSorted = [];
+    for (const row of rows) {
+        if (!row || !row.command) continue;
+        byName[row.command] = row;
+        if (row.enabled == 1) enabledSorted.push(row);
+    }
+    enabledSorted.sort((a, b) => String(b.command).length - String(a.command).length);
+    const data = { rows: enabledSorted, byName, epoch: currentEpoch };
+    if (!isTrace) commandsRuntimeCache = data;
+    return data;
+}
+let featuredRuntimeCache = { byCommand: null, epoch: null };
+async function getFeaturedCommand(db, bare) {
+    if (!bare) return null;
+    const isTrace = !!(db && db.__trace);
+    const currentEpoch = await getDomainEpoch(db, 'settings');
+    if (isTrace || !featuredRuntimeCache.byCommand || featuredRuntimeCache.epoch !== currentEpoch) {
+        const res = await db.prepare('SELECT * FROM featured_replies WHERE enabled = 1').all();
+        const byCommand = {};
+        for (const row of (res.results || [])) if (row && row.command) byCommand[row.command] = row;
+        if (!isTrace) featuredRuntimeCache = { byCommand, epoch: currentEpoch };
+        return byCommand[bare] || null;
+    }
+    return featuredRuntimeCache.byCommand[bare] || null;
+}
+@@@@ SPLIT
+async function getCommandsRuntime(db) {
+    const currentEpoch = await getDomainEpoch(db, 'reply_buttons');
+    if (commandsRuntimeCache.rows && commandsRuntimeCache.epoch === currentEpoch) return commandsRuntimeCache;
+    const res = await db.prepare('SELECT * FROM commands').all();
+    const rows = res.results || [];
+    const byName = {};
+    const enabledSorted = [];
+    for (const row of rows) {
+        if (!row || !row.command) continue;
+        byName[row.command] = row;
+        if (row.enabled == 1) enabledSorted.push(row);
+    }
+    enabledSorted.sort((a, b) => String(b.command).length - String(a.command).length);
+    const data = { rows: enabledSorted, byName, epoch: currentEpoch };
+    commandsRuntimeCache = data;
+    return data;
+}
+let featuredRuntimeCache = { byCommand: null, epoch: null };
+async function getFeaturedCommand(db, bare) {
+    if (!bare) return null;
+    const currentEpoch = await getDomainEpoch(db, 'settings');
+    if (!featuredRuntimeCache.byCommand || featuredRuntimeCache.epoch !== currentEpoch) {
+        const res = await db.prepare('SELECT * FROM featured_replies WHERE enabled = 1').all();
+        const byCommand = {};
+        for (const row of (res.results || [])) if (row && row.command) byCommand[row.command] = row;
+        featuredRuntimeCache = { byCommand, epoch: currentEpoch };
+        return byCommand[bare] || null;
+    }
+    return featuredRuntimeCache.byCommand[bare] || null;
+}
+@@@@ END
