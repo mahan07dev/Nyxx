@@ -346,9 +346,69 @@ async function testInlineButtons() {
     console.log('PASS inline buttons: all types, colors, rows, switches, webapp fallback, inline_message_id callbacks');
 }
 
+async function testFeaturedSaveValidation() {
+    const { cookie, csrf } = await getSessionCtx();
+    const extraOn = JSON.stringify({ buttons_per_row: 3, allow_copy_text: true, allow_web_app: true });
+    const legacyContent = 'Legacy | BadNoColon | Copy:copy:';
+    D1.prepare("INSERT INTO featured_replies (command, kind, content, extra_config, enabled, inline_enabled, access_level, button_style) VALUES ('/legacy', 'buttons', ?, ?, 1, 0, 'everyone', '')").bind(legacyContent, extraOn).run();
+    const legacyId = (await D1.prepare("SELECT id FROM featured_replies WHERE command = '/legacy'").first()).id;
+
+    // Existing command toggle must not be blocked and must not rewrite content.
+    const toggle = await call('/api/featured/' + legacyId, { method: 'PUT', cookie, csrf, body: { enabled: 0 } });
+    assert.equal(toggle.status, 200, JSON.stringify(await json(toggle)));
+    let row = await D1.prepare('SELECT content, enabled FROM featured_replies WHERE id = ?').bind(legacyId).first();
+    assert.equal(row.content, legacyContent, 'toggle changed existing content');
+    assert.equal(row.enabled, 0, 'toggle did not update enabled');
+
+    // Full save with bad/empty syntax is rejected and names the entries; stored row is unchanged.
+    const badUpdate = await call('/api/featured/' + legacyId, {
+        method: 'PUT', cookie, csrf,
+        body: {
+            command: '/legacy', kind: 'buttons', content: legacyContent, success_text: '', failure_text: '',
+            access_level: 'everyone', allowed_users: '', disallowed_users: '', allowed_chat_types: '', allowed_chat_ids: '',
+            extra_config: extraOn, admin_only: 0, delete_user_message: 0, inline_enabled: 0, enabled: 1, button_style: '',
+        },
+    });
+    const badJson = await json(badUpdate);
+    assert.equal(badUpdate.status, 400, 'bad featured buttons save was accepted: ' + JSON.stringify(badJson));
+    const badMsg = badJson.error || '';
+    assert.ok(badMsg.includes('BadNoColon (missing "Label:value")'), 'missing entry name in: ' + badMsg);
+    assert.ok(badMsg.includes('Copy:copy: (copy text is empty)'), 'missing copy entry in: ' + badMsg);
+    row = await D1.prepare('SELECT content, enabled FROM featured_replies WHERE id = ?').bind(legacyId).first();
+    assert.equal(row.content, legacyContent, 'rejected save changed stored content');
+    assert.equal(row.enabled, 0, 'rejected save changed stored enabled state');
+
+    const baseBody = {
+        command: '/badnew', kind: 'buttons', content: '', success_text: '', failure_text: '',
+        access_level: 'everyone', allowed_users: '', disallowed_users: '', allowed_chat_types: '', allowed_chat_ids: '',
+        admin_only: 0, delete_user_message: 0, inline_enabled: 0, enabled: 1, button_style: '',
+    };
+    async function postBad(content, extra, need) {
+        const res = await call('/api/featured', { cookie, csrf, body: Object.assign({}, baseBody, { content, extra_config: JSON.stringify(extra) }) });
+        assert.equal(res.status, 400, 'accepted: ' + content);
+        const msg = (await json(res)).error || '';
+        for (const bit of need) assert.ok(msg.includes(bit), 'expected ' + bit + ' in: ' + msg);
+    }
+    await postBad('Hi | Copy:copy:CODE', { buttons_per_row: 3, allow_copy_text: false, allow_web_app: true }, ['Copy:copy:CODE', 'copy buttons are disabled']);
+    await postBad('Hi | App:webapp:https://app.example.com', { buttons_per_row: 3, allow_copy_text: true, allow_web_app: false }, ['App:webapp:https://app.example.com', 'webapp buttons are disabled']);
+    await postBad('Hi | BadApp:webapp:nope', { buttons_per_row: 3, allow_copy_text: true, allow_web_app: true }, ['BadApp:webapp:nope', 'web app URL must start with https://']);
+    await postBad('"Hi" {}(https://x.example) {Copy}(copy:)', { buttons_per_row: 3, allow_copy_text: true, allow_web_app: true }, ['{}(https://x.example) (missing button label)', '{Copy}(copy:) (copy text is empty)']);
+
+    const good = await call('/api/featured', {
+        cookie, csrf,
+        body: Object.assign({}, baseBody, {
+            command: '/goodnew', content: 'Ok | [green]Go:https://go.example | C:copy:TXT || S:Hi!',
+            extra_config: JSON.stringify({ buttons_per_row: 2, allow_copy_text: true, allow_web_app: true }),
+        }),
+    });
+    assert.equal(good.status, 200, JSON.stringify(await json(good)));
+    console.log('PASS featured save validation: names bad/disabled entries, rejects save, keeps existing rows');
+}
+
 try {
     await testForward();
     await testInlineButtons();
+    await testFeaturedSaveValidation();
 } catch (e) {
     console.error(e);
     process.exitCode = 1;

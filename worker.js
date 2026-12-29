@@ -34270,6 +34270,19 @@ function normalizeFeaturedExtra(raw) {
         return JSON.stringify(clean);
     } catch (e) { return '{}'; }
 }
+function validateButtonsCommandContent(content, extraConfig) {
+    const raw = String(content || '').trim();
+    if (!raw) return { ok: true, errors: [] };
+    let extra = {};
+    try { extra = typeof extraConfig === 'string' ? (JSON.parse(extraConfig) || {}) : (extraConfig || {}); } catch (e) { extra = {}; }
+    const parsed = parseButtonsCommandArgs(raw, {
+        allowCopy: extra.allow_copy_text !== false,
+        allowWebApp: extra.allow_web_app !== false,
+        collectErrors: true,
+    });
+    const errors = parsed.errors || [];
+    return { ok: errors.length === 0, errors };
+}
 async function createFeatured(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
@@ -34293,6 +34306,10 @@ async function createFeatured(request, env) {
         const allowedChatTypes = normalizeAllowedChatTypes(body.allowed_chat_types || '');
         const allowedChatIds = normalizeAllowedChatIds(body.allowed_chat_ids || '');
         const extraConfig = normalizeFeaturedExtra(body.extra_config);
+        if (kind === 'buttons') {
+            const btnCheck = validateButtonsCommandContent(content, extraConfig);
+            if (!btnCheck.ok) return apiJson({ error: 'Button syntax error. Fix or remove these entries: ' + btnCheck.errors.join('; ') }, 400);
+        }
         const adminOnly = access === 'admin' ? 1 : 0;
         const deleteTrigger = body.delete_user_message !== undefined ? (body.delete_user_message ? 1 : 0) : 1;
         const inlineEnabled = body.inline_enabled ? 1 : 0;
@@ -34344,6 +34361,12 @@ async function updateFeatured(request, env, url) {
         const allowedChatTypes = body.allowed_chat_types !== undefined ? normalizeAllowedChatTypes(body.allowed_chat_types) : (existing.allowed_chat_types || '');
         const allowedChatIds = body.allowed_chat_ids !== undefined ? normalizeAllowedChatIds(body.allowed_chat_ids) : (existing.allowed_chat_ids || '');
         const extraConfig = body.extra_config !== undefined ? normalizeFeaturedExtra(body.extra_config) : (existing.extra_config || '{}');
+        // Reject bad/disabled button syntax only when the save touches content, kind or config.
+        // Partial updates such as the enable switch never rewrite or reject existing rows.
+        if (kind === 'buttons' && (body.kind !== undefined || body.content !== undefined || body.extra_config !== undefined)) {
+            const btnCheck = validateButtonsCommandContent(content, extraConfig);
+            if (!btnCheck.ok) return apiJson({ error: 'Button syntax error. Fix or remove these entries: ' + btnCheck.errors.join('; ') }, 400);
+        }
         const adminOnly = access === 'admin' ? 1 : 0;
         const deleteTrigger = body.delete_user_message !== undefined
             ? (body.delete_user_message ? 1 : 0)
@@ -34442,11 +34465,29 @@ function classifyFeaturedBtnValue(rawLabel, value, opts = {}) {
     }
     return { text: label, type, value: cleanVal, style: parsed.style || '' };
 }
+function describeFeaturedBtnError(rawLabel, value, opts = {}) {
+    const label = String(rawLabel || '').trim();
+    const val = String(value || '').trim();
+    if (!label) return 'missing button label';
+    if (!val) return 'missing button value';
+    if (/^(?:copy_text|copy):/i.test(val)) {
+        if (opts.allowCopy === false) return 'copy buttons are disabled';
+        return 'copy text is empty';
+    }
+    if (/^(?:web_app|webapp):/i.test(val)) {
+        if (opts.allowWebApp === false) return 'webapp buttons are disabled';
+        return 'web app URL must start with https://';
+    }
+    return 'invalid button';
+}
 function parseButtonsCommandArgs(args, opts = {}) {
     // Supported syntaxes:
     //   Advanced:  /menu "Hi there!" {Google}(https://google.com){Copy}(copy:CODE) || {App}(webapp:https://...)
     //   Simple:    /menu Hi there! | Google:https://google.com | Copy:copy:CODE || App:webapp:https://...
-    const result = { message: '', buttons: [], rows: [], hasExplicitRows: false };
+    const result = { message: '', buttons: [], rows: [], hasExplicitRows: false, errors: [] };
+    const reportBad = (rawEntry, rawLabel, value) => {
+        if (opts.collectErrors) result.errors.push(String(rawEntry) + ' (' + describeFeaturedBtnError(rawLabel, value, opts) + ')');
+    };
     let working = String(args || '').trim();
     if (!working) return result;
 
@@ -34469,7 +34510,7 @@ function parseButtonsCommandArgs(args, opts = {}) {
             const rawLabel = stripOuterQuotes(m[1]);
             const value = stripOuterQuotes(m[2]);
             const btn = classifyFeaturedBtnValue(rawLabel, value, opts);
-            if (!btn) continue;
+            if (!btn) { reportBad(m[0], rawLabel, value); continue; }
             result.buttons.push(btn);
             currentRow.push(btn);
             if (result.buttons.length >= 100) break;
@@ -34513,11 +34554,15 @@ function parseButtonsCommandArgs(args, opts = {}) {
                 continue;
             }
             const colonIdx = part.indexOf(':');
-            if (colonIdx <= 0) continue;
+            if (colonIdx <= 0) {
+                reportBad(part, '', '');
+                if (opts.collectErrors) result.errors[result.errors.length - 1] = part + ' (missing "Label:value")';
+                continue;
+            }
             const rawLabel = stripOuterQuotes(part.slice(0, colonIdx).trim());
             const value = stripOuterQuotes(part.slice(colonIdx + 1).trim());
             const btn = classifyFeaturedBtnValue(rawLabel, value, opts);
-            if (!btn) continue;
+            if (!btn) { reportBad(part, rawLabel, value); continue; }
             result.buttons.push(btn);
             rowBtns.push(btn);
             if (result.buttons.length >= 100) break;
