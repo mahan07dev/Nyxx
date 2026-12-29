@@ -37,7 +37,7 @@ COMMANDS, MENU & FEATURED
 - Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
-- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with URL buttons; Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
+- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with every supported button type (URL, copy text, Web App with URL fallback in groups, command/callback, alert, toast), colors and rows, and respects the copy/webapp switches; Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history).
@@ -2681,7 +2681,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <div>
                             <b>Messaging &amp; Community:</b><br>
                             • <b>DM</b> (<code>/contact hello</code>): Sends text or media (caption/reply) to Contact Inbox &amp; notifies admins (or custom <code>target_admin_ids</code>).<br>
-                            • <b>Buttons</b> (<code>/menu Hi | Google:https://google.com | Copy:copy:CODE || App:webapp:https://… | Info:alert:Popup!</code>): Builds inline keyboards with <code>||</code>/newline row breaks, <code>[blue]</code>/<code>[green]</code>/<code>[red]</code>, <code>copy:</code>, <code>webapp:</code>, <code>alert:</code> &amp; <code>toast:</code>.<br>
+                            • <b>Buttons</b> (<code>/menu Hi | Google:https://google.com | Copy:copy:CODE || App:webapp:https://… | Info:alert:Popup!</code>): Builds inline keyboards with <code>||</code>/newline row breaks, <code>[blue]</code>/<code>[green]</code>/<code>[red]</code>, <code>copy:</code>, <code>webapp:</code>, <code>alert:</code> &amp; <code>toast:</code>. Inline queries build the same buttons and callbacks work on inline-sent messages.<br>
                             • <b>Anonymous</b> (<code>/anon secret note</code>): Strips sender identity and delivers text or media to admins, <code>target_admin_ids</code>, or a target chat.<br>
                             • <b>Report</b> (<code>/report spam</code>): Reply or pass reason to report messages/users to admins with quick-mod actions.<br>
                             • <b>Suggestion Box</b> (<code>/suggest Dark mode</code>): Suggestion card with 👍/👎 voting (1 vote per user) and admin Accept/Reject; optional header (text per language), default anonymity, vote label format, target chat, per-user cooldown and max length; arg keywords (<code>simple</code>, <code>anon</code>, <code>named</code> + Persian) are editable in the panel.<br>
@@ -9437,7 +9437,7 @@ async function tryFetchStatus() { return await api('GET', '/api/status'); }
    ============================================================ */
 var FEATURED_TYPE_META = [
     { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects text or media into Inbox, runs Auto-reply / Away mode, and notifies admins. Inline mode echoes the typed text.', hint: 'Example: <code>/contact hello boss</code> (or send/reply with media)' },
-    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, and || row breaks. Inline mode previews the message and URL buttons.', hint: 'Syntax: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>' },
+    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, callback text, and || row breaks. Inline mode sends the message with the same buttons.', hint: 'Syntax: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>' },
     { kind: 'anonymous',   group: 'messaging', title: 'Anonymous Box',   ex: '/anon',       icon: 'fa-solid fa-user-secret',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Strips sender identity completely and forwards text or media to admins or a target chat.', hint: 'Example: <code>/anon your anonymous message</code> (or send/reply with media)' },
     { kind: 'report',      group: 'messaging', title: 'Report to Admins',ex: '/report',     icon: 'fa-solid fa-flag',             icls: 'mod',     badge: 'red',    defAcc: 'everyone', desc: 'Lets members report a message or issue to admins with optional quick-mod action buttons.', hint: 'Reply to a message with <code>/report [reason]</code> or type <code>/report reason</code>' },
     { kind: 'suggest',     group: 'messaging', title: 'Suggestion Box',  ex: '/suggest',    icon: 'fa-regular fa-lightbulb',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Posts suggestions with 👍/👎 voting (1 vote per user), admin Accept/Reject, and optional anonymity, cooldown and length limit.', hint: 'Use <code>/suggest Your idea</code>, or add keywords: <code>simple</code> (no header), <code>anon</code>, <code>named</code>. Keywords are editable in the panel.' },
@@ -34420,11 +34420,13 @@ function classifyFeaturedBtnValue(rawLabel, value, opts = {}) {
     if (!label || !val) return null;
     let type = 'text';
     let cleanVal = val;
-    if (/^(?:copy_text|copy):/i.test(val) && opts.allowCopy !== false) {
+    if (/^(?:copy_text|copy):/i.test(val)) {
+        if (opts.allowCopy === false) return null;
         type = 'copy_text';
         cleanVal = val.replace(/^(?:copy_text|copy):/i, '').trim().slice(0, 256);
         if (!cleanVal) return null;
     } else if (/^(?:web_app|webapp):/i.test(val)) {
+        if (opts.allowWebApp === false) return null;
         const u = val.replace(/^(?:web_app|webapp):/i, '').trim();
         if (/^https:\/\//i.test(u)) { type = 'web_app'; cleanVal = u; }
         else if (/^(?:https?|tg):\/\//i.test(u)) { type = 'url'; cleanVal = u; }
@@ -48850,24 +48852,22 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                 await answer;
                 return;
             } else if (data && cbBlockType !== 'ai_only') {
-                if (isInlineMsg) {
-                    traceStep(env, 'route', 'callback_plain', 'pass', 'Inline plain callback answered');
-                    await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id, text: stripTagsForPreview(data).slice(0, 200) });
-                    return;
-                }
+                // Inline-sent messages have inline_message_id and no chat. Plain
+                // callback buttons deliver their result to the user's private chat
+                // (chatId is cb.from.id for inline callbacks), same as bot-sent ones.
                 const aiSettings = await getAiSettingsFromDb(env);
                 const answer = tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
-                if (aiSettings.ai_enabled === '1' && aiEnabledFor(cb.message.chat.type)) {
-                    if (!await checkPermissionForChat(env, cb.from.id, 'ai_chat', chatId, cb.message.chat.type)) {
+                if (aiSettings.ai_enabled === '1' && aiEnabledFor(chatType)) {
+                    if (!await checkPermissionForChat(env, cb.from.id, 'ai_chat', chatId, chatType)) {
                         traceStep(env, 'access', 'command_access', 'fail', 'AI callback denied by ai_chat permission');
                         await tgCall(BOT_TOKEN, 'answerCallbackQuery', { callback_query_id: cb.id });
                         return;
                     }
-                    traceStep(env, 'route', 'ai_reply', 'pass', 'Callback routed to AI reply');
-                    await processAiReply(chatId, cb.from.id, data, aiSettings, env, BOT_TOKEN, cb.message.chat.type, undefined, cbChatLang);
+                    traceStep(env, 'route', 'ai_reply', 'pass', isInlineMsg ? 'Inline callback routed to AI reply in private chat' : 'Callback routed to AI reply');
+                    await processAiReply(chatId, cb.from.id, data, aiSettings, env, BOT_TOKEN, chatType, undefined, cbChatLang);
                     traceStep(env, 'ai', 'ai_callback', 'pass', 'AI callback reply handled');
                 } else {
-                    traceStep(env, 'route', 'callback_plain', 'pass', 'Plain callback data sent as message');
+                    traceStep(env, 'route', 'callback_plain', 'pass', isInlineMsg ? 'Inline plain callback result sent to private chat' : 'Plain callback data sent as message');
                     await sendMessage(chatId, data, BOT_TOKEN, 'HTML');
                 }
                 await answer;
@@ -50004,25 +50004,41 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                 }
             }
             if (f.kind === 'buttons' && String(iq.query || '').trim()) {
-                let parsedB = { message: '', buttons: [] };
-                try { parsedB = parseButtonsCommandArgs(String(iq.query || '').trim(), { allowCopy: false, allowWebApp: true }) || parsedB; } catch (e) {}
+                let parsedB = { message: '', buttons: [], rows: [], hasExplicitRows: false };
+                try {
+                    parsedB = parseButtonsCommandArgs(String(iq.query || '').trim(), {
+                        allowCopy: fExtra.allow_copy_text !== false,
+                        allowWebApp: fExtra.allow_web_app !== false
+                    }) || parsedB;
+                } catch (e) {}
                 const bMsg = String((parsedB && parsedB.message) || '').trim();
-                const bRows = [];
-                for (const b of ((parsedB && parsedB.buttons) || [])) {
-                    if (b && b.type === 'url' && /^https?:\/\//i.test(String(b.value || ''))) {
-                        bRows.push([{ text: String(b.text || 'Open').slice(0, 64), url: String(b.value) }]);
-                        if (bRows.length >= 8) break;
+                let bRows = (parsedB && parsedB.rows && parsedB.rows.length) ? parsedB.rows : null;
+                let bList = (parsedB && parsedB.buttons) || [];
+                if (hideOn && (bRows || bList.length)) {
+                    const bCtx = { chatId: 0, chatType: iqChatType, msgFrom: iq.from, botToken: BOT_TOKEN, hideUnauthorized: true };
+                    if (bRows) {
+                        bRows = await filterInlineRowsForUser(env, userId, bRows, bCtx);
+                        bList = bRows.flat();
+                    } else {
+                        bList = (await filterInlineRowsForUser(env, userId, bList.map(b => [b]), bCtx)).flat();
                     }
                 }
+                const bKbSource = (bRows && bRows.length) ? bRows : (bList.length ? bList : null);
+                const bInlineKb = bKbSource ? await buildFeaturedInlineKeyboard(
+                    env.DB,
+                    bKbSource,
+                    f.button_style || '',
+                    { isPrivate: iqChatType === 'private', buttonsPerRow: fExtra.buttons_per_row || 3 }
+                ) : null;
                 if (bMsg) {
                     const bItem = {
                         type: 'article',
                         id: 'feat_' + f.id + '_' + simpleHashStr(bMsg),
                         title: stripTagsForPreview(bMsg).slice(0, 60) || f.command,
-                        description: 'Tap to send' + (bRows.length ? ' with buttons' : ''),
+                        description: 'Tap to send' + (bInlineKb ? ' with buttons' : ''),
                         input_message_content: { message_text: escapeTelegramHTML(bMsg).slice(0, 4096), parse_mode: 'HTML' }
                     };
-                    if (bRows.length) bItem.reply_markup = { inline_keyboard: bRows };
+                    if (bInlineKb) bItem.reply_markup = bInlineKb;
                     results.push(applyInlineModeToInlineResult(bItem, fCfg));
                     continue;
                 }

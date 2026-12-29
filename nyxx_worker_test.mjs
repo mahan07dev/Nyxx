@@ -114,8 +114,14 @@ async function boot() {
     return { cookie, csrf: sess.csrf };
 }
 
+let session = null;
+async function getSessionCtx() {
+    if (!session) session = await boot();
+    return session;
+}
+
 async function testForward() {
-    const { cookie, csrf } = await boot();
+    const { cookie, csrf } = await getSessionCtx();
     D1.prepare('INSERT OR REPLACE INTO users (id, username, first_name, private_started) VALUES (?, ?, ?, 1)').bind(1001, 'tester', 'Tester').run();
     const buttons = {
         v: 2,
@@ -206,8 +212,143 @@ async function testForward() {
     console.log('PASS forward: copyMessage reply_markup, stored button recovery, fallback, forward mode');
 }
 
+async function sendWebhook(update) {
+    const secret = (await D1.prepare("SELECT value FROM settings WHERE key = 'webhook_secret'").first()).value;
+    const res = await worker.fetch(new Request(ORIGIN + '/webhook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': secret },
+        body: JSON.stringify(update),
+    }), env);
+    assert.equal(res.status, 200);
+}
+
+async function testInlineButtons() {
+    const { cookie, csrf } = await getSessionCtx();
+    D1.prepare('INSERT OR REPLACE INTO users (id, username, first_name, private_started, role) VALUES (?, ?, ?, 1, ?)').bind(1000, 'inlineuser', 'Inline User', 'admin').run();
+    D1.prepare("INSERT OR REPLACE INTO commands (command, content, enabled, access_level, response_type) VALUES ('/hello', 'Hello <b>inline</b>', 1, 'everyone', 'text')").run();
+
+    const extra = { buttons_per_row: 3, allow_copy_text: true, allow_web_app: true, protect_content: false };
+    const created = await call('/api/featured', {
+        cookie, csrf,
+        body: {
+            command: '/menu', kind: 'buttons', content: 'Use /menu', success_text: '', failure_text: '',
+            access_level: 'everyone', allowed_users: '', disallowed_users: '', allowed_chat_types: '', allowed_chat_ids: '',
+            extra_config: JSON.stringify(extra), admin_only: 0, delete_user_message: 0, inline_enabled: 1, enabled: 1,
+            button_style: 'danger',
+        },
+    });
+    assert.equal(created.status, 200, JSON.stringify(await json(created)));
+    // Keep command buttons visible regardless of menu-sync state for this payload test.
+    const hideOff = await call('/api/settings/hide_unauthorized_commands', { cookie, csrf, body: { enabled: false } });
+    assert.equal(hideOff.status, 200);
+
+    const query = 'Pick | [green]Google:https://example.com | Copy:copy:CODE | Run:/hello || Info:alert:Popup! | Toast:toast:Saved! | Say hi:Hi! | App:webapp:https://app.example.com';
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 501,
+        inline_query: { id: 'iq-1', from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' }, query, offset: '', chat_type: 'private' },
+    });
+    const ans = lastCall('answerInlineQuery');
+    assert.ok(ans, 'answerInlineQuery was not called');
+    let item = ans.payload.results.find(r => r.id.startsWith('feat_'));
+    if (!item) {
+        // Two results may exist only if another featured row survived; print for debugging.
+        throw new Error('buttons inline result missing: ' + JSON.stringify(ans.payload.results));
+    }
+    assert.ok(item.reply_markup && Array.isArray(item.reply_markup.inline_keyboard), 'inline result has no keyboard: ' + JSON.stringify(item));
+    const kbRows = item.reply_markup.inline_keyboard;
+    assert.equal(kbRows.length, 2, 'explicit || rows not kept: ' + JSON.stringify(kbRows));
+    assert.equal(kbRows[0].length, 3);
+    assert.equal(kbRows[1].length, 4);
+    const flat = kbRows.flat();
+    const google = flat.find(b => b.text === 'Google');
+    const copy = flat.find(b => b.text === 'Copy');
+    const hello = flat.find(b => b.text === 'Run');
+    const alert = flat.find(b => b.text === 'Info');
+    const toast = flat.find(b => b.text === 'Toast');
+    const hi = flat.find(b => b.text === 'Say hi');
+    const app = flat.find(b => b.text === 'App');
+    assert.equal(google.url, 'https://example.com');
+    assert.equal(google.style, 'success');
+    assert.deepEqual(copy.copy_text, { text: 'CODE' });
+    assert.equal(copy.style, 'danger');
+    assert.equal(hello.callback_data, '/hello');
+    assert.equal(alert.callback_data, 'ALERT:Popup!');
+    assert.equal(toast.callback_data, 'TOAST:Saved!');
+    assert.equal(hi.callback_data, 'Hi!');
+    assert.deepEqual(app.web_app, { url: 'https://app.example.com' });
+    assert.equal(app.style, 'danger');
+
+    // Group inline query: Web App falls back to URL and rows use buttons_per_row when no explicit rows.
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 502,
+        inline_query: { id: 'iq-2', from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' }, query: 'Group pick | A:https://a.example | B:https://b.example | C:https://c.example | D:https://d.example', offset: '', chat_type: 'supergroup' },
+    });
+    const gans = lastCall('answerInlineQuery');
+    const gitem = gans && gans.payload.results.find(r => r.id.startsWith('feat_'));
+    assert.ok(gitem && gitem.reply_markup, 'group inline result missing keyboard');
+    assert.equal(gitem.reply_markup.inline_keyboard.length, 2, 'buttons_per_row=3 not applied: ' + JSON.stringify(gitem.reply_markup.inline_keyboard));
+    assert.deepEqual(gitem.reply_markup.inline_keyboard.map(r => r.length), [3, 1]);
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 503,
+        inline_query: { id: 'iq-3', from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' }, query: 'App only | App:webapp:https://app.example.com', offset: '', chat_type: 'supergroup' },
+    });
+    const witem = lastCall('answerInlineQuery').payload.results.find(r => r.id.startsWith('feat_'));
+    const wbtn = witem.reply_markup.inline_keyboard[0][0];
+    assert.equal(wbtn.url, 'https://app.example.com', 'web_app should fall back to url in groups');
+    assert.equal(wbtn.web_app, undefined);
+
+    // Switches OFF: copy: and webapp: entries are not turned into dead callbacks or buttons.
+    D1.prepare('UPDATE featured_replies SET extra_config = ? WHERE command = ?').bind(JSON.stringify(Object.assign({}, extra, { allow_copy_text: false, allow_web_app: false })), '/menu').run();
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 504,
+        inline_query: { id: 'iq-4', from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' }, query: 'Off | Copy:copy:CODE | App:webapp:https://app.example.com | Keep:https://keep.example', offset: '', chat_type: 'private' },
+    });
+    const offItem = lastCall('answerInlineQuery').payload.results.find(r => r.id.startsWith('feat_'));
+    const offFlat = offItem.reply_markup.inline_keyboard.flat();
+    assert.deepEqual(offFlat.map(b => b.text), ['Keep'], 'disabled button types were still emitted: ' + JSON.stringify(offFlat));
+
+    // Command callback on an inline-sent message edits via inline_message_id.
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 505,
+        callback_query: { id: 'cb-cmd', from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' }, inline_message_id: 'INLINE_MSG_1', chat_instance: 'ci-1', data: '/hello' },
+    });
+    const editCmd = calls('editMessageText').slice(-1)[0];
+    assert.ok(editCmd, 'command callback did not call editMessageText; calls=' + JSON.stringify(captured.map(c => c.method)));
+    assert.equal(editCmd.payload.inline_message_id, 'INLINE_MSG_1');
+    assert.ok(String(editCmd.payload.text || '').includes('Hello <b>inline</b>'), 'unexpected edit text: ' + editCmd.payload.text);
+
+    // Alert and toast callbacks work on inline messages.
+    captured.length = 0;
+    await sendWebhook({ update_id: 506, callback_query: { id: 'cb-alert', from: { id: 1000, first_name: 'Inline User' }, inline_message_id: 'INLINE_MSG_1', chat_instance: 'ci-1', data: 'ALERT:Popup!' } });
+    const alertAns = calls('answerCallbackQuery').slice(-1)[0];
+    assert.equal(alertAns.payload.text, 'Popup!');
+    assert.equal(alertAns.payload.show_alert, true);
+    captured.length = 0;
+    await sendWebhook({ update_id: 507, callback_query: { id: 'cb-toast', from: { id: 1000, first_name: 'Inline User' }, inline_message_id: 'INLINE_MSG_1', chat_instance: 'ci-1', data: 'TOAST:Saved!' } });
+    const toastAns = calls('answerCallbackQuery').slice(-1)[0];
+    assert.equal(toastAns.payload.text, 'Saved!');
+    assert.equal(toastAns.payload.show_alert, false);
+
+    // Plain text callback on an inline message delivers the text to the user's private chat.
+    captured.length = 0;
+    await sendWebhook({ update_id: 508, callback_query: { id: 'cb-text', from: { id: 1000, first_name: 'Inline User' }, inline_message_id: 'INLINE_MSG_1', chat_instance: 'ci-1', data: 'Hi!' } });
+    const dm = lastCall('sendMessage');
+    assert.ok(dm, 'plain inline callback did not send a message; calls=' + JSON.stringify(captured.map(c => c.method)));
+    assert.equal(String(dm.payload.chat_id), '1000');
+    assert.equal(dm.payload.text, 'Hi!');
+    assert.ok(calls('answerCallbackQuery').length >= 1, 'callback query was not answered');
+
+    console.log('PASS inline buttons: all types, colors, rows, switches, webapp fallback, inline_message_id callbacks');
+}
+
 try {
     await testForward();
+    await testInlineButtons();
 } catch (e) {
     console.error(e);
     process.exitCode = 1;
