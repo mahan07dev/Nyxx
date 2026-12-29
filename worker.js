@@ -37,10 +37,10 @@ COMMANDS, MENU & FEATURED
 - Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
-- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with every supported button type (URL, copy text, Web App with URL fallback in groups, command/callback, alert, toast), colors and rows, and respects the copy/webapp switches; Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
+- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with every supported button type (URL, copy text, Web App with URL fallback in groups, command/callback, alert, toast), colors and rows, and respects the copy/webapp switches (invalid or disabled button syntax blocks Save and names the bad entries); Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
-- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history).
+- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history). Messages with buttons default to Copy and keep their buttons; plain forward preserves buttons only when Telegram's forward rules allow it. AI memory bubbles offer Copy only; unreachable or inactive targets cannot be selected.
 - Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
 - Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
 - Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs. The Memory hub's Save user list toggle stops automatic user-list saving; users under DM approval are still saved so approval works. Save group member activity controls the group member index.
@@ -1844,16 +1844,21 @@ details.help.danger > summary { color: var(--red); }
 .fwd-target-row:last-child { border-bottom: none; }
 .fwd-target-row:hover { background: var(--surface-2); }
 .fwd-target-row.selected { background: var(--accent-soft); }
+.fwd-target-row.disabled { opacity: 0.55; cursor: not-allowed; }
+.fwd-target-row.disabled:hover { background: transparent; }
 .fwd-results-box { margin-top: 12px; max-height: 180px; overflow-y: auto; border: 1px solid var(--hairline); border-radius: var(--r-sm); padding: 8px 10px; background: var(--surface-2); font-size: 12.5px; }
 .fwd-result-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--hairline); }
 .fwd-result-item:last-child { border-bottom: none; }
+@media (max-width: 640px) {
+    .fwd-target-list, .fwd-results-box { max-height: none; overflow-y: visible; }
+}
 @media (max-width: 640px) {
     .chat { padding: 10px; gap: 8px; max-height: 340px !important; min-height: 150px !important; border-radius: var(--r-md); }
     .bubble { max-width: 94%; padding: 8px 11px; border-radius: 14px; font-size: 13px; line-height: 1.42; }
     .bubble .b-sender { font-size: 11px; margin-bottom: 3px; }
     .bubble .b-meta { font-size: 10px; gap: 6px; margin-top: 4px; }
-    .bubble .b-actions { gap: 4px; margin-top: 6px; justify-content: flex-start; }
-    .bubble .b-actions button { padding: 4px 8px; font-size: 10.5px; border-radius: 8px; min-height: 26px; }
+    .bubble .b-actions { gap: 8px; margin-top: 6px; justify-content: flex-start; }
+    .bubble .b-actions button { padding: 8px 12px; font-size: 12px; border-radius: 10px; min-height: 44px; }
     .pv-media-thumb-box img { max-height: 175px; }
     .pv-album-grid { max-width: 100%; }
     .pv-audio-card { max-width: 100%; }
@@ -6654,7 +6659,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         </div>
                         <select class="input hidden" id="kbCmd-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
                         <select class="input" id="kbCmd-inline-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
-                        <button type="button" class="btn btn-primary btn-sm" id="kbCmd-inline-add-btn" onclick="kbCmd.inlineAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" class="btn btn-primary btn-sm" id="kbCmd-inline-add-btn" onclick="kbCmd.inlineAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbCmd.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
@@ -6753,7 +6758,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
                         </select>
                         <select class="input" id="kbCmd-reply-row" style="flex: 1.2 1 130px;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
-                        <button type="button" class="btn btn-primary btn-sm" id="kbCmd-reply-add-btn" onclick="kbCmd.replyAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" class="btn btn-primary btn-sm" id="kbCmd-reply-add-btn" onclick="kbCmd.replyAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbCmd.addRow('reply')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
                     <details class="perm-acl-details" id="kbCmd-reply-vis-details" style="margin:0 0 8px 0;">
@@ -7090,7 +7095,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         </div>
                         <select class="input hidden" id="kbMe-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
                         <select class="input" id="kbMe-inline-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
-                        <button type="button" class="btn btn-primary btn-sm" id="kbMe-inline-add-btn" onclick="kbMe.inlineAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" class="btn btn-primary btn-sm" id="kbMe-inline-add-btn" onclick="kbMe.inlineAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbMe.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
                     <details class="perm-acl-details" id="kbMe-inline-vis-details" style="margin:0 0 8px 0;">
@@ -7146,7 +7151,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
                         </select>
                         <select class="input" id="kbMe-reply-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
-                        <button type="button" class="btn btn-primary btn-sm" id="kbMe-reply-add-btn" onclick="kbMe.replyAdd()" title="Add / Save button"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" class="btn btn-primary btn-sm" id="kbMe-reply-add-btn" onclick="kbMe.replyAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbMe.addRow('reply')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
                     <details class="perm-acl-details" id="kbMe-reply-vis-details" style="margin:0 0 8px 0;">
@@ -7227,7 +7232,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             </div>
             <div id="featured-extra-wrap" class="hidden" style="margin-bottom:16px;"></div>
             <div class="field">
-                <label class="field-label">Usage hint</label>
+                <label class="field-label" id="featured-content-label">Usage hint</label>
                 <textarea class="textarea" id="featured-hint" rows="2" placeholder="Shown when the command is sent alone, with no arguments."></textarea>
                 <span class="field-hint" id="featured-hint-desc"></span>
             </div>
@@ -7242,14 +7247,14 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <span class="field-hint">Applies to every button this command creates unless a per-button color is set inline.</span>
             </div>
             <div class="field">
-                <label class="field-label">Success message</label>
+                <label class="field-label" id="featured-success-label">Success message</label>
                 <textarea class="textarea" id="featured-success" rows="2" placeholder="Shown after the action completes successfully."></textarea>
-                <span class="field-hint">Leave empty to stay silent on success.</span>
+                <span class="field-hint" id="featured-success-hint">Leave empty to stay silent on success.</span>
             </div>
             <div class="field">
-                <label class="field-label">Failure message</label>
+                <label class="field-label" id="featured-failure-label">Failure message</label>
                 <textarea class="textarea" id="featured-failure" rows="2" placeholder="Shown if the action fails."></textarea>
-                <span class="field-hint">Leave empty to stay silent on failure.</span>
+                <span class="field-hint" id="featured-failure-hint">Leave empty to stay silent on failure.</span>
             </div>
             <details class="help" data-html-ref style="margin-bottom:14px;"></details>
             <div class="field">
@@ -7954,7 +7959,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     <div class="sheet">
         <div class="sheet-head">
             <button type="button" class="btn btn-plain" onclick="closeForwardModal()">Close</button>
-            <div class="sheet-title" id="fwd-modal-title">Forward Message</div>
+            <div class="sheet-title" id="fwd-modal-title">Send Message</div>
             <button type="button" class="btn btn-plain" id="fwd-send-btn" onclick="submitForwardMessages()">Send</button>
         </div>
         <div class="sheet-body">
@@ -7967,7 +7972,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             </div>
             <label class="check" style="margin-bottom:12px;">
                 <input type="checkbox" id="fwd-save-history" checked>
-                <span>Save forwarded message in target chat history</span>
+                <span>Save sent message in target chat history</span>
             </label>
             <div class="hint-banner warn hidden" id="fwd-mode-note" style="margin-bottom:12px;"></div>
             <div class="toolbar" style="margin-bottom:8px;">
@@ -9437,7 +9442,7 @@ async function tryFetchStatus() { return await api('GET', '/api/status'); }
    ============================================================ */
 var FEATURED_TYPE_META = [
     { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects text or media into Inbox, runs Auto-reply / Away mode, and notifies admins. Inline mode echoes the typed text.', hint: 'Example: <code>/contact hello boss</code> (or send/reply with media)' },
-    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, callback text, and || row breaks. Inline mode sends the message with the same buttons.', hint: 'Syntax: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>' },
+    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, callback text, and || row breaks. Inline mode sends the message with the same buttons.', hint: 'Shown when /menu is sent alone. Buttons come from the text after the command: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>. If this field contains button syntax, invalid or disabled entries are named and block Save.' },
     { kind: 'anonymous',   group: 'messaging', title: 'Anonymous Box',   ex: '/anon',       icon: 'fa-solid fa-user-secret',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Strips sender identity completely and forwards text or media to admins or a target chat.', hint: 'Example: <code>/anon your anonymous message</code> (or send/reply with media)' },
     { kind: 'report',      group: 'messaging', title: 'Report to Admins',ex: '/report',     icon: 'fa-solid fa-flag',             icls: 'mod',     badge: 'red',    defAcc: 'everyone', desc: 'Lets members report a message or issue to admins with optional quick-mod action buttons.', hint: 'Reply to a message with <code>/report [reason]</code> or type <code>/report reason</code>' },
     { kind: 'suggest',     group: 'messaging', title: 'Suggestion Box',  ex: '/suggest',    icon: 'fa-regular fa-lightbulb',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Posts suggestions with 👍/👎 voting (1 vote per user), admin Accept/Reject, and optional anonymity, cooldown and length limit.', hint: 'Use <code>/suggest Your idea</code>, or add keywords: <code>simple</code> (no header), <code>anon</code>, <code>named</code>. Keywords are editable in the panel.' },
@@ -9458,6 +9463,18 @@ var featuredFilter = 'all';
 var featuredPickerSwitching = false;
 function getFeaturedMeta(kind) {
     return FEATURED_TYPE_META.find(function (m) { return m.kind === kind; }) || FEATURED_TYPE_META[0];
+}
+function applyFeaturedKindCopy() {
+    var isBtns = featuredKind === 'buttons';
+    function set(id, prop, val) { var n = $(id); if (n) n[prop] = val; }
+    set('featured-content-label', 'textContent', isBtns ? 'Usage hint / menu message' : 'Usage hint');
+    set('featured-hint', 'placeholder', isBtns ? 'Shown when /menu is sent alone. Example: Hi | Google:https://google.com || Info:alert:Popup!' : 'Shown when the command is sent alone, with no arguments.');
+    set('featured-success-label', 'textContent', isBtns ? 'Message right after the menu' : 'Success message');
+    set('featured-success', 'placeholder', isBtns ? 'Sent right after the menu message. Leave empty to stay silent.' : 'Shown after the action completes successfully.');
+    set('featured-success-hint', 'textContent', isBtns ? 'Sent immediately after the menu message, not after a button tap.' : 'Leave empty to stay silent on success.');
+    set('featured-failure-label', 'textContent', isBtns ? 'Message when no buttons are shown' : 'Failure message');
+    set('featured-failure', 'placeholder', isBtns ? 'Sent if no button is visible or the menu cannot be sent.' : 'Shown if the action fails.');
+    set('featured-failure-hint', 'textContent', isBtns ? 'If every button is hidden by permissions, this text (or the message above) is sent instead.' : 'Leave empty to stay silent on failure.');
 }
 function setFeaturedFilter(f) {
     featuredFilter = f;
@@ -9535,6 +9552,7 @@ function pickFeaturedKind(kind) {
         $('featured-modal-title').textContent = (featuredEditing ? 'Edit ' : 'New ') + meta.title;
         if ($('featured-kind-badge')) { $('featured-kind-badge').className = 'badge ' + meta.badge; $('featured-kind-badge').textContent = meta.title; }
         if ($('featured-hint-desc')) $('featured-hint-desc').innerHTML = meta.hint;
+        applyFeaturedKindCopy();
         show($('featured-style-wrap'), kind === 'buttons');
         renderFeaturedExtraFields(kind, {});
         updateFeaturedGroupAdminVis();
@@ -9555,8 +9573,8 @@ function renderFeaturedExtraFields(kind, extra) {
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow media forwarding</div><div class="sw-sub">Forward photos, documents, videos, voice, or stickers sent with caption or reply.</div></div><button type="button" class="switch ' + (extra.allow_media !== false ? 'on' : '') + '" id="fx-text-media" onclick="toggleSwitch(\\'fx-text-media\\')"></button></div>';
     } else if (kind === 'buttons') {
         html = '<div class="field"><label class="field-label tiny">Buttons per row (when no || / newline row break is used)</label><input type="number" class="input" id="fx-btn-perrow" min="1" max="8" value="' + (parseInt(extra.buttons_per_row) || 3) + '"></div>' +
-               '<div class="switch-row"><div><div class="sw-label">Allow <code>copy:</code> buttons</div><div class="sw-sub">Create Telegram copy-to-clipboard buttons via <code>Label:copy:Text</code>.</div></div><button type="button" class="switch ' + (extra.allow_copy_text !== false ? 'on' : '') + '" id="fx-btn-copy" onclick="toggleSwitch(\\'fx-btn-copy\\')"></button></div>' +
-               '<div class="switch-row"><div><div class="sw-label">Allow <code>webapp:</code> buttons</div><div class="sw-sub">Create Telegram Mini App buttons via <code>Label:webapp:https://…</code> (uses URL fallback in groups).</div></div><button type="button" class="switch ' + (extra.allow_web_app !== false ? 'on' : '') + '" id="fx-btn-webapp" onclick="toggleSwitch(\\'fx-btn-webapp\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Allow <code>copy:</code> buttons</div><div class="sw-sub">Create Telegram copy-to-clipboard buttons via <code>Label:copy:Text</code>. When OFF, <code>copy:</code> entries are rejected on Save.</div></div><button type="button" class="switch ' + (extra.allow_copy_text !== false ? 'on' : '') + '" id="fx-btn-copy" onclick="toggleSwitch(\\'fx-btn-copy\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Allow <code>webapp:</code> buttons</div><div class="sw-sub">Create Telegram Mini App buttons via <code>Label:webapp:https://…</code> (uses URL fallback in groups). When OFF, <code>webapp:</code> entries are rejected on Save.</div></div><button type="button" class="switch ' + (extra.allow_web_app !== false ? 'on' : '') + '" id="fx-btn-webapp" onclick="toggleSwitch(\\'fx-btn-webapp\\')"></button></div>' +
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding or saving the generated message.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-btn-protect" onclick="toggleSwitch(\\'fx-btn-protect\\')"></button></div>';
     } else if (kind === 'poll') {
         var isQuiz = extra.poll_type === 'quiz';
@@ -9894,6 +9912,7 @@ openFeaturedModal = function (kind, item) {
     toggleSwitch('featured-delete-msg', delOn);
     show($('featured-style-wrap'), featuredKind === 'buttons');
     if ($('featured-hint-desc')) $('featured-hint-desc').innerHTML = meta.hint;
+    applyFeaturedKindCopy();
     var acc = (item && item.access_level) ? item.access_level : (item && item.admin_only ? 'admin' : meta.defAcc);
     setSeg('featured-access', acc);
     updateFeaturedGroupAdminVis();
@@ -14938,6 +14957,8 @@ function renderSingleChatBubbleHtml(m, idx, opts) {
         var fInfo = opts.getForwardInfo ? opts.getForwardInfo(m, idx) : null;
         if (fInfo && fInfo.disabledReason) {
             fwdBtnHtml = '<button type="button" disabled style="opacity:0.45;cursor:not-allowed;" title="' + esc(fInfo.disabledReason) + '"><i class="fa-solid fa-share"></i> Forward</button>';
+        } else if (fInfo && fInfo.noForwardReason) {
+            fwdBtnHtml = '<button type="button" onclick="openForwardModalFromChat(this,' + idx + ')" title="Copy to users, groups, or channels"><i class="fa-regular fa-copy"></i> Copy</button>';
         } else if (m.is_deleted) {
             fwdBtnHtml = '<button type="button" disabled style="opacity:0.45;cursor:not-allowed;" title="Deleted message cannot be forwarded."><i class="fa-solid fa-share"></i> Forward</button>';
         } else {
@@ -15097,14 +15118,18 @@ function getFilteredForwardTargets() {
 }
 function updateForwardCountBadge() {
     if ($('fwd-sel-count')) $('fwd-sel-count').textContent = forwardState.selected.size + ' selected';
+    var sendBtn = $('fwd-send-btn');
+    if (sendBtn) sendBtn.disabled = forwardState.selected.size === 0;
 }
 function toggleForwardTarget(key) {
+    var row = getAllFlatForwardTargets().find(function (t) { return fwdTargetKey(t) === key; });
+    if (row && !row.ok) return;
     if (forwardState.selected.has(key)) forwardState.selected.delete(key); else forwardState.selected.add(key);
     updateForwardCountBadge();
     renderForwardTargets();
 }
 function selectAllVisibleForwardTargets() {
-    getFilteredForwardTargets().forEach(function (t) { forwardState.selected.add(fwdTargetKey(t)); });
+    getFilteredForwardTargets().forEach(function (t) { if (t.ok) forwardState.selected.add(fwdTargetKey(t)); });
     updateForwardCountBadge();
     renderForwardTargets();
 }
@@ -15118,7 +15143,11 @@ function renderForwardTargets() {
     if (!box) return;
     var list = getFilteredForwardTargets();
     if (!list.length) {
-        box.innerHTML = emptyState('fa-solid fa-users', 'No targets match.', 'Connect users, groups, or channels first.');
+        var totalTargets = getAllFlatForwardTargets().length;
+        var hasFilter = (($('fwd-search') && $('fwd-search').value.trim()) || forwardState.filter !== 'all');
+        if (!totalTargets) box.innerHTML = emptyState('fa-solid fa-users', 'No targets yet.', 'Connect users, groups, or channels first.');
+        else if (!hasFilter) box.innerHTML = emptyState('fa-solid fa-users', 'No targets available.', 'Connect users, groups, or channels first.');
+        else box.innerHTML = emptyState('fa-solid fa-users', 'No targets match.', 'Try another search or filter.');
         return;
     }
     box.innerHTML = list.map(function (t) {
@@ -15127,8 +15156,10 @@ function renderForwardTargets() {
         var ic = t.type === 'user' ? 'fa-user' : (t.type === 'channel' ? 'fa-tower-broadcast' : 'fa-users');
         var badgeCls = t.ok ? 'green' : 'orange';
         var badgeTxt = t.type === 'user' ? (t.ok ? 'Reachable' : 'Unreachable') : (t.ok ? 'Active' : 'Inactive');
-        return '<div class="fwd-target-row' + (sel ? ' selected' : '') + '" onclick="toggleForwardTarget(\\'' + esc(key).replace(/&#39;/g, "\\'") + '\\')">' +
-            '<input type="checkbox" class="media-cb" ' + (sel ? 'checked' : '') + ' onclick="event.stopPropagation();toggleForwardTarget(\\'' + esc(key).replace(/&#39;/g, "\\'") + '\\')" aria-label="Select target">' +
+        var rowCls = 'fwd-target-row' + (sel ? ' selected' : '') + (t.ok ? '' : ' disabled');
+        var rowTitle = t.ok ? '' : ' title="This target is unreachable or inactive and cannot be selected." aria-disabled="true"';
+        return '<div class="' + rowCls + '"' + rowTitle + ' onclick="toggleForwardTarget(\\'' + esc(key).replace(/&#39;/g, "\\'") + '\\')">' +
+            '<input type="checkbox" class="media-cb" ' + (sel ? 'checked' : '') + (t.ok ? '' : ' disabled') + ' onclick="event.stopPropagation();toggleForwardTarget(\\'' + esc(key).replace(/&#39;/g, "\\'") + '\\')" aria-label="Select target">' +
             '<i class="fa-solid ' + ic + '" style="color:var(--accent);width:18px;text-align:center;"></i>' +
             '<div style="flex:1;min-width:0;">' +
                 '<div style="font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(t.title) + '</div>' +
@@ -19381,8 +19412,12 @@ function createKeyboardBuilder(prefix, opts) {
             if (val.charAt(0) !== '/') val = '/' + val;
         } else if (type === 'copy') {
             if (val.length > 256) { toast('Copy text must be 256 characters or fewer.', 'error'); return; }
+        } else if (type === 'url') {
+            if (!/^(https?|tg):\\/\\//i.test(val)) { toast('Enter a full http://, https://, or tg:// URL.', 'error'); return; }
         } else if (type === 'login_url' || type === 'web_app') {
             if (!/^https:\\/\\//i.test(val)) { toast('Enter a full https:// URL.', 'error'); return; }
+        } else if (type === 'alert' || type === 'toast') {
+            if (val.length > 200) { toast('Popup and toast text must be 200 characters or fewer.', 'error'); return; }
         } else if (type === 'switch_inline_query' || type === 'switch_inline_query_current_chat' || type === 'switch_inline_query_chosen_chat') {
             if (val.length > 256) { toast('Inline query text must be 256 characters or fewer.', 'error'); return; }
         } else if (!val) {
