@@ -318,6 +318,30 @@ input, textarea, select, button { font-family: inherit; }
 .nav-search input { flex: 1; min-width: 0; border: none; background: none; outline: none; color: var(--text); font-size: 13px; font-family: inherit; padding: 0; min-height: 35px; }
 .nav-search input::placeholder { color: var(--text-4); }
 .nav-search-kbd { font-family: var(--mono); font-size: 10px; padding: 1px 6px; background: var(--fill-2); color: var(--text-4); border-radius: 4px; border: 1px solid var(--hairline); flex-shrink: 0; }
+.topbar-search-trigger { display: none; align-items: center; gap: 7px; height: 34px; padding: 0 9px; border: 1px solid var(--hairline); border-radius: var(--r-pill); background: var(--fill-1); color: var(--text-3); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+.topbar-search-trigger:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.topbar-search-trigger i { font-size: 12px; color: var(--text-4); }
+.topbar-search-trigger:hover i { color: var(--accent); }
+.nav-search-palette { position: fixed; inset: 0; z-index: 200; display: flex; justify-content: center; align-items: flex-start; padding: 12vh var(--s4) var(--s4); }
+.nav-search-palette-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.nav-search-palette-panel { position: relative; width: 100%; max-width: 560px; background: var(--bg-elev); border: 1px solid var(--hairline); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
+.nav-search-palette-input { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--hairline); }
+.nav-search-palette-input > i { color: var(--text-4); font-size: 14px; flex-shrink: 0; }
+.nav-search-palette-input input { flex: 1; min-width: 0; border: none; background: none; outline: none; color: var(--text); font: inherit; font-size: 16px; padding: 2px 0; }
+.nav-search-palette-input input::placeholder { color: var(--text-4); }
+.nav-search-palette-close { border: none; background: none; color: var(--text-3); font: inherit; font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: var(--r-sm); cursor: pointer; flex-shrink: 0; }
+.nav-search-palette-close:hover { background: var(--fill-1); color: var(--text); }
+.nav-search-palette-results { max-height: min(54vh, 420px); overflow-y: auto; padding: 6px; }
+.topbar-search-result { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 8px 10px; border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.topbar-search-result i { width: 18px; text-align: center; color: var(--text-4); flex-shrink: 0; }
+.topbar-search-result span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-search-result:hover, .topbar-search-result.active { background: var(--accent-soft); color: var(--accent); }
+.topbar-search-result:hover i, .topbar-search-result.active i { color: var(--accent); }
+.topbar-search-empty { padding: 18px 12px; text-align: center; color: var(--text-4); font-size: 13px; }
+@media (max-width: 640px) {
+    .nav-search-palette { padding: 72px var(--s3) var(--s3); }
+    .nav-search-palette-results { max-height: 60vh; }
+}
 .nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: var(--r-pill); min-width: 18px; text-align: center; }
 .nav-item {
     display: flex; align-items: center; gap: var(--s3);
@@ -718,6 +742,7 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 }
 .nyxx-ai-btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 12px 26px -8px rgba(94,92,230,0.75); }
 .nyxx-ai-btn:active { transform: scale(0.97); }
+.nyxx-ai-btn.nav-support-btn { width: calc(100% - 8px); margin: 0 4px var(--s3); flex-shrink: 0; }
 @media (min-width: 980px) {
     .app.nav-struct-topbar .sidebar .nyxx-ai-btn { width: auto; height: 34px; padding: 0 12px; font-size: 12px; border-radius: var(--r-pill); }
 }
@@ -1498,11 +1523,12 @@ details.help.danger > summary { color: var(--red); }
     }
     .app.nav-struct-topbar .sidebar .nav-group[data-group] .nav-item.active::before { display: none; }
     .app.nav-struct-topbar .sidebar .nav-foot {
-        border-top: none; padding-top: 0; margin-left: auto;
+        border-top: none; padding-top: 0; margin-left: 4px;
         flex-direction: row; flex-shrink: 0; padding-left: 12px;
-        border-left: 1px solid var(--hairline);
+        border-left: 1px solid var(--hairline); order: 81;
     }
     .app.nav-struct-topbar .sidebar .nav-foot .icon-btn { width: 34px; height: 34px; flex: 0 0 auto; }
+    .app.nav-struct-topbar .sidebar .topbar-search-trigger { display: inline-flex; }
     /* Keep .topbar as a clean non-sticky status strip so it never collides with sticky topbar nav or page headers */
     .app.nav-struct-topbar .topbar {
         position: static; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
@@ -1630,10 +1656,12 @@ details.help.danger > summary { color: var(--red); }
 
 .nyxx-ai-btn.compact { height: 34px; padding: 0 10px; font-size: 12px; gap: 6px; }
 @media (min-width: 980px) {
-    .app.nav-struct-topbar .sidebar .nyxx-ai-btn { width: 34px; height: 34px; padding: 0; border-radius: var(--r-sm); flex-shrink: 0; }
-    .app.nav-struct-topbar .sidebar .nyxx-ai-btn span { display: none; }
+    .app.nav-struct-topbar .sidebar .nyxx-ai-btn.nav-support-btn { width: auto; height: 34px; padding: 0 12px; border-radius: var(--r-pill); margin: 0 0 0 auto; order: 80; flex-shrink: 0; }
     .app.nav-struct-topbar .sidebar .nav-foot { gap: 6px; align-items: center; }
-    .app.nav-struct-topbar .topbar-mobile-only { display: none !important; }
+}
+@media (min-width: 980px) and (max-width: 1120px) {
+    .app.nav-struct-topbar .sidebar .nyxx-ai-btn.nav-support-btn { width: 34px; padding: 0; border-radius: var(--r-sm); }
+    .app.nav-struct-topbar .sidebar .nyxx-ai-btn.nav-support-btn span { display: none; }
 }
 .global-net-loader {
     position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 950;
@@ -2008,6 +2036,11 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                 <div class="brand-ver">v${VERSION}</div>
             </div>
         </div>
+        <button class="nyxx-ai-btn compact nav-support-btn" onclick="openNyxxChat('support')" title="Open Nyxx Support" aria-label="Nyxx Support"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Nyxx Support</span></button>
+        <button type="button" class="topbar-search-trigger" onclick="openTopbarSearch()" aria-label="Search pages" aria-keyshortcuts="/" title="Search pages (/)">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <kbd class="nav-search-kbd">/</kbd>
+        </button>
         <div class="nav-search">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input id="nav-search-input" placeholder="Search pages…" oninput="filterNav(this.value)" autocomplete="off" spellcheck="false">
@@ -2052,7 +2085,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
         <nav class="nav-group" data-group="ai">
             <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>AI &amp; Data</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
             <div class="nav-items">
-                <button class="nav-item" data-page="ai" data-label="ai assistant prompt gpt openai gemini replies" onclick="go('ai')" title="Connect an AI provider and shape how the bot replies"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Assistant</span></button>
+                <button class="nav-item" data-page="ai" data-label="ai assistant prompt gpt openai gemini replies" onclick="go('ai')" title="Connect an AI provider and shape how the bot replies"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Bot AI</span></button>
                 <button class="nav-item" data-page="mcp" data-label="mcp tools protocol claude context" onclick="go('mcp')" title="Model Context Protocol — let AI manage the bot with tools"><i class="fa-solid fa-plug"></i><span>MCP Tools</span></button>
                 <button class="nav-item" data-page="memory" data-label="memory chat history conversations stored d1 database" onclick="go('memory')"><i class="fa-solid fa-database"></i><span>Memory &amp; D1</span></button>
             </div>
@@ -2065,7 +2098,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                 <button class="nav-item" data-page="permissions" data-label="permissions access admin moderator roles" onclick="go('permissions')"><i class="fa-solid fa-shield-halved"></i><span>Permissions</span></button>
                 <button class="nav-item" data-page="settings" data-label="settings config token webhook custom domain password flood accounts" onclick="go('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
                 <button class="nav-item" data-page="backup" data-label="backup restore export import" onclick="go('backup')"><i class="fa-solid fa-box-archive"></i><span>Backup</span></button>
-                <button class="nav-item" data-page="cron" data-label="retention cleanup cron schedule delete" onclick="go('cron')"><i class="fa-solid fa-clock-rotate-left"></i><span>Retention</span></button>
+                <button class="nav-item" data-page="cron" data-label="retention cleanup cron schedule delete" onclick="go('cron')"><i class="fa-solid fa-clock-rotate-left"></i><span>Automatic cleanup</span></button>
                 <button class="nav-item" data-page="logs" data-label="logs activity audit history" onclick="go('logs')"><i class="fa-solid fa-clipboard-list"></i><span>Activity Log</span></button>
                 <button class="nav-item" data-page="trace" data-label="trace simulator dry run debug test decision steps" onclick="go('trace')"><i class="fa-solid fa-diagram-project"></i><span>Trace</span></button>
                 <button class="nav-item" data-page="update" data-label="update deploy version upgrade" onclick="go('update')"><i class="fa-solid fa-cloud-arrow-up"></i><span>Update</span></button>
@@ -2078,7 +2111,6 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
         </div>
         <div class="nav-spacer"></div>
         <div class="nav-foot">
-            <button class="nyxx-ai-btn compact" onclick="openNyxxChat('support')" title="Nyxx AI Support"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Support</span></button>
             <div class="nav-foot-row">
                 <button class="icon-btn" id="theme-btn" onclick="cycleTheme()" title="Switch appearance" aria-label="Switch appearance"><i class="fa-solid fa-circle-half-stroke"></i></button>
                 <button class="icon-btn" onclick="showInfo()" title="About Nyxx" aria-label="About Nyxx"><i class="fa-regular fa-circle-question"></i></button>
@@ -2100,9 +2132,20 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                 <span class="pill clickable" id="pill-d1" onclick="refreshStatusPill()" title="Database status — tap to recheck"><i class="fa-solid fa-database"></i><span class="txt">D1</span></span>
                 <span class="pill clickable" id="pill-bot" onclick="refreshStatusPill()" title="Bot status — tap to recheck"><i class="fa-brands fa-telegram"></i><span class="txt">Bot</span></span>
             </div>
-            <button class="nyxx-ai-btn compact topbar-mobile-only" style="width:34px;padding:0;" onclick="openNyxxChat('support')" title="Nyxx AI Support" aria-label="Nyxx AI Support"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
             <button class="update-pill hidden" id="update-pill" onclick="go('update')"><span class="dot"></span> Update available</button>
         </header>
+
+        <div class="nav-search-palette hidden" id="nav-search-palette" role="dialog" aria-modal="true" aria-label="Search pages">
+            <div class="nav-search-palette-bg" onclick="closeTopbarSearch()"></div>
+            <div class="nav-search-palette-panel">
+                <div class="nav-search-palette-input">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input id="topbar-search-input" type="text" placeholder="Search pages…" autocomplete="off" spellcheck="false" oninput="renderTopbarSearchResults(this.value)" onkeydown="topbarSearchKeydown(event)" aria-label="Search pages">
+                    <button type="button" class="nav-search-palette-close" onclick="closeTopbarSearch()">Close</button>
+                </div>
+                <div class="nav-search-palette-results" id="topbar-search-results" role="listbox" aria-label="Pages"></div>
+            </div>
+        </div>
 
         <div id="step-status" class="content">
             <div class="auth-shell">
@@ -2358,7 +2401,6 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                 <div class="page-head">
                     <div class="lead"><h1>Overview</h1><p>Everything happening in your bot right now.</p></div>
                     <div class="page-actions">
-                        <button class="nyxx-ai-btn" style="width:auto;height:32px;padding:0 12px;font-size:13px;" onclick="openNyxxChat('support')"><i class="fa-solid fa-wand-magic-sparkles"></i> Nyxx AI support</button>
                         <button class="btn btn-gray btn-sm" onclick="loadOverview(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     </div>
                 </div>
@@ -2378,7 +2420,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                             </button>
                             <button class="ov-action" onclick="go('ai')">
                                 <div class="ov-action-ic purple"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                                <div class="ov-action-text"><div class="ov-action-title">AI Assistant</div><div class="ov-action-sub">Configure the AI reply engine</div></div>
+                                <div class="ov-action-text"><div class="ov-action-title">Bot AI</div><div class="ov-action-sub">Configure the bot AI reply engine</div></div>
                             </button>
                             <button class="ov-action" onclick="go('groups')">
                                 <div class="ov-action-ic green"><i class="fa-solid fa-comments"></i></div>
@@ -2529,7 +2571,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
 
             <section class="page" id="page-menu">
                 <div class="page-head">
-                    <div class="lead"><h1>Menu &amp; Featured</h1><p>The Telegram menu button, plus commands your users can trigger with their own arguments.</p></div>
+                    <div class="lead"><h1>Menu &amp; Featured</h1><p>The Telegram command menu, plus commands your users can trigger with their own arguments.</p></div>
                 </div>
 
                 <div class="tabbar sub-tabbar" id="menu-page-tabs">
@@ -2678,7 +2720,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <button class="btn btn-gray btn-sm" onclick="checkAllUsers()"><i class="fa-solid fa-stethoscope"></i> Check all reachable</button>
                         <button class="btn btn-danger btn-sm" onclick="deleteUnreachableUsers()"><i class="fa-solid fa-user-slash"></i> Delete unreachable</button>
                         <button class="btn btn-gray btn-sm" onclick="go('broadcast')"><i class="fa-solid fa-bullhorn"></i> Broadcast</button>
-                        <button class="btn btn-gray btn-sm" onclick="loadUsers(true)"><i class="fa-solid fa-rotate"></i></button>
+                        <button class="btn btn-gray btn-sm" onclick="loadUsers(true)" aria-label="Refresh users" title="Refresh users"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
                     </div>
                 </div>
                 <details class="help">
@@ -2777,7 +2819,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         </div>
                         <div class="row" style="margin-bottom:8px;">
                             <div style="flex:1"></div>
-                            <button class="btn btn-gray btn-sm" onclick="loadAiMemory()"><i class="fa-solid fa-rotate"></i></button>
+                            <button class="btn btn-gray btn-sm" onclick="loadAiMemory()" aria-label="Refresh AI memory" title="Refresh AI memory"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
                             <button class="btn btn-danger btn-sm" onclick="clearAiMemoryUser()"><i class="fa-solid fa-eraser"></i> Clear all</button>
                         </div>
                         <div class="chat" id="um-ai" style="background:var(--surface-2);"></div>
@@ -2907,7 +2949,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                             <button data-v="on" onclick="gmSet('ai','on')">On</button>
                             <button data-v="off" onclick="gmSet('ai','off')">Off</button>
                         </div>
-                        <span class="field-hint">Inherit uses the global setting from the AI tab.</span>
+                        <span class="field-hint">Inherit uses the global setting from the Bot AI tab.</span>
                     </div>
                     <div class="grid grid-2">
                         <div class="field">
@@ -3756,7 +3798,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                                 <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
                             </div>
                             <select class="input" id="kbCh-inline-row" style="width:auto;"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
-                            <button type="button" class="btn btn-primary btn-sm" id="kbCh-inline-add-btn" onclick="kbCh.inlineAdd()"><i class="fa-solid fa-plus"></i></button>
+                            <button type="button" class="btn btn-primary btn-sm" id="kbCh-inline-add-btn" onclick="kbCh.inlineAdd()" aria-label="Add inline button" title="Add inline button"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
                             <button type="button" class="btn btn-gray btn-sm" onclick="kbCh.addRow('inline')"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                         </div>
                         <details class="perm-acl-details" id="kbCh-inline-vis-details" style="margin:0 0 8px 0;">
@@ -4108,7 +4150,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                                 <button type="button" class="switch on" id="biz-inbox-switch" onclick="toggleBizInboxSwitch()"></button>
                             </div>
                             <div style="display:flex;align-items:center;gap:8px;">
-                                <span class="small" style="font-weight:600;">Automation Kill Switch</span>
+                                <span class="small" style="font-weight:600;" title="Turn Business automation on or off.">Business automation</span>
                                 <button type="button" class="switch" id="biz-kill-switch" onclick="toggleBizKillSwitch()"></button>
                             </div>
                         </div>
@@ -4131,7 +4173,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <div class="card-head">
                             <div class="card-title c-purple"><i class="fa-solid fa-wand-magic-sparkles"></i> Pending AI Drafts <span class="badge" id="biz-drafts-count">0</span></div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="loadBizInbox()"><i class="fa-solid fa-rotate"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="loadBizInbox()" aria-label="Refresh Business inbox" title="Refresh Business inbox"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
                         </div>
                         <div id="biz-drafts-list"><div class="muted small">Loading drafts…</div></div>
                     </div>
@@ -4243,7 +4285,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                                     <button type="button" class="active" data-v="inherit" onclick="setBizAiConfigMode('inherit')">Inherit Main AI</button>
                                     <button type="button" data-v="custom" onclick="setBizAiConfigMode('custom')">Custom Config</button>
                                 </div>
-                                <span class="field-hint">Inherit reads your main AI Assistant tab live.</span>
+                                <span class="field-hint">Inherit reads your main Bot AI tab live.</span>
                             </div>
                         </div>
                     </div>
@@ -4397,7 +4439,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                             <div id="biz-memory-summary" class="small muted">Loading…</div>
                         </div>
                         <div class="card" style="margin-bottom:0;">
-                            <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-clock-rotate-left"></i> Retention</div><div style="flex:1"></div><button type="button" class="btn btn-gray btn-sm" onclick="go('cron')">Open Retention Tab</button></div>
+                            <div class="card-head"><div class="card-title c-orange"><i class="fa-solid fa-clock-rotate-left"></i> Automatic cleanup</div><div style="flex:1"></div><button type="button" class="btn btn-gray btn-sm" onclick="go('cron')">Open cleanup</button></div>
                             <div id="biz-retention-summary" class="small muted" style="margin-bottom:10px;">Loading…</div>
                             <button type="button" class="btn btn-danger btn-sm" onclick="purgeBizLogsNow()"><i class="fa-solid fa-trash-can"></i> Purge Business logs now</button>
                         </div>
@@ -4411,7 +4453,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     <div class="stats" id="biz-stats"></div>
 
                     <div class="card">
-                        <div class="card-head"><div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Business Activity Log</div><div style="flex:1"></div><button type="button" class="btn btn-gray btn-sm" onclick="loadBizStatusAndLogs()"><i class="fa-solid fa-rotate"></i></button></div>
+                        <div class="card-head"><div class="card-title"><i class="fa-solid fa-clipboard-list"></i> Business Activity Log</div><div style="flex:1"></div><button type="button" class="btn btn-gray btn-sm" onclick="loadBizStatusAndLogs()" aria-label="Refresh Business activity log" title="Refresh Business activity log"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button></div>
                         <div id="biz-logs-list"></div>
                     </div>
                 </div>
@@ -4446,7 +4488,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> How each memory switch works</summary>
-                        <div>Each control manages one part of what the bot stores. Turn a part OFF to stop saving new data for it immediately; existing data stays until you clear it below. AI memory limits also appear on the <a href="#" onclick="go('ai');return false;">AI</a> tab, and per-group overrides still apply in <a href="#" onclick="go('groups');return false;">Groups</a>.</div>
+                        <div>Each control manages one part of what the bot stores. Turn a part OFF to stop saving new data for it immediately; existing data stays until you clear it below. AI memory limits also appear on the <a href="#" onclick="go('ai');return false;">Bot AI</a> tab, and per-group overrides still apply in <a href="#" onclick="go('groups');return false;">Groups</a>.</div>
                     </details>
                     <div class="section-title" style="margin-top:0;"><i class="fa-solid fa-brain"></i> AI conversation memory</div>
                     <div class="grid grid-2">
@@ -4500,7 +4542,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <summary><i class="fa-solid fa-triangle-exclamation"></i> Requires a Cron Trigger &amp; how retention sync works</summary>
                         <div>
                             <b>Requires a Cron Trigger:</b> Add <code>[triggers]</code> with <code>crons = ["0 3 * * *"]</code> to your <code>wrangler.toml</code>, then redeploy. See the <a href="#" onclick="go('cron');return false;">Cleanup tab</a> for details. Without a cron trigger, nothing is removed automatically — you must use <b>Cleanup → Run now</b>.<br><br>
-                            <b>Retention sync:</b> <b>AI memory</b> is governed by the value you set in the <a href="#" onclick="go('ai');return false;">AI</a> tab — it is kept in sync here. <b>Direct messages</b> are pruned by age using the unit you pick below. Off by default.
+                            <b>Cleanup sync:</b> <b>AI memory</b> is governed by the value you set in the <a href="#" onclick="go('ai');return false;">Bot AI</a> tab — it is kept in sync here. <b>Direct messages</b> are pruned by age using the unit you pick below. Off by default.
                         </div>
                     </details>
                     <div class="section-title" style="margin-top:0;">What gets saved</div>
@@ -4533,7 +4575,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                             <div class="field">
                                 <label class="field-label">AI memory retention</label>
                                 <input class="input" id="arm-ai-value" readonly>
-                                <span class="field-hint">Synced with the AI tab. Change it there to update.</span>
+                                <span class="field-hint">Synced with the Bot AI tab. Change it there to update.</span>
                             </div>
                             <div class="field">
                                 <label class="field-label">Direct messages retention</label>
@@ -4669,9 +4711,9 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <button class="btn btn-primary btn-sm" onclick="openBulkProxyModal()"><i class="fa-solid fa-bolt"></i> Bulk Paste</button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('proxies')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-gray btn-sm" onclick="testAllProxies()"><i class="fa-solid fa-gauge-high"></i> Test all</button>
-                        <button class="btn btn-gray btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-layer-group"></i> Build / Update Cmd</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Prune offline</button>
-                        <button class="btn btn-gray btn-sm" onclick="openProxyModal()"><i class="fa-solid fa-plus"></i> Add one</button>
+                        <button class="btn btn-gray btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-layer-group"></i> Publish proxy command</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Delete offline proxies</button>
+                        <button class="btn btn-gray btn-sm" onclick="openProxyModal()"><i class="fa-solid fa-plus"></i> Add proxy</button>
                     </div>
                 </div>
 
@@ -5016,11 +5058,10 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
 
             <section class="page" id="page-ai">
                 <div class="page-head">
-                    <div class="lead"><h1>AI</h1><p>Connect an AI provider and shape how your bot replies.</p></div>
+                    <div class="lead"><h1>Bot AI</h1><p>Connect an AI provider and shape how your bot replies.</p></div>
                     <div class="page-actions">
                         <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_settings')" title="AI Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
                         <button class="btn btn-primary btn-sm" onclick="openNyxxChat('bot_ai')"><i class="fa-solid fa-comments"></i> Open Bot AI Chat</button>
-                        <button class="nyxx-ai-btn" style="width:auto;height:32px;padding:0 12px;font-size:13px;" onclick="openNyxxChat('support')"><i class="fa-solid fa-wand-magic-sparkles"></i> Nyxx AI support</button>
                     </div>
                 </div>
 
@@ -5282,7 +5323,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     <div class="row sq-builder-row" style="margin-bottom:10px;flex-wrap:wrap;gap:8px;">
                         <input class="input" id="sq-label" placeholder="Button label" style="flex:1 1 180px;min-width:0;">
                         <input class="input" id="sq-value" placeholder="Text to send when tapped" style="flex:1 1 180px;min-width:0;">
-                        <button class="btn btn-primary btn-sm" onclick="addSq()" style="flex:0 0 auto;"><i class="fa-solid fa-plus"></i></button>
+                        <button class="btn btn-primary btn-sm" onclick="addSq()" style="flex:0 0 auto;" aria-label="Add quick reply" title="Add quick reply"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
                     </div>
                     <div id="sq-list"></div>
                     <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap;">
@@ -5424,7 +5465,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-wand-magic-sparkles"></i> MCP AI provider</div></div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-circle-info"></i>
-                        <div>This provider powers the built-in chat below and the Telegram <code>/mcp</code> command. It is <b>separate</b> from the main AI tab.</div>
+                        <div>This provider powers the built-in chat below and the Telegram <code>/mcp</code> command. It is <b>separate</b> from the main Bot AI tab.</div>
                     </div>
                     <div class="grid grid-2">
                         <div class="field"><label class="field-label">Provider</label>
@@ -5492,12 +5533,11 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     </div>
                     <div class="row">
                         <a class="btn btn-primary btn-lg" href="/chat?mode=mcp" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open MCP Chat</a>
-                        <button type="button" class="nyxx-ai-btn" style="width:auto;height:44px;padding:0 20px;" onclick="openNyxxChat('support')"><i class="fa-solid fa-wand-magic-sparkles"></i> Nyxx AI support</button>
                     </div>
                 </div>
 
                 <div class="card">
-                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent calls</div><div style="flex:1"></div><button class="btn btn-gray btn-sm" onclick="go('logs')"><i class="fa-solid fa-list"></i> View all</button><button class="btn btn-gray btn-sm" onclick="loadMcpCalls()"><i class="fa-solid fa-rotate"></i></button></div>
+                    <div class="card-head"><div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent calls</div><div style="flex:1"></div><button class="btn btn-gray btn-sm" onclick="go('logs')"><i class="fa-solid fa-list"></i> View all</button><button class="btn btn-gray btn-sm" onclick="loadMcpCalls()" aria-label="Refresh MCP calls" title="Refresh MCP calls"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button></div>
                     <div id="mcp-calls-list"></div>
                 </div>
                 </div>
@@ -7400,7 +7440,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <label class="field-label">Telegram file_id</label>
                 <div class="input-with-btn">
                     <input class="input mono" id="me-fileid" readonly>
-                    <button type="button" class="btn btn-gray btn-sm" onclick="copyVal('me-fileid')"><i class="fa-regular fa-copy"></i></button>
+                    <button type="button" class="btn btn-gray btn-sm" onclick="copyVal('me-fileid')" aria-label="Copy file ID" title="Copy file ID"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>
                 </div>
                 <div class="tiny muted" id="me-meta-info" style="margin-top:6px;"></div>
             </div>
@@ -9000,8 +9040,8 @@ var PAGE_TITLES = {
     'user-manage': 'User', groups: 'Groups', 'group-manage': 'Group',
     channels: 'Channels', 'channel-manage': 'Channel',
     forcejoin: 'Force Join', proxies: 'Proxies',
-    broadcast: 'Broadcast', contact: 'Inbox & Contact', inbox: 'Inbox & Contact', notifications: 'Inbox & Contact', business: 'Business', memory: 'Memory & D1', media: 'Media Library', ai: 'AI', settings: 'Settings', botinfo: 'Bot Profile', webapp: 'Web App Host',
-    cron: 'Retention', backup: 'Backup', logs: 'Activity Log', update: 'Update', mcp: 'MCP',
+    broadcast: 'Broadcast', contact: 'Inbox & Contact', inbox: 'Inbox & Contact', notifications: 'Inbox & Contact', business: 'Business', memory: 'Memory & D1', media: 'Media Library', ai: 'Bot AI', settings: 'Settings', botinfo: 'Bot Profile', webapp: 'Web App Host',
+    cron: 'Automatic cleanup', backup: 'Backup', logs: 'Activity Log', update: 'Update', mcp: 'MCP',
     permissions: 'Admin & Permissions', games: 'Mini-Games', trace: 'Trace'
 };
 var currentPage = 'overview';
@@ -9049,7 +9089,7 @@ function inboxSetTab(tab) {
     if (tab === 'messages' && canUseAccountArea('inbox')) loadInbox();
     if (tab === 'contact' && canUseAccountArea('contact')) loadContact();
     if (tab === 'notifications' && canUseAccountArea('notifications')) refreshNotificationStatus();
-    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('inbox-tabs')); });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { revealActiveTab($('inbox-tabs')); updateTabbarArrows($('inbox-tabs')); });
 }
 function go(page) {
     if (page === 'contact') { go('inbox'); inboxSetTab('contact'); return; }
@@ -9209,6 +9249,119 @@ function filterNav(q) {
     });
     var empty = document.getElementById('nav-no-results');
     if (empty) empty.style.display = (q && !anyVisible) ? 'block' : 'none';
+}
+var topbarSearchActive = 0;
+var topbarSearchOpener = null;
+function getTopbarSearchItems() {
+    return Array.prototype.slice.call(document.querySelectorAll('.nav-item[data-page]')).filter(function (item) {
+        return !item.classList.contains('hidden');
+    });
+}
+function setTopbarSearchActive(idx) {
+    var box = document.getElementById('topbar-search-results');
+    if (!box) return;
+    var buttons = box.querySelectorAll('.topbar-search-result');
+    if (!buttons.length) return;
+    topbarSearchActive = (idx + buttons.length) % buttons.length;
+    Array.prototype.forEach.call(buttons, function (btn, i) {
+        var active = i === topbarSearchActive;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active && btn.scrollIntoView) btn.scrollIntoView({ block: 'nearest' });
+    });
+}
+function renderTopbarSearchResults(query) {
+    var box = document.getElementById('topbar-search-results');
+    if (!box) return;
+    var q = String(query || '').toLowerCase().trim();
+    var items = getTopbarSearchItems().map(function (item, idx) {
+        var labelEl = item.querySelector('span');
+        var label = (labelEl ? labelEl.textContent : item.textContent || '').toLowerCase();
+        var keywords = (item.getAttribute('data-label') || '').toLowerCase();
+        var score = !q ? 0 : (label.indexOf(q) === 0 ? 0 : (label.indexOf(q) >= 0 ? 1 : (keywords.indexOf(q) >= 0 ? 2 : -1)));
+        return { item: item, score: score, idx: idx };
+    }).filter(function (row) {
+        return row.score >= 0;
+    }).sort(function (a, b) {
+        return a.score - b.score || a.idx - b.idx;
+    }).map(function (row) {
+        return row.item;
+    });
+    box.innerHTML = '';
+    topbarSearchActive = 0;
+    if (!items.length) {
+        var empty = document.createElement('div');
+        empty.className = 'topbar-search-empty';
+        empty.textContent = 'No pages match.';
+        box.appendChild(empty);
+        return;
+    }
+    items.forEach(function (item, idx) {
+        var labelEl = item.querySelector('span');
+        var iconEl = item.querySelector('i');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'topbar-search-result' + (idx === 0 ? ' active' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+        var icon = document.createElement('i');
+        icon.className = iconEl ? iconEl.className : 'fa-solid fa-arrow-right';
+        icon.setAttribute('aria-hidden', 'true');
+        var label = document.createElement('span');
+        label.textContent = labelEl ? labelEl.textContent : item.textContent;
+        btn.appendChild(icon);
+        btn.appendChild(label);
+        btn.addEventListener('click', function () {
+            var page = item.getAttribute('data-page');
+            closeTopbarSearch();
+            if (page) go(page);
+        });
+        box.appendChild(btn);
+    });
+}
+function topbarSearchKeydown(e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setTopbarSearchActive(topbarSearchActive + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setTopbarSearchActive(topbarSearchActive - 1); }
+    else if (e.key === 'Enter') {
+        e.preventDefault();
+        var box = document.getElementById('topbar-search-results');
+        var active = box && box.querySelector('.topbar-search-result.active');
+        if (active) active.click();
+    }
+}
+function openTopbarSearch() {
+    var palette = document.getElementById('nav-search-palette');
+    if (!palette) return;
+    var wasHidden = palette.classList.contains('hidden');
+    palette.classList.remove('hidden');
+    if (wasHidden) {
+        var opener = document.activeElement;
+        if (!opener || opener === document.body || typeof opener.focus !== 'function' || palette.contains(opener)) {
+            opener = document.querySelector('.topbar-search-trigger');
+        }
+        topbarSearchOpener = opener || null;
+        var input = document.getElementById('topbar-search-input');
+        if (input) input.value = '';
+        renderTopbarSearchResults('');
+        trackModal('nav-search-palette');
+    }
+    setTimeout(function () {
+        var input = document.getElementById('topbar-search-input');
+        if (input) { try { input.focus(); } catch (e) {} }
+    }, 30);
+}
+function closeTopbarSearch() {
+    var palette = document.getElementById('nav-search-palette');
+    if (!palette) return;
+    var wasHidden = palette.classList.contains('hidden');
+    palette.classList.add('hidden');
+    untrackModal('nav-search-palette');
+    if (wasHidden) return;
+    var opener = topbarSearchOpener;
+    topbarSearchOpener = null;
+    if (opener && document.contains(opener) && typeof opener.focus === 'function') {
+        try { opener.focus(); } catch (e) {}
+    }
 }
 function showInfo() {
     if (openModals.indexOf('about-modal') >= 0) return;
@@ -9563,7 +9716,7 @@ function renderFeaturedExtraFields(kind, extra) {
                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Temperature override <span class="muted">(blank = inherit)</span></label><input type="number" class="input" id="fx-ai-temp" step="0.1" min="0" max="2" value="' + (extra.temperature !== undefined && extra.temperature !== '' ? esc(String(extra.temperature)) : '') + '" placeholder="0.7"></div>' +
                    '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Max tokens override <span class="muted">(blank = inherit)</span></label><input type="number" class="input" id="fx-ai-maxtok" min="1" max="8192" value="' + (extra.max_tokens ? parseInt(extra.max_tokens) : '') + '" placeholder="1024"></div>' +
                '</div>' +
-               '<div class="switch-row"><div><div class="sw-label">Use fallback providers on failure</div><div class="sw-sub">Automatically try your AI tab fallback models if the main provider fails.</div></div><button type="button" class="switch ' + (extra.use_fallbacks !== false ? 'on' : '') + '" id="fx-ai-fallbacks" onclick="toggleSwitch(\\'fx-ai-fallbacks\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Use fallback providers on failure</div><div class="sw-sub">Automatically try your Bot AI tab fallback models if the main provider fails.</div></div><button type="button" class="switch ' + (extra.use_fallbacks !== false ? 'on' : '') + '" id="fx-ai-fallbacks" onclick="toggleSwitch(\\'fx-ai-fallbacks\\')"></button></div>' +
                '<div class="field" style="margin-bottom:0;"><label class="field-label tiny">Inline query max characters (20–800)</label><input type="number" class="input" id="fx-ai-inlmax" min="20" max="800" value="' + (parseInt(extra.inline_max_chars) || 300) + '"><span class="field-hint">@bot answers the typed text with this prompt, up to this length.</span></div>';
     } else if (kind === 'temp') {
         html = '<div class="field"><label class="field-label tiny">Default auto-delete seconds (max 25s auto, or 0 for manual button only)</label><input type="number" class="input" id="fx-temp-ttl" min="0" max="25" value="' + (extra.default_ttl_sec !== undefined ? parseInt(extra.default_ttl_sec) : 20) + '"></div>' +
@@ -10640,7 +10793,7 @@ function cmdModalSetTab(tab) {
     var pane = $('cmd-pane-' + tab);
     if (pane) pane.classList.add('active');
     if (tab === 'flow') updateFlowSummary();
-    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('cmd-tabs')); });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { revealActiveTab($('cmd-tabs')); updateTabbarArrows($('cmd-tabs')); });
 }
 
 /* ===== Command Flow Builder State & Functions ===== */
@@ -11152,7 +11305,7 @@ function flowStepBody(s, si) {
                 return '<div class="row nowrap" style="gap:5px;margin-bottom:5px;">' +
                     '<input class="input" style="flex:1;height:30px;font-size:12px;" placeholder="Label" value="' + esc(c.label || '') + '" oninput="' + ref + '.choices[' + ci + '].label=this.value;flowLiveUpdate(' + si + ')">' +
                     '<input class="input" style="flex:1;height:30px;font-size:12px;" placeholder="Value" value="' + esc(c.value !== undefined ? c.value : '') + '" oninput="' + ref + '.choices[' + ci + '].value=this.value;flowLiveUpdate(' + si + ')">' +
-                    '<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:10px;" onclick="removeFlowChoice(' + si + ',' + ci + ')"><i class="fa-solid fa-xmark"></i></button>' +
+                    '<button type="button" class="icon-btn danger" style="width:28px;height:28px;font-size:10px;" aria-label="Remove choice" title="Remove choice" onclick="removeFlowChoice(' + si + ',' + ci + ')"><i class="fa-solid fa-xmark"></i></button>' +
                 '</div>';
             }).join('') +
         '</div>';
@@ -11244,9 +11397,9 @@ function flowBranchRow(b, si, bi) {
                 '<button type="button" class="btn btn-gray btn-sm" style="height:22px;font-size:10px;padding:0 6px;" onclick="flowToggleGroup(' + si + ',' + bi + ')">' + (useGroup ? 'Simple' : 'Group') + '</button>' +
             '</div>' +
             '<div class="row" style="gap:3px;">' +
-                '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',-1)" ' + (bi === 0 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i></button>' +
-                '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" onclick="moveFlowBranch(' + si + ',' + bi + ',1)" ' + (bi === ((stepObj && stepObj.branches) || []).length - 1 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i></button>' +
-                '<button type="button" class="icon-btn danger" style="width:24px;height:24px;font-size:10px;" onclick="removeFlowBranch(' + si + ',' + bi + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+                '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" aria-label="Move branch up" title="Move branch up" onclick="moveFlowBranch(' + si + ',' + bi + ',-1)" ' + (bi === 0 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i></button>' +
+                '<button type="button" class="icon-btn" style="width:24px;height:24px;font-size:10px;" aria-label="Move branch down" title="Move branch down" onclick="moveFlowBranch(' + si + ',' + bi + ',1)" ' + (bi === ((stepObj && stepObj.branches) || []).length - 1 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i></button>' +
+                '<button type="button" class="icon-btn danger" style="width:24px;height:24px;font-size:10px;" aria-label="Remove branch" title="Remove branch" onclick="removeFlowBranch(' + si + ',' + bi + ')"><i class="fa-regular fa-trash-can"></i></button>' +
             '</div>' +
         '</div>' +
         rows +
@@ -11264,7 +11417,7 @@ function flowCondRow(c, si, bi, ci, total) {
             FLOW_CONDS.map(function (co) { return '<option value="' + co[0] + '"' + ((c.cond || 'always') === co[0] ? ' selected' : '') + '>' + co[1] + '</option>'; }).join('') +
         '</select>' +
         '<div style="flex:1 1 140px;min-width:110px;">' + flowCondValueField(c, si, bi, ci) + '</div>' +
-        '<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:10px;margin-top:3px;" onclick="flowRemoveCond(' + si + ',' + bi + ',' + ci + ')" ' + (total <= 1 ? 'disabled' : '') + '><i class="fa-solid fa-xmark"></i></button>' +
+        '<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:10px;margin-top:3px;" aria-label="Remove condition" title="Remove condition" onclick="flowRemoveCond(' + si + ',' + bi + ',' + ci + ')" ' + (total <= 1 ? 'disabled' : '') + '><i class="fa-solid fa-xmark"></i></button>' +
     '</div>';
 }
 function flowCondValueField(c, si, bi, ci) {
@@ -11350,7 +11503,7 @@ function flowActionRow(arr, ai, ref, si, bi) {
         '<div class="row" style="justify-content:space-between;gap:6px;margin-bottom:5px;">' +
             '<div style="display:flex;align-items:center;gap:5px;flex:1;min-width:0;"><i class="fa-solid ' + meta[2] + '" style="color:var(--text-3);font-size:11px;"></i>' +
             '<select class="input" style="height:28px;font-size:11.5px;flex:1;" onchange="flowSetActType(' + si + ',' + bi + ',' + ai + ',this.value)">' + typeOpts + '</select></div>' +
-            '<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:10px;" onclick="flowRemoveAction(' + si + ',' + bi + ',' + ai + ')"><i class="fa-solid fa-xmark"></i></button>' +
+            '<button type="button" class="icon-btn danger" style="width:26px;height:26px;font-size:10px;" aria-label="Remove action" title="Remove action" onclick="flowRemoveAction(' + si + ',' + bi + ',' + ai + ')"><i class="fa-solid fa-xmark"></i></button>' +
         '</div>' + fields + '</div>';
 }
 function flowAdminActionOpts(sel, label) {
@@ -13565,6 +13718,7 @@ function umSetTab(tab) {
     document.querySelectorAll('#um-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
     document.querySelectorAll('.tabpane').forEach(function (p) { p.classList.remove('active'); });
     var pane = $('um-pane-' + tab); if (pane) pane.classList.add('active');
+    requestAnimationFrame(function () { revealActiveTab($('um-tabs')); });
 }
 function debouncedUsers() { clearTimeout(userTimer); userTimer = setTimeout(function () { usersPage = 1; loadUsers(); }, 280); }
 var cmdSearchTimer = null;
@@ -16573,7 +16727,7 @@ function renderGroupNightWindows() {
             '<input type="number" class="input" min="0" max="23" value="' + (w.start_hour || 0) + '" onchange="gmNightWindows[' + i + '].start_hour=parseInt(this.value,10)||0" style="max-width:110px;" placeholder="Start">' +
             '<span class="muted">to</span>' +
             '<input type="number" class="input" min="0" max="23" value="' + (w.end_hour || 0) + '" onchange="gmNightWindows[' + i + '].end_hour=parseInt(this.value,10)||0" style="max-width:110px;" placeholder="End">' +
-            '<button type="button" class="icon-btn danger" onclick="gmNightWindows.splice(' + i + ',1);renderGroupNightWindows()"><i class="fa-regular fa-trash-can"></i></button>' +
+            '<button type="button" class="icon-btn danger" aria-label="Remove night window" title="Remove night window" onclick="gmNightWindows.splice(' + i + ',1);renderGroupNightWindows()"><i class="fa-regular fa-trash-can"></i></button>' +
         '</div>';
     }).join('');
 }
@@ -17825,9 +17979,9 @@ function renderMediaGrid() {
                 '<div class="row" style="gap:6px;">' +
                     '<button class="btn btn-gray btn-sm" onclick="openMediaEditModal(' + m.id + ')"><i class="fa-solid fa-sliders"></i> Manage</button>' +
                     '<button class="btn btn-gray btn-sm" onclick="createCommandFromMedia(' + m.id + ')"><i class="fa-solid fa-terminal"></i> Cmd</button>' +
-                    '<button class="btn btn-gray btn-sm" onclick="reuseMedia(' + m.id + ')"><i class="fa-regular fa-copy"></i></button>' +
+                    '<button class="btn btn-gray btn-sm" onclick="reuseMedia(' + m.id + ')" aria-label="Copy file ID" title="Copy file ID"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>' +
                     '<div style="flex:1"></div>' +
-                    '<button class="btn btn-danger btn-sm" onclick="deleteMedia(' + m.id + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+                    '<button class="btn btn-danger btn-sm" onclick="deleteMedia(' + m.id + ')" aria-label="Delete media" title="Delete media"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>' +
                 '</div>' +
             '</div>';
         }).join('');
@@ -18713,7 +18867,7 @@ function msgModalSetTab(tab) {
         var p = $('msg-pane-' + t);
         if (p) p.classList.toggle('active', t === tab);
     });
-    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('msg-tabs')); });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { revealActiveTab($('msg-tabs')); updateTabbarArrows($('msg-tabs')); });
 }
 function openMsgEditor(mode, id) {
     msgModalSetTab('content');
@@ -18840,7 +18994,7 @@ function openMsgEditor(mode, id) {
     renderMediaPreview('msg');
     var _modal = _g('msg-modal'); if (_modal) _modal.classList.remove('hidden');
     trackModal('msg-modal');
-    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('msg-tabs')); });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { revealActiveTab($('msg-tabs')); updateTabbarArrows($('msg-tabs')); });
 }
 function normalizeClientMediaType(t) {
     var s = String(t || 'text').toLowerCase();
@@ -20267,11 +20421,13 @@ document.addEventListener('keydown', function (e) {
         else if (top === 'forward-modal') closeForwardModal();
         else if (top === 'json-io-modal') closeModalJsonImport();
         else if (top === 'account-modal' && window.closeAccountModal) window.closeAccountModal();
+        else if (top === 'nav-search-palette') closeTopbarSearch();
     }
     if (e.key === 'Escape') { closeAllDropdowns(); if (typeof closeTopbarDropdowns === 'function') closeTopbarDropdowns(null); }
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) {
         var dash = document.getElementById('step-dashboard');
         if (dash && !dash.classList.contains('hidden')) {
+            if (isTopbarDesktop()) { e.preventDefault(); openTopbarSearch(); return; }
             var inp = document.getElementById('nav-search-input');
             if (inp) { e.preventDefault(); inp.focus(); }
         }
@@ -21211,7 +21367,7 @@ function renderProxies() {
     var list = getFilteredProxies();
     if (!list.length) {
         var hasAny = proxiesList.length > 0;
-        box.innerHTML = emptyState('fa-solid fa-network-wired', hasAny ? 'No proxies match these filters.' : 'No proxies yet.', hasAny ? 'Adjust search/filters above to see proxies.' : 'Click Bulk Paste or Add one to add your first proxy.');
+        box.innerHTML = emptyState('fa-solid fa-network-wired', hasAny ? 'No proxies match these filters.' : 'No proxies yet.', hasAny ? 'Adjust search/filters above to see proxies.' : 'Click Bulk Paste or Add proxy to add your first proxy.');
         return;
     }
     if (proxyCompactMode) {
@@ -21299,8 +21455,8 @@ function renderProxies() {
                 '<button class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'tg_url\\')"><i class="fa-regular fa-copy"></i> t.me</button>' +
                 '<button class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'tg_uri\\')">tg://</button>' +
                 '<button class="btn btn-gray btn-sm" onclick="copyProxyFormat(' + p.id + ',\\'raw\\')">host:port</button>' +
-                '<button class="btn btn-gray btn-sm" onclick="openProxyModal(' + p.id + ')"><i class="fa-regular fa-pen-to-square"></i></button>' +
-                '<button class="btn btn-danger btn-sm" onclick="deleteProxy(' + p.id + ')"><i class="fa-regular fa-trash-can"></i></button>' +
+                '<button class="btn btn-gray btn-sm" onclick="openProxyModal(' + p.id + ')" aria-label="Edit proxy" title="Edit proxy"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>' +
+                '<button class="btn btn-danger btn-sm" onclick="deleteProxy(' + p.id + ')" aria-label="Delete proxy" title="Delete proxy"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>' +
             '</div>' +
         '</div>';
     }).join('');
@@ -21609,7 +21765,18 @@ function switchSubTab(pageId, tabBarId, panePrefix, tab) {
     page.querySelectorAll(':scope > .sub-tabpane').forEach(function (p) {
         p.classList.toggle('active', p.id === (panePrefix + tab));
     });
-    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows(bar); });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { revealActiveTab(bar); updateTabbarArrows(bar); });
+}
+
+function revealActiveTab(bar) {
+    if (!bar) return;
+    var active = bar.querySelector('button.active');
+    if (!active) return;
+    var barRect = bar.getBoundingClientRect();
+    var activeRect = active.getBoundingClientRect();
+    if (activeRect.left < barRect.left + 8 || activeRect.right > barRect.right - 8) {
+        bar.scrollLeft += (activeRect.left - barRect.left) - (barRect.width - activeRect.width) / 2;
+    }
 }
 
 var __tabbarsList = [];
@@ -21735,6 +21902,7 @@ function aiSetTab(tab) {
     document.querySelectorAll('#page-ai .sub-tabpane').forEach(function (p) { p.classList.remove('active'); });
     var pane = $('ai-pane-' + tab);
     if (pane) pane.classList.add('active');
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { revealActiveTab($('ai-tabs')); updateTabbarArrows($('ai-tabs')); });
 }
 function settingsSetTab(tab) {
     if (tab === 'global') {
@@ -21750,7 +21918,7 @@ function settingsSetTab(tab) {
     if (tab === 'domain') ensureModule('settings').then(function () { if (window.loadCustomDomainSettings) window.loadCustomDomainSettings(); });
     if (tab === 'browser') renderBrowserRecoveryTools('settings-browser-tools');
     if (tab === 'accounts') ensureModule('settings').then(function () { if (window.loadAccounts) window.loadAccounts(); });
-    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { updateTabbarArrows($('settings-tabs')); });
+    if (typeof updateTabbarArrows === 'function') requestAnimationFrame(function () { revealActiveTab($('settings-tabs')); updateTabbarArrows($('settings-tabs')); });
 }
 
 async function deleteInvalidMedia() {
@@ -21773,7 +21941,7 @@ async function deleteInvalidMedia() {
 async function deleteOfflineProxies() {
     var off = proxiesList.filter(function (p) { return p.last_status === 'offline'; });
     if (!off.length) { toast('No offline proxies found. Run Test all first.', 'info'); return; }
-    if (!await confirmDialog('Delete ' + off.length + ' offline proxy item(s)? (Undo available after)', 'Prune offline proxies', true)) return;
+    if (!await confirmDialog('Delete ' + off.length + ' offline proxy item(s)? (Undo available after)', 'Delete offline proxies', true)) return;
     try {
         var d = await api('POST', '/api/proxies/delete_offline', {});
         toast('Deleted ' + (d.deleted || 0) + ' offline proxy(s) — Undo available.');
@@ -22239,7 +22407,7 @@ function renderBizAiAlts() {
         var ph = a.apiKeyMasked ? (a.apiKeyMasked + ' (unchanged)') : 'API key';
         var kv = (a.apiKey && a.apiKey !== KEEP_SENTINEL) ? a.apiKey : '';
         return '<div class="card compact" style="margin-bottom:8px;background:var(--surface-2);">' +
-            '<div class="row" style="margin-bottom:6px;"><strong class="tiny">Fallback ' + (i + 1) + '</strong><div style="flex:1"></div><button type="button" class="icon-btn danger" onclick="bizAiAlts.splice(' + i + ',1);renderBizAiAlts()"><i class="fa-regular fa-trash-can"></i></button></div>' +
+            '<div class="row" style="margin-bottom:6px;"><strong class="tiny">Fallback ' + (i + 1) + '</strong><div style="flex:1"></div><button type="button" class="icon-btn danger" aria-label="Remove fallback" title="Remove fallback" onclick="bizAiAlts.splice(' + i + ',1);renderBizAiAlts()"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button></div>' +
             '<div class="grid grid-3">' +
                 '<select class="input" onchange="bizAiAlts[' + i + '].provider=this.value">' + ['openai','gemini','deepseek','groq','openrouter','ollama','custom'].map(function (p) { return '<option value="' + p + '"' + (a.provider === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>' +
                 '<input class="input" type="password" value="' + esc(kv) + '" placeholder="' + esc(ph) + '" oninput="bizAiAlts[' + i + '].apiKey=this.value">' +
@@ -22264,7 +22432,7 @@ function renderBizKbs() {
                 '<button type="button" class="switch ' + (kb.enabled !== false ? 'on' : '') + '" onclick="bizAiKbs[' + i + '].enabled=(bizAiKbs[' + i + '].enabled===false);renderBizKbs()"></button>' +
                 '<input class="input" value="' + esc(kb.label || '') + '" placeholder="Label (e.g. Pricing / FAQ)" oninput="bizAiKbs[' + i + '].label=this.value" style="flex:1;">' +
                 '<button type="button" class="icon-btn" onclick="openDataTransfer(\\'biz_kb\\',{index:' + i + '})" title="KB JSON"><i class="fa-solid fa-code"></i></button>' +
-                '<button type="button" class="icon-btn danger" onclick="bizAiKbs.splice(' + i + ',1);renderBizKbs()"><i class="fa-regular fa-trash-can"></i></button>' +
+                '<button type="button" class="icon-btn danger" aria-label="Remove keyboard" title="Remove keyboard" onclick="bizAiKbs.splice(' + i + ',1);renderBizKbs()"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>' +
             '</div>' +
             '<textarea class="textarea" rows="3" placeholder="Knowledge text…" oninput="bizAiKbs[' + i + '].content=this.value">' + esc(kb.content || '') + '</textarea>' +
         '</div>';
@@ -26305,9 +26473,9 @@ const ACCOUNT_AREAS = [
     ['notifications', 'Push Alerts'], ['users', 'Users'], ['groups', 'Groups'],
     ['channels', 'Channels'], ['forcejoin', 'Force Join'], ['media', 'Media Library'],
     ['proxies', 'Proxies'], ['games', 'Mini-Games'], ['webapp', 'Web App Host'],
-    ['ai', 'AI Assistant'], ['mcp', 'MCP Tools'], ['memory', 'Memory & D1'],
+    ['ai', 'Bot AI'], ['mcp', 'MCP Tools'], ['memory', 'Memory & D1'],
     ['botinfo', 'Bot Profile'], ['permissions', 'Permissions'], ['settings', 'Settings & Domain'],
-    ['backup', 'Backup'], ['cron', 'Retention'], ['logs', 'Activity Log'], ['trace', 'Trace Simulator'], ['update', 'Update']
+    ['backup', 'Backup'], ['cron', 'Automatic cleanup'], ['logs', 'Activity Log'], ['trace', 'Trace Simulator'], ['update', 'Update']
 ];
 var accountsCache = [];
 var editingAccount = null;
