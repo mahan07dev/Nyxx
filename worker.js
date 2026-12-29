@@ -14999,6 +14999,59 @@ function setForwardMode(mode) {
     if (btn && btn.disabled) return;
     forwardState.mode = mode;
     setSeg('fwd-mode-seg', mode);
+    updateForwardModeNote();
+}
+function getForwardButtonsInfo(buttonsJson) {
+    if (!buttonsJson) return { count: 0, forwardSafe: true };
+    var obj = buttonsJson;
+    if (typeof buttonsJson === 'string') {
+        try { obj = JSON.parse(buttonsJson); } catch (e) { return { count: 0, forwardSafe: true }; }
+    }
+    if (!obj || typeof obj !== 'object') return { count: 0, forwardSafe: true };
+    var inlineRows = null;
+    if (obj.v === 2 && Array.isArray(obj.inline)) inlineRows = obj.inline;
+    else if (Array.isArray(obj.inline_keyboard)) inlineRows = obj.inline_keyboard;
+    if (!inlineRows) return { count: 0, forwardSafe: true };
+    var count = 0;
+    var forwardSafe = true;
+    inlineRows.forEach(function (row) {
+        if (!Array.isArray(row)) return;
+        row.forEach(function (b) {
+            if (!b) return;
+            count++;
+            var type = b.type || (b.url ? 'url' : (b.login_url ? 'login_url' : (b.web_app ? 'web_app' : (b.copy_text ? 'copy' : (b.switch_inline_query_current_chat !== undefined ? 'switch_inline_query_current_chat' : (b.switch_inline_query !== undefined ? 'switch_inline_query' : 'callback'))))));
+            if (['url', 'login_url', 'switch_inline_query', 'switch_inline_query_current_chat'].indexOf(type) < 0) forwardSafe = false;
+        });
+    });
+    return { count: count, forwardSafe: forwardSafe };
+}
+function updateForwardModeNote() {
+    var noteEl = $('fwd-mode-note');
+    if (!noteEl) return;
+    var src = forwardState.source || {};
+    var hasNative = (src.sourceType === 'dm' || src.sourceType === 'group' || src.sourceType === 'channel' || src.sourceType === 'broadcast') && (src.sourceType === 'broadcast' || Number(src.messageId) > 0);
+    var canForwardAttr = hasNative && !src.noForwardReason;
+    var info = getForwardButtonsInfo(src.buttons_json);
+    var msg = '';
+    if (!canForwardAttr) {
+        msg = src.noForwardReason || 'This message has no Telegram message ID — Copy (re-send) mode will be used.';
+        if (info.count > 0) msg += ' Copy keeps all buttons.';
+    } else if (forwardState.mode === 'copy' && info.count > 0) {
+        msg = 'This message has buttons, so Copy is selected. ' + (info.forwardSafe
+            ? 'Copy keeps every button as-is.'
+            : 'Telegram forwarding keeps only URL-type buttons and drops the others; Copy keeps every button.');
+    } else if (forwardState.mode === 'forward' && info.count > 0) {
+        msg = info.forwardSafe
+            ? 'This message has buttons. Telegram keeps URL-type buttons when forwarding.'
+            : 'This message has buttons that Telegram drops when forwarding (only URL-type buttons stay). Use Copy to keep all buttons.';
+    }
+    if (msg) {
+        noteEl.innerHTML = '<i class="fa-solid fa-circle-info"></i><div>' + esc(msg) + '</div>';
+        noteEl.classList.remove('hidden');
+    } else {
+        noteEl.classList.add('hidden');
+        noteEl.innerHTML = '';
+    }
 }
 function setForwardTypeFilter(f) {
     forwardState.filter = f;
@@ -15127,19 +15180,17 @@ async function openForwardModalFromChat(btn, idx) {
     var canForwardAttr = hasNative && !source.noForwardReason;
     var fwdBtn = document.querySelector('#fwd-mode-seg button[data-v="forward"]');
     if (fwdBtn) fwdBtn.disabled = !canForwardAttr;
-    var noteEl = $('fwd-mode-note');
-    if (!canForwardAttr) {
+    var hasButtons = getForwardButtonsInfo(source.buttons_json).count > 0;
+    if (!canForwardAttr || hasButtons) {
+        // Messages with buttons default to Copy so callback, copy and Web App
+        // buttons are kept (Telegram forwarding only keeps URL-type buttons).
         setSeg('fwd-mode-seg', 'copy');
         forwardState.mode = 'copy';
-        if (noteEl) {
-            noteEl.innerHTML = '<i class="fa-solid fa-circle-info"></i><div>' + esc(source.noForwardReason || 'This message has no Telegram message ID — Copy (re-send) mode will be used.') + '</div>';
-            noteEl.classList.remove('hidden');
-        }
     } else {
         setSeg('fwd-mode-seg', 'forward');
         forwardState.mode = 'forward';
-        if (noteEl) noteEl.classList.add('hidden');
     }
+    updateForwardModeNote();
 
     $('forward-modal').classList.remove('hidden');
     trackModal('forward-modal');
@@ -55953,6 +56004,17 @@ async function forwardMessagesHandler(request, env) {
             return apiJson({ error: 'This message has no text or file_id available to re-send.' }, 400);
         }
 
+        // Recover buttons from the stored message when the client did not send them
+        // (older rows, inline chats, and imports may omit buttons_json).
+        if (!buttonsJson && canNativeForward) {
+            try {
+                const storedMsg = await env.DB.prepare(
+                    "SELECT buttons_json FROM dm_messages WHERE chat_id = ? AND message_id = ? AND COALESCE(buttons_json, '') != '' ORDER BY id DESC LIMIT 1"
+                ).bind(fromChatId, fromMessageId).first();
+                if (storedMsg && storedMsg.buttons_json) buttonsJson = storedMsg.buttons_json;
+            } catch (e) {}
+        }
+
         const built = buttonsJson ? await buildReplyMarkupSafe(env.DB, buttonsJson) : null;
         const inlineMarkup = built && built.inlineMarkup ? built.inlineMarkup : null;
 
@@ -56025,11 +56087,15 @@ async function forwardMessagesHandler(request, env) {
                 let triedNative = false;
                 if (canNativeForward && items.length <= 1) {
                     triedNative = true;
-                    const cpRes = await tgCall(token, 'copyMessage', {
+                    // copyMessage does not copy the source keyboard. Pass the stored
+                    // buttons back as reply_markup (documented copyMessage parameter).
+                    const cpPayload = {
                         chat_id: tId,
                         from_chat_id: fromChatId,
                         message_id: fromMessageId
-                    });
+                    };
+                    if (inlineMarkup) cpPayload.reply_markup = inlineMarkup;
+                    const cpRes = await tgCall(token, 'copyMessage', cpPayload);
                     if (cpRes && cpRes.ok) {
                         ok = true;
                         methodUsed = 'Copied';
