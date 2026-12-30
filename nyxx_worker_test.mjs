@@ -3,6 +3,7 @@
 // Usage: "$FREEBUFF_BUN" nyxx_worker_test.mjs
 import { Database } from 'bun:sqlite';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import worker from './worker.js';
 
 const ORIGIN = 'http://nyxx.test';
@@ -606,12 +607,86 @@ async function testFeaturedBuilderModel() {
     console.log('PASS featured builder model: buttons_json save/keep, per-button visibility, tap ACL, text fallback');
 }
 
+function testPatch4UiSharedComponents() {
+    const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
+    const html = src.slice(src.indexOf('const DASHBOARD_HTML'), src.indexOf('const CHAT_HTML'));
+    assert.ok(html.length > 100000, 'DASHBOARD_HTML not found');
+
+    // Every dialog has a labelled title; no opener lacks aria-labelledby.
+    const openers = html.match(/<div class="modal hidden"[^>]*>/g) || [];
+    assert.ok(openers.length >= 25, 'modal openers missing');
+    for (const op of openers) assert.ok(op.includes('aria-labelledby='), 'modal without aria-labelledby: ' + op);
+    for (const op of openers) {
+        const id = /aria-labelledby="([^"]+)"/.exec(op)[1];
+        assert.ok(html.includes('id="' + id + '"'), 'missing dialog title id ' + id);
+    }
+
+    // Page headers: one primary action, at most one More menu, no destructive button.
+    let heads = 0;
+    for (let i = html.indexOf('<div class="page-head">'); i >= 0; i = html.indexOf('<div class="page-head">', i + 1)) {
+        let depth = 0, j = i, end = i;
+        do {
+            const open = html.indexOf('<div', j), close = html.indexOf('</div>', j);
+            if (open >= 0 && open < close) { depth++; j = open + 4; }
+            else { depth--; j = close + 6; end = j; }
+        } while (depth > 0 && j > 0);
+        const block = html.slice(i, end);
+        heads++;
+        assert.ok((block.match(/btn btn-primary/g) || []).length <= 1, 'more than one primary action in page head');
+        assert.ok((block.match(/page-more-btn/g) || []).length <= 1, 'more than one More menu in page head');
+        assert.ok(!block.includes('btn-danger'), 'destructive button in page head: ' + block.slice(0, 200));
+    }
+    assert.ok(heads >= 20, 'page heads not found');
+
+    // Duplicate save buttons removed; save behaviour is one model per page.
+    const webappHead = html.slice(html.indexOf('<section class="page" id="page-webapp">'), html.indexOf('<div class="wa-ide"'));
+    assert.ok(!webappHead.includes('wa-save-top') && !webappHead.includes('saveWebAppAll'), 'webapp header still duplicates Publish');
+    assert.ok(html.includes('onclick="saveWebAppAll()">'));
+    const gamesHead = html.slice(html.indexOf('<section class="page" id="page-games">'), html.indexOf('<section class="page" id="page-games">') + 1200);
+    assert.ok(!gamesHead.includes('saveGamesConfig'), 'Mini-Games header still duplicates Save');
+    const fjHead = html.slice(html.indexOf('<section class="page" id="page-forcejoin">'), html.indexOf('<section class="page" id="page-forcejoin">') + 1200);
+    assert.ok(!fjHead.includes('saveForceJoin'), 'Force Join header still duplicates Save');
+    assert.ok(!html.includes('onclick="saveAutoRemove()"'), 'Memory still has the duplicate auto-remove Save button');
+    assert.ok(html.includes('id="arm-dm-value"') && /id="arm-dm-value"[^>]*onchange="saveMemPolicies\(\)"/.test(html), 'arm dm value is not auto-saved');
+    assert.ok(/id="arm-dm-unit"[^>]*onchange="saveMemPolicies\(\)"/.test(html), 'arm dm unit is not auto-saved');
+
+    // Destructive actions live in More menus or Danger zones.
+    assert.ok(/class="danger" onclick="deleteUnreachableUsers\(\)"/.test(html), 'Delete unreachable is not a danger menu item');
+    assert.ok(/class="danger" onclick="resetCurrentMenuScope\(\)"/.test(html), 'Reset scope is not a danger menu item');
+    assert.ok(/class="danger" onclick="clearAllContactMessages\(\)"/.test(html), 'Clear all messages is not a danger menu item');
+    assert.ok(html.includes('id="gm-leave-btn"') && html.indexOf('id="gm-leave-btn"') > html.indexOf('id="gm-pane-general"'), 'Group Leave is not in the Danger zone tab');
+
+    // Shared focus handling, dropdown aria state and tabs accessibility.
+    assert.ok(src.includes('function modalFocusables('), 'focus trap helper missing');
+    assert.ok(src.includes('observeModalState'), 'modal state observer missing');
+    assert.ok(src.includes('_nyxxReturnFocus'), 'focus restore missing');
+    assert.ok(src.includes('function initTabbarA11y()'), 'tabbar a11y init missing');
+    assert.ok(src.includes("bar.setAttribute('role', 'tablist')"), 'tablist role missing');
+    assert.ok(src.includes("b.setAttribute('aria-selected'"), 'aria-selected sync missing');
+    assert.ok(src.includes("'ArrowRight'") && src.includes("'ArrowLeft'"), 'tab arrow keys missing');
+    assert.ok(src.includes("btn.setAttribute('aria-expanded', 'true')"), 'dropdown aria-expanded missing');
+    assert.ok(/function toggleAutoRemove\(\) \{[^}]*show\(\$\('arm-settings'\), on\);[^}]*saveMemPolicies\(\)/.test(src), 'auto-remove toggle does not auto-save');
+
+    // Mobile polish: status labels visible, duplicate static page titles hidden, names wrap.
+    assert.ok(src.includes('.pill .txt { display: inline;'), 'mobile status labels still hidden');
+    assert.ok(src.includes('.page-head .lead > h1:not([id]) { display: none; }'), 'duplicate mobile page title rule missing');
+    assert.ok(src.includes('-webkit-line-clamp: 2;'), 'long names do not wrap');
+
+    // Docs updated.
+    const kb = readFileSync(new URL('./KB.txt', import.meta.url), 'utf8');
+    assert.ok(kb.includes('Dashboard UI patterns:'), 'KB missing UI patterns line');
+    assert.ok(kb.includes('Memory hub policy and auto-remove controls auto-save on change'), 'KB missing memory auto-save note');
+    assert.ok(src.includes('Dashboard UI patterns:'), 'embedded KB missing UI patterns line');
+    console.log('PASS patch 4 shared UI: labelled dialogs, header overflow, tabs aria, focus handling, save model, mobile labels');
+}
+
 try {
     await testForward();
     await testInlineButtons();
     await testRowSeparatorAndSpoiler();
     await testFeaturedSaveValidation();
     await testFeaturedBuilderModel();
+    testPatch4UiSharedComponents();
 } catch (e) {
     console.error(e);
     process.exitCode = 1;

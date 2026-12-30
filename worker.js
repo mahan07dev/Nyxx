@@ -30,11 +30,12 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Trace, Update.
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; on phones the topbar title replaces the duplicate page heading, and status pills show short labels.
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
 - Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Inline button types: Command, Callback, URL, Popup alert, Toast, Copy text (Telegram copy_text; empty custom text copies the command's own reply text or caption, max 256 chars), Login URL, Web App, and inline-query sharing (any chat, this chat, or chosen chat with allowed chat types). Reply keyboard buttons: command, Request contact, Request location, Request poll (regular/quiz), Request users, Request chat, and Web App; shared contact/location/user/chat replies become flow variables. Both Command and Message modals have a dedicated JSON tab that opens the unified JSON Data Transfer modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
-- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
+- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram stay visible; Group template, Compact mode and All JSON live in the card More menu, and Reset scope is in the scope row More menu. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
 - FEATURED INLINE & OPTIONS: text echoes the typed text; buttons has a Visual builder and Text syntax editor: rows, every supported button type (URL, copy text, command/callback, alert, toast; Web App buttons only in private chats, omitted in groups and inline results without URL fallback), colors, per-button visibility (stored in buttons_json with text fallback; saved content stays compatible), and rows (;; or newline breaks; saved || still parsed; a spoiler entity in chat returns an error suggesting ;;); sending the command alone sends the saved message with its buttons and hides buttons the user cannot see; respects the copy/webapp switches (invalid or disabled button syntax blocks Save and names the bad entries; web_app entries return save warnings); Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
@@ -43,13 +44,13 @@ COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history). Messages with buttons default to Copy and keep their buttons; plain forward preserves buttons only when Telegram's forward rules allow it. AI memory bubbles offer Copy only; unreachable or inactive targets cannot be selected.
 - Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
 - Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
-- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs. The Memory hub's Save user list toggle stops automatic user-list saving; users under DM approval are still saved so approval works. Save group member activity controls the group member index.
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs (Delete unreachable and Check all reachable live in the header More menu; Refresh is the primary action). The Memory hub's Save user list toggle stops automatic user-list saving; users under DM approval are still saved so approval works. Save group member activity controls the group member index.
 - Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template modal with 15 toggleable options + live preview, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases and live /aliases generator command.
-- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command.
-- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo), Mini-Games (7 games, /games & direct access OFF default, Group admins gate, inline result customization), Web App Host (/app/* Site Explorer, snippets, templates, live preview).
+- Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command. Force Join saves with the sticky Save bar; JSON and Verify bot access are in the header More menu. Group and Channel Leave buttons are in the Danger zone card.
+- Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo in the header More menu), Mini-Games (7 games, /games & direct access OFF default, Group admins gate, inline result customization; sticky Save bar, Refresh + More in header), Web App Host (/app/* Site Explorer, snippets, templates, live preview; Save & Publish /app is in the sticky bar, Open Live is the header primary action, Preview and Copy /app URL are in More).
 
 AI, MCP, SYSTEM, JSON TOOLS & CUSTOM DOMAIN
-- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal, faster reply path: background memory writes, parallel D1 reads, single-query rate limits) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory hub & D1 (one hub for DM, Group, and Business AI namespaces: private/group AI memory limits, Save Business AI memory, Save user list, Save group member activity, direct-message saving controls, storage breakdown, per-part clear buttons, auto-remove, memory JSON).
+- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal, faster reply path: background memory writes, parallel D1 reads, single-query rate limits) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory hub & D1 (one hub for DM, Group, and Business AI namespaces: private/group AI memory limits, Save Business AI memory, Save user list, Save group member activity, direct-message saving controls, storage breakdown, per-part clear buttons, auto-remove, memory JSON). Memory hub policy and auto-remove controls auto-save on change (no Save button).
 - Trace (System → Trace): dry-run simulator for private, group and supergroup updates with chat type, sender user ID, chat ID and a visible Dry run label. Renders the bot replies from replies with media placeholders and clickable inline buttons; clicking a callback button simulates callback_query. Each bubble has a Trace button with an ordered timeline (status colors, detail, ms or dash, total, slowest highlighted, skipped steps collapsed, Copy trace JSON). Dynamic content is escaped, no messages are sent, no D1 writes are saved, and chat history is in memory only. Sub-admins need the Trace Simulator area.
 - JSON Tools (Unified Data Transfer): A single JSON button opens the unified Export/Copy & Import/Paste modal with a shared nyxx JSON envelope, validation, diff preview & confirmation, and Media Library file_id checks on every list item and every single-instance settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters/Auto-Answers, Memory policies, General & UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP). Secrets (API keys, tokens, passphrases) are never exported and never blanked on import.
 - System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
@@ -397,6 +398,16 @@ input, textarea, select, button { font-family: inherit; }
 .page-head .lead { flex: 1; min-width: 220px; }
 .page-head p { color: var(--text-3); font-size: var(--fs-subhead); margin: var(--s1) 0 0; }
 .page-actions { display: flex; gap: var(--s2); flex-wrap: wrap; align-self: flex-start; }
+/* ===== Patch 4: shared header actions, overflow menu and mobile polish ===== */
+.page-head .page-actions { align-items: center; }
+.page-more-btn { gap: 6px; }
+.page-overflow-menu { min-width: 200px; }
+.dropdown-sep { height: 1px; background: var(--hairline); margin: 4px 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 900px) {
+    .page-head .lead > h1:not([id]) { display: none; }
+    .page-head .lead > p { margin-top: 0; }
+}
 .hamburger { display: inline-flex; }
 
 .btn {
@@ -545,8 +556,8 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
     contain-intrinsic-size: auto 56px;
 }
 .list-row .lr-main { flex: 1; min-width: 0; }
-.list-row .lr-title { font-size: var(--fs-callout); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-height: 1.5em; line-height: 1.4; }
-.list-row .lr-sub { font-size: var(--fs-caption); color: var(--text-4); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-height: 1.5em; line-height: 1.4; }
+.list-row .lr-title { font-size: var(--fs-callout); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; }
+.list-row .lr-sub { font-size: var(--fs-caption); color: var(--text-4); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; }
 .name-clamp { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-height: 1.5em; line-height: 1.4; vertical-align: bottom; }
 .list-row .lr-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .badge { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-caption2); font-weight: 600; padding: 3px 8px; border-radius: var(--r-pill); background: var(--fill-1); color: var(--text-3); white-space: nowrap; }
@@ -1264,13 +1275,14 @@ details.help > div { padding: 0 16px 14px; font-size: var(--fs-footnote); line-h
     .app.sidebar-open .main { margin-left: 0; }
     .content { padding: var(--s4) var(--s4) var(--s12); }
     .topbar { padding: 6px var(--s3); min-height: 50px; gap: 6px; }
-    .topbar-title { font-size: 17px; }
+    .topbar-title { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
     .page-head { margin-bottom: var(--s4); }
     .page-head h1 { font-size: var(--fs-title1); }
     .auth-card { padding: var(--s6) var(--s4); }
-    .pill { padding: 6px 8px; }
-    .pill .txt { display: none; }
-    .pill i { font-size: 13px; }
+    .status-pills { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+    .pill { padding: 5px 7px; gap: 4px; font-size: 11px; max-width: 110px; min-width: 0; }
+    .pill .txt { display: inline; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pill i { font-size: 12px; flex-shrink: 0; }
     .lr-actions-desktop { display: none !important; }
     .lr-actions-mobile { display: inline-block; }
     .mem-badge { display: none !important; }
@@ -2161,9 +2173,9 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <div class="topbar-spacer"></div>
             <div class="status-pills" id="status-pills">
                 <span class="nyxx-orb-wrap" id="nyxx-orb-wrap" data-state="idle" title="System status: Idle"><canvas id="nyxx-gl-orb" width="38" height="38" aria-hidden="true"></canvas><i class="fa-solid fa-circle-dot nyxx-orb-fallback" aria-hidden="true"></i></span>
-                <span class="pill clickable warn hidden" id="pill-contact" onclick="go('inbox')" title="Unread contact messages — tap to open Inbox"><i class="fa-solid fa-inbox"></i><span class="txt" id="pill-contact-txt">0 new</span></span>
-                <span class="pill clickable" id="pill-d1" onclick="refreshStatusPill()" title="Database status — tap to recheck"><i class="fa-solid fa-database"></i><span class="txt">D1</span></span>
-                <span class="pill clickable" id="pill-bot" onclick="refreshStatusPill()" title="Bot status — tap to recheck"><i class="fa-brands fa-telegram"></i><span class="txt">Bot</span></span>
+                <span class="pill clickable warn hidden" id="pill-contact" onclick="go('inbox')" title="Unread contact messages — tap to open Inbox" aria-label="Unread contact messages"><i class="fa-solid fa-inbox"></i><span class="txt" id="pill-contact-txt">0 new</span></span>
+                <span class="pill clickable" id="pill-d1" onclick="refreshStatusPill()" title="Database status — tap to recheck" aria-label="Database status"><i class="fa-solid fa-database"></i><span class="txt">D1</span></span>
+                <span class="pill clickable" id="pill-bot" onclick="refreshStatusPill()" title="Bot status — tap to recheck" aria-label="Bot status"><i class="fa-brands fa-telegram"></i><span class="txt">Bot</span></span>
             </div>
             <button class="update-pill hidden" id="update-pill" onclick="go('update')"><span class="dot"></span> Update available</button>
         </header>
@@ -2279,12 +2291,12 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             </div>
         </div>
 
-        <div class="modal hidden" id="browser-recovery-modal" role="dialog" aria-modal="true">
+        <div class="modal hidden" id="browser-recovery-modal" role="dialog" aria-modal="true" aria-labelledby="browser-recovery-title">
             <div class="modal-bg" onclick="closeBrowserRecoveryModal()"></div>
             <div class="sheet">
                 <div class="sheet-head">
                     <button class="btn btn-plain" onclick="closeBrowserRecoveryModal()">Close</button>
-                    <div class="sheet-title">Browser &amp; Cache Tools</div>
+                    <div class="sheet-title" id="browser-recovery-title">Browser &amp; Cache Tools</div>
                     <div style="width:48px;"></div>
                 </div>
                 <div class="sheet-body">
@@ -2433,9 +2445,9 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page active" id="page-overview">
                 <div class="page-head">
                     <div class="lead"><h1>Overview</h1><p>Everything happening in your bot right now.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="loadOverview(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
-                    </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadOverview(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
                 </div>
                 <div class="stats" id="ov-stats"></div>
 
@@ -2488,11 +2500,16 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-commands">
                 <div class="page-head">
                     <div class="lead"><h1>Commands</h1><p>Build nested replies, multi-file bundles, protected media, keyboards, and DM auto-answers.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="openCmdTemplatesModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Templates</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('commands')"><i class="fa-solid fa-code"></i> JSON</button>
-                        <button class="btn btn-primary btn-sm" onclick="openCommandModal()"><i class="fa-solid fa-plus"></i> New command</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openCommandModal()"><i class="fa-solid fa-plus"></i> New command</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More command actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openCmdTemplatesModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Templates</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('commands')"><i class="fa-solid fa-code"></i> JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
                 <div class="tabbar sub-tabbar" id="cmd-page-tabs">
                     <button type="button" class="active" data-tab="cmds" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','cmds')"><i class="fa-solid fa-terminal"></i> Slash Commands</button>
@@ -2506,7 +2523,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     </details>
                     <div class="toolbar">
                         <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="cmd-search" placeholder="Search all commands by name or content…" oninput="debouncedCommands()"></div>
-                        <button class="btn btn-gray btn-sm" onclick="commands=[];loadCommands(true)" aria-label="Refresh commands"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="commands=[];loadCommands(true)" aria-label="Refresh commands" title="Refresh commands"><i class="fa-solid fa-rotate"></i></button>
                     </div>
                     <div class="chips" id="cmd-filters">
                         <button class="chip active" data-cf="all" onclick="setCmdFilter('all')">All</button>
@@ -2618,11 +2635,16 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <div class="card-title"><i class="fa-solid fa-list"></i> Telegram menu commands</div>
                         <span class="badge" id="menu-sync-badge">—</span>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm hidden" id="menu-undo-tpl-btn" onclick="undoMenuGroupTemplate()" title="Restore previous menu settings"><i class="fa-solid fa-rotate-left"></i> Undo</button>
-                        <button type="button" class="btn btn-gray btn-sm" id="menu-group-tpl-btn" onclick="openMenuGroupTemplateModal()" title="Apply ready-made menu template for groups"><i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hide-mobile">Group template</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('menu_scopes')" title="All menu scopes JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">All JSON</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" id="menu-compact-btn" onclick="toggleMenuCompactMode()" title="Toggle compact layout"><i class="fa-solid fa-compress"></i> <span class="hide-mobile">Compact mode</span></button>
-                        <button class="btn btn-gray btn-sm" onclick="loadMenu(true)" aria-label="Refresh menu"><i class="fa-solid fa-rotate"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="loadMenu(true)" aria-label="Refresh menu" title="Refresh menu"><i class="fa-solid fa-rotate"></i></button>
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More menu actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                            <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                <button type="button" role="menuitem" class="hidden" id="menu-undo-tpl-btn" onclick="undoMenuGroupTemplate()"><i class="fa-solid fa-rotate-left"></i> Undo template</button>
+                                <button type="button" role="menuitem" id="menu-group-tpl-btn" onclick="openMenuGroupTemplateModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Group template</button>
+                                <button type="button" role="menuitem" id="menu-compact-btn" onclick="toggleMenuCompactMode()"><i class="fa-solid fa-compress"></i> Compact mode</button>
+                                <button type="button" role="menuitem" onclick="openDataTransfer('menu_scopes')"><i class="fa-solid fa-code"></i> All menu scopes JSON</button>
+                            </div>
+                        </div>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> Menu commands, scopes &amp; permission gates guide</summary>
@@ -2684,7 +2706,12 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <select class="input" id="menu-copy-from" style="max-width:250px;height:32px;font-size:13px;"><option value="">Copy from another scope…</option></select>
                         <button type="button" class="btn btn-gray btn-sm" onclick="copyMenuFromScope()"><i class="fa-regular fa-copy"></i> Copy from…</button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('menu_scope')"><i class="fa-solid fa-code"></i> Scope JSON</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="resetCurrentMenuScope()"><i class="fa-solid fa-eraser"></i> Reset scope</button>
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More scope actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                            <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                <button type="button" role="menuitem" class="danger" onclick="resetCurrentMenuScope()"><i class="fa-solid fa-eraser"></i> Reset scope</button>
+                            </div>
+                        </div>
                     </div>
                     <div id="menu-all-prepend-note" class="hint-banner hidden" style="margin-bottom:10px;padding:9px 12px;"></div>
                     <div id="menu-rows" class="grid" style="margin-bottom:16px;"></div>
@@ -2702,11 +2729,16 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     <div class="fr-toolbar">
                         <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Featured commands <span class="badge" id="fr-count-badge">0</span></div>
                         <div class="fr-toolbar-actions">
-                            <button type="button" class="btn btn-gray btn-sm hidden" id="fr-undo-tpl-btn" onclick="undoFeaturedGroupTemplate()" title="Restore previous featured commands"><i class="fa-solid fa-rotate-left"></i> Undo</button>
-                            <button type="button" class="btn btn-gray btn-sm" id="fr-group-tpl-btn" onclick="openFeaturedGroupTemplateModal()" title="Apply ready-made featured commands for groups"><i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hide-mobile">Group template</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('featured_list')" title="Featured commands JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                            <button class="btn btn-gray btn-sm" onclick="loadFeatured(true)" aria-label="Refresh"><i class="fa-solid fa-rotate"></i><span class="hide-mobile"> Refresh</span></button>
-                            <button class="btn btn-primary btn-sm" onclick="openFeaturedPickerModal()"><i class="fa-solid fa-plus"></i> New featured command</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="openFeaturedPickerModal()"><i class="fa-solid fa-plus"></i> New featured command</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="loadFeatured(true)" aria-label="Refresh featured commands" title="Refresh featured commands"><i class="fa-solid fa-rotate"></i></button>
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More featured command actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                                <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                    <button type="button" role="menuitem" class="hidden" id="fr-undo-tpl-btn" onclick="undoFeaturedGroupTemplate()"><i class="fa-solid fa-rotate-left"></i> Undo template</button>
+                                    <button type="button" role="menuitem" id="fr-group-tpl-btn" onclick="openFeaturedGroupTemplateModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Group template</button>
+                                    <button type="button" role="menuitem" onclick="openDataTransfer('featured_list')"><i class="fa-solid fa-code"></i> Featured commands JSON</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <details class="help">
@@ -2749,12 +2781,18 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-users">
                 <div class="page-head">
                     <div class="lead"><h1>Users</h1><p>People who started your bot, plus group members you chose to track.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="checkAllUsers()"><i class="fa-solid fa-stethoscope"></i> Check all reachable</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteUnreachableUsers()"><i class="fa-solid fa-user-slash"></i> Delete unreachable</button>
-                        <button class="btn btn-gray btn-sm" onclick="go('broadcast')"><i class="fa-solid fa-bullhorn"></i> Broadcast</button>
-                        <button class="btn btn-gray btn-sm" onclick="loadUsers(true)" aria-label="Refresh users" title="Refresh users"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadUsers(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More user actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="go('broadcast')"><i class="fa-solid fa-bullhorn"></i> Broadcast</button>
+                            <button type="button" role="menuitem" onclick="checkAllUsers()"><i class="fa-solid fa-stethoscope"></i> Check all reachable</button>
+                            <div class="dropdown-sep" role="separator"></div>
+                            <button type="button" role="menuitem" class="danger" onclick="deleteUnreachableUsers()"><i class="fa-solid fa-user-slash"></i> Delete unreachable</button>
+                        </div>
                     </div>
+                </div>
                 </div>
                 <details class="help">
                     <summary><i class="fa-solid fa-circle-info"></i> About reachable vs. unreachable users</summary>
@@ -2852,8 +2890,13 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         </div>
                         <div class="row" style="margin-bottom:8px;">
                             <div style="flex:1"></div>
-                            <button class="btn btn-gray btn-sm" onclick="loadAiMemory()" aria-label="Refresh AI memory" title="Refresh AI memory"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
-                            <button class="btn btn-danger btn-sm" onclick="clearAiMemoryUser()"><i class="fa-solid fa-eraser"></i> Clear all</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="loadAiMemory()" aria-label="Refresh AI memory" title="Refresh AI memory"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More AI memory actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                                <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                    <button type="button" role="menuitem" class="danger" onclick="clearAiMemoryUser()"><i class="fa-solid fa-eraser"></i> Clear all AI memory</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="chat" id="um-ai" style="background:var(--surface-2);"></div>
                     </div>
@@ -2863,10 +2906,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-groups">
                 <div class="page-head">
                     <div class="lead"><h1>Groups</h1><p>Configure how the bot behaves in each group and supergroup.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('groups')"><i class="fa-solid fa-code"></i> JSON</button>
-                        <button class="btn btn-gray btn-sm" onclick="loadGroups(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadGroups(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More group actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('groups')"><i class="fa-solid fa-code"></i> JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
                 <div class="card">
                     <div class="card-head">
@@ -2937,7 +2985,6 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <button class="btn btn-gray btn-sm" onclick="copyGroupSettingsFrom()"><i class="fa-regular fa-copy"></i> Copy settings</button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('group')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-success btn-sm hidden" id="gm-approve-btn" onclick="approveGroup(manageGroup.id)"><i class="fa-solid fa-check"></i> Approve</button>
-                        <button class="btn btn-danger btn-sm hidden" id="gm-leave-btn" onclick="leaveGroup(manageGroup.id)"><i class="fa-solid fa-right-from-bracket"></i> Leave</button>
                     </div>
                     <div class="field-hint" style="margin-top:8px;">
                         <i class="fa-solid fa-circle-info"></i> <b>Sync:</b> refreshes title, member count, and warns if the bot is missing Telegram admin rights.<br>
@@ -2963,8 +3010,13 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     <div class="card-head">
                         <div class="card-title c-purple"><i class="fa-solid fa-brain"></i> Group AI memory</div>
                         <div style="flex:1"></div>
-                        <button class="btn btn-gray btn-sm" onclick="loadGroupMemory()" aria-label="Refresh memory"><i class="fa-solid fa-rotate"></i></button>
-                        <button class="btn btn-danger btn-sm" onclick="clearGroupMemory()"><i class="fa-solid fa-eraser"></i> Clear all</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="loadGroupMemory()" aria-label="Refresh memory" title="Refresh memory"><i class="fa-solid fa-rotate"></i></button>
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More group memory actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                            <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                <button type="button" role="menuitem" class="danger" onclick="clearGroupMemory()"><i class="fa-solid fa-eraser"></i> Clear all group AI memory</button>
+                            </div>
+                        </div>
                     </div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-circle-info"></i>
@@ -3241,9 +3293,12 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     <div class="card-head"><div class="card-title c-red"><i class="fa-solid fa-triangle-exclamation"></i> Danger zone</div></div>
                     <div class="hint-banner danger">
                         <i class="fa-solid fa-triangle-exclamation"></i>
-                        <div>Removes this group from the dashboard list. The bot remains in the Telegram group unless you remove it there.</div>
+                        <div><b>Remove from dashboard</b> only removes this group from the panel — the bot stays in the Telegram group. <b>Leave Telegram group</b> removes the bot from the group itself and needs admin rights.</div>
                     </div>
-                    <button class="btn btn-danger btn-sm" onclick="removeGroup()"><i class="fa-solid fa-trash-can"></i> Remove from dashboard</button>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeGroup()"><i class="fa-solid fa-trash-can"></i> Remove from dashboard</button>
+                        <button type="button" class="btn btn-danger btn-sm hidden" id="gm-leave-btn" onclick="leaveGroup(manageGroup.id)"><i class="fa-solid fa-right-from-bracket"></i> Leave Telegram group</button>
+                    </div>
                 </div>
                 </div>
 
@@ -3703,10 +3758,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-channels">
                 <div class="page-head">
                     <div class="lead"><h1>Channels</h1><p>Publish posts, automate footers &amp; buttons, and auto-capture media from your Telegram channels.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channels')"><i class="fa-solid fa-code"></i> JSON</button>
-                        <button class="btn btn-gray btn-sm" onclick="loadChannels(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadChannels(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More channel actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('channels')"><i class="fa-solid fa-code"></i> JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
                 <div class="card">
                     <div class="card-head">
@@ -3765,7 +3825,6 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <button class="btn btn-gray btn-sm" id="chm-set-storage-btn" onclick="setChannelAsMediaStorage()"><i class="fa-solid fa-database"></i> Use as Media Storage</button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channel')"><i class="fa-solid fa-code"></i> JSON</button>
                         <button class="btn btn-success btn-sm hidden" id="chm-approve-btn" onclick="approveChannel(manageChannel.id)"><i class="fa-solid fa-check"></i> Approve</button>
-                        <button class="btn btn-danger btn-sm hidden" id="chm-leave-btn" onclick="leaveChannel(manageChannel.id)"><i class="fa-solid fa-right-from-bracket"></i> Leave</button>
                         <div style="flex:1"></div>
                         <span class="badge" id="chm-status-badge">—</span>
                     </div>
@@ -3889,9 +3948,12 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                     <div class="card-head"><div class="card-title c-red"><i class="fa-solid fa-triangle-exclamation"></i> Danger zone</div></div>
                     <div class="hint-banner danger">
                         <i class="fa-solid fa-triangle-exclamation"></i>
-                        <div>Removes this channel from the dashboard list. The bot remains in the Telegram channel unless you remove it there.</div>
+                        <div><b>Remove from dashboard</b> only removes this channel from the panel — the bot stays in the Telegram channel. <b>Leave Telegram channel</b> removes the bot from the channel itself and needs admin rights.</div>
                     </div>
-                    <button class="btn btn-danger btn-sm" onclick="removeChannel()"><i class="fa-solid fa-trash-can"></i> Remove from dashboard</button>
+                    <div class="row" style="gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeChannel()"><i class="fa-solid fa-trash-can"></i> Remove from dashboard</button>
+                        <button type="button" class="btn btn-danger btn-sm hidden" id="chm-leave-btn" onclick="leaveChannel(manageChannel.id)"><i class="fa-solid fa-right-from-bracket"></i> Leave Telegram channel</button>
+                    </div>
                 </div>
 
                 <div class="sticky-actions">
@@ -4008,11 +4070,17 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-inbox">
                 <div class="page-head">
                     <div class="lead"><h1>Inbox &amp; Contact</h1><p>Read messages from <code>/contact</code>, configure auto-replies, and manage push alerts.</p></div>
-                    <div class="page-actions" id="inbox-msg-actions">
-                        <button class="btn btn-gray btn-sm" onclick="loadInbox()"><i class="fa-solid fa-rotate"></i> Refresh</button>
-                        <button class="btn btn-primary btn-sm" onclick="markAllContactRead()"><i class="fa-solid fa-check-double"></i> Mark all read</button>
-                        <button class="btn btn-danger btn-sm" onclick="clearAllContactMessages()"><i class="fa-solid fa-trash-can"></i> Clear all</button>
+                <div class="page-actions" id="inbox-msg-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="markAllContactRead()"><i class="fa-solid fa-check-double"></i> Mark all read</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More inbox actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="loadInbox()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            <div class="dropdown-sep" role="separator"></div>
+                            <button type="button" role="menuitem" class="danger" onclick="clearAllContactMessages()"><i class="fa-solid fa-trash-can"></i> Clear all messages</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div class="tabbar sub-tabbar" id="inbox-tabs">
@@ -4165,10 +4233,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-business">
                 <div class="page-head">
                     <div class="lead"><h1>Business</h1><p>Telegram Business (Chat Automation) — inbox, away schedule, auto-answer rules, and AI auto-reply.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('business_settings')" title="Business Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="loadBusinessPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadBusinessPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More business actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('business_settings')"><i class="fa-solid fa-code"></i> Business Settings JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div class="card compact" style="margin-bottom:14px;">
@@ -4495,9 +4568,9 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-memory">
                 <div class="page-head">
                     <div class="lead"><h1>Memory hub</h1><p>Manage everything the bot stores in one place — AI memory, direct messages, user lists, groups, Business AI and D1 storage. Turn saving parts on or off and clear stored data.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="loadMemory(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
-                    </div>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadMemory(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
                 </div>
                 <details class="help">
                     <summary><i class="fa-solid fa-circle-info"></i> What's stored in AI memory vs. Direct messages</summary>
@@ -4600,7 +4673,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
 
                     <div class="section-title">Auto-remove</div>
                     <div class="switch-row" style="margin-bottom:0;">
-                        <div><div class="sw-label">Enable auto-remove</div><div class="sw-sub">Requires a Cron trigger in wrangler.toml, or use "Run now" in the Cleanup tab.</div></div>
+                        <div><div class="sw-label">Enable auto-remove</div><div class="sw-sub">Requires a Cron trigger in wrangler.toml, or use "Run now" in the Cleanup tab. Changes save automatically.</div></div>
                         <button class="switch" id="arm-enable" onclick="toggleAutoRemove()"></button>
                     </div>
                     <div id="arm-settings" class="hidden" style="margin-top:16px;">
@@ -4613,8 +4686,8 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                             <div class="field">
                                 <label class="field-label">Direct messages retention</label>
                                 <div class="row nowrap">
-                                    <input type="number" class="input" id="arm-dm-value" min="1" max="10000" style="flex:1;">
-                                    <select class="input" id="arm-dm-unit" style="width:auto;">
+                                    <input type="number" class="input" id="arm-dm-value" min="1" max="10000" style="flex:1;" onchange="saveMemPolicies()">
+                                    <select class="input" id="arm-dm-unit" style="width:auto;" onchange="saveMemPolicies()">
                                         <option value="seconds">Seconds</option>
                                         <option value="minutes">Minutes</option>
                                         <option value="hours">Hours</option>
@@ -4626,7 +4699,6 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                                 <span class="field-hint">Delete direct messages older than this. Runs with the scheduled cleanup.</span>
                             </div>
                         </div>
-                        <button class="btn btn-primary btn-sm" onclick="saveAutoRemove()"><i class="fa-solid fa-check"></i> Save</button>
                     </div>
                 </div>
 
@@ -4654,7 +4726,6 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                 </div>
                 <div class="toolbar">
                     <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="mem-search" placeholder="Search by name or username" oninput="renderMemory()"></div>
-                    <button class="btn btn-gray btn-sm" onclick="loadMemory(true)" aria-label="Refresh memory"><i class="fa-solid fa-rotate"></i></button>
                 </div>
                 <div id="mem-list"></div>
                 <div id="mem-groups-list" style="margin-top:20px;"></div>
@@ -4664,11 +4735,16 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-forcejoin">
                 <div class="page-head">
                     <div class="lead"><h1>Force Join</h1><p>Require users to join selected channels or groups before using your bot, AI, or specific commands.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('force_join')" title="Force Join JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                        <button class="btn btn-gray btn-sm" onclick="verifyAllForceJoinChats()"><i class="fa-solid fa-stethoscope"></i> Verify bot access</button>
-                        <button class="btn btn-primary btn-sm" onclick="saveForceJoin()"><i class="fa-solid fa-check"></i> Save</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadForceJoin()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Force Join actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="verifyAllForceJoinChats()"><i class="fa-solid fa-stethoscope"></i> Verify bot access</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('force_join')"><i class="fa-solid fa-code"></i> Force Join JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <details class="help">
@@ -4739,15 +4815,22 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-proxies">
                 <div class="page-head">
                     <div class="lead"><h1>Proxies</h1><p>Manage MTProto &amp; SOCKS5 inventory, tags/plans, expiry dates, bulk imports, and one-click command publishing.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm hidden" id="proxy-undo-btn" onclick="undoProxyDelete()"><i class="fa-solid fa-rotate-left"></i> Undo</button>
-                        <button class="btn btn-primary btn-sm" onclick="openBulkProxyModal()"><i class="fa-solid fa-bolt"></i> Bulk Paste</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('proxies')"><i class="fa-solid fa-code"></i> JSON</button>
-                        <button class="btn btn-gray btn-sm" onclick="testAllProxies()"><i class="fa-solid fa-gauge-high"></i> Test all</button>
-                        <button class="btn btn-gray btn-sm" onclick="createMultiProxyCmd()"><i class="fa-solid fa-layer-group"></i> Publish proxy command</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Delete offline proxies</button>
-                        <button class="btn btn-gray btn-sm" onclick="openProxyModal()"><i class="fa-solid fa-plus"></i> Add proxy</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openProxyModal()"><i class="fa-solid fa-plus"></i> Add proxy</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More proxy actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openBulkProxyModal()"><i class="fa-solid fa-bolt"></i> Bulk Paste</button>
+                            <button type="button" role="menuitem" onclick="createMultiProxyCmd()"><i class="fa-solid fa-layer-group"></i> Publish proxy command</button>
+                            <button type="button" role="menuitem" onclick="testAllProxies()"><i class="fa-solid fa-gauge-high"></i> Test all</button>
+                            <button type="button" role="menuitem" class="hidden" id="proxy-undo-btn" onclick="undoProxyDelete()"><i class="fa-solid fa-rotate-left"></i> Undo last delete</button>
+                            <div class="dropdown-sep" role="separator"></div>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('proxies')"><i class="fa-solid fa-code"></i> JSON</button>
+                            <div class="dropdown-sep" role="separator"></div>
+                            <button type="button" role="menuitem" class="danger" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Delete offline proxies</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <details class="help">
@@ -4789,7 +4872,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <option value="expiring">Expiring soon</option>
                         <option value="server">Server A–Z</option>
                     </select>
-                    <button type="button" class="btn btn-primary btn-sm" id="proxy-compact-btn" onclick="toggleProxyCompactMode()" title="Toggle compact layout"><i class="fa-solid fa-compress"></i> <span class="hide-mobile">Compact UI</span></button>
+                    <button type="button" class="btn btn-gray btn-sm" id="proxy-compact-btn" onclick="toggleProxyCompactMode()" title="Toggle compact layout"><i class="fa-solid fa-compress"></i> <span class="hide-mobile">Compact UI</span></button>
                 </div>
 
                 <div class="media-bulk-bar" id="proxy-bulk-bar">
@@ -4820,11 +4903,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-games">
                 <div class="page-head">
                     <div class="lead"><h1>Mini-Games</h1><p>Interactive web mini-games with per-chat leaderboards, score announcements, and role-based permissions.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('games_settings')" title="Mini-Games Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                        <button class="btn btn-gray btn-sm" onclick="loadGamesPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
-                        <button class="btn btn-primary btn-sm" onclick="saveGamesConfig()"><i class="fa-solid fa-check"></i> Save settings</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadGamesPage(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Mini-Games actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('games_settings')"><i class="fa-solid fa-code"></i> Mini-Games Settings JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
                 <div class="hint-banner">
                     <i class="fa-solid fa-gamepad"></i>
@@ -4924,13 +5011,19 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-media">
                 <div class="page-head">
                     <div class="lead"><h1>Media Library</h1><p>Upload, organize, gate by user ID, expire, and validate Telegram files for commands &amp; digital delivery.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="openAddFileIdModal()"><i class="fa-solid fa-plus"></i> Add file_id</button>
-                        <button class="btn btn-gray btn-sm" onclick="validateAllVisibleMedia()"><i class="fa-regular fa-square-check"></i> Validate</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteInvalidMedia()"><i class="fa-solid fa-broom"></i> Delete invalid</button>
-                        <button class="btn btn-gray btn-sm" onclick="loadMediaLibrary(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
-                        <button class="btn btn-danger btn-sm" onclick="clearMediaLibrary()"><i class="fa-solid fa-trash-can"></i> Clear</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openAddFileIdModal()"><i class="fa-solid fa-plus"></i> Add file_id</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More media actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="validateAllVisibleMedia()"><i class="fa-regular fa-square-check"></i> Validate visible</button>
+                            <button type="button" role="menuitem" onclick="loadMediaLibrary(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            <div class="dropdown-sep" role="separator"></div>
+                            <button type="button" role="menuitem" class="danger" onclick="deleteInvalidMedia()"><i class="fa-solid fa-broom"></i> Delete invalid</button>
+                            <button type="button" role="menuitem" class="danger" onclick="clearMediaLibrary()"><i class="fa-solid fa-trash-can"></i> Clear library</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <details class="help">
@@ -5092,10 +5185,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-ai">
                 <div class="page-head">
                     <div class="lead"><h1>Bot AI</h1><p>Connect an AI provider and shape how your bot replies.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_settings')" title="AI Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                        <button class="btn btn-primary btn-sm" onclick="openNyxxChat('bot_ai')"><i class="fa-solid fa-comments"></i> Open Bot AI Chat</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openNyxxChat('bot_ai')"><i class="fa-solid fa-comments"></i> Open Bot AI Chat</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Bot AI actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('ai_settings')"><i class="fa-solid fa-code"></i> AI Settings JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div class="card">
@@ -5384,8 +5482,14 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <span class="memory-pill"><i class="fa-solid fa-memory"></i> <span id="mem-count">…</span></span>
                         <div class="row">
                             <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_settings')" title="AI Settings JSON" aria-label="AI Settings JSON"><i class="fa-solid fa-code"></i></button>
-                            <button class="btn btn-danger btn-sm" onclick="clearAllAiMemory()" title="Clear every AI conversation" aria-label="Clear every AI conversation"><i class="fa-solid fa-eraser"></i></button>
-                            <button class="btn btn-gray btn-sm" onclick="resetAi()" title="Reset AI settings to defaults" aria-label="Reset AI settings"><i class="fa-solid fa-rotate-left"></i></button>
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More AI settings actions"><i class="fa-solid fa-ellipsis"></i></button>
+                                <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                    <button type="button" role="menuitem" onclick="resetAi()"><i class="fa-solid fa-rotate-left"></i> Reset AI settings to defaults</button>
+                                    <div class="dropdown-sep" role="separator"></div>
+                                    <button type="button" role="menuitem" class="danger" onclick="clearAllAiMemory()"><i class="fa-solid fa-eraser"></i> Clear every AI conversation</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -5400,10 +5504,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <section class="page" id="page-mcp">
                 <div class="page-head">
                     <div class="lead"><h1>MCP</h1><p>Model Context Protocol — let AI (Claude Desktop, Cursor, Cline, or the built-in chat below) manage your bot with the tools you enable here.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('mcp_settings')" title="MCP Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                        <button class="btn btn-gray btn-sm" onclick="loadMcp(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadMcp(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More MCP actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('mcp_settings')"><i class="fa-solid fa-code"></i> MCP Settings JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div class="hint-banner warn">
@@ -5437,8 +5546,13 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                 <div class="card">
                     <div class="card-head"><div class="card-title"><i class="fa-solid fa-key"></i> Bearer tokens</div></div>
                     <div class="row">
-                        <button class="btn btn-primary btn-sm" onclick="generateMcpToken()"><i class="fa-solid fa-plus"></i> Generate token</button>
-                        <button class="btn btn-danger btn-sm" onclick="revokeMcpTokens()"><i class="fa-solid fa-trash-can"></i> Revoke all</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="generateMcpToken()"><i class="fa-solid fa-plus"></i> Generate token</button>
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More token actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                            <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                <button type="button" role="menuitem" class="danger" onclick="revokeMcpTokens()"><i class="fa-solid fa-trash-can"></i> Revoke all tokens</button>
+                            </div>
+                        </div>
                     </div>
                     <div id="mcp-token-once" class="hidden" style="margin-top:12px;">
                         <div class="hint-banner danger">
@@ -5487,8 +5601,13 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                             </div>
                         </div>
                         <div class="row" style="margin-top:8px;">
-                            <button class="btn btn-primary btn-sm" onclick="saveMcpMemorySettings()"><i class="fa-solid fa-check"></i> Save</button>
-                            <button class="btn btn-danger btn-sm" onclick="clearAllMcpSessions()"><i class="fa-solid fa-eraser"></i> Clear all sessions</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="saveMcpMemorySettings()"><i class="fa-solid fa-check"></i> Save</button>
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More MCP session actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                                <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                    <button type="button" role="menuitem" class="danger" onclick="clearAllMcpSessions()"><i class="fa-solid fa-eraser"></i> Clear all sessions</button>
+                                </div>
+                            </div>
                         </div>
                         <div id="mcp-sessions-list" class="small" style="margin-top:12px;"></div>
                     </div>
@@ -5594,10 +5713,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-permissions">
                 <div class="page-head">
                     <div class="lead"><h1>Admin &amp; Permissions</h1><p>Centralised access control, synced across the whole worker. Applies to bot commands, AI replies, MCP tool calls, featured commands and button taps.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('permissions_settings')" title="Permissions JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                        <button class="btn btn-gray btn-sm" onclick="loadPermissions(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadPermissions(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More permission actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('permissions_settings')"><i class="fa-solid fa-code"></i> Permissions JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div class="hint-banner warn">
@@ -5996,10 +6120,15 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-botinfo">
                 <div class="page-head">
                     <div class="lead"><h1>Bot Profile</h1><p>Live avatar, identity, menu button, and default admin permissions in Telegram.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('bot_profile')" title="Bot Profile JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
-                        <button class="btn btn-gray btn-sm" onclick="loadBotInfo(true)"><i class="fa-solid fa-download"></i> Load from Telegram</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadBotInfo(true)"><i class="fa-solid fa-download"></i> Load from Telegram</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Bot Profile actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="openDataTransfer('bot_profile')"><i class="fa-solid fa-code"></i> Bot Profile JSON</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div class="card">
@@ -6115,12 +6244,16 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
             <section class="page" id="page-webapp">
                 <div class="page-head">
                     <div class="lead"><h1>Web App Host</h1><p>File manager &amp; live code editor for your Telegram Mini App hosted at <code>/app</code>.</p></div>
-                    <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="toggleWebAppPreview()"><i class="fa-regular fa-eye"></i> <span id="wa-preview-btn-txt">Preview</span></button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="copyWebAppUrl()"><i class="fa-regular fa-copy"></i> Copy /app URL</button>
-                        <a class="btn btn-gray btn-sm" href="/app" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open Live</a>
-                        <button type="button" class="btn btn-primary btn-sm" id="wa-save-top" onclick="saveWebAppAll()"><i class="fa-solid fa-cloud-arrow-up"></i> Publish</button>
+                <div class="page-actions">
+                    <a class="btn btn-primary btn-sm" href="/app" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> Open Live</a>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Web App actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" onclick="toggleWebAppPreview()"><i class="fa-regular fa-eye"></i> <span id="wa-preview-btn-txt">Preview</span></button>
+                            <button type="button" role="menuitem" onclick="copyWebAppUrl()"><i class="fa-regular fa-copy"></i> Copy /app URL</button>
+                        </div>
                     </div>
+                </div>
                 </div>
 
                 <div class="wa-ide" style="margin-bottom:16px;">
@@ -6145,10 +6278,16 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                             <span class="wa-editor-path"><i class="fa-regular fa-file-code" style="color:var(--accent);"></i> <span id="wa-active-path">index.html</span></span>
                             <span class="badge" id="wa-file-meta">0 B</span>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="copyCurrentWebAppFileUrl()" title="Copy URL of this file"><i class="fa-solid fa-link"></i></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="renameWebAppFile()" title="Rename file"><i class="fa-regular fa-pen-to-square"></i> <span class="hide-mobile">Rename</span></button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="duplicateWebAppFile()" title="Duplicate file"><i class="fa-regular fa-clone"></i></button>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteWebAppFile()" title="Delete file"><i class="fa-regular fa-trash-can"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="copyCurrentWebAppFileUrl()" title="Copy URL of this file" aria-label="Copy URL of this file"><i class="fa-solid fa-link"></i></button>
+                            <div class="dropdown">
+                                <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More file actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                                <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                                    <button type="button" role="menuitem" onclick="renameWebAppFile()"><i class="fa-regular fa-pen-to-square"></i> Rename file</button>
+                                    <button type="button" role="menuitem" onclick="duplicateWebAppFile()"><i class="fa-regular fa-clone"></i> Duplicate file</button>
+                                    <div class="dropdown-sep" role="separator"></div>
+                                    <button type="button" role="menuitem" class="danger" onclick="deleteWebAppFile()"><i class="fa-regular fa-trash-can"></i> Delete file</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="wa-snippet-bar">
                             <span class="tiny muted" style="font-weight:700;">Snippets:</span>
@@ -6299,10 +6438,15 @@ crons = ["0 3 * * *"]</code></pre>
             <section class="page" id="page-logs">
                 <div class="page-head">
                     <div class="lead"><h1>Activity Log</h1><p>Recent admin actions.</p></div>
-                    <div class="page-actions">
-                        <button class="btn btn-gray btn-sm" onclick="loadLogs()" aria-label="Refresh logs"><i class="fa-solid fa-rotate"></i></button>
-                        <button class="btn btn-danger btn-sm" onclick="clearLogs()"><i class="fa-solid fa-trash-can"></i> Clear all</button>
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadLogs()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More log actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
+                        <div class="dropdown-menu page-overflow-menu hidden" role="menu">
+                            <button type="button" role="menuitem" class="danger" onclick="clearLogs()"><i class="fa-solid fa-trash-can"></i> Clear all logs</button>
+                        </div>
                     </div>
+                </div>
                 </div>
                 <div class="card">
                     <div class="switch-row"><div><div class="sw-label">Auto-delete old logs</div><div class="sw-sub">Off by default. When on, entries older than the number of days below are removed nightly.</div></div><button class="switch" id="logclean-toggle" onclick="toggleLogClean()"></button></div>
@@ -7442,12 +7586,12 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="backup-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
     <div class="modal-bg" onclick="closeCustomBackup()"></div>
     <div class="sheet">
         <div class="sheet-head">
             <button class="btn btn-plain" onclick="closeCustomBackup()">Cancel</button>
-            <div class="sheet-title">Custom backup</div>
+            <div class="sheet-title" id="backup-modal-title">Custom backup</div>
             <button class="btn btn-plain" onclick="runCustomBackup()">Export</button>
         </div>
         <div class="sheet-body">
@@ -7555,10 +7699,10 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="media-fileid-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="media-fileid-modal" role="dialog" aria-modal="true" aria-labelledby="media-fileid-title">
     <div class="modal-bg" onclick="closeAddFileIdModal()"></div>
     <div class="sheet small">
-        <div class="sheet-head"><div class="sheet-title">Add existing file_id</div></div>
+        <div class="sheet-head"><div class="sheet-title" id="media-fileid-title">Add existing file_id</div></div>
         <div class="sheet-body">
             <div class="field"><label class="field-label">Telegram file_id</label><input class="input mono" id="mf-fileid" placeholder="BQACAgQAAxk…"></div>
             <div class="field"><label class="field-label">Media type</label>
@@ -7579,10 +7723,10 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="about-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
     <div class="modal-bg" onclick="closeAboutModal()"></div>
     <div class="sheet small">
-        <div class="sheet-head"><div class="sheet-title">About Nyxx</div></div>
+        <div class="sheet-head"><div class="sheet-title" id="about-modal-title">About Nyxx</div></div>
         <div class="sheet-body">
             <p><strong>Nyxx</strong> — a full-featured Telegram bot builder for Cloudflare Workers.</p>
             <p class="muted small">Nyxx was created by <a href="https://github.com/Mahan07dev" target="_blank" rel="noopener">Mahan (https://github.com/Mahan07dev)</a></p>
@@ -7594,12 +7738,12 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="cmd-templates-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="cmd-templates-modal" role="dialog" aria-modal="true" aria-labelledby="cmd-templates-title">
     <div class="modal-bg" onclick="closeCmdTemplatesModal()"></div>
     <div class="sheet">
         <div class="sheet-head">
             <button class="btn btn-plain" onclick="closeCmdTemplatesModal()">Close</button>
-            <div class="sheet-title">Command Templates</div>
+            <div class="sheet-title" id="cmd-templates-title">Command Templates</div>
             <div style="width:48px;"></div>
         </div>
         <div class="sheet-body">
@@ -7612,7 +7756,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="proxy-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="proxy-modal" role="dialog" aria-modal="true" aria-labelledby="proxy-modal-title">
     <div class="modal-bg" onclick="closeProxyModal()"></div>
     <div class="sheet">
         <div class="sheet-head">
@@ -7666,7 +7810,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="proxy-cmd-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="proxy-cmd-modal" role="dialog" aria-modal="true" aria-labelledby="pxc-title">
     <div class="modal-bg" onclick="closeAttachProxyCmdModal()"></div>
     <div class="sheet">
         <div class="sheet-head">
@@ -7772,12 +7916,12 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="proxy-bulk-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="proxy-bulk-modal" role="dialog" aria-modal="true" aria-labelledby="proxy-bulk-title">
     <div class="modal-bg" onclick="closeBulkProxyModal()"></div>
     <div class="sheet">
         <div class="sheet-head">
             <button type="button" class="btn btn-plain" onclick="closeBulkProxyModal()">Cancel</button>
-            <div class="sheet-title">Bulk Paste Proxies</div>
+            <div class="sheet-title" id="proxy-bulk-title">Bulk Paste Proxies</div>
             <button type="button" class="btn btn-plain" id="pxb-save-btn" onclick="submitBulkProxyImport()">Save</button>
         </div>
         <div class="sheet-body">
@@ -7816,7 +7960,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="account-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="acc-modal-title">
     <div class="modal-bg" onclick="closeAccountModal()"></div>
     <div class="sheet">
         <div class="sheet-head">
@@ -7845,10 +7989,10 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="token-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="token-modal" role="dialog" aria-modal="true" aria-labelledby="token-modal-title">
     <div class="modal-bg" onclick="closeTokenModal()"></div>
     <div class="sheet small">
-        <div class="sheet-head"><div class="sheet-title">Change bot token</div></div>
+        <div class="sheet-head"><div class="sheet-title" id="token-modal-title">Change bot token</div></div>
         <div class="sheet-body">
             <div class="field"><label class="field-label">New token</label><input class="input" id="token-input" placeholder="From @BotFather"></div>
             <div id="token-result" class="small"></div>
@@ -7942,7 +8086,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     </div>
 </div>
 
-<div class="modal hidden" id="cmd-batch-modal" role="dialog" aria-modal="true">
+<div class="modal hidden" id="cmd-batch-modal" role="dialog" aria-modal="true" aria-labelledby="cmd-batch-title">
     <div class="modal-bg" onclick="closeBatchEditModal()"></div>
     <div class="sheet">
         <div class="sheet-head">
@@ -8577,10 +8721,14 @@ function trackModal(id) {
     if (idx < 0) {
         openModals.push(id);
         idx = openModals.length - 1;
+        if (!el._nyxxReturnFocus) el._nyxxReturnFocus = document.activeElement;
     }
     el.style.zIndex = String(200 + idx * 10);
     document.body.style.overflow = 'hidden';
     setTimeout(function () {
+        if (openModals[openModals.length - 1] !== id) return;
+        var cur = document.activeElement;
+        if (cur && el.contains(cur)) return;
         var first = el.querySelector('input:not([type="file"]):not(.hidden), textarea:not(.hidden), select:not(.hidden), button:not(.hidden)');
         if (first) try { first.focus(); } catch (e) {}
     }, 60);
@@ -8591,7 +8739,47 @@ function untrackModal(id) {
     var idx = openModals.indexOf(id);
     if (idx >= 0) openModals.splice(idx, 1);
     if (!openModals.length) document.body.style.overflow = '';
+    if (el && el._nyxxReturnFocus) {
+        var back = el._nyxxReturnFocus;
+        el._nyxxReturnFocus = null;
+        if (back && document.contains(back) && typeof back.focus === 'function') {
+            try { back.focus({ preventScroll: true }); } catch (e) { try { back.focus(); } catch (e2) {} }
+        }
+    }
 }
+function modalFocusables(el) {
+    if (!el) return [];
+    return Array.prototype.filter.call(el.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]):not([type="file"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), function (n) {
+        if (n.closest('.hidden')) return false;
+        var r = n.getBoundingClientRect();
+        return r.width > 0 || r.height > 0;
+    });
+}
+document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || !openModals.length) return;
+    var top = $(openModals[openModals.length - 1]);
+    if (!top) return;
+    var list = modalFocusables(top);
+    if (!list.length) { e.preventDefault(); return; }
+    var first = list[0], last = list[list.length - 1];
+    var active = document.activeElement;
+    if (e.shiftKey) {
+        if (active === first || !top.contains(active)) { e.preventDefault(); last.focus(); }
+    } else if (active === last || !top.contains(active)) {
+        e.preventDefault(); first.focus();
+    }
+}, true);
+(function observeModalState() {
+    if (typeof MutationObserver === 'undefined') return;
+    document.querySelectorAll('.modal[id]').forEach(function (el) {
+        new MutationObserver(function () {
+            var isOpen = !el.classList.contains('hidden');
+            var tracked = openModals.indexOf(el.id) >= 0;
+            if (isOpen && !tracked) trackModal(el.id);
+            else if (!isOpen && tracked) untrackModal(el.id);
+        }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+})();
 
 /* ===== Dynamic Viewport Floating Positioning ===== */
 function positionFloatingMenu(anchor, menu, opts) {
@@ -8663,11 +8851,15 @@ function toggleDropdown(btn) {
     closeAllDropdowns();
     if (!isOpen) {
         menu._anchorEl = btn;
+        btn.setAttribute('aria-expanded', 'true');
         positionFloatingMenu(btn, menu, { gap: 4, zIndex: 460 });
+        var first = menu.querySelector('button:not([disabled]):not(.hidden)');
+        if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 30);
     }
 }
 function closeAllDropdowns() {
     document.querySelectorAll('.dropdown-menu').forEach(function (m) {
+        if (m._anchorEl && m._anchorEl.setAttribute) m._anchorEl.setAttribute('aria-expanded', 'false');
         m._anchorEl = null;
         resetFloatingMenu(m);
     });
@@ -9506,12 +9698,14 @@ function updateStatusPills(data) {
         var t1 = d1.querySelector('.txt');
         if (t1) t1.textContent = data.d1_bound ? 'D1' : 'D1 missing';
         d1.title = data.d1_bound ? 'Database connected — tap to recheck' : 'Database missing — tap to recheck';
+        d1.setAttribute('aria-label', data.d1_bound ? 'Database connected' : 'Database missing');
     }
     if (bot) {
         bot.className = 'pill clickable ' + (data.tg_configured ? 'bot' : 'err');
         var t2 = bot.querySelector('.txt');
         if (t2) t2.textContent = data.tg_configured ? (data.bot_username ? '@' + data.bot_username : 'Bot') : 'No bot';
         bot.title = data.tg_configured ? ('Bot connected' + (data.bot_username ? ' (@' + data.bot_username + ')' : '') + ' — tap to recheck') : 'No bot token — tap to recheck';
+        bot.setAttribute('aria-label', data.tg_configured ? ('Bot connected' + (data.bot_username ? ' @' + data.bot_username : '')) : 'No bot token');
     }
     var appSuffix = data.bot_username ? ('@' + data.bot_username) : (window.location.hostname || '').split('.')[0];
     if (appSuffix) {
@@ -16462,6 +16656,7 @@ async function bulkClear(scope) {
 function toggleAutoRemove() {
     var on = toggleSwitch('arm-enable');
     show($('arm-settings'), on);
+    if (typeof saveMemPolicies === 'function') saveMemPolicies();
 }
 async function loadAutoRemove() {
     try {
@@ -21145,9 +21340,14 @@ document.addEventListener('keydown', function (e) {
         else if (top === 'tpl-confirm-modal') closeTplConfirmModal();
         else if (top === 'media-lightbox-modal') closeMediaLightbox();
         else if (top === 'forward-modal') closeForwardModal();
+        else if (top === 'trace-timeline-modal') closeTraceTimeline();
         else if (top === 'json-io-modal') closeModalJsonImport();
         else if (top === 'account-modal' && window.closeAccountModal) window.closeAccountModal();
         else if (top === 'nav-search-palette') closeTopbarSearch();
+        else {
+            var topEl = $(top), bgEl = topEl && topEl.querySelector('.modal-bg');
+            if (bgEl && typeof bgEl.onclick === 'function') bgEl.click();
+        }
     }
     if (e.key === 'Escape') { closeAllDropdowns(); if (typeof closeTopbarDropdowns === 'function') closeTopbarDropdowns(null); }
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) {
@@ -22622,6 +22822,92 @@ function initSubTabMoves() {
         }
     });
 }
+/* ===== Patch 4: tabs accessibility (roles, roving tabindex, arrow keys) ===== */
+var PATCH4_TABBARS = [
+    { bar: 'cmd-page-tabs', container: 'page-commands', prefix: 'cmd-pane-' },
+    { bar: 'menu-page-tabs', container: 'page-menu', prefix: 'menu-pane-' },
+    { bar: 'um-tabs', container: 'page-user-manage', prefix: 'um-pane-', keys: ['tab'] },
+    { bar: 'gm-tabs', container: 'page-group-manage', prefix: 'gm-pane-', keys: ['gmtab'] },
+    { bar: 'chm-tabs', container: 'page-channel-manage', prefix: 'chm-pane-', keys: ['chmtab'] },
+    { bar: 'inbox-tabs', container: 'page-inbox', prefix: 'inbox-pane-', keys: ['itab'] },
+    { bar: 'biz-tabs', container: 'page-business', prefix: 'biz-pane-', keys: ['btab'] },
+    { bar: 'ai-tabs', container: 'page-ai', prefix: 'ai-pane-', keys: ['aitab'] },
+    { bar: 'mcp-tabs', container: 'page-mcp', prefix: 'mcp-pane-', keys: ['mcptab'] },
+    { bar: 'perm-tabs', container: 'page-permissions', prefix: 'perm-pane-', keys: ['permtab'] },
+    { bar: 'settings-tabs', container: 'page-settings', prefix: 'set-pane-', keys: ['stab'] },
+    { bar: 'bi-tabs', container: 'page-botinfo', prefix: 'bi-pane-', keys: ['bitab'] },
+    { bar: 'cmd-tabs', container: 'cmd-modal', prefix: 'cmd-pane-', keys: ['ctab'] },
+    { bar: 'msg-tabs', container: 'msg-modal', prefix: 'msg-pane-', keys: ['mtab'] }
+];
+var PATCH4_TAB_KEYS = ['tab', 'gmtab', 'chmtab', 'mcptab', 'permtab', 'bitab', 'btab', 'ctab', 'mtab', 'itab', 'aitab', 'stab'];
+function tabbarButtonValue(b) {
+    for (var i = 0; i < PATCH4_TAB_KEYS.length; i++) {
+        var k = PATCH4_TAB_KEYS[i];
+        if (b.dataset && b.dataset[k] !== undefined) return b.dataset[k];
+    }
+    return '';
+}
+function tabbarTabs(bar) {
+    if (!bar) return [];
+    return Array.prototype.slice.call(bar.querySelectorAll('button[role="tab"]'));
+}
+function syncTabbarA11y(bar) {
+    var tabs = tabbarTabs(bar);
+    if (!tabs.length) return;
+    var active = bar.querySelector('button.active[role="tab"]');
+    if (!active) return;
+    tabs.forEach(function (b) {
+        var on = b === active;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.setAttribute('tabindex', on ? '0' : '-1');
+    });
+}
+(function initTabbarA11y() {
+    PATCH4_TABBARS.forEach(function (cfg) {
+        var bar = $(cfg.bar), container = $(cfg.container);
+        if (!bar || !container) return;
+        bar.setAttribute('role', 'tablist');
+        if (!bar.getAttribute('aria-label')) {
+            var h = container.querySelector('.page-head h1, .sheet-title');
+            var label = h && h.textContent ? h.textContent.trim() : '';
+            bar.setAttribute('aria-label', (label || 'Page') + ' tabs');
+        }
+        Array.prototype.slice.call(bar.querySelectorAll('button')).forEach(function (b) {
+            var val = tabbarButtonValue(b);
+            if (!val) return;
+            b.setAttribute('role', 'tab');
+            if (!b.id) b.id = cfg.bar + '-tab-' + String(val).replace(/[^a-zA-Z0-9_-]/g, '-');
+            var paneId = cfg.prefix + val;
+            b.setAttribute('aria-controls', paneId);
+            var pane = container.querySelector('#' + paneId);
+            if (pane) {
+                pane.setAttribute('role', 'tabpanel');
+                pane.setAttribute('aria-labelledby', b.id);
+            }
+        });
+        syncTabbarA11y(bar);
+        if (typeof MutationObserver !== 'undefined') {
+            new MutationObserver(function () { syncTabbarA11y(bar); }).observe(bar, { attributes: true, attributeFilter: ['class'], subtree: true });
+        }
+        bar.addEventListener('keydown', function (e) {
+            var key = e.key;
+            if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+            var tabs = tabbarTabs(bar).filter(function (b) { return !b.classList.contains('hidden') && !b.disabled; });
+            if (tabs.length < 2) return;
+            var idx = tabs.indexOf(document.activeElement);
+            if (idx < 0) idx = tabs.indexOf(bar.querySelector('button.active[role="tab"]'));
+            if (idx < 0) idx = 0;
+            var next = idx;
+            if (key === 'ArrowRight') next = (idx + 1) % tabs.length;
+            else if (key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+            else if (key === 'Home') next = 0;
+            else if (key === 'End') next = tabs.length - 1;
+            e.preventDefault();
+            tabs[next].focus();
+            tabs[next].click();
+        });
+    });
+})();
 initSubTabMoves();
 function aiSetTab(tab) {
     document.querySelectorAll('#ai-tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.aitab === tab); });

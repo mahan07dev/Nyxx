@@ -120,7 +120,7 @@
   <li>Primary + up to 5 fallback providers</li>
   <li>Streaming replies, strict mode, RTL support, knowledge bases</li>
   <li>Conversation memory (message-count and character-bounded), per-user and global rate limits (global cap defaults to <code>30/min</code> on fresh installs)</li>
-  <li><b>Memory hub (Memory &amp; D1 tab)</b> — one place to manage everything the bot stores: private and group AI memory limits, <b>Save Business AI memory</b> toggle, direct-message save policy, <b>Save user list</b> toggle (stops automatic user-list saving; DM approval users are still saved), <b>Save group member activity</b> toggle, D1 storage breakdown, per-part clear actions (private AI, group AI, all AI, direct messages, Business AI, group member index, everything), auto-remove rules, and memory JSON export/import</li>
+  <li><b>Memory hub (Memory &amp; D1 tab)</b> — one place to manage everything the bot stores: private and group AI memory limits, <b>Save Business AI memory</b> toggle, direct-message save policy, <b>Save user list</b> toggle (stops automatic user-list saving; DM approval users are still saved), <b>Save group member activity</b> toggle, D1 storage breakdown, per-part clear actions (private AI, group AI, all AI, direct messages, Business AI, group member index, everything), auto-remove rules (policy and auto-remove changes save automatically), and memory JSON export/import</li>
   <li><b>Faster replies</b> — the typing indicator and AI memory writes run in the background, independent D1 reads run together, rate-limit updates use one query, and history trimming runs as a single delete</li>
   <li>Playground, suggested questions, and MCP tool integration</li>
   <li><b>Parallel MCP tool execution</b> — multiple tool calls in a single round-trip</li>
@@ -142,7 +142,7 @@
 
 <h3>Dashboard</h3>
 <ul>
-  <li>Responsive UI, light &amp; dark themes, mobile friendly</li>
+  <li>Responsive UI, light &amp; dark themes, mobile friendly. Page headers show one primary action plus a <b>More</b> menu for secondary and destructive actions; dialogs share one labelled header, trap Tab focus, close on Escape and return focus to the trigger; tabs support roles and arrow keys; forms either auto-save or use a sticky save bar, never both</li>
   <li><b>Custom Domain manager</b> — attach your own Cloudflare domain (1-click via OAuth/API token or manual fallback), verify live HTTPS/D1 reachability, set your primary panel URL redirect with a <code>?fallback=1</code> escape hatch, and sync your Telegram webhook</li>
   <li><b>Lightweight WebGL visual layer</b> — subtle ambient topographic dot-grid shader, activity pulse ripples, topbar status orb (Idle/Busy/Error), and login/loading perspective shader (30fps-capped, auto-disabled on mobile, low-core CPUs, reduced motion, or non-WebGL browsers)</li>
   <li><b>Clean, cohesive navigation</b> — <b>Inbox &amp; Contact</b> (Messages, Contact Settings, Push Alerts), <b>Commands</b> (Slash Commands, DM Auto-Answers, DM Filters &amp; Rules), <b>Community</b>, <b>Content</b> (including Web App Host), <b>AI &amp; Data</b>, and <b>System</b></li>
@@ -161,7 +161,7 @@
   <li><b>Webhook diagnostics</b> — Telegram API latency, registered URL, pending updates, last error</li>
   <li><b>Media storage</b> setting for upload hosting</li>
   <li><b>Bot Profile</b> — live avatar preview, capability badges, DM Menu Button (Commands / Default / Web App — Telegram supports the chat menu button only in private DMs), and Suggested Default Admin Rights for Groups &amp; Channels</li>
-  <li><b>Web App Host</b> — a built-in multi-page Mini App host at <code>/app/*</code> with a FileZilla-style <b>Site Explorer</b> (folder tree, file sizes, per-file URL copy), code editor with Telegram SDK / theme / MainButton snippets, live mobile &amp; desktop preview, starter templates, and JSON import/export</li>
+  <li><b>Web App Host</b> — a built-in multi-page Mini App host at <code>/app/*</code> with a FileZilla-style <b>Site Explorer</b> (folder tree, file sizes, per-file URL copy), code editor with Telegram SDK / theme / MainButton snippets, live mobile &amp; desktop preview, starter templates, and JSON import/export. <b>Save &amp; Publish /app</b> is in the sticky save bar; <b>Open Live</b> is the header primary action</li>
   <li><b>Browser &amp; Recovery tools</b> — reset Service Workers, clear caches/localStorage, and test connectivity directly from Settings or the pre-login screen (no password required)</li>
   <li><b>Username + password login &amp; Accounts manager</b> — create tab-restricted accounts and rename accounts without resetting passwords</li>
   <li><b>Safe concurrent editing</b> — version-checked saves detect conflicts instead of silently overwriting concurrent edits</li>
