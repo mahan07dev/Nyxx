@@ -42511,7 +42511,7 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'get_command',
-        description: 'Get a single command with full details: content, media_url, response_type, is_admin_only, enabled, and its inline/reply keyboard objects.',
+        description: 'Get a single command with full details: content, media_url, file_id, media_meta, media_items, protect_content, edit_message, edit_triggers, response_type, is_admin_only, enabled, access_level, show_reply_keyboard, inline/reply keyboard objects, flow_json and parsed flow, inline result and inline ACL fields (inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label), command ACL fields (allowed_users, disallowed_users, force_join_mode), has_password, and expires_at.',
         parameters: { type: 'object', properties: { command: { type: 'string', description: 'Command name including slash, e.g. /help' } }, required: ['command'] }
     }}, 'read', 'commands', true);
 
