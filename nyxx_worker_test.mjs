@@ -746,6 +746,36 @@ function testPatch5Navigation() {
     console.log('PASS patch 5 navigation: Bot/System split, unified names, merged DM tab, Tool Calling, label cleanup');
 }
 
+function testUiScale() {
+    const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
+    assert.ok(src.includes('const PHONE_UI_SCALE = 4;') && src.includes('const PC_UI_SCALE = 4;'), 'UI scale constants missing or wrong default');
+    const html = src.slice(src.indexOf('const DASHBOARD_HTML'), src.indexOf('const CHAT_HTML'));
+    const style = html.match(/<style id="nyxx-v496-ui">([\s\S]*?)<\/style>/);
+    assert.ok(style && style[1].includes('/* ===== Compact scale'), 'compact style block missing');
+    const script = html.match(/<script>\s*\(function \(\) \{\s*var phone = Number\(\$\{PHONE_UI_SCALE\}\);[\s\S]*?<\/script>/);
+    assert.ok(script, 'UI scale script missing');
+    const code = script[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
+    const run = (phone, pc) => {
+        const el = { textContent: style[1] };
+        const body = code.replace('${PHONE_UI_SCALE}', String(phone)).replace('${PC_UI_SCALE}', String(pc));
+        new Function('document', body)({ getElementById: () => el });
+        return el.textContent;
+    };
+    const def = run(4, 4);
+    assert.ok(def.includes('@media (min-width: 1021px)') && def.includes('@media (max-width: 1020px)'), 'default scale must build PC and phone blocks');
+    assert.ok(def.includes('--fs-body: 13px;') && def.includes('--h-control: 35px;'), 'default must keep the current compact sizes');
+    const tiny = run(0, 0);
+    assert.ok(tiny.includes('--fs-body: 9.1px;') && !tiny.includes('--fs-body: 13px;'), 'level 0 must be smallest');
+    const orig = run(5, 5);
+    assert.ok(!orig.includes('Compact scale') && !orig.includes('--fs-body: 13px;') && !orig.includes('--h-control: 35px;'), 'level 5 must restore original sizes');
+    const pcOnly = run(5, 0);
+    assert.ok(pcOnly.includes('@media (min-width: 1021px)') && pcOnly.includes('--fs-body: 10.5px;') && !pcOnly.includes('--fs-body: 9.1px;'), 'PC level must not scale phones');
+    const phoneOnly = run(0, 5);
+    assert.ok(!phoneOnly.includes('@media (min-width: 1021px)') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
+    assert.equal(run(-3, 9), phoneOnly, 'levels below 0 and above 5 must clamp');
+    console.log('PASS UI scale: 0-5 phone/PC levels, default compact, level 5 original, clamping');
+}
+
 try {
     await testForward();
     await testInlineButtons();
@@ -754,6 +784,7 @@ try {
     await testFeaturedBuilderModel();
     testPatch4UiSharedComponents();
     testPatch5Navigation();
+    testUiScale();
 } catch (e) {
     console.error(e);
     process.exitCode = 1;

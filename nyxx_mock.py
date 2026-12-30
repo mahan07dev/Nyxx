@@ -40,7 +40,7 @@ def load_module(path, url_path):
     src = path.read_text(encoding="utf-8")
     const = re.search(r"'%s':\s*(\w+)" % re.escape(url_path), src).group(1)
     body = re.search(r"^const %s = `((?:\\[\s\S]|[^`\\])*)`" % const, src, re.M).group(1)
-    consts = dict(re.findall(r"^const (VERSION|SCHEMA_VERSION) = '?([\w.]+)'?;", src, re.M))
+    consts = dict(re.findall(r"^const (VERSION|SCHEMA_VERSION|PHONE_UI_SCALE|PC_UI_SCALE) = '?([\w.]+)'?;", src, re.M))
     return unescape(re.sub(r"(?<!\\)\$\{(\w+)\}", lambda x: consts.get(x.group(1), x.group(0)), body))
 
 def load_chat_html(path):
@@ -48,7 +48,7 @@ def load_chat_html(path):
     m = re.search(r"const CHAT_HTML = `([\s\S]*?</html>)`;", src)
     if not m:
         raise ValueError("CHAT_HTML not found in " + str(path))
-    consts = dict(re.findall(r"^const (VERSION|SCHEMA_VERSION) = '?([\w.]+)'?;", src, re.M))
+    consts = dict(re.findall(r"^const (VERSION|SCHEMA_VERSION|PHONE_UI_SCALE|PC_UI_SCALE) = '?([\w.]+)'?;", src, re.M))
     body = m.group(1)
     body = re.sub(r"(?<!\\)\$\{(\w+)\}", lambda x: consts.get(x.group(1), x.group(0)), body)
     return unescape(body)
@@ -58,7 +58,7 @@ def load_html(path):
     m = re.search(r"const DASHBOARD_HTML = `([\s\S]*?</html>)\s*`;", src)
     if not m:
         raise ValueError("DASHBOARD_HTML not found in " + str(path))
-    consts = dict(re.findall(r"^const (VERSION|SCHEMA_VERSION) = '?([\w.]+)'?;", src, re.M))
+    consts = dict(re.findall(r"^const (VERSION|SCHEMA_VERSION|PHONE_UI_SCALE|PC_UI_SCALE) = '?([\w.]+)'?;", src, re.M))
     body = m.group(1)
     for expr, val in (("GROUP_ALIAS_DEFS", lambda: js_const(src, "GROUP_ALIAS_DEFS")),
                       ("Object.keys(LOCK_NAMES_EN)", lambda: list(js_const(src, "LOCK_NAMES_EN"))),
