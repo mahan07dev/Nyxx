@@ -5,8 +5,8 @@ Repo: `C:\Users\HP\Desktop\Nyxx\Nyxx` (branch `main`, Git Bash on Windows)
 
 ## Current state
 
-- `VERSION = '6.9.0'`, `SCHEMA_VERSION = 47` in `worker.js`. No release bump yet. Checked 2026-12-30.
-- `HEAD` is `9921bbc` (MCP category gate test). Working tree is clean. `AGENTS.md` and the `980`→`1020` breakpoint edit are already committed earlier (`af54f41`).
+- `VERSION = '6.9.0'`, `SCHEMA_VERSION = 48` in `worker.js`. No release bump yet. Checked 2026-12-30.
+- `HEAD` is `c745857` (Patch 8 payload tests; report commit on top). Working tree is clean. `AGENTS.md` and the `980`→`1020` breakpoint edit are already committed earlier (`af54f41`).
 - Nothing has been pushed or tagged. Push and tag only after the user confirms.
 - Reviews done during development were DOM and computed-style checks in the mock browser. No screenshot or visual look review was done.
 
@@ -16,7 +16,12 @@ Recent commits (newest first), all on `main`, none pushed:
 
 | Commit | Summary |
 |---|---|
-| (this commit) | **Patch 8 report only.** Updated `HANDOFF.md` with the Markdown call sites; no code or text changed. Waiting for approval and the official docs check. |
+| (this commit) | **Patch 8 handoff.** Updated `HANDOFF.md` with Patch 8 status, commits, untested parts and live-test checklist; no code changed. |
+| `c745857` | **Patch 8: Markdown payload tests.** Added `testPatch8Markdown` covering save validation, `sendRichMessage` + variable escaping, inline rich results, HTML caption conversion, plain fallback without retry, broadcast send/edit, and unchanged HTML path. |
+| `5c54518` | **Patch 8: format UI, preview and docs.** Format selector in command, featured and broadcast UIs; Markdown preview renderer; hints, KB (both copies), README and MCP featured descriptions updated. |
+| `1fd7c65` | **Patch 8: inline, broadcast, forward and featured.** Inline command/featured rich results, broadcast/forward format handling, featured formatted sends. |
+| `10e04bf` | **Patch 8: send/edit for commands and captions.** `sendRichMarkdown`, `sendFormattedMessage`, `editTextMessageByFormat`; command text/caption paths, media captions converted to sanitized HTML. |
+| `c27f2ff` | **Patch 8: storage and helpers.** `SCHEMA_VERSION = 48`, additive `format` column on `commands`, `featured_replies`, `broadcast_history`; Markdown helpers, validation, API/MCP/export-import field wiring. |
 | `9921bbc` | **MCP category gate test and empty-list fix.** `executeMcpTool` keeps an empty category array; added `testMcpCategoryGate`. |
 | `c72a67d` | **MCP category gate.** Disabled categories are rejected before per-tool `require*` checks. |
 | `ce6cd08` | **Update HANDOFF.md** after the Patch 7 fixes and the UI scale change. |
@@ -43,6 +48,7 @@ Test coverage added in the recent work:
 - `testForward`, `testInlineButtons`, `testRowSeparatorAndSpoiler`, `testFeaturedSaveValidation`, `testFeaturedBuilderModel` (earlier patches).
 - `testPatch4UiSharedComponents` (`e3b1b10`).
 - `testPatch5Navigation` (`6969669`).
+- `testPatch8Markdown` (`c745857`): Markdown validation, `sendRichMessage` payload, inline `rich_message`, caption HTML conversion, plain fallback, broadcast and broadcast edit payloads, HTML regression.
 
 ## Approved decisions
 
@@ -66,7 +72,10 @@ Test coverage added in the recent work:
   - Works: 7 featured kinds count (17), 7 mini-games, 21 EN + 21 FA aliases, 15 group template options, anti-raid defaults (on, 10/min), temp message ≤25s, Business 7-day retention defaults, Inbox 3 tabs and Business 4 tabs, Flow limits (25 steps / 30 jumps / 5 visits, rating 2-10), 5 fallbacks cap, MCP 4 categories / 9 scopes, inline off for mod/broadcast/post/report/mcp, 116 MCP tools all have a matching execute case and matching category gate.
   - Fixed partials: main fallback picker now offers `custom` with a Base URL field; provider setup help lists OpenRouter and Custom; read-only `list_group_special_users` MCP tool added (read scope, groups); `get_command` description lists all returned fields.
   - Missing: none found in the checked claims.
-- **Patch 8 (Markdown): report only, waiting for approval. No code or text changed.**
+- **Patch 8 (Markdown): implemented and committed in 5 phases (`c27f2ff`, `10e04bf`, `1fd7c65`, `5c54518`, `c745857`).** Approved rules: per-message `format` (`html` default / `markdown`); additive migration 48; rich text via `sendRichMessage`/`rich_message`; captions convert supported Markdown subset to sanitized Telegram HTML; unsupported syntax rejected on save; variables HTML-escaped; failed rich sends fall back to readable plain text without retry; Business stays HTML; format added to commands, featured replies, broadcast history; inline results use `input_message_content.rich_message`; preview supports Markdown.
+  - **Still untested live:** see the live-test checklist below. Payload tests cover command send, inline command rich result, media caption, fallback, broadcast send/edit and HTML regression. Not payload-tested: media group/album captions, inline featured rich result, featured Markdown send in a chat, forward copy fallback with Markdown, command edit with Markdown, browser visual preview.
+  - **Original call-site report (kept for reference):**
+  - **Official docs check by user:** confirmed `sendRichMessage` (`rich_message`: one of `markdown`, `html`, `blocks`), `editMessageText` (one of `text` or `rich_message`), inline `InputRichMessageContent`, captions use `parse_mode` (HTML/MarkdownV2, 1024 chars after parsing), text 4096 / rich 32768 chars and 500 blocks, Rich Markdown is GFM-like and allows raw HTML with `||spoiler||`, web_app buttons private-chat only.
   - **Official docs check: NOT DONE.** Web search, page fetch and direct `curl` to `core.telegram.org` all failed in this session (network/tool unavailable). Before any coding, recheck: current `parse_mode` values (`HTML`, `MarkdownV2`, legacy `Markdown`), Rich Markdown support and which methods accept it, 4096 text / 1024 caption limits, escaping rules, inline result fields (`input_message_content.parse_mode` and caption `parse_mode`), edit methods, and `copyMessage`/`forwardMessage` (these do not take `parse_mode`).
   - **Current state:** all bot content is Telegram HTML (`parse_mode: 'HTML'` at 108 code spots). No message has a format selector. Helpers: `escapeTelegramHTML`, `sanitizeOwnerHtml`, `balanceTelegramHtml`, `htmlToPlain`, `htmlToLiteral`, `splitEscapedHtml`, `isHtmlParseError`. On HTML parse errors, most paths delete `parse_mode` and resend plain text.
   - **Data model:** no format/`parse_mode` column in `commands` (`31237`, migrations additive), `featured_replies`, `broadcast_history`, `dm_messages`, or auto-answer JSON. Adding a per-message format needs an additive migration and schema bump, plus UI, API, export/import and MCP `get_command` updates.
@@ -148,9 +157,24 @@ Patch 6 is deferred by the user's choice. Do not implement it.
 
 List every feature claim in hints, help, support KB and MCP tool descriptions. Trace each to code and mark works, partial or missing per context. Report first; after my choice, fix the code or the text.
 
-### Patch 8: Markdown
+### Patch 8: Markdown (implemented, awaiting live test)
 
-Check current official Telegram Bot API docs. Add a per-message HTML (default) or Markdown option, using Rich Markdown where supported and valid fallback formatting for captions and other places. Cover send, edit, inline, broadcast, forward and preview, with safe escaping. List call sites and wait for approval before coding.
+Status: implemented in commits `c27f2ff` (storage/helpers), `10e04bf` (send/edit), `1fd7c65` (inline/broadcast/forward/featured), `5c54518` (UI/preview/docs), `c745857` (payload tests). Schema is 48. No live Telegram test yet.
+
+Live-test checklist:
+
+1. Upgrade test: deploy on an existing database. Confirm migration 48 adds `format` to `commands`, `featured_replies`, `broadcast_history`; existing commands, featured commands and broadcasts still send as HTML.
+2. Command text (Markdown): save `/testmd` with Format = Markdown and `**bold** *italic* ~~strike~~ ||spoiler||`, inline code, fenced code, `> quote`, `# heading`, `- list`, and `[link](https://example.com)`. Send `/testmd` in DM, group and channel. Confirm `sendRichMessage` succeeds and text renders as Rich Markdown. Check formatting is not shown as raw symbols.
+3. Variables: add `{{args}}` to the Markdown command. Send `/testmd <b>raw</b> *x*` and `[click](https://evil.example)`. Confirm raw HTML is not parsed as HTML and the text is readable.
+4. Media caption (Markdown): save a photo/video/album command with Format = Markdown and caption `**cap** ||secret|| [link](https://example.com)`. Confirm caption renders styled via HTML and is at most 1024 chars after parsing. Try raw HTML `<b>x</b>`, a Markdown image, and a table. Confirm Save rejects them with a clear error.
+5. Edit: use an inline/command edit flow on a Markdown command. Confirm `editMessageText` uses `rich_message` only (no `text`), and editing to a new Markdown message succeeds. Check a Markdown caption edit keeps HTML caption formatting.
+6. Inline: enable inline for a Markdown command and a Markdown featured command. Send `@bot <query>` and tap each result in DM and group. Confirm `InputRichMessageContent` renders and does not fail.
+7. Broadcast: send a Markdown broadcast to one test user and a small test list. Confirm delivery, history stores `format = markdown`, and the Edit action uses `editMessageText` with `rich_message`. Send a Markdown broadcast with an album/photo caption; confirm HTML caption conversion. Edit a broadcast that changes type or photo; confirm resend uses Markdown correctly.
+8. Forward/Copy: forward and copy a Markdown command/broadcast message to a test user/group/channel. Confirm copy mode uses the stored format and plain fallback works when rich send fails.
+9. Fallback: force a rich send failure (for example a temporary invalid rich payload or mock 400). Confirm the bot sends readable plain text once, logs the failure, and does not send duplicates. Confirm no retry loop.
+10. Business: send the same Markdown command in a Business chat. Confirm it stays HTML-only (no `sendRichMessage`).
+11. UI/preview: open Command, Featured and Broadcast editors. Confirm the Format selector saves and reloads. Check the chat history preview renders bold, italic, strike, spoiler, code, quote, list and links, and that HTML messages look the same as before.
+12. Docs: check the in-panel hints, support KB, README and MCP tool descriptions match the deployed behavior.
 
 ### Patch 9: release
 
