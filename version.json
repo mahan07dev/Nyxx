@@ -1,8 +1,8 @@
 {
-    "version": "6.9.0",
-    "released": "2026-12-25",
-    "notes": "🧭 Trace Simulator (dry-run Telegram updates, decision traces, callback simulation, Copy trace JSON) + 🧠 Memory hub (per-part saving toggles, AI memory limits, user-list and group-member saving switches, Business AI memory toggle, per-part clear actions) + ⚡ faster replies (background memory writes, parallel D1 reads, batched writes).",
+    "version": "6.10.0",
+    "released": "2026-12-30",
+    "notes": "✍️ Message format HTML or Markdown with Telegram Rich Markdown and safe captions + 🎛️ unified dashboard UI, compact panel, Interface scale for PC and phone saved in D1 (defaults 8 PC / 9 phone) and smoother tabbars + 🎹 visual Featured Buttons builder and keyboard builder polish + 🔌 MCP category gate and AI custom fallback + 🗄️ schema 48 adds format columns.",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "6d197c3c0014063ef41d5b43a91492a80baf99de4f32528f940107d585c57bf5",
+    "worker_sha256": "c2dab531cf511cb7524e2b2819944dcc8a15751a3bdc4542f04634061294b809",
     "worker_urls": []
 }

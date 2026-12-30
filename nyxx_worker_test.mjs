@@ -782,11 +782,11 @@ function testTopbarNavAutoFit() {
 
 async function testUiScale() {
     const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
-    assert.ok(src.includes('const PHONE_UI_SCALE = 8;') && src.includes('const PC_UI_SCALE = 7;'), 'UI scale constants missing or wrong default');
+    assert.ok(src.includes('const PHONE_UI_SCALE = 9;') && src.includes('const PC_UI_SCALE = 8;'), 'UI scale constants missing or wrong default');
     const html = src.slice(src.indexOf('const DASHBOARD_HTML'), src.indexOf('const CHAT_HTML'));
     const style = html.match(/<style id="nyxx-v496-ui">([\s\S]*?)<\/style>/);
     assert.ok(style && style[1].includes('/* ===== Compact scale'), 'compact style block missing');
-    const script = html.match(/<script>\s*\(function \(\) \{\s*var DEFAULT_LEVEL = 7;[\s\S]*?<\/script>/);
+    const script = html.match(/<script>\s*\(function \(\) \{\s*var DEFAULT_LEVEL = 8;[\s\S]*?<\/script>/);
     assert.ok(script, 'UI scale script missing');
     const code = script[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
     let lastWin = null;
@@ -798,12 +798,14 @@ async function testUiScale() {
         lastWin = win;
         return el.textContent;
     };
-    const def = run(8, 7);
+    const def = run(9, 8);
     assert.ok(def.includes('@media (min-width: 768px)') && def.includes('@media (max-width: 767px)'), 'default scale must build PC and phone blocks');
-    assert.ok(def.includes('--fs-body: 15.18px;') && def.includes('--fs-body: 13.92px;'), 'default levels must use the PC 7 and phone 8 factors');
+    assert.ok(def.includes('--fs-body: 16.06px;') && def.includes('--fs-body: 14.74px;'), 'default levels must use the PC 8 and phone 9 factors');
+    assert.ok(def.includes('.nav-label, .app.nav-style-compact .nav-label { min-height: 35px; }'), 'phone nav-label must have a fixed 35px min-height');
     assert.ok(!def.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }'), 'default levels must keep grid layout');
     const tiny = run(0, 0);
     assert.ok(tiny.includes('--fs-body: 10.2px;') && tiny.includes('--fs-body: 8.84px;'), 'level 0 must be smallest');
+    assert.ok(tiny.includes('.nav-label, .app.nav-style-compact .nav-label { min-height: 35px; }') && !tiny.includes('min-height: 23.8px'), 'phone nav-label must stay 35px at every scale');
     assert.ok(tiny.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }') && tiny.includes('repeat(2, minmax(0, 1fr))'), 'level 0 must stack wide grids');
     // Every level scales the same compact CSS by an even ratio, so adjacent steps look alike.
     const bodySizes = [];
@@ -837,8 +839,8 @@ async function testUiScale() {
 
     const { cookie, csrf } = await getSessionCtx();
     const defaults = await json(await call('/api/settings', { cookie }));
-    assert.equal(defaults.phone_ui_scale, 8, 'default phone scale missing');
-    assert.equal(defaults.pc_ui_scale, 7, 'default PC scale missing');
+    assert.equal(defaults.phone_ui_scale, 9, 'default phone scale missing');
+    assert.equal(defaults.pc_ui_scale, 8, 'default PC scale missing');
     const saved = await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 5, pc_scale: 7 } });
     const savedData = await json(saved);
     assert.equal(saved.status, 200, JSON.stringify(savedData));
@@ -856,8 +858,8 @@ async function testUiScale() {
     const clamped = await json(await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 99, pc_scale: -4 } }));
     assert.equal(clamped.phone_ui_scale, 10, 'phone scale must clamp to 10');
     assert.equal(clamped.pc_ui_scale, 0, 'PC scale must clamp to 0');
-    await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 8, pc_scale: 7 } });
-    console.log('PASS UI scale: even 0-10 steps, phone 8 / PC 7 defaults, runtime apply, D1 save/load and HTML injection, clamping');
+    await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 9, pc_scale: 8 } });
+    console.log('PASS UI scale: even 0-10 steps, phone 9 / PC 8 defaults, fixed 35px phone nav-label, runtime apply, D1 save/load and HTML injection, clamping');
 }
 
 async function testMcpCategoryGate() {

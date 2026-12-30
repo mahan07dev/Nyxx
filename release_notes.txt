@@ -1,35 +1,33 @@
-## Nyxx v6.9.0
+## Nyxx v6.10.0
 
-### 🧭 Trace Simulator (System → Trace)
-- **Dry-run updates.** Send a simulated Telegram message as `private`, `group` or `supergroup` with a sender user ID and chat ID. A visible **Dry run** label makes it clear that no Telegram messages are sent and no D1 writes are saved.
-- **In-memory chat UI.** Your messages and the bot replies are rendered from the trace `replies` response. Text and edited messages, media placeholders (photo, video, document, audio, voice, sticker, round video, location, contact, poll, dice, media groups) and inline keyboard buttons are supported. Chat history stays in memory only and is cleared on reload or with **Clear chat**.
-- **Callback simulation.** Clicking an inline callback button sends a simulated `callback_query` through `POST /api/trace/run` (`callbackData` plus the original chat context and message text), so callback flows can be traced from the browser.
-- **Per-bubble Trace timeline.** Every user and bot bubble has a **Trace** button. The timeline renders steps from first to last with status colors, step type and detail, measured ms or a dash for `null`, total time at the top, the slowest step highlighted, skipped steps collapsed by default, and a **Copy trace JSON** action.
-- **Safe rendering.** All dynamic content (messages, button labels, callback data, URLs, trace details) is escaped before rendering; link buttons allow only `http(s)` and `tg` URLs.
-- **Permissions and layout.** Trace lives under **System** in the sidebar and topbar navigation, follows the existing mobile and theme patterns, and is covered by the new **Trace Simulator** account area. Sub-admins need that area (or the legacy `trace`/`commands` API prefix access) to use it.
+### ✍️ Message format: HTML or Markdown
+- **Per-message Format selector** in the Command, Featured and Broadcast editors: **HTML** (default) or **Markdown**.
+- **Rich Markdown text.** Markdown commands, featured replies and broadcasts send through Telegram Rich Markdown (`sendRichMessage` / `rich_message`), up to 32768 characters. Inline results use `InputRichMessageContent`; edits send `rich_message` only.
+- **Safe captions.** Markdown media captions (single media, albums and broadcast captions) convert a supported subset — bold, italic, strikethrough, spoiler, inline code, fenced code, links, headings, quotes, lists — to sanitized Telegram HTML and stay within the 1024-character limit.
+- **Save validation.** Unsupported Markdown syntax (raw HTML, images, tables) is rejected on save with a clear error. User variables (`{{args}}`, `{{arg1}}`, …) are escaped so they cannot inject formatting or HTML.
+- **Plain fallback.** If a rich send fails, the bot sends readable plain text once and logs the failure; it does not retry in a loop. Business chats stay HTML only.
+- **MCP and JSON** create/update/get command and featured-command tools and JSON export/import include `format`. Stored data defaults to HTML, so existing messages do not change.
 
-### 🔍 Decision trace engine
-- Added a no-op-safe `traceStep(env, type, name, status, detail)` helper and instrumented `processTelegramUpdate` routing, access gates, flood and filters, flows, commands, auto-answers, AI providers and fallbacks, contact handling, permission/menu/force-join/global-access helpers.
-- Pure-logic steps report `ms: null`; D1, Telegram and fetch steps keep measured milliseconds. Skipped Telegram side effects remain visible as skipped steps.
-- Unmatched rules report a `skip` step with a rule count for DM filters, group filters, auto-answers and command matching; behavior is unchanged.
-- `POST /api/trace/run` now accepts `callbackData` (or `callback_data`), optional `callbackText` and optional `messageId` in addition to the existing message fields, and builds a `callback_query` update when callback data is present.
+### 🎛️ Dashboard UI
+- **Unified shared components.** One primary action per page header plus a **More** menu for secondary and destructive actions; destructive actions live in More menus or Danger zone cards. Dialogs share one labelled header, trap Tab focus, close on Escape and return focus to the trigger. Tabs support tab roles, `aria-selected`, roving tabindex and arrow keys. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines.
+- **Unified navigation names.** System is split into **Bot** (Bot Profile, Permissions, Settings) and **System** (Backup, Automatic cleanup, Activity Log, Trace, Update). Commands DM tabs are merged into **DM Rules**; injected `contact` and `notifications` page ids still redirect silently. Nav, page headings and topbar titles use the same names.
+- **Compact panel UI.** A tighter control scale on desktop and phones, icon-only phone status pills, hidden WebGL orb on small screens, and **@bot** username mentions that open the bot in Telegram.
+- **Interface scale.** **Settings → General & UI → Interface scale** sets the PC and phone dashboard size separately (0 smallest to 10 largest), saves `phone_ui_scale` and `pc_ui_scale` in D1 and previews live. Every level scales the same compact CSS by about 6% per step, so adjacent steps look alike. Levels 0-1 stack wide grids and use 2-column stats. Fresh installs default to **8 for PC** and **9 for phones**. On phones, sidebar group labels keep a fixed 35px minimum height at every scale level.
+- **Tabbar arrows.** Wide tabbars show fading edge arrows on PC and phones with smooth scroll, keyboard, swipe, drag and wheel support. Hidden arrows take no space, so tabbars have no extra edge padding.
+- **Top bar navigation.** Narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing groups into a **More** dropdown menu, so the top bar keeps working down to the 768px breakpoint. Phone and hamburger layouts start below 768px.
 
-### 🧠 Memory hub (Memory & D1)
-- **One memory hub.** The **Memory & D1** tab now manages all stored data in one place: AI memory messages, direct messages, saved users, group member records, groups with memory, Business AI memory, and the D1 storage breakdown.
-- **Per-part saving toggles.** New **Memory hub — saving controls** card:
-  - **Private AI memory** and **Group AI memory** limits (Disabled, 5, 10, 20, 50, 100 messages), synced with the AI tab. Per-group overrides in Groups still apply.
-  - **Save Business AI memory** toggle for the separate `business` namespace (AI auto-replies, approved drafts and panel replies).
-  - **Save user list** toggle: when OFF, new users and profile updates are not saved automatically. Users under DM approval are still saved so approval keeps working.
-  - **Save group member activity** toggle for the member index (join time, last seen, message count).
-  - Existing direct-message saving controls and auto-remove schedule stay in the same tab.
-- **Manage and clear memory.** Added clear buttons for **private AI memory**, **group AI memory**, all AI memory, direct messages, **Business AI memory**, the **group member index**, and everything; plus memory JSON export/import now includes the new toggles and limits.
-- **Backend API.** `GET/POST /api/memory/auto_remove` now returns and saves `ai_memory`, `ai_group_memory`, `save_user_list`, `save_group_members` and `save_business_memory`; `POST /api/memory/clear` accepts `private_ai`, `group_ai` and `group_members` scopes. New settings default to existing behavior (saving ON, AI memory OFF).
+### 🎹 Builders and editors
+- **Visual Featured Buttons builder** beside the text syntax: reuses the keyboard builder for rows, types, colors, per-button visibility and preview; existing text loads without loss.
+- **Keyboard builder polish.** Inline reply-action editor replaces the browser prompt, button label and value limits, larger mobile targets, consistent visibility groups and aria labels. URL, alert and toast inputs are validated.
+- **Button syntax.** Rows use `;;` or a newline; saved `||` rows still parse. A spoiler entity returns an error suggesting `;;`. Invalid or disabled button syntax blocks Save and names the bad entries; Web App buttons are omitted in groups and inline results with a save warning. Inline button queries support all button types, and copied/forwarded messages keep their buttons when Telegram's forward rules allow it.
+- **Mode-neutral Forward modal** with disabled unreachable targets, empty states, zero-selection Send guard and a single-scroll mobile layout. Memory bubbles offer Copy with larger mobile tap targets.
 
-### ⚡ Faster bot replies
-- **Background work.** The AI typing indicator is no longer awaited, and AI memory writes (DM, group, MCP-tool path and Business AI) run in the background through `waitUntil` instead of blocking the reply. History trimming moved into the same background task.
-- **Batched D1 work.** Independent AI-path reads (settings flag, user row, enabled commands, conversation history) run together with `Promise.all`; user and assistant memory rows are written in one D1 batch; history trimming is one delete statement; per-user and per-minute global rate-limit increments use one `RETURNING` query.
-- **Background user save.** Automatic user-list upserts run in the background for non-approval updates; approval-mode DMs still save before the pending check.
+### 🔌 MCP and AI fixes
+- **MCP category gate.** Disabled action categories are rejected before per-tool permission checks; an empty category list stays empty instead of falling back to read/write.
+- **MCP special users.** New read-only `list_group_special_users` tool so read-only tokens can list special users.
+- **`get_command` description** lists all returned fields, including media, flow, ACL, password and expiry.
+- **AI fallbacks.** The main fallback picker now offers **Custom** with a Base URL field, and the provider setup help lists OpenRouter and Custom.
 
 ### 🗄️ Maintenance
-- No schema change: the database stays at version 47. No new tables, columns or migrations. New settings keys are inserted with defaults automatically.
-- Updated `worker.js`, embedded support KB, `KB.txt`, `README.md`, `installer.html` worker hash, `version.json` notes/hash, and these release notes. Version stays `6.9.0`.
+- **Schema version 48:** additive `format TEXT DEFAULT 'html'` column on `commands`, `featured_replies` and `broadcast_history`. Existing rows keep HTML behavior. Schema auto-heal also adds the new columns when it repairs a database. No other data changes.
+- Updated `worker.js`, embedded support KB, `KB.txt`, `README.md`, `release_notes.txt`, `version.json` and the `installer.html` worker hash. Version is `6.10.0`.

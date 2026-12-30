@@ -5,9 +5,9 @@ Repo: `C:\Users\HP\Desktop\Nyxx\Nyxx` (branch `main`, Git Bash on Windows)
 
 ## Current state
 
-- `VERSION = '6.9.0'`, `SCHEMA_VERSION = 48` in `worker.js`. No release bump yet. Checked 2026-12-30.
-- `HEAD` is `fcaf6f1` (tabbar arrow padding and UI scale steps/defaults; HANDOFF commit on top). Working tree is clean. `AGENTS.md` and the `980`→`1020` breakpoint edit are already committed earlier (`af54f41`).
-- Nothing has been pushed or tagged. Push and tag only after the user confirms.
+- `VERSION = '6.10.0'`, `SCHEMA_VERSION = 48` in `worker.js`. Patch 9 release edits are in the release commit on `main`. Checked 2026-12-30.
+- `origin/main` is `3b2358f` (v6.9.0, schema 47). All commits after it are new for v6.10.0.
+- Nothing has been pushed or tagged. The release commit is local. Push and tag (`v6.10.0`) only after the user confirms.
 - Reviews done during development were DOM and computed-style checks in the mock browser. No screenshot or visual look review was done.
 
 ## Completed work and commits
@@ -16,7 +16,7 @@ Recent commits (newest first), all on `main`, none pushed:
 
 | Commit | Summary |
 |---|---|
-| (this commit) | **HANDOFF update.** Recorded tabbar arrow padding fix, even UI scale ladder, new defaults and the pending Command editor wireframe; no code changed. |
+| (release commit) | **Patch 9: v6.10.0 release.** Fresh-install UI scale defaults are now 8 (PC) and 9 (phone); phone `.nav-label` keeps a fixed 35px min-height at every scale level. Bumps `VERSION` to `6.10.0` (`SCHEMA_VERSION` stays 48: `format` columns were already added in Patch 8), updates README, KB (both copies), settings hint, `release_notes.txt`, `version.json` hash/notes, `installer.html` worker hash and tests. Upgrade 47→48 and schema auto-heal verified with a temporary bun:sqlite test. Mock checked at 1440x900 and 390x844 in light and dark. |
 | `fcaf6f1` | **Tabbar arrow padding and UI scale steps.** Hidden tabbar arrows collapse to zero width and cancel the tabbar gap. UI scale 0-10 now scales one compact CSS base with even ~6% steps (level 10 is no longer the old CSS jump). Fresh defaults: phone 8, PC 7; `REQUIRED_SETTINGS` uses the constants; mock defaults, KB, README and `testUiScale` updated. |
 | `c745857` | **Patch 8: Markdown payload tests.** Added `testPatch8Markdown` covering save validation, `sendRichMessage` + variable escaping, inline rich results, HTML caption conversion, plain fallback without retry, broadcast send/edit, and unchanged HTML path. |
 | `5c54518` | **Patch 8: format UI, preview and docs.** Format selector in command, featured and broadcast UIs; Markdown preview renderer; hints, KB (both copies), README and MCP featured descriptions updated. |
@@ -57,7 +57,7 @@ Test coverage added in the recent work:
 - **Patch 4 save model:** forms either auto-save or use a sticky save bar, never both. Memory & D1 policy and auto-remove controls auto-save on change (no Save button). Explicit sticky save bars stay on DM Rules, Group, Channel, Contact, Business, Force Join, Bot AI, Permissions, Bot Profile, Web App and Automatic cleanup. Menu keeps "Save locally" and "Sync to Telegram".
 - **Destructive actions:** live in More menus or Danger zone cards only. Group and Channel Leave buttons are in the Danger zone cards.
 - **Mobile:** hide the WebGL orb and status pill text at ≤1020px (pills keep `aria-label`). Hide the static page heading at ≤900px because the topbar shows the page name; dynamic user/group/channel titles stay. Inputs stay 16px on ≤640px so iOS does not zoom.
-- **UI scale (user request):** `PHONE_UI_SCALE` = 8 (phones) and `PC_UI_SCALE` = 7 (PC) are the fresh-install defaults, chosen from browser checks (PC 7 matches the old compact look at 15.18px body; phone 8 gives a 13.92px body). Levels 0-10 all scale the same compact CSS with an even ~6% factor ladder (`[0.680, 0.720, 0.762, 0.807, 0.854, 0.904, 0.956, 1.012, 1.071, 1.134, 1.200]`), so adjacent steps look alike. Levels 0-1 also stack `.grid-2`/`.grid-3` in one column with 2-column stats. `KB.txt`, embedded KB, README and `testUiScale` match.
+- **UI scale (user request):** `PHONE_UI_SCALE` = 9 (phones) and `PC_UI_SCALE` = 8 (PC) are the fresh-install defaults (user choice; PC 8 gives a 16.06px body, phone 9 gives a 14.74px body). Levels 0-10 all scale the same compact CSS with an even ~6% factor ladder (`[0.680, 0.720, 0.762, 0.807, 0.854, 0.904, 0.956, 1.012, 1.071, 1.134, 1.200]`), so adjacent steps look alike. Levels 0-1 also stack `.grid-2`/`.grid-3` in one column with 2-column stats. On phones, `.nav-label` (and the compact nav style) keeps a fixed `min-height: 35px` at every scale level; the rule is appended unscaled after the scaled phone CSS. `KB.txt`, embedded KB, README and `testUiScale` match.
 - **Bot mentions:** any visible `@bot` username mention opens the bot in Telegram. Chat bubbles and pills are skipped by the text decorator.
 - **Patch 5 sitemap (approved and implemented):** new Bot group, unified page names, one MCP setup page (Bot AI tab is "Tool Calling"), one Contact entry (Inbox → Contact Settings), one DM tab (DM Rules), and clear Export / Import (JSON) labels. Internal setting keys, JSON `type` values, filenames and API routes did not change.
 - **Patch 6:** deferred by the user's choice. Do not implement it.
@@ -93,9 +93,10 @@ Test coverage added in the recent work:
   - **Forward call sites:** `forwardMessagesHandler()` (`57476`): forward mode uses `forwardMessage` (raw copy, no `parse_mode`); copy mode tries native `copyMessage`, then falls back to `sendRichText(...escapeTelegramHTML(text))` or `sendMultiMediaMessage` (`~57645`). Flow forwards at `55208`, `55310`; probe at `40686`. No formatting change reaches native forward/copy.
   - **Preview call sites:** client `renderTelegramHtmlPreview()` (`15317`) is used by `renderSingleChatBubbleHtml()` (`15584`) for Inbox, Broadcast history, chat previews and the Forward modal. It parses HTML only; Markdown preview needs a new renderer or converter. Command editor content field is at `7040` and hints Telegram HTML only.
   - **Docs/claims:** `KB.txt`, embedded KB, README, Command editor hint and AI system prompt currently say HTML only. Update them with any approved change.
-- **Patch 9 (release) is not started.**
-  - `version.json` still has `version: 6.9.0` and `worker_sha256: 6d197c3c0014063ef41d5b43a91492a80baf99de4f32528f940107d585c57bf5`. `worker.js` has changed since that hash, so `worker_sha256` and `released` are stale until the release step.
-  - `release_notes.txt` has not been updated for these patches.
+- **Patch 9 (release) is done in the local release commit (v6.10.0), not pushed or tagged.**
+  - `version.json` has `version: 6.10.0`, `released: 2026-12-30`, new notes and the current `worker.js` SHA-256; `installer.html` has the same hash.
+  - `release_notes.txt` is overwritten for v6.10.0 with all items since `3b2358f`.
+  - Upgrade 47→48 and auto-heal were tested with a temporary bun:sqlite script (removed): an old v6.9.0 DB kept its rows, migration 48 added `format` with default `html`, auto-heal re-added dropped `format` columns, and a fresh install is schema 48 with scale 9/8.
   - `wrangler.jsonc` is ignored by `.gitignore` and exists locally; do not add it to git.
 - **Docs sync:** `KB.txt` and the embedded `NYXX_SUPPORT_KB` in `worker.js` are copies. Change both together. The test checks a few KB strings only.
 - **Labels kept on purpose:** internal names such as `getRetentionJsonData`, JSON `type: 'retention_settings'`, and the filename `nyxx-retention-…json` keep the old word for compatibility. Some prose, toasts (for example "Exported … JSON") and the MCP concept word "retention" remain.
@@ -119,7 +120,7 @@ This runs `worker.js` with an in-memory D1 (`bun:sqlite`) and a fake Telegram AP
 PASS featured builder model: ...
 PASS patch 4 shared UI: ...
 PASS patch 5 navigation: ...
-PASS UI scale: even 0-10 steps, phone 8 / PC 7 defaults, runtime apply, D1 save/load and HTML injection, clamping
+PASS UI scale: even 0-10 steps, phone 9 / PC 8 defaults, fixed 35px phone nav-label, runtime apply, D1 save/load and HTML injection, clamping
 PASS MCP category gate: empty and partial category lists enforced
 ```
 
@@ -177,10 +178,10 @@ Live-test checklist:
 11. UI/preview: open Command, Featured and Broadcast editors. Confirm the Format selector saves and reloads. Check the chat history preview renders bold, italic, strike, spoiler, code, quote, list and links, and that HTML messages look the same as before.
 12. Docs: check the in-panel hints, support KB, README and MCP tool descriptions match the deployed behavior.
 
-### Next patch: Command editor full page (wireframe awaiting approval)
+### Deferred: Command editor full page
 
-Move the Command editor from `#cmd-modal` to a full page with no stacked dialogs. Warn before leaving with unsaved changes, keep Back and browser Back working, and keep all existing fields and save behavior. Media picker, Export / Import and the leave warning must not open as dialogs on top of the editor. Wireframe sent to the user; wait for approval before coding. Propose other editors only after this one is approved.
+For now the Command editor stays as the `#cmd-modal` dialog. Moving it to a full page with no stacked dialogs is a probable future plan; do not code it unless the user asks.
 
-### Patch 9: release
+### Patch 9: release (done locally, awaiting push/tag confirmation)
 
-Review all changes since the last release. Run syntax checks, tests and the mock on desktop and mobile, light and dark. Bump VERSION, and SCHEMA_VERSION only if the schema changed. Update README, changelog, support KB, hints and MCP descriptions to match the code. Check the upgrade path from the previous version and that no secrets or temporary files are tracked. Report and wait; push and tag only after I confirm.
+Release commit for v6.10.0 covers review, syntax checks, tests, mock checks on desktop/phone in light/dark, VERSION bump (SCHEMA_VERSION stays 48), README/KB/hints/MCP descriptions, `release_notes.txt`, `version.json`, `installer.html` hash and the upgrade/heal test. Push and tag only after the user confirms.

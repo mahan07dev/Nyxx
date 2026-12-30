@@ -1,19 +1,19 @@
 // @ts-nocheck
 
-// NYXX — v6.9.0
+// NYXX — v6.10.0
 // Nyxx was created by Mahan (https://github.com/Mahan07dev)
 // Copyright (c) 2026 Mahan. Licensed under the Nyxx License 1.0 (SPDX: LicenseRef-Nyxx-1.0).
 // Creator attribution and Nyxx branding must be kept. See LICENSE.
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
-const VERSION = '6.9.0';
+const VERSION = '6.10.0';
 const SCHEMA_VERSION = 48;
 // UI size for the dashboard. Each value is a number from 0 to 10:
 // 0 = smallest, 10 = largest. Every step changes sizes by about 6%, so the gaps
 // between levels feel the same. Levels 0-1 also stack wide grids.
 // First is for phones, second is for PC screens.
-const PHONE_UI_SCALE = 8;
-const PC_UI_SCALE = 7;
+const PHONE_UI_SCALE = 9;
+const PC_UI_SCALE = 8;
 function clampUiScaleValue(v, fallback) {
     if (v === null || v === undefined || v === '') return fallback;
     const n = Number(v);
@@ -43,7 +43,7 @@ const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
 Always give clear, concise answers using the exact dashboard tab and button names.`;
 
-const NYXX_SUPPORT_KB = `Nyxx KB v6.9.0
+const NYXX_SUPPORT_KB = `Nyxx KB v6.10.0
 
 RULES
 - Answer ONLY from this doc. If uncovered, point to GitHub/channel. Never invent features, settings, prices, versions.
@@ -60,7 +60,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 0 is the smallest size and 10 is the largest; every level scales the same compact CSS by about 6% per step, so each step looks equally large; defaults are 8 for phones and 7 for PC; levels 0-1 stack wide grids and use 2-column stats); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support; hidden arrows take no space, so tabbars have no extra edge padding. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 768px tablet breakpoint instead of overflowing. The phone and hamburger layout starts below 768px. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 0 is the smallest size and 10 is the largest; every level scales the same compact CSS by about 6% per step, so each step looks equally large; defaults are 9 for phones and 8 for PC; levels 0-1 stack wide grids and use 2-column stats); on phones the topbar title replaces the duplicate page heading, status pills show icons only, the WebGL orb is hidden, and sidebar group labels (nav-label) keep a fixed 35px minimum height at every scale level. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support; hidden arrows take no space, so tabbars have no extra edge padding. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 768px tablet breakpoint instead of overflowing. The phone and hamburger layout starts below 768px. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -1621,7 +1621,7 @@ details.help.danger > summary { color: var(--red); }
     .app.nav-struct-topbar .topbar {
         position: static; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
         border-bottom: none; min-height: 0;
-        padding: var(--s4) var(--s6) 0;
+        padding: var(--s4) var(--s6);
         max-width: 1120px; width: 100%; margin: 0 auto;
     }
     .app.nav-struct-topbar .topbar .topbar-title { display: none; }
@@ -2147,7 +2147,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
 summary { min-height: 0; }
 .content { max-width: 1040px; }
 .topbar { min-height: 50px; padding: 7px var(--s6); gap: 10px; }
-.app.nav-struct-topbar .topbar { padding: 10px var(--s6) 0; }
+.app.nav-struct-topbar .topbar { padding: 10px var(--s6); }
 .topbar-title { font-size: 16px; }
 .page-head { gap: var(--s3); margin-bottom: var(--s4); }
 .page-head .lead { min-width: 180px; }
@@ -2329,7 +2329,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 </style>
 <script>
 (function () {
-    var DEFAULT_LEVEL = 7;
+    var DEFAULT_LEVEL = 8;
     function clampLevel(v) {
         if (!isFinite(v)) return DEFAULT_LEVEL;
         v = Math.round(v);
@@ -2377,6 +2377,8 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
         out += '@media (max-width: 767px) {' + nl + fixed + scalePx(base, factors[pPhone]) + scalePx(phoneRules + layoutRules(pPhone), factors[pPhone]) + nl + '}' + nl;
         var brace = small.indexOf('{');
         out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]);
+        // Phone sidebar group labels keep a fixed 35px minimum height at every scale level.
+        out += '@media (max-width: 767px) {' + nl + '.nav-label, .app.nav-style-compact .nav-label { min-height: 35px; }' + nl + '}' + nl;
         el.textContent = keep + out;
         if (typeof window.refreshTopbarNav === 'function') {
             if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(window.refreshTopbarNav);
@@ -6145,7 +6147,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head"><div class="card-title c-blue"><i class="fa-solid fa-text-height"></i> Interface scale</div></div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-sliders"></i>
-                        <div>Set the dashboard size for PC screens and phones separately. Changes preview live and save to the D1 database for every session. 0 is the smallest size and 10 is the largest. Each step changes sizes by about 6%, so every step looks equally large. The default is 7 for PC and 8 for phones.</div>
+                        <div>Set the dashboard size for PC screens and phones separately. Changes preview live and save to the D1 database for every session. 0 is the smallest size and 10 is the largest. Each step changes sizes by about 6%, so every step looks equally large. The default is 8 for PC and 9 for phones.</div>
                     </div>
                     <div class="grid-2">
                         <div class="field" style="margin-bottom:0;">
