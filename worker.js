@@ -41,14 +41,14 @@ INSTALL & PAGES
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
-- Commands (2 sub-tabs: Slash Commands | DM Rules — DM Auto-Answers, then DM Filters): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Inline button types: Command, Callback, URL, Popup alert, Toast, Copy text (Telegram copy_text; empty custom text copies the command's own reply text or caption, max 256 chars), Login URL, Web App, and inline-query sharing (any chat, this chat, or chosen chat with allowed chat types). Reply keyboard buttons: command, Request contact, Request location, Request poll (regular/quiz), Request users, Request chat, and Web App; shared contact/location/user/chat replies become flow variables. Both Command and Message modals have an Export / Import tab that opens the Export / Import (JSON) modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
-- Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram stay visible; Group template, Compact mode and All JSON live in the card More menu, and Reset scope is in the scope row More menu. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
+- Commands (2 sub-tabs: Slash Commands | DM Rules — DM Auto-Answers, then DM Filters): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Inline button types: Command, Callback, URL, Popup alert, Toast, Copy text (Telegram copy_text; empty custom text copies the command's own reply text or caption, max 256 chars), Login URL, Web App, and inline-query sharing (any chat, this chat, or chosen chat with allowed chat types). Reply keyboard buttons: command, Request contact, Request location, Request poll (regular/quiz), Request users, Request chat, and Web App; shared contact/location/user/chat replies become flow variables. Both Command and Message modals have an Export / Import tab that opens the Export / Import (JSON) modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. Per-message Format: HTML (default) or Markdown. Markdown text uses Telegram Rich Markdown (up to 32768 chars); media captions convert a supported Markdown subset (bold, italic, strikethrough, spoiler, inline code, fenced code, links, headings, quotes, lists) to sanitized Telegram HTML; unsupported Markdown syntax is rejected on save; user variables are escaped; failed rich sends fall back to readable plain text and are logged; Business chats stay HTML only. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Menu & Featured (Menus | Featured Commands): Per-item Format (HTML default / Markdown; Markdown is also used for inline results). Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram stay visible; Group template, Compact mode and All JSON live in the card More menu, and Reset scope is in the scope row More menu. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
 - FEATURED INLINE & OPTIONS: text echoes the typed text; buttons has a Visual builder and Text syntax editor: rows, every supported button type (URL, copy text, command/callback, alert, toast; Web App buttons only in private chats, omitted in groups and inline results without URL fallback), colors, per-button visibility (stored in buttons_json with text fallback; saved content stays compatible), and rows (;; or newline breaks; saved || still parsed; a spoiler entity in chat returns an error suggesting ;;); sending the command alone sends the saved message with its buttons and hides buttons the user cannot see; respects the copy/webapp switches (invalid or disabled button syntax blocks Save and names the bad entries; web_app entries return save warnings); Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
-- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history). Messages with buttons default to Copy and keep their buttons; plain forward preserves buttons only when Telegram's forward rules allow it. AI memory bubbles offer Copy only; unreachable or inactive targets cannot be selected.
+- Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML and Markdown formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history). Messages with buttons default to Copy and keep their buttons; plain forward preserves buttons only when Telegram's forward rules allow it. AI memory bubbles offer Copy only; unreachable or inactive targets cannot be selected.
 - Inbox (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
 - Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default retention, separate "business" AI memory namespace.
 - Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs (Delete unreachable and Check all reachable live in the header More menu; Refresh is the primary action). The Memory & D1 Save user list toggle stops automatic user-list saving; users under DM approval are still saved so approval works. Save group member activity controls the group member index.
@@ -4310,6 +4310,13 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <textarea class="textarea" id="bc-text" rows="2" placeholder="Write a broadcast…  (Enter to send)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendBroadcast();}"></textarea>
                         <button class="btn btn-primary btn-icon" onclick="sendBroadcast()" id="bc-send" aria-label="Send broadcast"><i class="fa-solid fa-paper-plane"></i></button>
                     </div>
+                    <div class="row" style="margin-top:6px;gap:8px;align-items:center;">
+                        <span class="tiny muted">Format</span>
+                        <div class="segmented" id="bc-format" role="group" aria-label="Broadcast format">
+                            <button type="button" class="active" data-v="html" onclick="setSeg('bc-format','html')">HTML</button>
+                            <button type="button" data-v="markdown" onclick="setSeg('bc-format','markdown')">Markdown</button>
+                        </div>
+                    </div>
                     <div class="row" style="margin-top:8px;">
                         <input class="input" id="bc-photo" placeholder="Photo URL (optional)" style="flex:1;">
                         <button class="btn btn-gray btn-sm" onclick="openMsgEditor('broadcast-new')"><i class="fa-solid fa-sliders"></i> Compose options</button>
@@ -7037,9 +7044,17 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                     </select>
                 </div>
                 <div class="field">
+                    <label class="field-label">Format</label>
+                    <div class="segmented" id="cmd-format" role="group" aria-label="Message format">
+                        <button type="button" class="active" data-v="html" onclick="setSeg('cmd-format','html');toggleMedia()">HTML</button>
+                        <button type="button" data-v="markdown" onclick="setSeg('cmd-format','markdown');toggleMedia()">Markdown</button>
+                    </div>
+                    <span class="field-hint">HTML is the default. Markdown uses Rich Markdown for text; media captions use a supported Markdown subset (bold, italic, strikethrough, spoiler, code, links, headings, quotes, lists).</span>
+                </div>
+                <div class="field">
                     <label class="field-label" id="cmd-content-label">Content</label>
                     <textarea class="textarea" id="cmd-content" rows="4" placeholder="What the bot replies with…"></textarea>
-                    <span class="field-hint" id="cmd-content-hint">Supports <code>{{args}}</code>, <code>{{arg1}}</code>, and Telegram HTML.</span>
+                    <span class="field-hint" id="cmd-content-hint">Supports <code>{{args}}</code>, <code>{{arg1}}</code>, and Telegram HTML. With Format set to Markdown, uses the supported Markdown subset.</span>
                     <details class="help" data-html-ref style="margin-top:8px;margin-bottom:0;"></details>
                 </div>
                 <div id="cmd-text-attach-bar" style="margin-bottom:10px;">
@@ -7671,6 +7686,14 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div class="err-box" id="featured-kb-text-warn" style="margin-top:8px;"></div>
             </div>
             <div id="featured-extra-wrap" class="hidden" style="margin-bottom:16px;"></div>
+            <div class="field">
+                <label class="field-label">Format</label>
+                <div class="segmented" id="featured-format" role="group" aria-label="Message format">
+                    <button type="button" class="active" data-v="html" onclick="setSeg('featured-format','html')">HTML</button>
+                    <button type="button" data-v="markdown" onclick="setSeg('featured-format','markdown')">Markdown</button>
+                </div>
+                <span class="field-hint">HTML is the default. Markdown uses Rich Markdown for text.</span>
+            </div>
             <div class="field">
                 <label class="field-label" id="featured-content-label">Usage hint</label>
                 <textarea class="textarea" id="featured-hint" rows="2" placeholder="Shown when the command is sent alone, with no arguments."></textarea>
@@ -10522,6 +10545,7 @@ openFeaturedModal = function (kind, item) {
     if ($('featured-kind-badge')) { $('featured-kind-badge').className = 'badge ' + meta.badge; $('featured-kind-badge').textContent = meta.title; }
     $('featured-command').value = item ? item.command : meta.ex;
     $('featured-hint').value = item ? (item.content || '') : '';
+    setSeg('featured-format', item && item.format === 'markdown' ? 'markdown' : 'html');
     $('featured-success').value = item ? (item.success_text || '') : '';
     $('featured-failure').value = item ? (item.failure_text || '') : '';
     if ($('featured-style')) $('featured-style').value = item ? (item.button_style || '') : '';
@@ -10577,6 +10601,7 @@ saveFeatured = async function () {
     var payload = {
         command: command,
         kind: featuredKind,
+        format: getSeg('featured-format') || 'html',
         content: btnContent,
         success_text: $('featured-success').value.trim(),
         failure_text: $('featured-failure').value.trim(),
@@ -11247,7 +11272,10 @@ function toggleMedia() {
     var label = $('cmd-content-label');
     if (label) label.textContent = isMedia ? 'Caption' : 'Content';
     var hint = $('cmd-content-hint');
-    if (hint) hint.innerHTML = isMedia ? 'Caption shown under the media. HTML tags are allowed.' : 'HTML tags are allowed: <code>&lt;b&gt;</code> <code>&lt;i&gt;</code> <code>&lt;code&gt;</code> <code>&lt;a href="…"&gt;</code>';
+    var isMd = typeof getSeg === 'function' && getSeg('cmd-format') === 'markdown';
+    if (hint) hint.innerHTML = isMd
+        ? (isMedia ? 'Markdown captions convert a supported subset to Telegram HTML: **bold**, *italic*, ~~strike~~, ||spoiler||, <code>code</code>, [links](https://...). Raw HTML, tables and images are rejected on save.' : 'Rich Markdown: **bold**, *italic*, ~~strike~~, ||spoiler||, <code>code</code>, fenced code blocks, &gt; quotes, # headings, - lists, [links](https://...). Captions use the supported subset; raw HTML is rejected on save.')
+        : (isMedia ? 'Caption shown under the media. HTML tags are allowed.' : 'HTML tags are allowed: <code>&lt;b&gt;</code> <code>&lt;i&gt;</code> <code>&lt;code&gt;</code> <code>&lt;a href="…"&gt;</code>');
     if (!isMedia) return;
     var urlHint = $('cmd-media-hint');
     var hints = {
@@ -13166,6 +13194,7 @@ async function openCommandModal(cmd, parent, cloneMode) {
         $('cmd-name').value = cloneMode ? (srcCmd.command + '_copy') : srcCmd.command;
         $('cmd-type').value = srcCmd.response_type || 'text';
         $('cmd-content').value = srcCmd.content || '';
+        setSeg('cmd-format', srcCmd.format === 'markdown' ? 'markdown' : 'html');
         cmdAttachments = parseStoredMediaItems(srcCmd);
         $('cmd-media').value = (cmdAttachments.length === 1 && !cmdAttachments[0].file_id) ? (cmdAttachments[0].media_url || '') : (srcCmd.media_url || '');
         syncCmdPrimaryFromAttachments();
@@ -13210,6 +13239,7 @@ async function openCommandModal(cmd, parent, cloneMode) {
         $('cmd-modal-title').textContent = 'New command';
         $('cmd-name').value = ''; $('cmd-type').value = 'text';
         $('cmd-content').value = ''; $('cmd-media').value = '';
+        setSeg('cmd-format', 'html');
         if ($('cmd-allowed-users')) $('cmd-allowed-users').value = '';
         if ($('cmd-disallowed-users')) $('cmd-disallowed-users').value = '';
         setChatTypeCheckboxes('cmd-chat-types', '');
@@ -13329,6 +13359,7 @@ async function saveCommand() {
         command: $('cmd-name').value.trim(),
         parent: ($('cmd-parent').value || '').trim() || null,
         response_type: mediaType,
+        format: getSeg('cmd-format') || 'html',
         content: $('cmd-content').value.trim(),
         media_url: mediaUrl,
         file_id: fileId,
@@ -13389,6 +13420,7 @@ async function deleteCommand(name) {
 function buildCommandRowPayload(c) {
     return {
         command: c.command, parent: c.parent || '', response_type: c.response_type || 'text',
+        format: c.format || 'html',
         content: c.content || '', media_url: c.media_url || '', attachments: parseStoredMediaItems(c),
         flow_json: c.flow_json || '',
         inline_buttons: (c.buttons_json ? (JSON.parse(c.buttons_json).inline || []) : []),
@@ -14339,6 +14371,7 @@ function openFeaturedModal(kind, item) {
     $('featured-modal-title').textContent = (item ? 'Edit' : 'New') + ' ' + (kind === 'buttons' ? 'buttons command' : 'DM command');
     $('featured-command').value = item ? item.command : '/';
     $('featured-hint').value = item ? (item.content || '') : '';
+    setSeg('featured-format', item && item.format === 'markdown' ? 'markdown' : 'html');
     $('featured-success').value = item ? (item.success_text || '') : '';
     $('featured-failure').value = item ? (item.failure_text || '') : '';
     if ($('featured-style')) $('featured-style').value = item ? (item.button_style || '') : '';
@@ -15581,13 +15614,85 @@ function renderChatButtonsGrid(buttonsJson) {
     }
     return html;
 }
+function mdInlinePreview(t) {
+    var out = '', i = 0, n = t.length;
+    var BT = String.fromCharCode(96);
+    var cands = [
+        { s: '**', tag: 'strong' }, { s: '__', tag: 'strong' },
+        { s: '~~', tag: 's' }, { s: '||', tag: 'sp' },
+        { s: BT, tag: 'code' }, { s: '*', tag: 'em' }, { s: '_', tag: 'em' }, { s: '[', tag: 'a' }
+    ];
+    while (i < n) {
+        var best = null, bestPos = -1;
+        for (var k = 0; k < cands.length; k++) {
+            var p = t.indexOf(cands[k].s, i);
+            if (p < 0) continue;
+            if (bestPos < 0 || p < bestPos || (p === bestPos && cands[k].s.length > best.s.length)) { best = cands[k]; bestPos = p; }
+        }
+        if (!best) { out += esc(t.slice(i)); break; }
+        out += esc(t.slice(i, bestPos));
+        i = bestPos + best.s.length;
+        if (best.tag === 'a') {
+            var closeBracket = t.indexOf('](', i);
+            var closeParen = closeBracket < 0 ? -1 : t.indexOf(')', closeBracket + 2);
+            if (closeBracket < 0 || closeParen < 0) { out += esc(best.s); continue; }
+            var label = t.slice(i, closeBracket);
+            var url = t.slice(closeBracket + 2, closeParen);
+            var safeUrl = /^(?:https?:|tg:)/i.test(url);
+            if (safeUrl && label) { out += '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>'; i = closeParen + 1; }
+            else { out += esc(best.s); }
+            continue;
+        }
+        if ((best.s === '*' || best.s === '_') && t.charAt(i) === best.s) { out += esc(best.s); continue; }
+        var endPos = t.indexOf(best.s, i);
+        if (endPos < 0 || endPos === i) { out += esc(best.s); continue; }
+        var innerRaw = t.slice(i, endPos);
+        i = endPos + best.s.length;
+        if (best.tag === 'code') out += '<code>' + esc(innerRaw) + '</code>';
+        else if (best.tag === 'sp') out += '<span class="pv-spoiler" onclick="this.classList.toggle(\\'revealed\\')" title="Tap to reveal spoiler">' + esc(innerRaw) + '</span>';
+        else out += '<' + best.tag + '>' + mdInlinePreview(innerRaw) + '</' + best.tag + '>';
+    }
+    return out;
+}
+function renderMarkdownPreview(raw) {
+    if (!raw) return '';
+    var FENCE = String.fromCharCode(96, 96, 96);
+    var lines = String(raw).split(String.fromCharCode(13)).join('').split(String.fromCharCode(10));
+    var out = [], quote = [], code = null;
+    function flushQuote() {
+        if (!quote.length) return;
+        out.push('<blockquote class="pv-quote">' + quote.map(mdInlinePreview).join('<br>') + '</blockquote>');
+        quote = [];
+    }
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (code !== null) {
+            if (line.indexOf(FENCE) === 0) { out.push('<pre>' + esc(code.join(String.fromCharCode(10))) + '</pre>'); code = null; }
+            else code.push(line);
+            continue;
+        }
+        if (line.indexOf(FENCE) === 0) { flushQuote(); code = []; continue; }
+        if (line.replace(/^[ \t]*/, '').charAt(0) === '>') { quote.push(line.replace(/^[ \t]*>[ \t]?/, '')); continue; }
+        flushQuote();
+        var hline = line.replace(/^[ \t]*/, '');
+        var hcount = 0;
+        while (hline.charAt(hcount) === '#') hcount++;
+        if (hcount > 0 && hcount <= 6 && hline.charAt(hcount) === ' ') { out.push('<strong>' + mdInlinePreview(hline.slice(hcount + 1)) + '</strong>'); continue; }
+        var first = line.replace(/^[ \t]*/, '').charAt(0);
+        if ((first === '-' || first === '*' || first === '+') && line.replace(/^[ \t]*/, '').charAt(1) === ' ') { out.push('• ' + mdInlinePreview(line.replace(/^[ \t]*[-*+][ \t]+/, ''))); continue; }
+        out.push(mdInlinePreview(line));
+    }
+    if (code !== null) out.push('<pre>' + esc(code.join(String.fromCharCode(10))) + '</pre>');
+    flushQuote();
+    return out.join('<br>');
+}
 function renderSingleChatBubbleHtml(m, idx, opts) {
     var out = opts.getDirection ? opts.getDirection(m, idx) : (m.direction === 'out');
     var senderHtml = opts.getSender ? opts.getSender(m, idx) : '';
     var replyHtml = m.reply_to_text ? '<div class="pv-reply-ref">' + esc(String(m.reply_to_text).slice(0, 100)) + '</div>' : '';
     var mediaHtml = renderChatMediaBlock(m);
     var rawText = m.text !== undefined ? m.text : (m.message !== undefined ? m.message : (m.content !== undefined ? m.content : ''));
-    var textHtml = rawText ? '<div class="b-text">' + renderTelegramHtmlPreview(rawText) + '</div>' : '';
+    var textHtml = rawText ? '<div class="b-text">' + (m.format === 'markdown' ? renderMarkdownPreview(rawText) : renderTelegramHtmlPreview(rawText)) + '</div>' : '';
     var kbHtml = renderChatButtonsGrid(m.buttons_json);
     var histHtml = '';
     if (m.edit_history_json) {
@@ -15837,6 +15942,7 @@ async function openForwardModalFromChat(btn, idx) {
         broadcastId: (fInfo && fInfo.broadcastId) || 0,
         connectionId: (fInfo && fInfo.connectionId) || m.connection_id || '',
         kind: m.kind || primary.kind || 'text',
+        format: m.format || (fInfo && fInfo.format) || 'html',
         text: (fInfo && fInfo.text !== undefined) ? fInfo.text : (text || ''),
         photo_url: m.photo_url || primary.url || '',
         file_id: m.file_id || primary.fileId || '',
@@ -16581,6 +16687,7 @@ function buildModalJsonImportCfg(target) {
             var merged = Object.assign({}, cur, d);
             var rtype = VALID_TYPES.indexOf(merged.response_type) >= 0 ? merged.response_type : 'text';
             var content = typeof merged.content === 'string' ? merged.content.slice(0, 4096) : '';
+            if (target === 'cmd' && merged.format) setSeg('cmd-format', merged.format === 'markdown' ? 'markdown' : 'html');
             var atts = Array.isArray(merged.attachments) ? merged.attachments.slice(0, 20) : [];
             var inlineRows = Array.isArray(merged.inline_buttons) ? merged.inline_buttons : [];
             var replyObj = (merged.reply_keyboard && typeof merged.reply_keyboard === 'object' && Array.isArray(merged.reply_keyboard.rows)) ? merged.reply_keyboard : null;
@@ -19383,7 +19490,7 @@ async function sendBroadcast() {
     var ids = getBroadcastIds();
     if (!ids.length) { toast('No recipients selected.', 'error'); return; }
     if (!text && !photo && !hasDraftMedia) { toast('Write a message first.', 'error'); return; }
-    var baseBody = { message: text };
+    var baseBody = { message: text, format: getSeg('bc-format') || 'html' };
     if (photo) baseBody.photo_url = photo;
     if (draftButtonsJson) baseBody.buttons_json = draftButtonsJson;
     if (draftMedia) {
@@ -42808,14 +42915,14 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'create_featured_command',
-        description: 'Create a featured command (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). extra_config supports: buttons ({buttons_per_row, allow_copy_text, allow_web_app, protect_content}); buttons content uses ;; or newline row breaks (saved || still parsed), invalid/disabled syntax is rejected with named entries, and web_app entries return warnings because they are omitted in groups and inline results, poll ({poll_type:"regular"|"quiz", quiz_correct_option, poll_open_period, poll_anonymous, poll_multiple, protect_content}), media ({max_results, media_type, auto_send_single, enable_pagination, allow_empty_list, protect_content}), text/anonymous ({allow_media, target_admin_ids, target_chat_id, rate_limit}), report ({target_chat_id, target_admin_ids, rate_limit, require_reply, include_mod_buttons}), id ({show_chat_id, show_reply_info, copy_buttons}), pick ({default_count, allow_reroll, allow_member_pick}), suggest ({target_chat_id, allow_downvote, anonymous_author, show_admin_status_buttons}), mod ({mod_action, default_mute_min, respect_warn_limit}), whois ({show_group_stats, show_admin_buttons}), broadcast ({batch_size}), ai_prompt ({ai_prompt, temperature, max_tokens, use_fallbacks}), temp ({default_ttl_sec, protect_content}), post ({default_channel}).',
-        parameters: { type: 'object', properties: { command: { type: 'string' }, kind: { type: 'string' }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string', enum: ['everyone','specific','moderator','group_admins','admin'] }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['command'] }
+        description: 'Create a featured command (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). format selects HTML (default) or Markdown for text output (Markdown text uses Rich Markdown; invalid or unsupported syntax is rejected). extra_config supports: buttons ({buttons_per_row, allow_copy_text, allow_web_app, protect_content}); buttons content uses ;; or newline row breaks (saved || still parsed), invalid/disabled syntax is rejected with named entries, and web_app entries return warnings because they are omitted in groups and inline results, poll ({poll_type:"regular"|"quiz", quiz_correct_option, poll_open_period, poll_anonymous, poll_multiple, protect_content}), media ({max_results, media_type, auto_send_single, enable_pagination, allow_empty_list, protect_content}), text/anonymous ({allow_media, target_admin_ids, target_chat_id, rate_limit}), report ({target_chat_id, target_admin_ids, rate_limit, require_reply, include_mod_buttons}), id ({show_chat_id, show_reply_info, copy_buttons}), pick ({default_count, allow_reroll, allow_member_pick}), suggest ({target_chat_id, allow_downvote, anonymous_author, show_admin_status_buttons}), mod ({mod_action, default_mute_min, respect_warn_limit}), whois ({show_group_stats, show_admin_buttons}), broadcast ({batch_size}), ai_prompt ({ai_prompt, temperature, max_tokens, use_fallbacks}), temp ({default_ttl_sec, protect_content}), post ({default_channel}).',
+        parameters: { type: 'object', properties: { command: { type: 'string' }, kind: { type: 'string' }, format: { type: 'string', enum: ['html', 'markdown'] }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string', enum: ['everyone','specific','moderator','group_admins','admin'] }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['command'] }
     }}, 'write', 'commands', false);
 
     push({ type: 'function', function: {
         name: 'update_featured_command',
-        description: 'Update an existing featured command by id (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). extra_config configures kind options.',
-        parameters: { type: 'object', properties: { id: { type: 'number' }, command: { type: 'string' }, kind: { type: 'string' }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string', enum: ['everyone','specific','moderator','group_admins','admin'] }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['id'] }
+        description: 'Update an existing featured command by id (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). format selects HTML (default) or Markdown. extra_config configures kind options.',
+        parameters: { type: 'object', properties: { id: { type: 'number' }, command: { type: 'string' }, kind: { type: 'string' }, format: { type: 'string', enum: ['html', 'markdown'] }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string', enum: ['everyone','specific','moderator','group_admins','admin'] }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['id'] }
     }}, 'write', 'commands', false);
 
     push({ type: 'function', function: {
