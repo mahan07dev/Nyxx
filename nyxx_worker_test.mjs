@@ -485,11 +485,133 @@ async function testFeaturedSaveValidation() {
     console.log('PASS featured save validation: names bad/disabled entries, rejects save, keeps existing rows, warns on web_app');
 }
 
+async function testFeaturedBuilderModel() {
+    const { cookie, csrf } = await getSessionCtx();
+    const extraOn = JSON.stringify({ buttons_per_row: 3, allow_copy_text: true, allow_web_app: true });
+    const model = {
+        v: 2, message: 'Menu text',
+        rows: [
+            [
+                { text: 'Visible', type: 'url', value: 'https://v.example', style: 'primary' },
+                { text: 'Hidden', type: 'text', value: 'Secret', vis: 'specific', vis_allowed: '9999' },
+            ],
+            [
+                { text: 'Copy', type: 'copy_text', value: 'CODE', style: 'success' },
+            ],
+        ],
+    };
+    const content = 'Menu text | [blue]Visible:https://v.example | Hidden:Secret ;; [green]Copy:copy:CODE';
+    const baseBody = {
+        command: '/menub', kind: 'buttons', content, success_text: '', failure_text: '',
+        access_level: 'everyone', allowed_users: '', disallowed_users: '', allowed_chat_types: '', allowed_chat_ids: '',
+        extra_config: extraOn, admin_only: 0, delete_user_message: 0, inline_enabled: 0, enabled: 1, button_style: '',
+        buttons_json: JSON.stringify(model),
+    };
+    const created = await call('/api/featured', { cookie, csrf, body: baseBody });
+    assert.equal(created.status, 200, JSON.stringify(await json(created)));
+    const listData = await json(await call('/api/featured', { cookie }));
+    const saved = listData.items.find(i => i.command === '/menub');
+    assert.ok(saved && saved.buttons_json, 'builder model was not saved on create');
+    const savedModel = JSON.parse(saved.buttons_json);
+    assert.equal(savedModel.rows.length, 2, 'saved model rows changed');
+    assert.equal(savedModel.rows[0][0].style, 'primary');
+    assert.equal(savedModel.rows[0][1].vis, 'specific');
+    assert.equal(savedModel.rows[0][1].vis_allowed, '9999');
+    assert.equal(savedModel.rows[1][0].type, 'copy_text');
+
+    // Sending the saved command alone sends the saved message with buttons and hides restricted buttons.
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 530,
+        message: {
+            message_id: 9301, date: Math.floor(Date.now() / 1000),
+            chat: { id: 2000, type: 'private' }, from: { id: 2000, first_name: 'Plain User', username: 'plainuser' },
+            text: '/menub',
+        },
+    });
+    const sentPlain = lastCall('sendMessage');
+    assert.ok(sentPlain && sentPlain.payload.reply_markup, 'saved menu did not send a keyboard: ' + JSON.stringify(captured.slice(-3)));
+    assert.equal(sentPlain.payload.text, 'Menu text');
+    const plainRows = sentPlain.payload.reply_markup.inline_keyboard;
+    assert.deepEqual(plainRows.map(r => r.length), [1, 1], 'hidden button was not omitted: ' + JSON.stringify(plainRows));
+    assert.equal(plainRows[0][0].text, 'Visible');
+    assert.equal(plainRows[0][0].url, 'https://v.example');
+    assert.equal(plainRows[0][0].style, 'primary');
+    assert.equal(plainRows[1][0].text, 'Copy');
+    assert.deepEqual(plainRows[1][0].copy_text, { text: 'CODE' });
+    assert.equal(plainRows[1][0].style, 'success');
+
+    // The allowed user sees the restricted button.
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 531,
+        message: {
+            message_id: 9302, date: Math.floor(Date.now() / 1000),
+            chat: { id: 9999, type: 'private' }, from: { id: 9999, first_name: 'Allowed User', username: 'alloweduser' },
+            text: '/menub',
+        },
+    });
+    const sentAllowed = lastCall('sendMessage');
+    const allowedRows = sentAllowed.payload.reply_markup.inline_keyboard;
+    assert.deepEqual(allowedRows.map(r => r.length), [2, 1], 'allowed user did not see all buttons: ' + JSON.stringify(allowedRows));
+
+    // Tap ACL for the restricted button is stored for the sent message that shows it.
+    const aclRow = await D1.prepare('SELECT buttons_acl_json FROM inline_acl WHERE chat_id = ? ORDER BY rowid DESC LIMIT 1').bind(9999).first();
+    assert.ok(aclRow && String(aclRow.buttons_acl_json || '').includes('Secret'), 'button tap ACL was not stored: ' + JSON.stringify(aclRow));
+
+    // Partial update keeps the builder model.
+    const toggle = await call('/api/featured/' + saved.id, { method: 'PUT', cookie, csrf, body: { enabled: 0 } });
+    assert.equal(toggle.status, 200, JSON.stringify(await json(toggle)));
+    const afterToggle = await D1.prepare('SELECT buttons_json, enabled FROM featured_replies WHERE id = ?').bind(saved.id).first();
+    assert.equal(afterToggle.enabled, 0);
+    assert.ok(afterToggle.buttons_json && afterToggle.buttons_json.includes('Hidden'), 'partial update cleared buttons_json');
+
+    // Full update with a new model stores it; saving without buttons_json keeps text fallback.
+    const updated = await call('/api/featured/' + saved.id, {
+        method: 'PUT', cookie, csrf,
+        body: Object.assign({}, baseBody, {
+            enabled: 1,
+            content: 'Menu text | Only:https://only.example',
+            buttons_json: JSON.stringify({ v: 2, message: 'Menu text', rows: [[{ text: 'Only', type: 'url', value: 'https://only.example' }]] }),
+        }),
+    });
+    assert.equal(updated.status, 200, JSON.stringify(await json(updated)));
+    const updatedRow = await D1.prepare('SELECT content, buttons_json FROM featured_replies WHERE id = ?').bind(saved.id).first();
+    assert.equal(updatedRow.content, 'Menu text | Only:https://only.example');
+    assert.ok(updatedRow.buttons_json && updatedRow.buttons_json.includes('https://only.example'));
+
+    // Legacy text-only buttons row still sends buttons when the command is sent alone.
+    const legacy = await call('/api/featured', {
+        cookie, csrf,
+        body: Object.assign({}, baseBody, {
+            command: '/legacytext', content: 'Legacy menu | Go:https://go.example', buttons_json: null,
+        }),
+    });
+    assert.equal(legacy.status, 200, JSON.stringify(await json(legacy)));
+    const legacyRow = await D1.prepare("SELECT buttons_json FROM featured_replies WHERE command = '/legacytext'").first();
+    assert.equal(legacyRow.buttons_json, null, 'text-only save should keep buttons_json null');
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 532,
+        message: {
+            message_id: 9303, date: Math.floor(Date.now() / 1000),
+            chat: { id: 2000, type: 'private' }, from: { id: 2000, first_name: 'Plain User', username: 'plainuser' },
+            text: '/legacytext',
+        },
+    });
+    const legacySent = lastCall('sendMessage');
+    assert.ok(legacySent && legacySent.payload.reply_markup, 'text-only saved buttons did not send a keyboard');
+    assert.equal(legacySent.payload.text, 'Legacy menu');
+    assert.equal(legacySent.payload.reply_markup.inline_keyboard[0][0].url, 'https://go.example');
+    console.log('PASS featured builder model: buttons_json save/keep, per-button visibility, tap ACL, text fallback');
+}
+
 try {
     await testForward();
     await testInlineButtons();
     await testRowSeparatorAndSpoiler();
     await testFeaturedSaveValidation();
+    await testFeaturedBuilderModel();
 } catch (e) {
     console.error(e);
     process.exitCode = 1;

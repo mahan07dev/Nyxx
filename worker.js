@@ -37,7 +37,7 @@ COMMANDS, MENU & FEATURED
 - Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
-- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with every supported button type (URL, copy text, command/callback, alert, toast; Web App buttons only in private chats, omitted in groups and inline results without URL fallback), colors and rows (;; or newline breaks; saved || still parsed; a spoiler entity in chat returns an error suggesting ;;), and respects the copy/webapp switches (invalid or disabled button syntax blocks Save and names the bad entries; web_app entries return save warnings); Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
+- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons has a Visual builder and Text syntax editor: rows, every supported button type (URL, copy text, command/callback, alert, toast; Web App buttons only in private chats, omitted in groups and inline results without URL fallback), colors, per-button visibility (stored in buttons_json with text fallback; saved content stays compatible), and rows (;; or newline breaks; saved || still parsed; a spoiler entity in chat returns an error suggesting ;;); sending the command alone sends the saved message with its buttons and hides buttons the user cannot see; respects the copy/webapp switches (invalid or disabled button syntax blocks Save and names the bad entries; web_app entries return save warnings); Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history). Messages with buttons default to Copy and keep their buttons; plain forward preserves buttons only when Telegram's forward rules allow it. AI memory bubbles offer Copy only; unreachable or inactive targets cannot be selected.
@@ -740,6 +740,23 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .kb-preview .pvbtn.pv-cb { color: var(--orange); }
 .kb-preview .pvbtn.pv-alert { color: var(--purple); }
 .kb-preview .pvbtn.pv-toast { color: var(--teal); }
+#kbFeat-inline-list .kb-preview { display: none; }
+#featured-modal .sheet { max-width: 840px; width: min(94vw, 840px); }
+.kb-preview .featured-kb-msg { padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--hairline); color: var(--text); font-size: var(--fs-footnote); white-space: pre-wrap; word-break: break-word; margin-bottom: 2px; }
+.kb-preview .pvbtn.pv-primary { background: rgba(10,132,255,0.18); border-color: rgba(10,132,255,0.5); color: #0a84ff; }
+.kb-preview .pvbtn.pv-success { background: rgba(48,209,88,0.16); border-color: rgba(48,209,88,0.45); color: #1f9d48; }
+.kb-preview .pvbtn.pv-danger { background: rgba(255,69,58,0.14); border-color: rgba(255,69,58,0.45); color: #d70015; }
+@media (max-width: 640px) {
+    #featured-modal .sheet { max-width: 100%; width: 100%; }
+    #featured-builder-wrap .btn-sm { min-height: 44px; min-width: 44px; }
+    #featured-builder-wrap .input { min-height: 44px; }
+    #featured-builder-wrap .segmented button { min-height: 44px; }
+    #featured-btn-mode-wrap .segmented button { min-height: 44px; }
+    #featured-builder-wrap .field > .row > .input,
+    #featured-builder-wrap .field > .row > select,
+    #featured-builder-wrap .field > .row > .cmd-ac-wrap,
+    #featured-builder-wrap .field > .row > .btn { flex: 1 1 100% !important; width: 100% !important; }
+}
 
 /* ===== v4.9.9: Nyxx AI Support gradient button, Command Modal tabs & Proxies ===== */
 .nyxx-ai-btn {
@@ -7241,11 +7258,77 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <input class="input" id="featured-command" placeholder="/contact" style="font-family:var(--mono);">
                 <span class="field-hint">The trigger. Include the leading slash.</span>
             </div>
+            <div class="field" id="featured-btn-mode-wrap" style="margin-bottom:12px;">
+                <label class="field-label">Button editor</label>
+                <div class="segmented segmented_mobile mobile-segmented" id="featured-btn-mode" role="group" aria-label="Button editor mode">
+                    <button type="button" class="active" data-v="visual" onclick="setFeaturedButtonsMode('visual')">Visual builder</button>
+                    <button type="button" data-v="text" onclick="setFeaturedButtonsMode('text')">Text syntax</button>
+                </div>
+                <span class="field-hint">Visual builder shows rows, types, colors, visibility and a live preview. Text syntax is for direct editing.</span>
+                <div class="err-box" id="featured-kb-text-warn" style="margin-top:8px;"></div>
+            </div>
             <div id="featured-extra-wrap" class="hidden" style="margin-bottom:16px;"></div>
             <div class="field">
                 <label class="field-label" id="featured-content-label">Usage hint</label>
                 <textarea class="textarea" id="featured-hint" rows="2" placeholder="Shown when the command is sent alone, with no arguments."></textarea>
                 <span class="field-hint" id="featured-hint-desc"></span>
+            </div>
+            <div id="featured-builder-wrap" class="hidden" style="margin-bottom:16px;">
+                <div class="err-box" id="featured-kb-warn"></div>
+                <div class="field">
+                    <label class="field-label">Menu message / usage hint</label>
+                    <textarea class="textarea" id="featured-kb-message" rows="2" maxlength="4096" placeholder="Shown with the buttons when the command is sent alone." oninput="featuredBuilderAfterRender()"></textarea>
+                    <span class="field-hint">Text above the buttons. Leave empty to use "Here you go:".</span>
+                </div>
+                <div class="field">
+                    <label class="field-label"><i class="fa-solid fa-plus"></i> Add a button</label>
+                    <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+                        <input class="input" id="kbFeat-inline-label" placeholder="Label" maxlength="64" aria-label="Button label" style="flex:1.2 1 130px;min-width:110px;">
+                        <select class="input" id="kbFeat-inline-type" aria-label="Button type" onchange="kbInlineTypeToggle('kbFeat')" style="flex: 1.2 1 130px;">
+                            <option value="callback">Callback / reply text</option><option value="command">Command</option><option value="url">URL</option><option value="alert">Popup alert</option><option value="toast">Toast</option><option value="copy">Copy text</option><option value="web_app">Web App</option>
+                        </select>
+                        <select class="input" id="kbFeat-inline-style" style="flex: 1 1 100px;" title="Button color" aria-label="Button color">
+                            <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
+                        </select>
+                        <div class="cmd-ac-wrap" id="kbFeat-inline-wrap">
+                            <input class="input" id="kbFeat-inline-value" data-cmd-ac="command" placeholder="Callback text or value" autocomplete="off" aria-label="Button value">
+                            <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>
+                        <select class="input" id="kbFeat-inline-row" style="width:auto;" title="Target row" aria-label="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
+                        <button type="button" class="btn btn-primary btn-sm" id="kbFeat-inline-add-btn" onclick="kbFeat.inlineAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="kbFeat.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
+                    </div>
+                    <span class="field-hint">Labels are limited to 64 characters. Copy text is 256, popup and toast text is 200. <code>web_app</code> buttons work only in private chats and are omitted in groups and inline results.</span>
+                </div>
+                <details class="perm-acl-details" id="kbFeat-inline-vis-details" style="margin:0 0 8px 0;">
+                    <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
+                    <div class="field" style="margin-bottom:8px;">
+                        <label class="field-label tiny">Who can see / use this button?</label>
+                        <div class="segmented segmented_mobile" id="kbFeat-inline-vis" role="group" aria-label="Button visibility">
+                            <button type="button" class="active" data-v="everyone" onclick="setSeg('kbFeat-inline-vis','everyone')">Everyone</button>
+                            <button type="button" data-v="admin" onclick="setSeg('kbFeat-inline-vis','admin')">Admins only</button>
+                            <button type="button" data-v="moderator" onclick="setSeg('kbFeat-inline-vis','moderator')">Admins + Moderators</button>
+                            <button type="button" data-v="group_admins" onclick="setSeg('kbFeat-inline-vis','group_admins')">Group admins</button>
+                            <button type="button" data-v="specific" onclick="setSeg('kbFeat-inline-vis','specific')">Specific users</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div><label class="field-label tiny">Allowed user IDs</label><textarea class="textarea mono" id="kbFeat-inline-vis-allowed" rows="2" placeholder="123456, 789012"></textarea></div>
+                        <div><label class="field-label tiny">Deny user IDs (wins over allow)</label><textarea class="textarea mono" id="kbFeat-inline-vis-disallowed" rows="2" placeholder="555666"></textarea></div>
+                    </div>
+                </details>
+                <div class="field">
+                    <label class="field-label">Live preview</label>
+                    <div id="featured-kb-preview" class="kb-preview"></div>
+                </div>
+                <div class="field">
+                    <label class="field-label">Rows</label>
+                    <div id="kbFeat-inline-list"></div>
+                </div>
+                <details class="help" id="featured-kb-syntax-box" style="margin-top:10px;margin-bottom:10px;">
+                    <summary><i class="fa-solid fa-code"></i> Text syntax (live)</summary>
+                    <div><code id="featured-kb-syntax-live" style="white-space:pre-wrap;word-break:break-word;display:block;margin-top:6px;"></code></div>
+                </details>
             </div>
             <div class="field" id="featured-style-wrap">
                 <label class="field-label">Default button color</label>
@@ -9453,7 +9536,7 @@ async function tryFetchStatus() { return await api('GET', '/api/status'); }
    ============================================================ */
 var FEATURED_TYPE_META = [
     { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects text or media into Inbox, runs Auto-reply / Away mode, and notifies admins. Inline mode echoes the typed text.', hint: 'Example: <code>/contact hello boss</code> (or send/reply with media)' },
-    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, callback text, and ;; or newline row breaks. Inline mode sends the message with the same buttons, except web_app buttons (omitted in inline results).', hint: 'Shown when /menu is sent alone. Buttons come from the text after the command: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE ;; Info:alert:Popup!</code>. Use <code>;;</code> or a newline between rows (Telegram spoilers remove <code>||</code>). Web App buttons only work in private chats and are omitted in groups and inline results; Save warns when they are present. If this field contains button syntax, invalid or disabled entries are named and block Save.' },
+    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with a Visual builder or Text syntax: rows, [blue]/[green]/[red] colors, copy:, webapp:, alert:, toast:, callback text, and per-button visibility. When /menu is sent alone, the saved message and buttons are sent. Inline mode sends the message with the same buttons, except web_app buttons (omitted in inline results).', hint: 'When /menu is sent alone, the saved message and buttons are sent. Use the Visual builder for rows, types, colors, visibility and preview, or Text syntax: <code>Hi | Google:https://google.com | Copy:copy:CODE ;; Info:alert:Popup!</code>. Use <code>;;</code> or a newline between rows (Telegram spoilers remove <code>||</code>). You can also type buttons after the command: <code>/menu Hi | Google:https://google.com</code>. Per-button visibility hides buttons and blocks taps. Web App buttons only work in private chats and are omitted in groups and inline results; Save warns when they are present. Invalid or disabled entries are named and block Save.' },
     { kind: 'anonymous',   group: 'messaging', title: 'Anonymous Box',   ex: '/anon',       icon: 'fa-solid fa-user-secret',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Strips sender identity completely and forwards text or media to admins or a target chat.', hint: 'Example: <code>/anon your anonymous message</code> (or send/reply with media)' },
     { kind: 'report',      group: 'messaging', title: 'Report to Admins',ex: '/report',     icon: 'fa-solid fa-flag',             icls: 'mod',     badge: 'red',    defAcc: 'everyone', desc: 'Lets members report a message or issue to admins with optional quick-mod action buttons.', hint: 'Reply to a message with <code>/report [reason]</code> or type <code>/report reason</code>' },
     { kind: 'suggest',     group: 'messaging', title: 'Suggestion Box',  ex: '/suggest',    icon: 'fa-regular fa-lightbulb',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Posts suggestions with 👍/👎 voting (1 vote per user), admin Accept/Reject, and optional anonymity, cooldown and length limit.', hint: 'Use <code>/suggest Your idea</code>, or add keywords: <code>simple</code> (no header), <code>anon</code>, <code>named</code>. Keywords are editable in the panel.' },
@@ -9567,6 +9650,7 @@ function pickFeaturedKind(kind) {
         show($('featured-style-wrap'), kind === 'buttons');
         renderFeaturedExtraFields(kind, {});
         updateFeaturedGroupAdminVis();
+        if (kind === 'buttons') initFeaturedButtonsBuilder(featuredEditing); else hideFeaturedButtonsBuilder();
         return;
     }
     openFeaturedModal(kind, null);
@@ -9583,7 +9667,7 @@ function renderFeaturedExtraFields(kind, extra) {
         html = '<div class="field"><label class="field-label tiny">Target admin user IDs override <span class="muted">(optional)</span></label><input class="input mono" id="fx-text-admins" value="' + esc(extra.target_admin_ids || '') + '" placeholder="Leave blank to use Contact Settings admins (e.g. 123456, 789012)"></div>' +
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow media forwarding</div><div class="sw-sub">Forward photos, documents, videos, voice, or stickers sent with caption or reply.</div></div><button type="button" class="switch ' + (extra.allow_media !== false ? 'on' : '') + '" id="fx-text-media" onclick="toggleSwitch(\\'fx-text-media\\')"></button></div>';
     } else if (kind === 'buttons') {
-        html = '<div class="field"><label class="field-label tiny">Buttons per row (when no ;; / newline row break is used)</label><input type="number" class="input" id="fx-btn-perrow" min="1" max="8" value="' + (parseInt(extra.buttons_per_row) || 3) + '"><span class="field-hint">Use <code>;;</code> or a newline for row breaks. <code>web_app</code> buttons only work in private chats and are omitted in groups and inline results; Save warns when they are present.</span></div>' +
+        html = '<div class="field"><label class="field-label tiny">Buttons per row (when no ;; / newline row break is used)</label><input type="number" class="input" id="fx-btn-perrow" min="1" max="8" value="' + (parseInt(extra.buttons_per_row) || 3) + '"><span class="field-hint">Used by Text syntax and by button text typed after the command. The Visual builder stores rows and per-button visibility in <code>buttons_json</code>; saved content stays compatible. <code>web_app</code> buttons only work in private chats and are omitted in groups and inline results; Save warns when they are present.</span></div>' +
                '<div class="switch-row"><div><div class="sw-label">Allow <code>copy:</code> buttons</div><div class="sw-sub">Create Telegram copy-to-clipboard buttons via <code>Label:copy:Text</code>. When OFF, <code>copy:</code> entries are rejected on Save.</div></div><button type="button" class="switch ' + (extra.allow_copy_text !== false ? 'on' : '') + '" id="fx-btn-copy" onclick="toggleSwitch(\\'fx-btn-copy\\')"></button></div>' +
                '<div class="switch-row"><div><div class="sw-label">Allow <code>webapp:</code> buttons</div><div class="sw-sub">Create Telegram Mini App buttons via <code>Label:webapp:https://…</code> (private chats only; omitted in groups and inline results). When OFF, <code>webapp:</code> entries are rejected on Save.</div></div><button type="button" class="switch ' + (extra.allow_web_app !== false ? 'on' : '') + '" id="fx-btn-webapp" onclick="toggleSwitch(\\'fx-btn-webapp\\')"></button></div>' +
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding or saving the generated message.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-btn-protect" onclick="toggleSwitch(\\'fx-btn-protect\\')"></button></div>';
@@ -9924,6 +10008,7 @@ openFeaturedModal = function (kind, item) {
     show($('featured-style-wrap'), featuredKind === 'buttons');
     if ($('featured-hint-desc')) $('featured-hint-desc').innerHTML = meta.hint;
     applyFeaturedKindCopy();
+    if (featuredKind === 'buttons') initFeaturedButtonsBuilder(item); else hideFeaturedButtonsBuilder();
     var acc = (item && item.access_level) ? item.access_level : (item && item.admin_only ? 'admin' : meta.defAcc);
     setSeg('featured-access', acc);
     updateFeaturedGroupAdminVis();
@@ -9939,10 +10024,29 @@ saveFeatured = async function () {
     var command = $('featured-command').value.trim();
     if (!command || command === '/') { err.textContent = 'Command is required.'; err.classList.add('show'); return; }
     var access = getSeg('featured-access') || 'everyone';
+    var btnContent = $('featured-hint').value.trim();
+    var btnModelJson = null;
+    if (featuredKind === 'buttons') {
+        if (featuredBuilderMode === 'visual') {
+            var btnRowsModel = featModelFromBuilder();
+            var menuMsg = $('featured-kb-message') ? $('featured-kb-message').value : '';
+            var ser = featSerializeText(menuMsg, btnRowsModel);
+            if (!ser.ok) { err.textContent = ser.error; err.classList.add('show'); return; }
+            btnContent = ser.text;
+            if (btnRowsModel.length) btnModelJson = JSON.stringify({ v: 2, message: menuMsg, rows: btnRowsModel });
+        } else {
+            var parsedText = featParseText(btnContent);
+            if (parsedText.ok) {
+                var oldEv = featRowsFromButtonsJson(featuredEditing ? featuredEditing.buttons_json : '');
+                var mergedRows = featMergeVis(parsedText.rows, oldEv);
+                if (mergedRows.length) btnModelJson = JSON.stringify({ v: 2, message: parsedText.message || '', rows: mergedRows });
+            }
+        }
+    }
     var payload = {
         command: command,
         kind: featuredKind,
-        content: $('featured-hint').value.trim(),
+        content: btnContent,
         success_text: $('featured-success').value.trim(),
         failure_text: $('featured-failure').value.trim(),
         access_level: access,
@@ -9955,7 +10059,8 @@ saveFeatured = async function () {
         delete_user_message: sw('featured-delete-msg') ? 1 : 0,
         inline_enabled: sw('featured-inline-query') ? 1 : 0,
         enabled: sw('featured-enabled') ? 1 : 0,
-        button_style: featuredKind === 'buttons' ? ($('featured-style').value || '') : ''
+        button_style: featuredKind === 'buttons' ? ($('featured-style').value || '') : '',
+        buttons_json: featuredKind === 'buttons' ? btnModelJson : null
     };
     if (featuredEditing && featuredEditing.version !== undefined) payload.expectedVersion = featuredEditing.version;
     var btn = $('featured-save');
@@ -19313,6 +19418,7 @@ function createKeyboardBuilder(prefix, opts) {
         });
         preview += '</div>';
         box.innerHTML = html + preview;
+        if (typeof opts.onRenderInline === 'function') { try { opts.onRenderInline(); } catch (e) {} }
     }
 
     function renderReply() {
@@ -19439,6 +19545,7 @@ function createKeyboardBuilder(prefix, opts) {
             if (!val) { toast('Enter a command or value.', 'error'); return; }
             if (val.charAt(0) !== '/') val = '/' + val;
         } else if (type === 'copy') {
+            if (opts.requireCopyText && !val) { toast('Enter the text to copy.', 'error'); return; }
             if (val.length > 256) { toast('Copy text must be 256 characters or fewer.', 'error'); return; }
         } else if (type === 'url') {
             if (!/^(https?|tg):\\/\\//i.test(val)) { toast('Enter a full http://, https://, or tg:// URL.', 'error'); return; }
@@ -19823,7 +19930,7 @@ function createKeyboardBuilder(prefix, opts) {
 
     var api = {
         inlineAdd: inlineAdd, replyAdd: replyAdd, addRow: addRow,
-        loadInline: loadInline, loadReply: loadReply,
+        loadInline: loadInline, loadReply: loadReply, inlineRows: function () { return inline; },
         inlineJSON: inlineJSON, replyJSON: replyJSON,
         reset: reset, render: renderReply, renderInline: renderInline,
         syncSettings: syncSettings
@@ -19844,6 +19951,7 @@ function createKeyboardBuilder(prefix, opts) {
 }
 var kbCmd = createKeyboardBuilder('kbCmd');
 var kbMe = createKeyboardBuilder('kbMe');
+var kbFeat = createKeyboardBuilder('kbFeat', { requireCopyText: true, onRenderInline: function () { if (typeof featuredBuilderAfterRender === 'function') featuredBuilderAfterRender(); } });
 function kbInlineTypeToggle(prefix) {
     var type = $(prefix + '-inline-type').value;
     var valEl = $(prefix + '-inline-value');
@@ -19867,6 +19975,12 @@ function kbInlineTypeToggle(prefix) {
             else if (type === 'toast') ph = 'Top toast text (max 200 chars)…';
             else ph = 'Callback data (or PROXY:…)';
         }
+        if (prefix === 'kbFeat') {
+            if (type === 'copy') ph = 'Text to copy (max 256)';
+            else if (type === 'callback') ph = 'Reply / callback text (max 256)';
+            else if (type === 'alert') ph = 'Centered popup text (max 200 chars)…';
+            else if (type === 'toast') ph = 'Top toast text (max 200 chars)…';
+        }
         valEl.placeholder = ph;
     }
     if (wrap) {
@@ -19888,6 +20002,472 @@ function kbReplyTypeToggle(prefix) {
     else if (type === 'web_app') valEl.placeholder = 'https://… (web app URL, private chats only)';
     else valEl.placeholder = 'No value needed';
 }
+var featuredBuilderMode = 'text';
+
+function featStripOuterQuotes(s) {
+    s = String(s || '').trim();
+    if (s.length >= 2) {
+        var first = s.charAt(0), last = s.charAt(s.length - 1);
+        if ((first === '"' && last === '"') || (first === "'" && last === "'")) return s.slice(1, -1);
+    }
+    return s;
+}
+function featWrapOuterQuotes(s) {
+    s = String(s || '');
+    if (s.length >= 2 && (s.charAt(0) === '"' || s.charAt(0) === "'") && s.charAt(0) === s.charAt(s.length - 1)) {
+        return s.charAt(0) + s + s.charAt(0);
+    }
+    return s;
+}
+var FEAT_STYLE_ALIASES = { blue: 'primary', primary: 'primary', green: 'success', success: 'success', red: 'danger', danger: 'danger' };
+var FEAT_STYLE_PREFIX = { primary: 'blue', success: 'green', danger: 'red' };
+function featExtractStyle(label) {
+    var m = String(label || '').match(/^\\s*\\[([a-zA-Z]+)\\]\\s*(.+)$/);
+    if (!m) return { label: label, style: '' };
+    var style = FEAT_STYLE_ALIASES[m[1].toLowerCase()];
+    if (!style) return { label: label, style: '' };
+    return { label: m[2].trim(), style: style };
+}
+function featSplitUnescaped(str, delim) {
+    var out = [], cur = '';
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+        if (s.charAt(i) === '\\\\' && i + 1 < s.length && (s.charAt(i + 1) === delim || s.charAt(i + 1) === '\\\\')) {
+            cur += s.charAt(i + 1); i++; continue;
+        }
+        if (s.substr(i, delim.length) === delim) {
+            out.push(cur); cur = ''; i += delim.length - 1; continue;
+        }
+        cur += s.charAt(i);
+    }
+    out.push(cur);
+    return out;
+}
+function featLooksLikeEntryStart(rest) {
+    var s = String(rest || '').replace(/^[ \\t]+/, '');
+    if (!s) return false;
+    if (/^\\{[^{}]*\\}\\([^()]*\\)/.test(s)) return true;
+    if (/^---(?:\\s|$|\\|)/.test(s)) return true;
+    if (/^(?:https?|tg):\\/\\//i.test(s)) return false;
+    var stop = s.search(/[|\\n]|;;/);
+    var head = stop >= 0 ? s.slice(0, stop) : s;
+    var colon = head.indexOf(':');
+    if (colon <= 0) return false;
+    return !!head.slice(0, colon).trim();
+}
+function featSplitRowChunks(str) {
+    var chunks = [], cur = '';
+    var s = String(str || '');
+    var push = function () { chunks.push(cur); cur = ''; };
+    for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (ch === '\\\\' && i + 1 < s.length) { cur += ch + s.charAt(i + 1); i++; continue; }
+        if (ch === '\\r') { if (s.charAt(i + 1) === '\\n') i++; push(); continue; }
+        if (ch === '\\n') { push(); continue; }
+        if (s.charAt(i) === '|' && s.charAt(i + 1) === '|') { push(); i++; continue; }
+        if (s.charAt(i) === ';' && s.charAt(i + 1) === ';' && featLooksLikeEntryStart(s.slice(i + 2))) { push(); i++; continue; }
+        cur += ch;
+    }
+    push();
+    return chunks;
+}
+function featSwitchAllow(id) { return !$(id) || sw(id); }
+function featDescribeBad(rawLabel, value) {
+    var label = String(rawLabel || '').trim();
+    var val = String(value || '').trim();
+    if (!label) return 'missing button label';
+    if (!val) return 'missing button value';
+    if (/^(?:copy_text|copy):/i.test(val)) {
+        if (!featSwitchAllow('fx-btn-copy')) return 'copy buttons are disabled';
+        return 'copy text is empty';
+    }
+    if (/^(?:web_app|webapp):/i.test(val)) {
+        if (!featSwitchAllow('fx-btn-webapp')) return 'webapp buttons are disabled';
+        return 'web app URL must start with https://';
+    }
+    return 'invalid button';
+}
+function featClassify(rawLabel, value) {
+    var p = featExtractStyle(rawLabel);
+    var label = String(p.label || rawLabel || '').trim().slice(0, 64);
+    var val = String(value || '').trim();
+    if (!label || !val) return null;
+    var type = 'text';
+    var cleanVal = val;
+    if (/^(?:copy_text|copy):/i.test(val)) {
+        if (!featSwitchAllow('fx-btn-copy')) return null;
+        type = 'copy_text';
+        cleanVal = val.replace(/^(?:copy_text|copy):/i, '').trim().slice(0, 256);
+        if (!cleanVal) return null;
+    } else if (/^(?:web_app|webapp):/i.test(val)) {
+        if (!featSwitchAllow('fx-btn-webapp')) return null;
+        var u = val.replace(/^(?:web_app|webapp):/i, '').trim();
+        if (/^https:\\/\\//i.test(u)) { type = 'web_app'; cleanVal = u.slice(0, 2048); }
+        else if (/^(?:https?|tg):\\/\\//i.test(u)) { type = 'url'; cleanVal = u.slice(0, 2048); }
+        else return null;
+    } else if (/^(?:https?|tg):\\/\\//i.test(val)) {
+        type = 'url'; cleanVal = val.slice(0, 2048);
+    } else if (val.charAt(0) === '/') {
+        type = 'command'; cleanVal = val.slice(0, 256);
+    } else if (/^alert:/i.test(val)) {
+        type = 'alert'; cleanVal = val.replace(/^alert:/i, '').trim().slice(0, 200);
+    } else if (/^toast:/i.test(val)) {
+        type = 'toast'; cleanVal = val.replace(/^toast:/i, '').trim().slice(0, 200);
+    } else {
+        cleanVal = val.slice(0, 256);
+    }
+    if (!cleanVal) return null;
+    return { text: label, type: type, value: cleanVal, style: p.style || '' };
+}
+function featParseText(args) {
+    var result = { ok: true, message: '', rows: [], errors: [] };
+    var reportBad = function (rawEntry, rawLabel, value) {
+        result.errors.push(String(rawEntry) + ' (' + featDescribeBad(rawLabel, value) + ')');
+    };
+    var working = String(args || '').trim();
+    if (!working) return result;
+    if (/\\{[^{}]*\\}\\([^()]*\\)/.test(working)) {
+        var msgMatch = working.match(/^"((?:[^"\\\\]|\\\\.)*)"/);
+        if (msgMatch) {
+            result.message = msgMatch[1].replace(/\\\\"/g, '"');
+            working = working.slice(msgMatch[0].length).trim();
+        }
+        var re = /\\{([^{}]*)\\}\\(([^()]*)\\)|(\\|\\||;;|\\n|---)/g;
+        var currentRow = [];
+        var m;
+        while ((m = re.exec(working))) {
+            if (m[3]) {
+                if (currentRow.length) { result.rows.push(currentRow); currentRow = []; }
+                continue;
+            }
+            var rawLabel = featStripOuterQuotes(m[1]);
+            var value = featStripOuterQuotes(m[2]);
+            var btn = featClassify(rawLabel, value);
+            if (!btn) { reportBad(m[0], rawLabel, value); continue; }
+            currentRow.push(btn);
+        }
+        if (currentRow.length) result.rows.push(currentRow);
+        if (result.errors.length) result.ok = false;
+        return result;
+    }
+    var firstPipe = -1;
+    for (var i = 0; i < working.length; i++) {
+        if (working.charAt(i) === '\\\\' && i + 1 < working.length) { i++; continue; }
+        if (working.charAt(i) === '|') { firstPipe = i; break; }
+    }
+    if (firstPipe < 0) {
+        result.message = featStripOuterQuotes(working.replace(/\\\\\\|/g, '|'));
+        return result;
+    }
+    result.message = featStripOuterQuotes(working.slice(0, firstPipe).trim().replace(/\\\\\\|/g, '|'));
+    var btnSpecStr = working.slice(firstPipe + 1).replace(/^\\|+/, '').trim();
+    if (!btnSpecStr) return result;
+    var chunks = featSplitRowChunks(btnSpecStr);
+    for (var ci = 0; ci < chunks.length; ci++) {
+        var rowBtns = [];
+        var parts = featSplitUnescaped(chunks[ci], '|');
+        for (var pi = 0; pi < parts.length; pi++) {
+            var part = parts[pi].trim();
+            if (!part) continue;
+            if (part === '---') { if (rowBtns.length) result.rows.push(rowBtns.splice(0)); continue; }
+            var colonIdx = part.indexOf(':');
+            if (colonIdx <= 0) { result.errors.push(part + ' (missing "Label:value")'); continue; }
+            var rawLbl = featStripOuterQuotes(part.slice(0, colonIdx).trim());
+            var val = featStripOuterQuotes(part.slice(colonIdx + 1).trim());
+            var b2 = featClassify(rawLbl, val);
+            if (!b2) { reportBad(part, rawLbl, val); continue; }
+            rowBtns.push(b2);
+        }
+        if (rowBtns.length) result.rows.push(rowBtns);
+    }
+    if (result.errors.length) result.ok = false;
+    return result;
+}
+function featEscapeSimpleValue(value) {
+    return String(value || '').replace(/\\\\/g, '\\\\\\\\').replace(/\\|/g, '\\\\|');
+}
+function featSerializeText(message, rows) {
+    message = String(message || '');
+    rows = (rows || []).map(function (r) {
+        return (r || []).filter(function (b) { return b && String(b.text || '').trim() && String(b.value || '').trim(); });
+    }).filter(function (r) { return r.length; });
+    var canSimple = true;
+    if (message.indexOf('\\\\') >= 0) canSimple = false;
+    rows.forEach(function (row) {
+        row.forEach(function (b) {
+            var lbl = String(b.text || '');
+            if (/[:;\\n\\r]/.test(lbl) || /;;/.test(lbl) || /^\\[[a-zA-Z]+\\]/.test(lbl)) canSimple = false;
+            var v = String(b.value || '');
+            if (/[;\\n\\r]/.test(v) || /;;/.test(v)) canSimple = false;
+        });
+    });
+    var colorPref = function (b) { return (b.style && FEAT_STYLE_PREFIX[b.style]) ? ('[' + FEAT_STYLE_PREFIX[b.style] + ']') : ''; };
+    var valForText = function (b) {
+        var type = b.type || 'text';
+        var val = String(b.value || '');
+        if (type === 'copy_text' || type === 'copy') val = 'copy:' + val;
+        else if (type === 'web_app') val = 'webapp:' + val;
+        else if (type === 'alert') val = 'alert:' + val;
+        else if (type === 'toast') val = 'toast:' + val;
+        return val;
+    };
+    if (canSimple) {
+        var parts = [];
+        rows.forEach(function (row) {
+            parts.push(row.map(function (b) {
+                var lbl = featEscapeSimpleValue(featWrapOuterQuotes(colorPref(b) + b.text));
+                return lbl + ':' + featEscapeSimpleValue(valForText(b));
+            }).join(' | '));
+        });
+        var simpleMsg = message.indexOf('|') >= 0 ? message.replace(/\\|/g, '\\\\|') : message;
+        simpleMsg = featWrapOuterQuotes(simpleMsg);
+        var out = simpleMsg;
+        if (parts.length) out = out ? (out + ' | ' + parts.join(' ;; ')) : (' | ' + parts.join(' ;; '));
+        return { ok: true, text: out };
+    }
+    var canAdv = true;
+    if (/\\\\"/.test(message)) canAdv = false;
+    rows.forEach(function (row) {
+        row.forEach(function (b) {
+            var lbl = String(b.text || '');
+            if (/[{}\\n\\r]/.test(lbl)) canAdv = false;
+            var v = String(b.value || '');
+            if (/[()\\n\\r]/.test(v)) canAdv = false;
+        });
+    });
+    if (!canAdv) return { ok: false, error: 'This menu uses characters that cannot be written as button text syntax. Remove them or edit the rows.' };
+    var out2 = '';
+    if (message) out2 += '"' + message.replace(/"/g, '\\\\"') + '" ';
+    var rowStrs = [];
+    rows.forEach(function (row) {
+        rowStrs.push(row.map(function (b) {
+            return '{' + featWrapOuterQuotes(colorPref(b) + b.text) + '}(' + featWrapOuterQuotes(valForText(b)) + ')';
+        }).join(''));
+    });
+    if (rowStrs.length) out2 += rowStrs.join(' ;; ');
+    return { ok: true, text: out2.trim() };
+}
+function featReadButtonsModel(raw) {
+    if (!raw) return { message: '', rows: [] };
+    var obj = raw;
+    if (typeof raw === 'string') { try { obj = JSON.parse(raw); } catch (e) { return { message: '', rows: [] }; } }
+    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.rows)) return { message: '', rows: [] };
+    var out = [];
+    obj.rows.forEach(function (r) {
+        var arr = Array.isArray(r) ? r : [r];
+        var row = [];
+        arr.forEach(function (b) {
+            if (!b || typeof b !== 'object') return;
+            var type = String(b.type || 'text');
+            if (type === 'callback') type = 'text';
+            else if (type === 'copy') type = 'copy_text';
+            else if (type === 'webapp') type = 'web_app';
+            var text = String(b.text || '').trim();
+            var value = String(b.value || '').trim();
+            if (!text || !value) return;
+            if (type === 'alert') value = value.replace(/^alert:/i, '').trim();
+            else if (type === 'toast') value = value.replace(/^toast:/i, '').trim();
+            if (!value) return;
+            var item = { text: text, type: type, value: value, style: b.style || '' };
+            if (b.vis && b.vis !== 'everyone') item.vis = b.vis;
+            if (b.vis_allowed) item.vis_allowed = b.vis_allowed;
+            if (b.vis_disallowed) item.vis_disallowed = b.vis_disallowed;
+            row.push(item);
+        });
+        if (row.length) out.push(row);
+    });
+    return { message: String(obj.message || ''), rows: out };
+}
+function featRowsFromButtonsJson(raw) { return featReadButtonsModel(raw).rows; }
+function featBuilderTypeToModel(t) {
+    if (t === 'callback') return 'text';
+    if (t === 'copy') return 'copy_text';
+    return t || 'text';
+}
+function featModelTypeToBuilder(t) {
+    if (t === 'text' || !t) return 'callback';
+    if (t === 'copy_text') return 'copy';
+    return t;
+}
+function featMapRowsToBuilder(rows) {
+    return (rows || []).map(function (row) {
+        return (row || []).map(function (b) {
+            var item = { text: b.text, type: featModelTypeToBuilder(b.type), value: b.value || '', style: b.style || '' };
+            if (b.vis && b.vis !== 'everyone') item.vis = b.vis;
+            if (b.vis_allowed) item.vis_allowed = b.vis_allowed;
+            if (b.vis_disallowed) item.vis_disallowed = b.vis_disallowed;
+            return item;
+        });
+    }).filter(function (r) { return r.length; });
+}
+function featModelFromBuilder() {
+    var rows = kbFeat.inlineRows() || [];
+    var out = [];
+    rows.forEach(function (row) {
+        var orow = [];
+        (row || []).forEach(function (b) {
+            var type = featBuilderTypeToModel(b.type || 'callback');
+            var value = String(b.value || '').trim();
+            if (!b.text || !value) return;
+            if (type === 'alert') value = value.replace(/^alert:/i, '').trim();
+            else if (type === 'toast') value = value.replace(/^toast:/i, '').trim();
+            if (!value) return;
+            var item = { text: String(b.text).trim().slice(0, 64), type: type, value: value, style: b.style || '' };
+            if (b.vis && b.vis !== 'everyone') item.vis = b.vis;
+            if (b.vis_allowed) item.vis_allowed = b.vis_allowed;
+            if (b.vis_disallowed) item.vis_disallowed = b.vis_disallowed;
+            orow.push(item);
+        });
+        if (orow.length) out.push(orow);
+    });
+    return out;
+}
+function featMergeVis(rows, oldRows) {
+    if (!oldRows || !oldRows.length) return rows;
+    var pool = oldRows.map(function (r) { return r.slice(); });
+    return (rows || []).map(function (row) {
+        return (row || []).map(function (b) {
+            var hit = null;
+            for (var i = 0; i < pool.length && !hit; i++) {
+                for (var j = 0; j < pool[i].length; j++) {
+                    var o = pool[i][j];
+                    if (o && o.text === b.text && o.type === b.type && o.value === b.value) { hit = { o: o, ri: i, bi: j }; break; }
+                }
+            }
+            if (!hit) return b;
+            pool[hit.ri].splice(hit.bi, 1);
+            var out = Object.assign({}, b);
+            if (hit.o.vis && hit.o.vis !== 'everyone') out.vis = hit.o.vis;
+            if (hit.o.vis_allowed) out.vis_allowed = hit.o.vis_allowed;
+            if (hit.o.vis_disallowed) out.vis_disallowed = hit.o.vis_disallowed;
+            return out;
+        });
+    });
+}
+function featuredHintShow(on) {
+    var f = $('featured-hint') ? $('featured-hint').closest('.field') : null;
+    if (f) show(f, !!on);
+}
+function featuredBuilderAfterRender() {
+    if (featuredKind !== 'buttons') return;
+    var pv = $('featured-kb-preview');
+    if (!pv) return;
+    var rows = featModelFromBuilder();
+    var msg = $('featured-kb-message') ? $('featured-kb-message').value : '';
+    var html = '<div class="pv-label"><i class="fa-brands fa-telegram"></i> Live Telegram preview</div>';
+    if (msg) html += '<div class="featured-kb-msg">' + esc(msg) + '</div>';
+    var any = false;
+    rows.forEach(function (row) {
+        any = true;
+        html += '<div class="pvrow">' + row.map(function (b) {
+            var cls = b.style ? ('pv-' + b.style) : (b.type === 'url' ? 'pv-url' : (b.type === 'text' ? 'pv-cb' : (b.type === 'command' ? 'pv-cmd' : (b.type === 'alert' ? 'pv-alert' : (b.type === 'toast' ? 'pv-toast' : '')))));
+            return '<span class="pvbtn ' + cls + '">' + esc(b.text) + '</span>';
+        }).join('') + '</div>';
+    });
+    if (!any) html += '<div class="tiny muted">No buttons yet.</div>';
+    pv.innerHTML = html;
+    var live = $('featured-kb-syntax-live');
+    if (live) {
+        var ser = featSerializeText(msg, rows);
+        live.textContent = ser.ok ? ser.text : 'Cannot show this menu as text syntax.';
+    }
+}
+function featuredCurrentButtonsJson() {
+    if (featuredKind !== 'buttons') return '';
+    if (featuredBuilderMode === 'visual') {
+        var rows = featModelFromBuilder();
+        if (!rows.length) return '';
+        var msg = $('featured-kb-message') ? $('featured-kb-message').value : '';
+        return JSON.stringify({ v: 2, message: msg, rows: rows });
+    }
+    var parsed = featParseText($('featured-hint') ? $('featured-hint').value : '');
+    if (!parsed.ok || !parsed.rows.length) return '';
+    var oldRows = featRowsFromButtonsJson(featuredEditing ? featuredEditing.buttons_json : '');
+    return JSON.stringify({ v: 2, message: parsed.message || '', rows: featMergeVis(parsed.rows, oldRows) });
+}
+function hideFeaturedButtonsBuilder() {
+    show($('featured-btn-mode-wrap'), false);
+    show($('featured-builder-wrap'), false);
+    featuredHintShow(true);
+    var tw = $('featured-kb-text-warn'); if (tw) { tw.textContent = ''; tw.classList.remove('show'); }
+    var warn = $('featured-kb-warn'); if (warn) { warn.textContent = ''; warn.classList.remove('show'); }
+}
+function initFeaturedButtonsBuilder(item) {
+    show($('featured-btn-mode-wrap'), true);
+    var warn = $('featured-kb-warn'); if (warn) { warn.textContent = ''; warn.classList.remove('show'); }
+    var tw = $('featured-kb-text-warn'); if (tw) { tw.textContent = ''; tw.classList.remove('show'); }
+    var rawContent = item ? String(item.content || '') : '';
+    $('featured-hint').value = rawContent;
+    var parsed = featParseText(rawContent);
+    var modelObj = featReadButtonsModel(item ? item.buttons_json : '');
+    if (!parsed.ok) {
+        featuredBuilderMode = 'text';
+        setSeg('featured-btn-mode', 'text');
+        show($('featured-builder-wrap'), false);
+        featuredHintShow(true);
+        if (tw && rawContent) {
+            tw.textContent = 'Visual builder cannot show these entries: ' + parsed.errors.join('; ') + '. Fix them in Text syntax or keep this text.';
+            tw.classList.add('show');
+        }
+        return;
+    }
+    var rows = parsed.rows;
+    if (modelObj.rows.length) {
+        rows = featMergeVis(rows, modelObj.rows);
+        if (!rows.length && !rawContent) rows = modelObj.rows;
+    }
+    var msg = parsed.message || '';
+    if (!msg && modelObj.message) msg = modelObj.message;
+    featuredBuilderMode = 'visual';
+    setSeg('featured-btn-mode', 'visual');
+    show($('featured-builder-wrap'), true);
+    featuredHintShow(false);
+    if ($('featured-kb-message')) $('featured-kb-message').value = msg;
+    var det = $('kbFeat-inline-vis-details'); if (det) det.open = false;
+    kbFeat.loadInline({ v: 2, inline: featMapRowsToBuilder(rows) });
+    featuredBuilderAfterRender();
+}
+function setFeaturedButtonsMode(mode) {
+    if (featuredKind !== 'buttons' || mode === featuredBuilderMode) return;
+    var warn = $('featured-kb-warn'); if (warn) { warn.textContent = ''; warn.classList.remove('show'); }
+    var tw = $('featured-kb-text-warn'); if (tw) { tw.textContent = ''; tw.classList.remove('show'); }
+    if (mode === 'text') {
+        var rows = featModelFromBuilder();
+        var msg = $('featured-kb-message') ? $('featured-kb-message').value : '';
+        var ser = featSerializeText(msg, rows);
+        if (!ser.ok) {
+            if (warn) { warn.textContent = ser.error; warn.classList.add('show'); }
+            toast(ser.error, 'error');
+            return;
+        }
+        $('featured-hint').value = ser.text;
+        featuredBuilderMode = 'text';
+        setSeg('featured-btn-mode', 'text');
+        show($('featured-builder-wrap'), false);
+        featuredHintShow(true);
+    } else {
+        var text = $('featured-hint').value.trim();
+        var parsed = featParseText(text);
+        if (!parsed.ok) {
+            if (tw) {
+                tw.textContent = 'Visual builder cannot show these entries: ' + parsed.errors.join('; ') + '. Fix them in Text syntax or keep this text.';
+                tw.classList.add('show');
+            }
+            toast('This text has entries the visual builder cannot show. Keep editing in Text syntax.', 'error');
+            return;
+        }
+        var oldRows = featModelFromBuilder();
+        var merged = featMergeVis(parsed.rows, oldRows);
+        featuredBuilderMode = 'visual';
+        setSeg('featured-btn-mode', 'visual');
+        show($('featured-builder-wrap'), true);
+        featuredHintShow(false);
+        if ($('featured-kb-message')) $('featured-kb-message').value = parsed.message || '';
+        kbFeat.loadInline({ v: 2, inline: featMapRowsToBuilder(merged) });
+        featuredBuilderAfterRender();
+    }
+}
+
 (function initCommandAutocomplete() {
     var MAX_RESULTS = 60;
     function closeAllAcMenus(except) {
@@ -23340,7 +23920,8 @@ function buildFeaturedModalData() {
         delete_user_message: sw('featured-delete-msg') ? 1 : 0,
         inline_enabled: sw('featured-inline-query') ? 1 : 0,
         enabled: sw('featured-enabled') ? 1 : 0,
-        button_style: featuredKind === 'buttons' ? ($('featured-style').value || '') : ''
+        button_style: featuredKind === 'buttons' ? ($('featured-style').value || '') : '',
+        buttons_json: featuredKind === 'buttons' ? featuredCurrentButtonsJson() : ''
     };
 }
 
@@ -23353,7 +23934,7 @@ function buildFeaturedRowPayload(f) {
         allowed_users: f.allowed_users || '', disallowed_users: f.disallowed_users || '',
         allowed_chat_types: f.allowed_chat_types || '', allowed_chat_ids: f.allowed_chat_ids || '',
         extra_config: ex, delete_user_message: f.delete_user_message !== 0 ? 1 : 0,
-        inline_enabled: f.inline_enabled ? 1 : 0, enabled: f.enabled ? 1 : 0, button_style: f.button_style || ''
+        inline_enabled: f.inline_enabled ? 1 : 0, enabled: f.enabled ? 1 : 0, button_style: f.button_style || '', buttons_json: f.buttons_json || ''
     };
 }
 
@@ -34401,6 +34982,11 @@ async function createFeatured(request, env) {
         const allowedChatTypes = normalizeAllowedChatTypes(body.allowed_chat_types || '');
         const allowedChatIds = normalizeAllowedChatIds(body.allowed_chat_ids || '');
         const extraConfig = normalizeFeaturedExtra(body.extra_config);
+        let buttonsJson = null;
+        if (kind === 'buttons') {
+            const model = normalizeFeaturedButtonsModel(body.buttons_json);
+            buttonsJson = model ? JSON.stringify(model) : null;
+        }
         let btnWarnings = [];
         if (kind === 'buttons') {
             const btnCheck = validateButtonsCommandContent(content, extraConfig);
@@ -34413,7 +34999,7 @@ async function createFeatured(request, env) {
         await initializeDatabase(env.DB);
         try {
             await env.DB.prepare('INSERT INTO featured_replies (command, kind, content, buttons_json, success_text, failure_text, admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, extra_config, delete_user_message, inline_enabled, enabled, button_style) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-                .bind(command, kind, content, null, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle).run();
+                .bind(command, kind, content, buttonsJson, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle).run();
         } catch (e) {
             if (String(e.message || '').includes('UNIQUE')) return apiJson({ error: `A featured command with the command "${command}" already exists.` }, 400);
             throw e;
@@ -34458,6 +35044,12 @@ async function updateFeatured(request, env, url) {
         const allowedChatTypes = body.allowed_chat_types !== undefined ? normalizeAllowedChatTypes(body.allowed_chat_types) : (existing.allowed_chat_types || '');
         const allowedChatIds = body.allowed_chat_ids !== undefined ? normalizeAllowedChatIds(body.allowed_chat_ids) : (existing.allowed_chat_ids || '');
         const extraConfig = body.extra_config !== undefined ? normalizeFeaturedExtra(body.extra_config) : (existing.extra_config || '{}');
+        let buttonsJson = existing.buttons_json || null;
+        if (kind !== 'buttons') buttonsJson = null;
+        else if (body.buttons_json !== undefined) {
+            const model = normalizeFeaturedButtonsModel(body.buttons_json);
+            buttonsJson = model ? JSON.stringify(model) : null;
+        }
         // Reject bad/disabled button syntax only when the save touches content, kind or config.
         // Partial updates such as the enable switch never rewrite or reject existing rows.
         let btnWarnings = [];
@@ -34471,8 +35063,8 @@ async function updateFeatured(request, env, url) {
             ? (body.delete_user_message ? 1 : 0)
             : (existing.delete_user_message !== undefined && existing.delete_user_message !== null ? (existing.delete_user_message ? 1 : 0) : 1);
         const inlineEnabled = body.inline_enabled !== undefined ? (body.inline_enabled ? 1 : 0) : (existing.inline_enabled ? 1 : 0);
-        await env.DB.prepare('UPDATE featured_replies SET command = ?, kind = ?, content = ?, buttons_json = NULL, success_text = ?, failure_text = ?, admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, extra_config = ?, delete_user_message = ?, inline_enabled = ?, enabled = ?, button_style = ?, version = COALESCE(version, 1) + 1 WHERE id = ?')
-            .bind(command, kind, content, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle, id).run();
+        await env.DB.prepare('UPDATE featured_replies SET command = ?, kind = ?, content = ?, buttons_json = ?, success_text = ?, failure_text = ?, admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, extra_config = ?, delete_user_message = ?, inline_enabled = ?, enabled = ?, button_style = ?, version = COALESCE(version, 1) + 1 WHERE id = ?')
+            .bind(command, kind, content, buttonsJson, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle, id).run();
         await bumpEpoch(env.DB);
         scheduleMenuSync(env);
         return apiJson({ success: true, warnings: btnWarnings });
@@ -34563,6 +35155,62 @@ function classifyFeaturedBtnValue(rawLabel, value, opts = {}) {
         type = 'toast';
     }
     return { text: label, type, value: cleanVal, style: parsed.style || '' };
+}
+function normalizeFeaturedButtonsModel(raw) {
+    if (!raw) return null;
+    let obj = raw;
+    if (typeof raw === 'string') {
+        try { obj = JSON.parse(raw); } catch (e) { return null; }
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    if (!Array.isArray(obj.rows)) return null;
+    const allowedTypes = ['text', 'url', 'command', 'copy_text', 'web_app', 'alert', 'toast'];
+    const outRows = [];
+    let count = 0;
+    for (const r of obj.rows) {
+        const list = Array.isArray(r) ? r : [r];
+        const outRow = [];
+        for (const b of list) {
+            if (!b || typeof b !== 'object') continue;
+            let type = String(b.type || 'text');
+            if (type === 'callback') type = 'text';
+            else if (type === 'copy') type = 'copy_text';
+            else if (type === 'webapp') type = 'web_app';
+            if (!allowedTypes.includes(type)) continue;
+            const text = String(b.text || '').trim().slice(0, 64);
+            let value = String(b.value || '').trim();
+            if (!text || !value) continue;
+            if (type === 'url') {
+                if (!/^(?:https?|tg):\/\//i.test(value)) continue;
+                value = value.slice(0, 2048);
+            } else if (type === 'web_app') {
+                if (!/^https:\/\//i.test(value)) continue;
+                value = value.slice(0, 2048);
+            } else if (type === 'command') {
+                if (!value.startsWith('/')) continue;
+                value = value.slice(0, 256);
+            } else if (type === 'copy_text') {
+                value = value.slice(0, 256);
+                if (!value) continue;
+            } else if (type === 'alert' || type === 'toast') {
+                value = value.slice(0, 200);
+                if (!value) continue;
+            } else {
+                value = value.slice(0, 256);
+            }
+            const v = kbNormalizeButtonVis(b);
+            const item = { text, type, value, style: ['primary', 'success', 'danger'].includes(b.style) ? b.style : '' };
+            if (v.vis !== 'everyone') item.vis = v.vis;
+            if (v.vis_allowed) item.vis_allowed = v.vis_allowed;
+            if (v.vis_disallowed) item.vis_disallowed = v.vis_disallowed;
+            outRow.push(item);
+            if (++count >= 100) break;
+        }
+        if (outRow.length) outRows.push(outRow.slice(0, 8));
+        if (count >= 100) break;
+    }
+    if (!outRows.length) return null;
+    return { v: 2, message: String(obj.message || '').slice(0, 4096), rows: outRows };
 }
 function describeFeaturedBtnError(rawLabel, value, opts = {}) {
     const label = String(rawLabel || '').trim();
@@ -48197,56 +48845,70 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                             }
 
                             if (feat.kind === 'buttons') {
-                                if (!argsTrimmed) {
-                                    if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
-                                    traceStep(env, 'featured', 'featured_command', 'pass', 'Featured buttons command content sent');
-                                    return;
-                                }
-                                if (Array.isArray(msg.entities) && msg.entities.some(function (e) { return e && e.type === 'spoiler'; })) {
+                                const hasArgs = !!argsTrimmed;
+                                if (hasArgs && Array.isArray(msg.entities) && msg.entities.some(function (e) { return e && e.type === 'spoiler'; })) {
                                     await sendRichText(BOT_TOKEN, chatId, sysStr('featured').btn_spoiler_error, threadId ? { message_thread_id: threadId } : {});
                                     traceStep(env, 'featured', 'featured_command', 'fail', 'Featured buttons command had a spoiler entity instead of a row break');
                                     return;
                                 }
-                                const parsed = parseButtonsCommandArgs(argsTrimmed, {
+                                const sourceText = hasArgs ? argsTrimmed : String(feat.content || '').trim();
+                                let savedModel = null;
+                                if (!hasArgs && feat.buttons_json) {
+                                    try { savedModel = normalizeFeaturedButtonsModel(feat.buttons_json); } catch (e) { savedModel = null; }
+                                }
+                                const parsed = parseButtonsCommandArgs(sourceText, {
                                     allowCopy: featExtra.allow_copy_text !== false,
                                     allowWebApp: featExtra.allow_web_app !== false
                                 });
-                                const hideUnauthBtns = parsed.buttons.length && await isHideUnauthorizedOn(env.DB);
+                                const savedHasButtons = !hasArgs && ((savedModel && savedModel.rows && savedModel.rows.length) || parsed.buttons.length);
+                                if (!hasArgs && !savedHasButtons) {
+                                    if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
+                                    traceStep(env, 'featured', 'featured_command', 'pass', 'Featured buttons command content sent');
+                                    return;
+                                }
+                                if (savedModel && !parsed.message && savedModel.message) parsed.message = savedModel.message;
+                                let btnRows = (savedModel && savedModel.rows && savedModel.rows.length)
+                                    ? savedModel.rows.map(function (r) { return r.map(function (b) { return Object.assign({}, b); }); })
+                                    : ((parsed.rows && parsed.rows.length) ? parsed.rows.map(function (r) { return r.map(function (b) { return Object.assign({}, b); }); }) : null);
+                                let btnList = btnRows ? btnRows.flat() : parsed.buttons.slice();
+                                const hideUnauthBtns = btnList.length && await isHideUnauthorizedOn(env.DB);
                                 const filterBtnList = async (list) => {
                                     const out = [];
                                     for (const b of list) {
-                                        if (hideUnauthBtns && b.type === 'command' && b.value) {
-                                            const ok = await canUserSeeCommandInContext(env, BOT_TOKEN, userId, b.value, {
-                                                chatId, chatType: msg.chat.type, chatUsername: msg.chat.username || '', msgFrom: msg.from, groupSettings
-                                            });
-                                            if (!ok) continue;
-                                        }
-                                        out.push(b);
+                                        const targetCmd = (b && b.type === 'command' && b.value) ? b.value : '';
+                                        const ok = await canSeeMenuButton(env, userId, b, {
+                                            hideUnauthorized: hideUnauthBtns,
+                                            targetCmd,
+                                            chatId, chatType: msg.chat.type, chatUsername: msg.chat.username || '', msgFrom: msg.from, botToken: BOT_TOKEN, groupSettings,
+                                            allowGroupElevation: true
+                                        });
+                                        if (ok) out.push(b);
                                     }
                                     return out;
                                 };
-                                if (parsed.rows && parsed.rows.length) {
+                                if (btnRows) {
                                     const fRows = [];
-                                    for (const r of parsed.rows) {
+                                    for (const r of btnRows) {
                                         const fr = await filterBtnList(r);
                                         if (fr.length) fRows.push(fr);
                                     }
-                                    parsed.rows = fRows;
-                                    parsed.buttons = fRows.flat();
+                                    btnRows = fRows;
+                                    btnList = fRows.flat();
                                 } else {
-                                    parsed.buttons = await filterBtnList(parsed.buttons);
+                                    btnList = await filterBtnList(btnList);
                                 }
-                                if (!parsed.buttons.length) {
+                                if (!btnList.length) {
                                     traceStep(env, 'featured', 'featured_command', 'skip', 'Featured buttons command had no visible buttons');
                                     const msgText = feat.failure_text || feat.content;
                                     if (msgText) await sendRichText(BOT_TOKEN, chatId, msgText);
                                     return;
                                 }
                                 try {
-                                    const messageText = parsed.message || 'Here you go:';
+                                    const messageText = parsed.message || (savedModel && savedModel.message) || 'Here you go:';
+                                    const kbSource = (btnRows && btnRows.length) ? btnRows : btnList;
                                     const inlineKb = await buildFeaturedInlineKeyboard(
                                         env.DB,
-                                        (parsed.rows && parsed.rows.length) ? parsed.rows : parsed.buttons,
+                                        kbSource,
                                         feat.button_style || '',
                                         { isPrivate, buttonsPerRow: featExtra.buttons_per_row || 3 }
                                     );
@@ -48262,6 +48924,11 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                         traceStep(env, 'featured', 'featured_command', 'fail', 'Featured buttons command message send failed');
                                         if (feat.failure_text) await sendRichText(BOT_TOKEN, chatId, feat.failure_text);
                                         return;
+                                    }
+                                    if (resp.result && resp.result.message_id) {
+                                        const aclRows = (btnRows && btnRows.length) ? btnRows : btnList.map(function (b) { return [b]; });
+                                        const btnAcl = extractButtonsAclJson(aclRows);
+                                        if (btnAcl) await saveInlineAcl(env.DB, chatId, resp.result.message_id, 'everyone', '', '', btnAcl);
                                     }
                                     if (isPrivate && resp.result) {
                                         await logDm(env.DB, userId, 'out', 'featured_button', 'text', messageText, null, resp.result.message_id, null);
