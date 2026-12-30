@@ -827,10 +827,11 @@ async function testPatch8Markdown() {
     assert.equal(saved.format, 'markdown');
 
     captured.length = 0;
-    await sendWebhook({ update_id: 8801, message: { message_id: 501, date: 1700000000, chat: { id: 555, type: 'private' }, from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, text: '/mdtest <b>raw</b> *x*' } });
+    await sendWebhook({ update_id: 8801, message: { message_id: 501, date: 1700000000, chat: { id: 555, type: 'private' }, from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, text: '/mdtest [click](https://evil.example) *x* <b>raw</b>' } });
     const rich = lastCall('sendRichMessage');
     assert.ok(rich, 'markdown command did not call sendRichMessage; calls=' + JSON.stringify(captured.map(c => c.method)));
-    assert.equal(rich.payload.rich_message && rich.payload.rich_message.markdown, '**Hi** &lt;b&gt;raw&lt;/b&gt; *x*');
+    assert.equal(rich.payload.rich_message && rich.payload.rich_message.markdown, '**Hi** \\[click\\]\\(https://evil.example\\) \\*x\\* \\<b\\>raw\\</b\\>');
+    assert.ok(!/\[click\]\(/.test(rich.payload.rich_message.markdown), 'user variable turned into a Markdown link');
     assert.equal(rich.payload.parse_mode, undefined, 'sendRichMessage must not send parse_mode');
 
     captured.length = 0;
@@ -852,6 +853,19 @@ async function testPatch8Markdown() {
 
     const badCap = await call('/api/commands', { cookie, csrf, body: { command: '/mdcapbad', response_type: 'photo', content: '<b>cap</b>', media_url: 'https://example.com/a.jpg', format: 'markdown', enabled: 1 } });
     assert.equal(badCap.status, 400, 'raw HTML Markdown caption was accepted');
+
+    // Caption variables are converted without double-escaping and without links/formatting.
+    const capVarCreate = await call('/api/commands', { cookie, csrf, body: { command: '/mdcapvar', response_type: 'photo', content: '**Cap** {{args}}', media_url: 'https://example.com/a.jpg', format: 'markdown', enabled: 1, access_level: 'everyone' } });
+    assert.equal(capVarCreate.status, 200, JSON.stringify(await json(capVarCreate)));
+    captured.length = 0;
+    await sendWebhook({ update_id: 8806, message: { message_id: 505, date: 1700000000, chat: { id: 555, type: 'private' }, from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, text: '/mdcapvar <x> & [a](https://e.example) *b*' } });
+    const capVarCall = lastCall('sendPhoto');
+    assert.ok(capVarCall, 'caption variable test did not call sendPhoto');
+    assert.equal(capVarCall.payload.parse_mode, 'HTML');
+    const capVar = String(capVarCall.payload.caption || '');
+    assert.equal(capVar, '<b>Cap</b> &lt;x&gt; &amp; [a](https://e.example) *b*', 'caption variable conversion wrong: ' + capVar);
+    assert.ok(!capVar.includes('&amp;lt;') && !capVar.includes('&amp;gt;') && !capVar.includes('&amp;amp;'), 'caption variables were double-escaped: ' + capVar);
+    assert.ok(!capVar.includes('<a href') && !capVar.includes('<i>'), 'caption variable became a link or formatting: ' + capVar);
 
     const baseHandler = telegramHandler;
     telegramHandler = async (method) => {

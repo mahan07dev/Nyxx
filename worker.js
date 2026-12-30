@@ -38685,9 +38685,11 @@ function normalizeMessageFormat(v) {
     return String(v || '').trim().toLowerCase() === 'markdown' ? MESSAGE_FORMAT_MARKDOWN : MESSAGE_FORMAT_HTML;
 }
 // User-supplied values must be escaped before they enter Rich Markdown, because
-// Rich Markdown accepts raw HTML.
+// Rich Markdown accepts raw HTML and Markdown syntax (links and formatting).
+// Backslash escapes keep the text literal in Rich Markdown and are restored as
+// plain text by markdownToTelegramHtml for captions.
 function escapeMarkdownVariableValue(v) {
-    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return String(v == null ? '' : v).replace(/[\\`*_{}\[\]()#+\-!|~<>&]/g, '\\$&');
 }
 function markdownInlineToTelegramHtml(src) {
     var out = '', i = 0, m;
@@ -38720,6 +38722,13 @@ function markdownToTelegramHtml(md) {
         blocks.push('<pre>' + escapeTelegramHTML(code.replace(/\n$/, '')) + '</pre>');
         return '\u0002' + (blocks.length - 1) + '\u0002';
     });
+    // Backslash-escaped characters (for example user variables) stay literal:
+    // hold them out of inline parsing, then restore them as escaped HTML text.
+    var escapedChars = [];
+    text = text.replace(/\\([\\`*_{}\[\]()#+\-!|~<>&])/g, function (m, ch) {
+        escapedChars.push(ch);
+        return '\u0003' + (escapedChars.length - 1) + '\u0003';
+    });
     var lines = text.split('\n');
     var out = [], quoteBuf = [];
     function flushQuote() {
@@ -38740,7 +38749,9 @@ function markdownToTelegramHtml(md) {
         out.push(markdownInlineToTelegramHtml(escapeTelegramHTML(line)));
     }
     flushQuote();
-    return out.join('\n').replace(/\u0002(\d+)\u0002/g, function (m, idx) { return blocks[parseInt(idx, 10)] || ''; });
+    return out.join('\n')
+        .replace(/\u0003(\d+)\u0003/g, function (m, idx) { return escapeTelegramHTML(escapedChars[parseInt(idx, 10)] || ''); })
+        .replace(/\u0002(\d+)\u0002/g, function (m, idx) { return blocks[parseInt(idx, 10)] || ''; });
 }
 function markdownToPlainText(md) {
     return String(htmlToPlain(markdownToTelegramHtml(md)) || '').replace(/[ \t]+\n/g, '\n').trim();
@@ -56168,7 +56179,7 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
             if (spec) {
                 try {
                     const proxyHtml = formatProxyHtmlText(await inspectProxy(spec, env));
-                    replacement = msgFormat === MESSAGE_FORMAT_MARKDOWN ? htmlToPlain(proxyHtml) : proxyHtml;
+                    replacement = msgFormat === MESSAGE_FORMAT_MARKDOWN ? escapeMarkdownVariableValue(htmlToPlain(proxyHtml)) : proxyHtml;
                 } catch (e) { replacement = msgFormat === MESSAGE_FORMAT_MARKDOWN ? 'Proxy check failed.' : '⚠️ Proxy check failed.'; }
             }
             finalContent = finalContent.split(tag).join(replacement);
