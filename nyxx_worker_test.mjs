@@ -746,19 +746,22 @@ function testPatch5Navigation() {
     console.log('PASS patch 5 navigation: Bot/System split, unified names, merged DM tab, Tool Calling, label cleanup');
 }
 
-function testUiScale() {
+async function testUiScale() {
     const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
     assert.ok(src.includes('const PHONE_UI_SCALE = 2;') && src.includes('const PC_UI_SCALE = 2;'), 'UI scale constants missing or wrong default');
     const html = src.slice(src.indexOf('const DASHBOARD_HTML'), src.indexOf('const CHAT_HTML'));
     const style = html.match(/<style id="nyxx-v496-ui">([\s\S]*?)<\/style>/);
     assert.ok(style && style[1].includes('/* ===== Compact scale'), 'compact style block missing');
-    const script = html.match(/<script>\s*\(function \(\) \{\s*var phone = Number\(\$\{PHONE_UI_SCALE\}\);[\s\S]*?<\/script>/);
+    const script = html.match(/<script>\s*\(function \(\) \{\s*var DEFAULT_LEVEL = 2;[\s\S]*?<\/script>/);
     assert.ok(script, 'UI scale script missing');
     const code = script[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
+    let lastWin = null;
     const run = (phone, pc) => {
         const el = { textContent: style[1] };
-        const body = code.replace('${PHONE_UI_SCALE}', String(phone)).replace('${PC_UI_SCALE}', String(pc));
-        new Function('document', body)({ getElementById: () => el });
+        const win = {};
+        const body = code.split("'__NYXX_PHONE_UI_SCALE__'").join(String(phone)).split("'__NYXX_PC_UI_SCALE__'").join(String(pc));
+        new Function('document', 'window', body)({ getElementById: () => el }, win);
+        lastWin = win;
         return el.textContent;
     };
     const def = run(2, 2);
@@ -777,7 +780,33 @@ function testUiScale() {
     const phoneOnly = run(0, 10);
     assert.ok(!phoneOnly.includes('@media (min-width: 1021px)') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
     assert.equal(run(-3, 99), phoneOnly, 'levels below 0 and above 10 must clamp');
-    console.log('PASS UI scale: 0-10 phone/PC levels, default level 2 compact, level 10 original, clamping');
+    assert.ok(lastWin && typeof lastWin.applyUiScale === 'function', 'runtime applyUiScale function missing');
+    assert.deepEqual(lastWin.applyUiScale(0, 10), { phone: 0, pc: 10 }, 'runtime applyUiScale must clamp and return levels');
+    assert.equal(lastWin.applyUiScale(5, 7).phone, 5);
+
+    const { cookie, csrf } = await getSessionCtx();
+    const defaults = await json(await call('/api/settings', { cookie }));
+    assert.equal(defaults.phone_ui_scale, 2, 'default phone scale missing');
+    assert.equal(defaults.pc_ui_scale, 2, 'default PC scale missing');
+    const saved = await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 5, pc_scale: 7 } });
+    const savedData = await json(saved);
+    assert.equal(saved.status, 200, JSON.stringify(savedData));
+    assert.equal(savedData.phone_ui_scale, 5);
+    assert.equal(savedData.pc_ui_scale, 7);
+    const dbPhone = await D1.prepare("SELECT value FROM settings WHERE key = 'phone_ui_scale'").first();
+    const dbPc = await D1.prepare("SELECT value FROM settings WHERE key = 'pc_ui_scale'").first();
+    assert.equal(dbPhone && dbPhone.value, '5', 'phone scale not saved in D1');
+    assert.equal(dbPc && dbPc.value, '7', 'PC scale not saved in D1');
+    const after = await json(await call('/api/settings', { cookie }));
+    assert.equal(after.phone_ui_scale, 5);
+    assert.equal(after.pc_ui_scale, 7);
+    const rootHtml = await (await call('/')).text();
+    assert.ok(rootHtml.includes("Number('5')") && rootHtml.includes("Number('7')"), 'dashboard HTML did not inject saved scale values');
+    const clamped = await json(await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 99, pc_scale: -4 } }));
+    assert.equal(clamped.phone_ui_scale, 10, 'phone scale must clamp to 10');
+    assert.equal(clamped.pc_ui_scale, 0, 'PC scale must clamp to 0');
+    await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 2, pc_scale: 2 } });
+    console.log('PASS UI scale: 0-10 phone/PC levels, runtime apply, D1 save/load and HTML injection, clamping');
 }
 
 async function testMcpCategoryGate() {
@@ -935,7 +964,7 @@ try {
     await testFeaturedBuilderModel();
     testPatch4UiSharedComponents();
     testPatch5Navigation();
-    testUiScale();
+    await testUiScale();
     await testPatch8Markdown();
     await testMcpCategoryGate();
 } catch (e) {

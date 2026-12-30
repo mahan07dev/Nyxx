@@ -15,6 +15,30 @@ const SCHEMA_VERSION = 48;
 // First is for phones, second is for PC screens.
 const PHONE_UI_SCALE = 2;
 const PC_UI_SCALE = 2;
+function clampUiScaleValue(v, fallback) {
+    if (v === null || v === undefined || v === '') return fallback;
+    const n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.max(0, Math.min(10, Math.round(n)));
+}
+async function getUiScaleSettings(env) {
+    let phone = PHONE_UI_SCALE, pc = PC_UI_SCALE;
+    if (env && env.DB) {
+        try {
+            const res = await env.DB.prepare("SELECT key, value FROM settings WHERE key IN ('phone_ui_scale','pc_ui_scale')").all();
+            for (const row of (res.results || [])) {
+                if (row.key === 'phone_ui_scale') phone = clampUiScaleValue(row.value, phone);
+                if (row.key === 'pc_ui_scale') pc = clampUiScaleValue(row.value, pc);
+            }
+        } catch (e) {}
+    }
+    return { phone, pc };
+}
+function renderDashboardHtml(scales) {
+    return DASHBOARD_HTML
+        .replace(/__NYXX_PHONE_UI_SCALE__/g, String(scales.phone))
+        .replace(/__NYXX_PC_UI_SCALE__/g, String(scales.pc));
+}
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
@@ -37,7 +61,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (global constants PHONE_UI_SCALE for phones and PC_UI_SCALE for PC screens, each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -2269,22 +2293,21 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 </style>
 <script>
 (function () {
-    var phone = Number(${PHONE_UI_SCALE});
-    var pc = Number(${PC_UI_SCALE});
+    var DEFAULT_LEVEL = 2;
     function clampLevel(v) {
-        if (!isFinite(v)) return 2;
+        if (!isFinite(v)) return DEFAULT_LEVEL;
         v = Math.round(v);
         return Math.max(0, Math.min(10, v));
     }
-    phone = clampLevel(phone);
-    pc = clampLevel(pc);
+    var phone = clampLevel(Number('__NYXX_PHONE_UI_SCALE__'));
+    var pc = clampLevel(Number('__NYXX_PC_UI_SCALE__'));
     var el = document.getElementById('nyxx-v496-ui');
     if (!el) return;
-    var css = el.textContent || '';
-    var start = css.indexOf('/* ===== Compact scale');
+    var originalCss = el.textContent || '';
+    var start = originalCss.indexOf('/* ===== Compact scale');
     if (start < 0) return;
-    var keep = css.slice(0, start);
-    var compact = css.slice(start);
+    var keep = originalCss.slice(0, start);
+    var compact = originalCss.slice(start);
     var phoneOpen = '@media (max-width: 1020px) {';
     var smallOpen = '@media (max-width: 420px) {';
     var pi = compact.indexOf(phoneOpen);
@@ -2308,14 +2331,23 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
     }
     var fixed = '.content { max-width: 1040px; }' + nl;
     base = base.replace('.content { max-width: 1040px; }', '');
-    var out = '';
-    if (pc < 10) out += '@media (min-width: 1021px) {' + nl + fixed + scalePx(base + layoutRules(pc), factors[pc]) + nl + '}' + nl;
-    if (phone < 10) {
-        out += '@media (max-width: 1020px) {' + nl + fixed + scalePx(base, factors[phone]) + scalePx(phoneRules + layoutRules(phone), factors[phone]) + nl + '}' + nl;
-        var brace = small.indexOf('{');
-        out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(phone), factors[phone]);
+    function apply(pPhone, pPc) {
+        pPhone = clampLevel(pPhone);
+        pPc = clampLevel(pPc);
+        window.__nyxxPhoneUiScale = pPhone;
+        window.__nyxxPcUiScale = pPc;
+        var out = '';
+        if (pPc < 10) out += '@media (min-width: 1021px) {' + nl + fixed + scalePx(base + layoutRules(pPc), factors[pPc]) + nl + '}' + nl;
+        if (pPhone < 10) {
+            out += '@media (max-width: 1020px) {' + nl + fixed + scalePx(base, factors[pPhone]) + scalePx(phoneRules + layoutRules(pPhone), factors[pPhone]) + nl + '}' + nl;
+            var brace = small.indexOf('{');
+            out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]);
+        }
+        el.textContent = keep + out;
+        return { phone: pPhone, pc: pPc };
     }
-    el.textContent = keep + out;
+    window.applyUiScale = function (pPhone, pPc) { return apply(pPhone, pPc); };
+    apply(phone, pc);
 })();
 </script>
 </head>
@@ -6071,6 +6103,26 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                 </div>
 
                 <div class="sub-tabpane active" id="set-pane-general">
+                <div class="card">
+                    <div class="card-head"><div class="card-title c-blue"><i class="fa-solid fa-text-height"></i> Interface scale</div></div>
+                    <div class="hint-banner">
+                        <i class="fa-solid fa-sliders"></i>
+                        <div>Set the dashboard size for PC screens and phones separately. Changes preview live and save to the D1 database for every session. 0 is the smallest size, 2 is the compact default, and 10 is the original size.</div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="field" style="margin-bottom:0;">
+                            <label class="field-label" for="set-pc-scale">PC / desktop scale: <span id="set-pc-scale-val">2</span></label>
+                            <input type="range" id="set-pc-scale" min="0" max="10" step="1" value="2" style="width:100%;accent-color:var(--accent);" oninput="previewUiScale()" onchange="saveUiScale()" aria-label="PC interface scale">
+                            <span class="field-hint">Levels 0-1 stack wide grids in one column. Levels 3-9 grow toward the original size.</span>
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label class="field-label" for="set-phone-scale">Phone / mobile scale: <span id="set-phone-scale-val">2</span></label>
+                            <input type="range" id="set-phone-scale" min="0" max="10" step="1" value="2" style="width:100%;accent-color:var(--accent);" oninput="previewUiScale()" onchange="saveUiScale()" aria-label="Phone interface scale">
+                            <span class="field-hint">Applies to screens up to 1020px wide. 10 restores the original phone sizes.</span>
+                        </div>
+                    </div>
+                    <div id="ui-scale-result" class="small" style="margin-top:10px;"></div>
+                </div>
                 <div class="card">
                     <div class="card-head">
                         <div class="card-title c-green"><i class="fa-solid fa-language"></i> Language</div>
@@ -25559,27 +25611,38 @@ function getPermissionsImportCfg() {
 }
 
 
+function readUiScaleForTransfer() {
+    var phone = parseInt(($('set-phone-scale') || {}).value, 10);
+    var pc = parseInt(($('set-pc-scale') || {}).value, 10);
+    if (!isFinite(phone)) phone = 2;
+    if (!isFinite(pc)) pc = 2;
+    return { phone: Math.max(0, Math.min(10, phone)), pc: Math.max(0, Math.min(10, pc)) };
+}
 function getGeneralUiJsonData() {
     var sections = {};
     document.querySelectorAll('#sys-lang-sections select[data-lsec]').forEach(function (sel) {
         sections[sel.dataset.lsec] = sel.value || 'inherit';
     });
+    var ui = readUiScaleForTransfer();
     return {
         system_language: getSeg('sys-lang') || 'en',
         system_language_sections: sections,
         nav_style: currentNavStyle || 'glass',
-        nav_structure: currentNavStructure || 'topbar'
+        nav_structure: currentNavStructure || 'topbar',
+        phone_ui_scale: ui.phone,
+        pc_ui_scale: ui.pc
     };
 }
 function getGeneralUiImportCfg() {
     return {
         type: 'general_ui_settings',
         title: 'Import General & UI Settings (JSON)',
-        knownKeys: ['system_language', 'system_language_sections', 'nav_style', 'nav_structure'],
+        knownKeys: ['system_language', 'system_language_sections', 'nav_style', 'nav_structure', 'phone_ui_scale', 'pc_ui_scale'],
         currentData: getGeneralUiJsonData(),
         sections: [
             { id: 'lang', label: 'Global & Section Languages', keys: ['system_language', 'system_language_sections'] },
-            { id: 'nav', label: 'Navigation Style & Structure', keys: ['nav_style', 'nav_structure'] }
+            { id: 'nav', label: 'Navigation Style & Structure', keys: ['nav_style', 'nav_structure'] },
+            { id: 'uiscale', label: 'Interface Scale', keys: ['phone_ui_scale', 'pc_ui_scale'] }
         ],
         onApply: async function (filtered) {
             if (filtered.system_language) {
@@ -25593,6 +25656,16 @@ function getGeneralUiImportCfg() {
             }
             if (filtered.nav_style || filtered.nav_structure) {
                 await saveNavLayout(filtered.nav_style || currentNavStyle, filtered.nav_structure || currentNavStructure);
+            }
+            if (filtered.phone_ui_scale !== undefined || filtered.pc_ui_scale !== undefined) {
+                var curUi = readUiScaleForTransfer();
+                var savedUi = await api('POST', '/api/settings/ui_scale', {
+                    phone_scale: filtered.phone_ui_scale !== undefined ? filtered.phone_ui_scale : curUi.phone,
+                    pc_scale: filtered.pc_ui_scale !== undefined ? filtered.pc_ui_scale : curUi.pc
+                });
+                if ($('set-phone-scale')) $('set-phone-scale').value = savedUi.phone_ui_scale;
+                if ($('set-pc-scale')) $('set-pc-scale').value = savedUi.pc_ui_scale;
+                if (window.previewUiScale) window.previewUiScale();
             }
             toast('General & UI settings imported!');
         }
@@ -26778,6 +26851,13 @@ async function loadSettings(force) {
         window.__botTokenSet = d.bot_token_set;
         if (d.cf_token_set) $('up-token').placeholder = 'Token already stored — click Generate to replace';
         setSeg('sys-lang', d.system_language || 'en');
+        var uiPhone = d.phone_ui_scale !== undefined ? d.phone_ui_scale : 2;
+        var uiPc = d.pc_ui_scale !== undefined ? d.pc_ui_scale : 2;
+        if ($('set-phone-scale')) $('set-phone-scale').value = uiPhone;
+        if ($('set-pc-scale')) $('set-pc-scale').value = uiPc;
+        if ($('set-phone-scale-val')) $('set-phone-scale-val').textContent = uiPhone;
+        if ($('set-pc-scale-val')) $('set-pc-scale-val').textContent = uiPc;
+        if (typeof window.applyUiScale === 'function') window.applyUiScale(uiPhone, uiPc);
         if (typeof window.applyNavLayout === 'function') {
             window.applyNavLayout(d.nav_style || 'glass', d.nav_structure || 'topbar');
         }
@@ -26795,6 +26875,32 @@ async function loadSettings(force) {
         }
     } catch (e) { /* silent */ }
     finally { if (window.setSegLoading) window.setSegLoading(['sys-lang', 'set-gaf-action', 'set-gaf-exempt'], false); }
+}
+
+function uiScaleInputs() {
+    var phone = parseInt(($('set-phone-scale') || {}).value, 10);
+    var pc = parseInt(($('set-pc-scale') || {}).value, 10);
+    if (!isFinite(phone)) phone = 2;
+    if (!isFinite(pc)) pc = 2;
+    return { phone: Math.max(0, Math.min(10, phone)), pc: Math.max(0, Math.min(10, pc)) };
+}
+function previewUiScale() {
+    var v = uiScaleInputs();
+    if ($('set-pc-scale-val')) $('set-pc-scale-val').textContent = v.pc;
+    if ($('set-phone-scale-val')) $('set-phone-scale-val').textContent = v.phone;
+    if (typeof window.applyUiScale === 'function') window.applyUiScale(v.phone, v.pc);
+}
+async function saveUiScale() {
+    var v = uiScaleInputs();
+    var out = $('ui-scale-result');
+    try {
+        await api('POST', '/api/settings/ui_scale', { phone_scale: v.phone, pc_scale: v.pc });
+        if (out) out.innerHTML = '<span style="color:var(--green)"><i class="fa-solid fa-circle-check"></i> Interface scale saved: PC ' + v.pc + ', phone ' + v.phone + '.</span>';
+        toast('Interface scale saved.');
+    } catch (e) {
+        if (out) out.innerHTML = '<span style="color:var(--red)">' + esc(e.message) + '</span>';
+        toast(e.message, 'error');
+    }
 }
 
 async function saveGlobalAntiFlood() {
@@ -27878,6 +27984,8 @@ async function clearLogs() {
     window.syncCustomDomainWebhook     = syncCustomDomainWebhook;
     window.detachCustomDomain          = detachCustomDomain;
     window.loadSettings          = loadSettings;
+window.previewUiScale        = previewUiScale;
+window.saveUiScale           = saveUiScale;
 window.saveGlobalAntiFlood   = saveGlobalAntiFlood;
 window.setSystemLanguage     = setSystemLanguage;
 window.revealToken           = revealToken;
@@ -29153,7 +29261,8 @@ export default {
                     const hdrs = redir && redir.bypassCookie
                         ? Object.assign({}, HTML_HEADERS, { 'Set-Cookie': redir.bypassCookie })
                         : HTML_HEADERS;
-                    return new Response(DASHBOARD_HTML, { headers: hdrs });
+                    const uiScales = await getUiScaleSettings(env);
+                    return new Response(renderDashboardHtml(uiScales), { headers: hdrs });
                 }
             }
             if (request.method === 'GET' && url.pathname === '/manifest.webmanifest') return await serveWebAppManifest(request, env);
@@ -29395,6 +29504,7 @@ export default {
             if (request.method === 'POST' && url.pathname === '/api/settings/media_storage') return await saveMediaStorageChat(request, env);
             if (request.method === 'POST' && url.pathname === '/api/settings/system_language') return await saveSystemLanguage(request, env);
             if (request.method === 'POST' && url.pathname === '/api/settings/nav_layout') return await saveNavLayoutSetting(request, env);
+            if (request.method === 'POST' && url.pathname === '/api/settings/ui_scale') return await saveUiScaleSetting(request, env);
             if (request.method === 'POST' && url.pathname === '/api/settings/global_antiflood') return await saveGlobalAntiFlood(request, env);
             if (request.method === 'GET'  && url.pathname === '/api/settings/custom_domain') return await getCustomDomainHandler(request, env);
             if (request.method === 'POST' && url.pathname === '/api/settings/custom_domain') return await handleCustomDomainAction(request, env);
@@ -31101,6 +31211,8 @@ const REQUIRED_SETTINGS = {
     system_language_sections: '{}',
     nav_style: 'glass',
     nav_structure: 'topbar',
+    phone_ui_scale: '2',
+    pc_ui_scale: '2',
     permissions_json: '{}',
     permissions_acl_json: '{}',
     global_bot_access_json: '{}',
@@ -31866,7 +31978,7 @@ const HOT_SETTING_KEYS = new Set([
     'bot_token', 'bot_id', 'bot_username', 'bot_name',
     'webhook_url', 'webhook_secret', 'webhook_updates_version',
     'media_storage_chat_id', 'media_storage_delete_after_upload',
-    'nav_style', 'nav_structure', 'hide_unauthorized_commands',
+    'nav_style', 'nav_structure', 'phone_ui_scale', 'pc_ui_scale', 'hide_unauthorized_commands',
     'custom_domain', 'custom_domain_id', 'custom_domain_zone_id',
     'custom_domain_redirect', 'custom_domain_use_webhook', 'fallback_workers_url',
     'system_language', 'system_language_sections',
@@ -38992,11 +39104,12 @@ async function getSettings(env, originUrl) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
     try {
         await initializeDatabase(env.DB);
-        const [token, webhook, cfToken, language, langSectionsRaw, mediaStorage, mediaDeleteAfter, navStyle, navStructure,
+        const [token, webhook, cfToken, language, langSectionsRaw, mediaStorage, mediaDeleteAfter, navStyle, navStructure, phoneScaleRaw, pcScaleRaw,
             gafEnabled, gafLimit, gafAction, gafMute, gafKickAfter, gafBanAfter, gafExemptMode, gafExempt] = await Promise.all([
             getSetting(env.DB, 'bot_token'), getSetting(env.DB, 'webhook_url'), getSetting(env.DB, 'cf_api_token'),
             getSetting(env.DB, 'system_language'), getSetting(env.DB, 'system_language_sections'), getSetting(env.DB, 'media_storage_chat_id'),
             getSetting(env.DB, 'media_storage_delete_after_upload'), getSetting(env.DB, 'nav_style'), getSetting(env.DB, 'nav_structure'),
+            getSetting(env.DB, 'phone_ui_scale'), getSetting(env.DB, 'pc_ui_scale'),
             getSetting(env.DB, 'global_antiflood_enabled'), getSetting(env.DB, 'global_antiflood_limit'),
             getSetting(env.DB, 'global_antiflood_action'), getSetting(env.DB, 'global_antiflood_mute_minutes'),
             getSetting(env.DB, 'global_antiflood_kick_after'), getSetting(env.DB, 'global_antiflood_ban_after'),
@@ -39020,6 +39133,8 @@ async function getSettings(env, originUrl) {
             system_language_sections: systemLanguageSections,
             nav_style: ['classic', 'pills', 'glass', 'compact'].includes(navStyle) ? navStyle : 'glass',
             nav_structure: ['grouped', 'flat', 'topbar'].includes(navStructure) ? navStructure : 'topbar',
+            phone_ui_scale: clampUiScaleValue(phoneScaleRaw, PHONE_UI_SCALE),
+            pc_ui_scale: clampUiScaleValue(pcScaleRaw, PC_UI_SCALE),
             global_antiflood_enabled: gafEnabled === '1' ? '1' : '0',
             global_antiflood_limit: gafLimit || '30',
             global_antiflood_action: ['mute', 'kick', 'ban'].includes(gafAction) ? gafAction : 'mute',
@@ -39384,6 +39499,17 @@ async function handleCustomDomainAction(request, env) {
         await setSettingsBatch(env.DB, writes);
         await logAction(env.DB, null, `Custom domain saved (${hostname || 'cleared'}, redirect=${redirectOn ? 'on' : 'off'})`);
         return apiJson({ success: true, custom_domain: hostname, custom_domain_redirect: redirectOn ? '1' : '0' });
+    } catch (err) { return internalError(err); }
+}
+async function saveUiScaleSetting(request, env) {
+    if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
+    try {
+        const body = await request.json();
+        const phone = clampUiScaleValue(body.phone_scale !== undefined ? body.phone_scale : body.phone_ui_scale, PHONE_UI_SCALE);
+        const pc = clampUiScaleValue(body.pc_scale !== undefined ? body.pc_scale : body.pc_ui_scale, PC_UI_SCALE);
+        await initializeDatabase(env.DB);
+        await setSettingsBatch(env.DB, [['phone_ui_scale', String(phone)], ['pc_ui_scale', String(pc)]]);
+        return apiJson({ success: true, phone_ui_scale: phone, pc_ui_scale: pc });
     } catch (err) { return internalError(err); }
 }
 async function saveNavLayoutSetting(request, env) {
