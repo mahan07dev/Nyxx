@@ -259,7 +259,7 @@ async function testInlineButtons() {
     const kbRows = item.reply_markup.inline_keyboard;
     assert.equal(kbRows.length, 2, 'explicit || rows not kept: ' + JSON.stringify(kbRows));
     assert.equal(kbRows[0].length, 3);
-    assert.equal(kbRows[1].length, 4);
+    assert.equal(kbRows[1].length, 3, 'web_app should be omitted without collapsing the rest of the row');
     const flat = kbRows.flat();
     const google = flat.find(b => b.text === 'Google');
     const copy = flat.find(b => b.text === 'Copy');
@@ -276,8 +276,8 @@ async function testInlineButtons() {
     assert.equal(alert.callback_data, 'ALERT:Popup!');
     assert.equal(toast.callback_data, 'TOAST:Saved!');
     assert.equal(hi.callback_data, 'Hi!');
-    assert.deepEqual(app.web_app, { url: 'https://app.example.com' });
-    assert.equal(app.style, 'danger');
+    assert.equal(app, undefined, 'web_app must be omitted in inline results');
+    assert.equal(flat.some(b => b.url === 'https://app.example.com'), false, 'web_app must not be converted to a URL in inline results');
 
     // Group inline query: Web App falls back to URL and rows use buttons_per_row when no explicit rows.
     captured.length = 0;
@@ -296,9 +296,9 @@ async function testInlineButtons() {
         inline_query: { id: 'iq-3', from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' }, query: 'App only | App:webapp:https://app.example.com', offset: '', chat_type: 'supergroup' },
     });
     const witem = lastCall('answerInlineQuery').payload.results.find(r => r.id.startsWith('feat_'));
-    const wbtn = witem.reply_markup.inline_keyboard[0][0];
-    assert.equal(wbtn.url, 'https://app.example.com', 'web_app should fall back to url in groups');
-    assert.equal(wbtn.web_app, undefined);
+    assert.ok(witem, 'web_app-only inline result should still be returned');
+    assert.equal(witem.reply_markup, undefined, 'web_app-only inline result should have no keyboard');
+    assert.equal(JSON.stringify(witem).includes('app.example.com'), false, 'web_app must not be converted to a URL');
 
     // Switches OFF: copy: and webapp: entries are not turned into dead callbacks or buttons.
     D1.prepare('UPDATE featured_replies SET extra_config = ? WHERE command = ?').bind(JSON.stringify(Object.assign({}, extra, { allow_copy_text: false, allow_web_app: false })), '/menu').run();
@@ -467,12 +467,28 @@ async function testFeaturedSaveValidation() {
         }),
     });
     assert.equal(good.status, 200, JSON.stringify(await json(good)));
-    console.log('PASS featured save validation: names bad/disabled entries, rejects save, keeps existing rows');
+
+    // Panel save with ;; rows and a web_app button succeeds, keeps content, and returns a warning.
+    const warnContent = 'Warn | App:webapp:https://app.example.com | Keep:https://keep.example ;; Next:/hello';
+    const warnSave = await call('/api/featured', {
+        cookie, csrf,
+        body: Object.assign({}, baseBody, {
+            command: '/warnapp', content: warnContent,
+            extra_config: JSON.stringify({ buttons_per_row: 3, allow_copy_text: true, allow_web_app: true }),
+        }),
+    });
+    const warnData = await json(warnSave);
+    assert.equal(warnSave.status, 200, JSON.stringify(warnData));
+    assert.ok(Array.isArray(warnData.warnings) && warnData.warnings.some(w => w.includes('App:webapp:https://app.example.com') && /inline results/i.test(w)), 'missing web_app warning: ' + JSON.stringify(warnData));
+    const warnRow = await D1.prepare("SELECT content FROM featured_replies WHERE command = '/warnapp'").first();
+    assert.equal(warnRow.content, warnContent, 'save changed ;;/webapp content');
+    console.log('PASS featured save validation: names bad/disabled entries, rejects save, keeps existing rows, warns on web_app');
 }
 
 try {
     await testForward();
     await testInlineButtons();
+    await testRowSeparatorAndSpoiler();
     await testFeaturedSaveValidation();
 } catch (e) {
     console.error(e);

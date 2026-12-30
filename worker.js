@@ -37,7 +37,7 @@ COMMANDS, MENU & FEATURED
 - Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
-- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with every supported button type (URL, copy text, Web App with URL fallback in groups, command/callback, alert, toast), colors and rows, and respects the copy/webapp switches (invalid or disabled button syntax blocks Save and names the bad entries); Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
+- FEATURED INLINE & OPTIONS: text echoes the typed text; buttons previews the message with every supported button type (URL, copy text, command/callback, alert, toast; Web App buttons only in private chats, omitted in groups and inline results without URL fallback), colors and rows (;; or newline breaks; saved || still parsed; a spoiler entity in chat returns an error suggesting ;;), and respects the copy/webapp switches (invalid or disabled button syntax blocks Save and names the bad entries; web_app entries return save warnings); Media Library search returns files (ACL and expiry apply); Proxy Tester lists saved proxies with Connect; User Inspector looks up an ID or @username; AI Transform answers the typed query when an AI key is set. Inline stays off for Mod, Broadcast, Channel Post, Report and MCP. Suggestion Box vote and admin buttons work on both bot-sent cards and inline-sent cards (inline_message_id), in DMs, groups and channels. Callback buttons on inline-sent messages work through inline_message_id: command callbacks edit the inline message, alert/toast answer the query, and plain text callbacks send the result to the user's private chat. Editors add poll defaults/max options, anonymous/report confirmation text, temp delete button and text, mod default reason plus Persian action words, broadcast header, and post pin/silent overrides.
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history). Messages with buttons default to Copy and keep their buttons; plain forward preserves buttons only when Telegram's forward rules allow it. AI memory bubbles offer Copy only; unreachable or inactive targets cannot be selected.
@@ -2686,7 +2686,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                         <div>
                             <b>Messaging &amp; Community:</b><br>
                             • <b>DM</b> (<code>/contact hello</code>): Sends text or media (caption/reply) to Contact Inbox &amp; notifies admins (or custom <code>target_admin_ids</code>).<br>
-                            • <b>Buttons</b> (<code>/menu Hi | Google:https://google.com | Copy:copy:CODE || App:webapp:https://… | Info:alert:Popup!</code>): Builds inline keyboards with <code>||</code>/newline row breaks, <code>[blue]</code>/<code>[green]</code>/<code>[red]</code>, <code>copy:</code>, <code>webapp:</code>, <code>alert:</code> &amp; <code>toast:</code>. Inline queries build the same buttons and callbacks work on inline-sent messages.<br>
+                            • <b>Buttons</b> (<code>/menu Hi | Google:https://google.com | Copy:copy:CODE ;; App:webapp:https://… | Info:alert:Popup!</code>): Builds inline keyboards with <code>;;</code>/newline row breaks (saved <code>||</code> still works; Telegram spoilers remove <code>||</code>), <code>[blue]</code>/<code>[green]</code>/<code>[red]</code>, <code>copy:</code>, <code>webapp:</code>, <code>alert:</code> &amp; <code>toast:</code>. Inline queries build the same buttons and callbacks work on inline-sent messages; Web App buttons are omitted in groups and inline results.<br>
                             • <b>Anonymous</b> (<code>/anon secret note</code>): Strips sender identity and delivers text or media to admins, <code>target_admin_ids</code>, or a target chat.<br>
                             • <b>Report</b> (<code>/report spam</code>): Reply or pass reason to report messages/users to admins with quick-mod actions.<br>
                             • <b>Suggestion Box</b> (<code>/suggest Dark mode</code>): Suggestion card with 👍/👎 voting (1 vote per user) and admin Accept/Reject; optional header (text per language), default anonymity, vote label format, target chat, per-user cooldown and max length; arg keywords (<code>simple</code>, <code>anon</code>, <code>named</code> + Persian) are editable in the panel.<br>
@@ -9442,7 +9442,7 @@ async function tryFetchStatus() { return await api('GET', '/api/status'); }
    ============================================================ */
 var FEATURED_TYPE_META = [
     { kind: 'text',        group: 'messaging', title: 'DM / Contact',    ex: '/contact',    icon: 'fa-regular fa-envelope',       icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Collects text or media into Inbox, runs Auto-reply / Away mode, and notifies admins. Inline mode echoes the typed text.', hint: 'Example: <code>/contact hello boss</code> (or send/reply with media)' },
-    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, callback text, and || row breaks. Inline mode sends the message with the same buttons.', hint: 'Shown when /menu is sent alone. Buttons come from the text after the command: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE || Info:alert:Popup!</code>. If this field contains button syntax, invalid or disabled entries are named and block Save.' },
+    { kind: 'buttons',     group: 'messaging', title: 'Buttons Builder', ex: '/menu',       icon: 'fa-solid fa-table-cells-large',icls: 'buttons', badge: 'purple', defAcc: 'everyone', desc: 'Builds inline keyboards with [blue]/[green]/[red], copy:, webapp:, alert:, toast:, callback text, and ;; or newline row breaks. Inline mode sends the message with the same buttons, except web_app buttons (omitted in inline results).', hint: 'Shown when /menu is sent alone. Buttons come from the text after the command: <code>/menu Hi | Google:https://google.com | Copy:copy:CODE ;; Info:alert:Popup!</code>. Use <code>;;</code> or a newline between rows (Telegram spoilers remove <code>||</code>). Web App buttons only work in private chats and are omitted in groups and inline results; Save warns when they are present. If this field contains button syntax, invalid or disabled entries are named and block Save.' },
     { kind: 'anonymous',   group: 'messaging', title: 'Anonymous Box',   ex: '/anon',       icon: 'fa-solid fa-user-secret',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Strips sender identity completely and forwards text or media to admins or a target chat.', hint: 'Example: <code>/anon your anonymous message</code> (or send/reply with media)' },
     { kind: 'report',      group: 'messaging', title: 'Report to Admins',ex: '/report',     icon: 'fa-solid fa-flag',             icls: 'mod',     badge: 'red',    defAcc: 'everyone', desc: 'Lets members report a message or issue to admins with optional quick-mod action buttons.', hint: 'Reply to a message with <code>/report [reason]</code> or type <code>/report reason</code>' },
     { kind: 'suggest',     group: 'messaging', title: 'Suggestion Box',  ex: '/suggest',    icon: 'fa-regular fa-lightbulb',      icls: 'dm',      badge: 'blue',   defAcc: 'everyone', desc: 'Posts suggestions with 👍/👎 voting (1 vote per user), admin Accept/Reject, and optional anonymity, cooldown and length limit.', hint: 'Use <code>/suggest Your idea</code>, or add keywords: <code>simple</code> (no header), <code>anon</code>, <code>named</code>. Keywords are editable in the panel.' },
@@ -9468,7 +9468,7 @@ function applyFeaturedKindCopy() {
     var isBtns = featuredKind === 'buttons';
     function set(id, prop, val) { var n = $(id); if (n) n[prop] = val; }
     set('featured-content-label', 'textContent', isBtns ? 'Usage hint / menu message' : 'Usage hint');
-    set('featured-hint', 'placeholder', isBtns ? 'Shown when /menu is sent alone. Example: Hi | Google:https://google.com || Info:alert:Popup!' : 'Shown when the command is sent alone, with no arguments.');
+    set('featured-hint', 'placeholder', isBtns ? 'Shown when /menu is sent alone. Example: Hi | Google:https://google.com ;; Info:alert:Popup!' : 'Shown when the command is sent alone, with no arguments.');
     set('featured-success-label', 'textContent', isBtns ? 'Message right after the menu' : 'Success message');
     set('featured-success', 'placeholder', isBtns ? 'Sent right after the menu message. Leave empty to stay silent.' : 'Shown after the action completes successfully.');
     set('featured-success-hint', 'textContent', isBtns ? 'Sent immediately after the menu message, not after a button tap.' : 'Leave empty to stay silent on success.');
@@ -9572,9 +9572,9 @@ function renderFeaturedExtraFields(kind, extra) {
         html = '<div class="field"><label class="field-label tiny">Target admin user IDs override <span class="muted">(optional)</span></label><input class="input mono" id="fx-text-admins" value="' + esc(extra.target_admin_ids || '') + '" placeholder="Leave blank to use Contact Settings admins (e.g. 123456, 789012)"></div>' +
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Allow media forwarding</div><div class="sw-sub">Forward photos, documents, videos, voice, or stickers sent with caption or reply.</div></div><button type="button" class="switch ' + (extra.allow_media !== false ? 'on' : '') + '" id="fx-text-media" onclick="toggleSwitch(\\'fx-text-media\\')"></button></div>';
     } else if (kind === 'buttons') {
-        html = '<div class="field"><label class="field-label tiny">Buttons per row (when no || / newline row break is used)</label><input type="number" class="input" id="fx-btn-perrow" min="1" max="8" value="' + (parseInt(extra.buttons_per_row) || 3) + '"></div>' +
+        html = '<div class="field"><label class="field-label tiny">Buttons per row (when no ;; / newline row break is used)</label><input type="number" class="input" id="fx-btn-perrow" min="1" max="8" value="' + (parseInt(extra.buttons_per_row) || 3) + '"><span class="field-hint">Use <code>;;</code> or a newline for row breaks. <code>web_app</code> buttons only work in private chats and are omitted in groups and inline results; Save warns when they are present.</span></div>' +
                '<div class="switch-row"><div><div class="sw-label">Allow <code>copy:</code> buttons</div><div class="sw-sub">Create Telegram copy-to-clipboard buttons via <code>Label:copy:Text</code>. When OFF, <code>copy:</code> entries are rejected on Save.</div></div><button type="button" class="switch ' + (extra.allow_copy_text !== false ? 'on' : '') + '" id="fx-btn-copy" onclick="toggleSwitch(\\'fx-btn-copy\\')"></button></div>' +
-               '<div class="switch-row"><div><div class="sw-label">Allow <code>webapp:</code> buttons</div><div class="sw-sub">Create Telegram Mini App buttons via <code>Label:webapp:https://…</code> (uses URL fallback in groups). When OFF, <code>webapp:</code> entries are rejected on Save.</div></div><button type="button" class="switch ' + (extra.allow_web_app !== false ? 'on' : '') + '" id="fx-btn-webapp" onclick="toggleSwitch(\\'fx-btn-webapp\\')"></button></div>' +
+               '<div class="switch-row"><div><div class="sw-label">Allow <code>webapp:</code> buttons</div><div class="sw-sub">Create Telegram Mini App buttons via <code>Label:webapp:https://…</code> (private chats only; omitted in groups and inline results). When OFF, <code>webapp:</code> entries are rejected on Save.</div></div><button type="button" class="switch ' + (extra.allow_web_app !== false ? 'on' : '') + '" id="fx-btn-webapp" onclick="toggleSwitch(\\'fx-btn-webapp\\')"></button></div>' +
                '<div class="switch-row" style="margin-bottom:0;"><div><div class="sw-label">Protect content</div><div class="sw-sub">Prevent forwarding or saving the generated message.</div></div><button type="button" class="switch ' + (extra.protect_content ? 'on' : '') + '" id="fx-btn-protect" onclick="toggleSwitch(\\'fx-btn-protect\\')"></button></div>';
     } else if (kind === 'poll') {
         var isQuiz = extra.poll_type === 'quiz';
@@ -9950,9 +9950,12 @@ saveFeatured = async function () {
     var btn = $('featured-save');
     await withBusy(btn, async function () {
         try {
-            if (featuredEditing) await api('PUT', '/api/featured/' + featuredEditing.id, payload);
-            else await api('POST', '/api/featured', payload);
-            closeFeaturedModal(); toast('Featured command saved.'); loadFeatured();
+            var saved = featuredEditing ? await api('PUT', '/api/featured/' + featuredEditing.id, payload) : await api('POST', '/api/featured', payload);
+            var warns = (saved && Array.isArray(saved.warnings)) ? saved.warnings : [];
+            closeFeaturedModal();
+            if (warns.length) toast('Saved. Note: ' + warns.join('; '), 'info');
+            else toast('Featured command saved.');
+            loadFeatured();
         } catch (e) { err.textContent = e.message; err.classList.add('show'); }
     });
 };
@@ -34316,7 +34319,7 @@ function validateButtonsCommandContent(content, extraConfig) {
         collectErrors: true,
     });
     const errors = parsed.errors || [];
-    return { ok: errors.length === 0, errors };
+    return { ok: errors.length === 0, errors, warnings: parsed.warnings || [] };
 }
 async function createFeatured(request, env) {
     if (!env.DB) return apiJson({ error: 'DB not available' }, 500);
@@ -34341,9 +34344,11 @@ async function createFeatured(request, env) {
         const allowedChatTypes = normalizeAllowedChatTypes(body.allowed_chat_types || '');
         const allowedChatIds = normalizeAllowedChatIds(body.allowed_chat_ids || '');
         const extraConfig = normalizeFeaturedExtra(body.extra_config);
+        let btnWarnings = [];
         if (kind === 'buttons') {
             const btnCheck = validateButtonsCommandContent(content, extraConfig);
             if (!btnCheck.ok) return apiJson({ error: 'Button syntax error. Fix or remove these entries: ' + btnCheck.errors.join('; ') }, 400);
+            btnWarnings = btnCheck.warnings || [];
         }
         const adminOnly = access === 'admin' ? 1 : 0;
         const deleteTrigger = body.delete_user_message !== undefined ? (body.delete_user_message ? 1 : 0) : 1;
@@ -34358,7 +34363,7 @@ async function createFeatured(request, env) {
         }
         await bumpEpoch(env.DB);
         scheduleMenuSync(env);
-        return apiJson({ success: true });
+        return apiJson({ success: true, warnings: btnWarnings });
     } catch (err) { return internalError(err); }
 }
 async function updateFeatured(request, env, url) {
@@ -34398,9 +34403,11 @@ async function updateFeatured(request, env, url) {
         const extraConfig = body.extra_config !== undefined ? normalizeFeaturedExtra(body.extra_config) : (existing.extra_config || '{}');
         // Reject bad/disabled button syntax only when the save touches content, kind or config.
         // Partial updates such as the enable switch never rewrite or reject existing rows.
+        let btnWarnings = [];
         if (kind === 'buttons' && (body.kind !== undefined || body.content !== undefined || body.extra_config !== undefined)) {
             const btnCheck = validateButtonsCommandContent(content, extraConfig);
             if (!btnCheck.ok) return apiJson({ error: 'Button syntax error. Fix or remove these entries: ' + btnCheck.errors.join('; ') }, 400);
+            btnWarnings = btnCheck.warnings || [];
         }
         const adminOnly = access === 'admin' ? 1 : 0;
         const deleteTrigger = body.delete_user_message !== undefined
@@ -34411,7 +34418,7 @@ async function updateFeatured(request, env, url) {
             .bind(command, kind, content, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle, id).run();
         await bumpEpoch(env.DB);
         scheduleMenuSync(env);
-        return apiJson({ success: true });
+        return apiJson({ success: true, warnings: btnWarnings });
     } catch (err) { return internalError(err); }
 }
 async function deleteFeatured(env, url) {
@@ -34666,7 +34673,8 @@ async function buildFeaturedInlineKeyboard(db, buttonsOrRows, defaultStyle, opts
         if (b.type === 'copy_text') {
             tgBtn = { text: b.text, copy_text: { text: String(b.value || '').slice(0, 256) } };
         } else if (b.type === 'web_app') {
-            tgBtn = isPrivate ? { text: b.text, web_app: { url: b.value } } : { text: b.text, url: b.value };
+            if (!isPrivate) return null;
+            tgBtn = { text: b.text, web_app: { url: b.value } };
         } else if (b.type === 'url') {
             tgBtn = { text: b.text, url: b.value };
         } else if (b.type === 'command') {
@@ -34688,7 +34696,9 @@ async function buildFeaturedInlineKeyboard(db, buttonsOrRows, defaultStyle, opts
         for (const r of buttonsOrRows) {
             let cur = [];
             for (const b of r) {
-                cur.push(await toTgBtn(b));
+                const t = await toTgBtn(b);
+                if (!t) continue;
+                cur.push(t);
                 if (cur.length >= 8) { rows.push(cur); cur = []; }
             }
             if (cur.length) rows.push(cur);
@@ -34696,7 +34706,9 @@ async function buildFeaturedInlineKeyboard(db, buttonsOrRows, defaultStyle, opts
     } else {
         let current = [];
         for (const b of buttonsOrRows) {
-            current.push(await toTgBtn(b));
+            const t = await toTgBtn(b);
+            if (!t) continue;
+            current.push(t);
             if (current.length >= perRow) { rows.push(current); current = []; }
         }
         if (current.length) rows.push(current);
@@ -41327,7 +41339,7 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'create_featured_command',
-        description: 'Create a featured command (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). extra_config supports: buttons ({buttons_per_row, allow_copy_text, allow_web_app, protect_content}), poll ({poll_type:"regular"|"quiz", quiz_correct_option, poll_open_period, poll_anonymous, poll_multiple, protect_content}), media ({max_results, media_type, auto_send_single, enable_pagination, allow_empty_list, protect_content}), text/anonymous ({allow_media, target_admin_ids, target_chat_id, rate_limit}), report ({target_chat_id, target_admin_ids, rate_limit, require_reply, include_mod_buttons}), id ({show_chat_id, show_reply_info, copy_buttons}), pick ({default_count, allow_reroll, allow_member_pick}), suggest ({target_chat_id, allow_downvote, anonymous_author, show_admin_status_buttons}), mod ({mod_action, default_mute_min, respect_warn_limit}), whois ({show_group_stats, show_admin_buttons}), broadcast ({batch_size}), ai_prompt ({ai_prompt, temperature, max_tokens, use_fallbacks}), temp ({default_ttl_sec, protect_content}), post ({default_channel}).',
+        description: 'Create a featured command (kinds: text, buttons, mcp, poll, proxy_check, mod, whois, media, anonymous, broadcast, post, ai_prompt, temp, report, id, pick, suggest). extra_config supports: buttons ({buttons_per_row, allow_copy_text, allow_web_app, protect_content}); buttons content uses ;; or newline row breaks (saved || still parsed), invalid/disabled syntax is rejected with named entries, and web_app entries return warnings because they are omitted in groups and inline results, poll ({poll_type:"regular"|"quiz", quiz_correct_option, poll_open_period, poll_anonymous, poll_multiple, protect_content}), media ({max_results, media_type, auto_send_single, enable_pagination, allow_empty_list, protect_content}), text/anonymous ({allow_media, target_admin_ids, target_chat_id, rate_limit}), report ({target_chat_id, target_admin_ids, rate_limit, require_reply, include_mod_buttons}), id ({show_chat_id, show_reply_info, copy_buttons}), pick ({default_count, allow_reroll, allow_member_pick}), suggest ({target_chat_id, allow_downvote, anonymous_author, show_admin_status_buttons}), mod ({mod_action, default_mute_min, respect_warn_limit}), whois ({show_group_stats, show_admin_buttons}), broadcast ({batch_size}), ai_prompt ({ai_prompt, temperature, max_tokens, use_fallbacks}), temp ({default_ttl_sec, protect_content}), post ({default_channel}).',
         parameters: { type: 'object', properties: { command: { type: 'string' }, kind: { type: 'string' }, content: { type: 'string' }, success_text: { type: 'string' }, failure_text: { type: 'string' }, access_level: { type: 'string', enum: ['everyone','specific','moderator','group_admins','admin'] }, allowed_users: { type: 'string' }, disallowed_users: { type: 'string' }, allowed_chat_types: { type: 'string' }, allowed_chat_ids: { type: 'string' }, extra_config: { type: 'object' }, delete_user_message: { type: 'boolean' }, inline_enabled: { type: 'boolean' }, enabled: { type: 'boolean' }, button_style: { type: 'string' } }, required: ['command'] }
     }}, 'write', 'commands', false);
 
@@ -50141,6 +50153,13 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                     } else {
                         bList = (await filterInlineRowsForUser(env, userId, bList.map(b => [b]), bCtx)).flat();
                     }
+                }
+                // Web App buttons are invalid in inline results: omit only those buttons.
+                if (bRows) {
+                    bRows = bRows.map(r => (r || []).filter(b => b && b.type !== 'web_app')).filter(r => r.length);
+                    bList = bRows.flat();
+                } else {
+                    bList = bList.filter(b => b && b.type !== 'web_app');
                 }
                 const bKbSource = (bRows && bRows.length) ? bRows : (bList.length ? bList : null);
                 const bInlineKb = bKbSource ? await buildFeaturedInlineKeyboard(
