@@ -42925,8 +42925,14 @@ function getMcpToolCatalog() {
     }}, 'dangerous', 'groups', false);
 
     push({ type: 'function', function: {
+        name: 'list_group_special_users',
+        description: 'List Special (filter-exempt) users in a group.',
+        parameters: { type: 'object', properties: { groupId: { type: 'number' } }, required: ['groupId'] }
+    }}, 'read', 'groups', false);
+
+    push({ type: 'function', function: {
         name: 'manage_group_special_users',
-        description: 'List, add, or remove Special (filter-exempt) users in a group.',
+        description: 'Add or remove Special (filter-exempt) users in a group. Action list also returns the current list. Use list_group_special_users for read-only tokens.',
         parameters: { type: 'object', properties: { groupId: { type: 'number' }, action: { type: 'string', enum: ['list','add','remove'] }, userId: { type: 'number' } }, required: ['groupId','action'] }
     }}, 'write', 'groups', false);
 
@@ -44333,6 +44339,14 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             if (!gid) throw new Error('groupId is required.');
             const url = new URL(`http://localhost/api/groups/${gid}/memory/clear`);
             return await callApi({ path: url.pathname, method: 'POST', payload: {}, handler: async (r, e) => await clearGroupMemory(e, url) });
+        }
+
+        case 'list_group_special_users': {
+            requireRead();
+            const gid = parseInt(args.groupId, 10);
+            if (!gid) throw new Error('groupId is required.');
+            const rows = await env.DB.prepare('SELECT ge.user_id, u.first_name, u.username FROM group_exempt ge LEFT JOIN users u ON u.id = ge.user_id WHERE ge.chat_id = ?').bind(gid).all();
+            return { groupId: gid, special_users: rows.results || [] };
         }
 
         case 'manage_group_special_users': {
