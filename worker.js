@@ -60,7 +60,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 0 is the smallest size and 10 is the largest; every level scales the same compact CSS by about 6% per step, so each step looks equally large; defaults are 9 for phones and 8 for PC; levels 0-1 stack wide grids and use 2-column stats); on phones the topbar title replaces the duplicate page heading, status pills show icons only, the WebGL orb is hidden, and sidebar group labels (nav-label) keep a fixed 35px minimum height at every scale level. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support; hidden arrows take no space, so tabbars have no extra edge padding. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 768px tablet breakpoint instead of overflowing. The phone and hamburger layout starts below 768px. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 0 is the smallest size and 10 is the largest; every level scales the same compact CSS by about 6% per step, so each step looks equally large; defaults are 9 for phones and 8 for PC; levels 0-1 stack wide grids and use 2-column stats); on phones the topbar title replaces the duplicate page heading, status pills show icons only, the WebGL orb is hidden, and controls keep a min-height and min-width of 35px or less: sidebar group labels (nav-label) stay a fixed 35px and no scaled value grows past 35px. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support; hidden arrows take no space, so tabbars have no extra edge padding. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 768px tablet breakpoint instead of overflowing. The phone and hamburger layout starts below 768px. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -363,7 +363,7 @@ input, textarea, select, button { font-family: inherit; }
 .nav-search-palette-close { border: none; background: none; color: var(--text-3); font: inherit; font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: var(--r-sm); cursor: pointer; flex-shrink: 0; }
 .nav-search-palette-close:hover { background: var(--fill-1); color: var(--text); }
 .nav-search-palette-results { max-height: min(54vh, 420px); overflow-y: auto; padding: 6px; }
-.topbar-search-result { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 8px 10px; border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.topbar-search-result { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 35px; padding: 6px 10px; border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .topbar-search-result i { width: 18px; text-align: center; color: var(--text-4); flex-shrink: 0; }
 .topbar-search-result span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topbar-search-result:hover, .topbar-search-result.active { background: var(--accent-soft); color: var(--accent); }
@@ -379,7 +379,7 @@ input, textarea, select, button { font-family: inherit; }
     padding: 9px var(--s3); border-radius: var(--r-sm);
     color: var(--text-2); font-size: var(--fs-subhead); font-weight: 500;
     cursor: pointer; border: none; background: none; width: 100%; text-align: left;
-    transition: background 0.16s ease, color 0.16s ease; min-height: 42px;
+    transition: background 0.16s ease, color 0.16s ease; min-height: 35px;
     position: relative;
 }
 .nav-item i { width: 20px; text-align: center; font-size: 15px; color: var(--text-3); transition: color 0.16s; }
@@ -687,7 +687,7 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .tabbar-arrow-r { right: 0; margin-left: auto; padding-left: 6px; background: linear-gradient(to left, var(--tabbar-edge-bg) 62%, transparent); }
 .card .tabbar { --tabbar-edge-bg: var(--surface); }
 .sheet .tabbar { --tabbar-edge-bg: var(--bg-elev); }
-@media (pointer: coarse) { .tabbar-arrow { width: 40px; } .tabbar-arrow i { width: 27px; height: 27px; font-size: 10px; } }
+@media (pointer: coarse) { .tabbar-arrow { width: 35px; } .tabbar-arrow i { width: 27px; height: 27px; font-size: 10px; } }
 @media (prefers-reduced-motion: reduce) { .tabbar { scroll-behavior: auto; } .tabbar-arrow, .tabbar-arrow i { transition: none; } }
 .tabpane { display: none; }
 .tabpane.active { display: block; }
@@ -778,15 +778,15 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
     .kb-btn-card { flex: 1 1 100%; padding: 12px 14px; }
     .kb-btn-card .lbl { font-size: 15px; }
     .kb-btn-card .val { font-size: 12px; }
-    .kb-btn-card .arw { width: 44px; height: 44px; font-size: 15px; }
+    .kb-btn-card .arw { width: 35px; height: 35px; font-size: 13px; }
     .kb-btn-card .kb-card-actions { flex-wrap: wrap; justify-content: center; row-gap: 8px; column-gap: 6px; padding-top: 10px; margin-top: 6px; }
     .kb-btn-card .arw-spacer { flex: 0 0 100%; height: 0; margin: -4px 0; padding: 0; overflow: hidden; pointer-events: none; }
     .kb-btn-card .kb-color-row { flex-wrap: wrap; gap: 10px; }
-    .kb-color-swatch { width: 44px; height: 44px; }
-    .kb-act-editor .btn-sm { min-height: 44px; }
-    #cmd-pane-keyboards .btn-sm, #msg-pane-keyboards .btn-sm { min-height: 44px; min-width: 44px; }
-    #cmd-pane-keyboards .input, #msg-pane-keyboards .input { min-height: 44px; }
-    #cmd-pane-keyboards .segmented button, #msg-pane-keyboards .segmented button { min-height: 44px; }
+    .kb-color-swatch { width: 35px; height: 35px; }
+    .kb-act-editor .btn-sm { min-height: 35px; }
+    #cmd-pane-keyboards .btn-sm, #msg-pane-keyboards .btn-sm { min-height: 35px; min-width: 35px; }
+    #cmd-pane-keyboards .input, #msg-pane-keyboards .input { min-height: 35px; }
+    #cmd-pane-keyboards .segmented button, #msg-pane-keyboards .segmented button { min-height: 35px; }
 }
 .kb-preview { display: flex; flex-direction: column; gap: 4px; margin-top: var(--s3); padding: var(--s3); background: var(--surface-2); border-radius: var(--r-sm); border: 1px dashed var(--hairline); }
 .kb-preview .pv-label { font-size: var(--fs-caption2); color: var(--text-4); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
@@ -805,10 +805,10 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .kb-preview .pvbtn.pv-danger { background: rgba(255,69,58,0.14); border-color: rgba(255,69,58,0.45); color: #d70015; }
 @media (max-width: 640px) {
     #featured-modal .sheet { max-width: 100%; width: 100%; }
-    #featured-builder-wrap .btn-sm { min-height: 44px; min-width: 44px; }
-    #featured-builder-wrap .input { min-height: 44px; }
-    #featured-builder-wrap .segmented button { min-height: 44px; }
-    #featured-btn-mode-wrap .segmented button { min-height: 44px; }
+    #featured-builder-wrap .btn-sm { min-height: 35px; min-width: 35px; }
+    #featured-builder-wrap .input { min-height: 35px; }
+    #featured-builder-wrap .segmented button { min-height: 35px; }
+    #featured-btn-mode-wrap .segmented button { min-height: 35px; }
     #featured-builder-wrap .field > .row > .input,
     #featured-builder-wrap .field > .row > select,
     #featured-builder-wrap .field > .row > .cmd-ac-wrap,
@@ -862,7 +862,7 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .proxy-compact-item { border-bottom: 1px solid var(--hairline); transition: background 0.12s; }
 .proxy-compact-item:last-child { border-bottom: none; }
 .proxy-compact-item.disabled-proxy { opacity: 0.62; }
-.proxy-compact-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 46px; }
+.proxy-compact-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 35px; }
 .proxy-compact-row:hover { background: var(--surface-2); }
 .proxy-compact-main { flex: 1; min-width: 0; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
 .proxy-compact-title { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
@@ -1916,7 +1916,7 @@ details.help.danger > summary { color: var(--red); }
 .pv-media-thumb-box.round img, .pv-media-thumb-box.round video { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; }
 .pv-play-badge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.28); color: #fff; font-size: 26px; pointer-events: none; }
 .pv-dur-tag { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.72); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; pointer-events: none; }
-.pv-media-fallback { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.18); border: 1px dashed rgba(255,255,255,0.25); font-size: 12px; color: inherit; min-height: 44px; }
+.pv-media-fallback { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,0.18); border: 1px dashed rgba(255,255,255,0.25); font-size: 12px; color: inherit; min-height: 35px; }
 .bubble.in .pv-media-fallback { background: var(--surface-2); border-color: var(--hairline); color: var(--text-3); }
 .pv-doc-card { display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-radius: 10px; background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.15); color: inherit; text-decoration: none; max-width: 100%; }
 .bubble.in .pv-doc-card { background: var(--surface-2); border-color: var(--hairline); color: var(--text); }
@@ -1964,7 +1964,7 @@ details.help.danger > summary { color: var(--red); }
     .bubble .b-sender { font-size: 11px; margin-bottom: 3px; }
     .bubble .b-meta { font-size: 10px; gap: 6px; margin-top: 4px; }
     .bubble .b-actions { gap: 8px; margin-top: 6px; justify-content: flex-start; }
-    .bubble .b-actions button { padding: 8px 12px; font-size: 12px; border-radius: 10px; min-height: 44px; }
+    .bubble .b-actions button { padding: 6px 10px; font-size: 12px; border-radius: 10px; min-height: 35px; }
     .pv-media-thumb-box img { max-height: 175px; }
     .pv-album-grid { max-width: 100%; }
     .pv-audio-card { max-width: 100%; }
@@ -1979,10 +1979,10 @@ h1, h2, h3, h4 { text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 details > summary:focus-visible { outline-offset: -3px; border-radius: var(--r-sm); }
 .switch::before { content: ''; position: absolute; inset: -7px; border-radius: var(--r-pill); }
-.nav-item { min-height: 44px; }
+.nav-item { min-height: 35px; }
 .nav-item:active { background: var(--fill-2); transform: scale(0.985); }
 .icon-btn { width: 40px; height: 40px; }
-.tabbar button { min-height: 44px; transition: color 0.16s ease, background 0.16s ease; }
+.tabbar button { min-height: 35px; transition: color 0.16s ease, background 0.16s ease; }
 .tabbar button:hover { color: var(--text-2); background: var(--fill-1); border-radius: var(--r-sm) var(--r-sm) 0 0; }
 .tabbar button:active { background: var(--fill-2); }
 .chip { min-height: 36px; }
@@ -2062,9 +2062,9 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
     .btn-bordered, .card, .switch-row, .list, .input, .textarea, select.input { border-color: var(--hairline); }
 }
 @media (pointer: coarse) {
-    .btn, .btn-sm, .icon-btn, .sheet-close, .pw-toggle, .tabbar button, .segmented button, .chip, .nav-item, .nav-label, summary { min-height: 44px; }
-    .icon-btn, .sheet-close, .pw-toggle { min-width: 44px; }
-    .kb-chip .arw, .kb-btn-card .arw { min-width: 40px; min-height: 40px; }
+    .btn, .btn-sm, .icon-btn, .sheet-close, .pw-toggle, .tabbar button, .segmented button, .chip, .nav-item, .nav-label, summary { min-height: 35px; }
+    .icon-btn, .sheet-close, .pw-toggle { min-width: 35px; }
+    .kb-chip .arw, .kb-btn-card .arw { min-width: 35px; min-height: 35px; }
 }
 @media (max-width: 640px) {
     .input, .textarea, select.input, .search input, .nav-search input, .chat-compose .textarea, .cmd-ac-wrap .input { font-size: 16px; }
@@ -2360,6 +2360,12 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
             return (Math.round(parseFloat(n) * f * 100) / 100) + 'px';
         });
     }
+    // On phones no min-height or min-width grows past 35px, at any scale level.
+    function capPhoneMin(text) {
+        return text.replace(/(min-height|min-width): ?(-?[0-9]*[.]?[0-9]+)px/g, function (m, prop, n) {
+            return parseFloat(n) > 35 ? prop + ': 35px' : m;
+        });
+    }
     var nl = String.fromCharCode(10);
     function layoutRules(level) {
         if (level > 1) return '';
@@ -2374,9 +2380,9 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
         window.__nyxxPcUiScale = pPc;
         var out = '';
         out += '@media (min-width: 768px) {' + nl + fixed + scalePx(base + layoutRules(pPc), factors[pPc]) + nl + '}' + nl;
-        out += '@media (max-width: 767px) {' + nl + fixed + scalePx(base, factors[pPhone]) + scalePx(phoneRules + layoutRules(pPhone), factors[pPhone]) + nl + '}' + nl;
+        out += '@media (max-width: 767px) {' + nl + fixed + capPhoneMin(scalePx(base, factors[pPhone])) + capPhoneMin(scalePx(phoneRules + layoutRules(pPhone), factors[pPhone])) + nl + '}' + nl;
         var brace = small.indexOf('{');
-        out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]);
+        out += small.slice(0, brace + 1) + capPhoneMin(scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]));
         // Phone sidebar group labels keep a fixed 35px minimum height at every scale level.
         out += '@media (max-width: 767px) {' + nl + '.nav-label, .app.nav-style-compact .nav-label { min-height: 35px; }' + nl + '}' + nl;
         el.textContent = keep + out;
@@ -6838,7 +6844,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
 .update-arrow{color:var(--text-4);font-size:20px;animation:pulseArrow 1.6s ease-in-out infinite}
 @keyframes pulseArrow{0%,100%{opacity:.5;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
 .update-actions-row{display:flex;gap:var(--s3);margin-top:var(--s5);position:relative;z-index:1;flex-wrap:wrap}
-.btn-update-hero{position:relative;background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;border:none;padding:0 var(--s6);height:48px;border-radius:var(--r-md);font-size:var(--fs-callout);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 12px 30px -10px rgba(10,132,255,.6);transition:transform .15s ease,box-shadow .15s ease}
+.btn-update-hero{position:relative;background:linear-gradient(135deg,var(--accent),var(--purple));color:#fff;border:none;padding:0 var(--s6);height:38px;border-radius:var(--r-md);font-size:var(--fs-callout);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 12px 30px -10px rgba(10,132,255,.6);transition:transform .15s ease,box-shadow .15s ease}
 .btn-update-hero:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 16px 36px -10px rgba(10,132,255,.8)}
 .btn-update-hero:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .btn-update-hero .btn-spinner{display:none;align-items:center;justify-content:center;gap:8px}

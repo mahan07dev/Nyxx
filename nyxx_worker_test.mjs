@@ -823,6 +823,16 @@ async function testUiScale() {
     assert.ok(nearTop.includes('@media (min-width: 768px)') && nearTop.includes('--fs-body: 17.01px;'), 'level 9 must be close to level 10');
     const top = run(10, 10);
     assert.ok(top.includes('--fs-body: 18px;') && top.includes('--fs-body: 15.6px;') && top.includes('.topbar { min-height: 60px;'), 'level 10 must be the scaled compact CSS, not a jump to the old CSS');
+    const phoneGen = (s) => s.slice(s.indexOf('@media (max-width: 767px) {\n.content { max-width: 1040px; }'), s.lastIndexOf('@media (max-width: 420px) {'));
+    const topPhone = phoneGen(top);
+    assert.ok(!/(min-height|min-width): ?(3[6-9]|[4-9][0-9])px/.test(topPhone), 'phone min-height/min-width must never exceed 35px at level 10');
+    const defPhone = phoneGen(def);
+    assert.ok(!/(min-height|min-width): ?(3[6-9]|[4-9][0-9])px/.test(defPhone), 'phone min-height/min-width must never exceed 35px at default scale');
+    assert.ok(defPhone.includes('min-height: 35px'), 'phone min-height values above 35px must be capped at 35px');
+    assert.ok(src.includes('#cmd-pane-keyboards .btn-sm, #msg-pane-keyboards .btn-sm { min-height: 35px; min-width: 35px; }'), 'keyboard builder mobile targets must be 35px');
+    assert.ok(src.includes('#featured-builder-wrap .btn-sm { min-height: 35px; min-width: 35px; }'), 'featured builder mobile targets must be 35px');
+    assert.ok(src.includes('.kb-chip .arw, .kb-btn-card .arw { min-width: 35px; min-height: 35px; }'), 'coarse pointer button targets must be 35px');
+    assert.ok(src.includes('min-height: 35px; min-width: 44px') === false && src.includes('min-width: 40px') === false, 'old 40px minimum sizes remain');
     const pcOnly = run(10, 0);
     const pcMark = '@media (min-width: 768px) {\n.content { max-width: 1040px; }';
     const phoneMark = '@media (max-width: 767px) {\n.content { max-width: 1040px; }';

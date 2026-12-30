@@ -3,6 +3,6 @@
     "released": "2026-12-30",
     "notes": "✍️ Message format HTML or Markdown with Telegram Rich Markdown and safe captions + 🎛️ unified dashboard UI, compact panel, Interface scale for PC and phone saved in D1 (defaults 8 PC / 9 phone) and smoother tabbars + 🎹 visual Featured Buttons builder and keyboard builder polish + 🔌 MCP category gate and AI custom fallback + 🗄️ schema 48 adds format columns.",
     "worker_url": "https://raw.githubusercontent.com/Mahan07dev/Nyxx/main/worker.js",
-    "worker_sha256": "c2dab531cf511cb7524e2b2819944dcc8a15751a3bdc4542f04634061294b809",
+    "worker_sha256": "20560c96e77c379f3b062d2869e2e82b742f48d04b151bcfbbfff08939d85de2",
     "worker_urls": []
 }
