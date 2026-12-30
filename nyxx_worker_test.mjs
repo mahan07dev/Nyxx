@@ -810,6 +810,109 @@ async function testMcpCategoryGate() {
     console.log('PASS MCP category gate: empty and partial category lists enforced');
 }
 
+async function testPatch8Markdown() {
+    const { cookie, csrf } = await getSessionCtx();
+    D1.prepare('INSERT OR REPLACE INTO users (id, username, first_name, private_started, role) VALUES (?, ?, ?, 1, ?)').bind(555, 'mduser', 'MD User', 'user').run();
+    await call('/api/settings/hide_unauthorized_commands', { cookie, csrf, body: { enabled: false } });
+
+    const badHtml = await call('/api/commands', { cookie, csrf, body: { command: '/mdbad', response_type: 'text', content: 'Hi <b>raw</b>', format: 'markdown', enabled: 1 } });
+    assert.equal(badHtml.status, 400, 'raw HTML Markdown command was accepted');
+    const badImg = await call('/api/commands', { cookie, csrf, body: { command: '/mdbad2', response_type: 'text', content: '![x](https://example.com/a.png)', format: 'markdown', enabled: 1 } });
+    assert.equal(badImg.status, 400, 'Markdown image command was accepted');
+
+    const mdBody = { command: '/mdtest', response_type: 'text', content: '**Hi** {{args}}', format: 'markdown', inline_enabled: 1, enabled: 1, access_level: 'everyone' };
+    const created = await call('/api/commands', { cookie, csrf, body: mdBody });
+    assert.equal(created.status, 200, JSON.stringify(await json(created)));
+    const saved = await D1.prepare("SELECT format FROM commands WHERE command = '/mdtest'").first();
+    assert.equal(saved.format, 'markdown');
+
+    captured.length = 0;
+    await sendWebhook({ update_id: 8801, message: { message_id: 501, date: 1700000000, chat: { id: 555, type: 'private' }, from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, text: '/mdtest <b>raw</b> *x*' } });
+    const rich = lastCall('sendRichMessage');
+    assert.ok(rich, 'markdown command did not call sendRichMessage; calls=' + JSON.stringify(captured.map(c => c.method)));
+    assert.equal(rich.payload.rich_message && rich.payload.rich_message.markdown, '**Hi** &lt;b&gt;raw&lt;/b&gt; *x*');
+    assert.equal(rich.payload.parse_mode, undefined, 'sendRichMessage must not send parse_mode');
+
+    captured.length = 0;
+    await sendWebhook({ update_id: 8802, inline_query: { id: 'mdq1', from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, query: 'mdtest', offset: '' } });
+    const iq = lastCall('answerInlineQuery');
+    assert.ok(iq, 'inline query did not call answerInlineQuery');
+    const mdItem = iq.payload.results.find(r => r.id.startsWith('cmd_'));
+    assert.ok(mdItem && mdItem.input_message_content && mdItem.input_message_content.rich_message, 'inline Markdown result missing rich_message: ' + JSON.stringify(iq.payload.results));
+    assert.ok(mdItem.input_message_content.rich_message.markdown.includes('**Hi**'));
+
+    const capCreate = await call('/api/commands', { cookie, csrf, body: { command: '/mdcap', response_type: 'photo', content: '**Cap**', media_url: 'https://example.com/a.jpg', format: 'markdown', enabled: 1, access_level: 'everyone' } });
+    assert.equal(capCreate.status, 200, JSON.stringify(await json(capCreate)));
+    captured.length = 0;
+    await sendWebhook({ update_id: 8803, message: { message_id: 502, date: 1700000000, chat: { id: 555, type: 'private' }, from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, text: '/mdcap' } });
+    const photoCall = lastCall('sendPhoto');
+    assert.ok(photoCall, 'markdown media command did not call sendPhoto; calls=' + JSON.stringify(captured.map(c => c.method)));
+    assert.equal(photoCall.payload.parse_mode, 'HTML');
+    assert.ok(String(photoCall.payload.caption || '').includes('<b>Cap</b>'), 'caption was not converted: ' + photoCall.payload.caption);
+
+    const badCap = await call('/api/commands', { cookie, csrf, body: { command: '/mdcapbad', response_type: 'photo', content: '<b>cap</b>', media_url: 'https://example.com/a.jpg', format: 'markdown', enabled: 1 } });
+    assert.equal(badCap.status, 400, 'raw HTML Markdown caption was accepted');
+
+    const baseHandler = telegramHandler;
+    telegramHandler = async (method) => {
+        if (method === 'sendRichMessage') return { ok: false, error_code: 400, description: 'Bad rich message' };
+        if (method === 'sendMessage') return { ok: true, result: { message_id: 7100 } };
+        if (method === 'getMe') return { ok: true, result: { id: 999, is_bot: true, first_name: 'Nyxx', username: 'nyxx_test_bot' } };
+        return { ok: true, result: true };
+    };
+    try {
+        captured.length = 0;
+        await sendWebhook({ update_id: 8804, message: { message_id: 503, date: 1700000000, chat: { id: 555, type: 'private' }, from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, text: '/mdtest hello' } });
+        assert.equal(calls('sendRichMessage').length, 1, 'rich send must not be retried on API error');
+        const plain = lastCall('sendMessage');
+        assert.ok(plain, 'fallback sendMessage missing');
+        assert.equal(plain.payload.parse_mode, undefined, 'fallback must send readable plain text');
+        assert.ok(String(plain.payload.text || '').includes('Hi'), 'fallback text lost content: ' + plain.payload.text);
+        assert.equal(calls('sendMessage').length, 1, 'fallback must not send duplicates');
+    } finally {
+        telegramHandler = baseHandler;
+    }
+
+    const badBc = await call('/api/broadcast', { cookie, csrf, body: { userIds: [555], message: '<script>x</script>', format: 'markdown' } });
+    assert.equal(badBc.status, 400, 'invalid Markdown broadcast was accepted');
+    const bcHandler = telegramHandler;
+    telegramHandler = async (method) => {
+        if (method === 'getMe') return { ok: true, result: { id: 999, is_bot: true, first_name: 'Nyxx', username: 'nyxx_test_bot' } };
+        if (method === 'sendRichMessage') return { ok: true, result: { message_id: 9100 } };
+        if (method === 'editMessageText') return { ok: true, result: true };
+        return { ok: true, result: true };
+    };
+    try {
+        captured.length = 0;
+        const bc = await call('/api/broadcast', { cookie, csrf, body: { userIds: [555], message: '**Broadcast**', format: 'markdown' } });
+        const bcData = await json(bc);
+        assert.equal(bc.status, 200, JSON.stringify(bcData));
+        const bcRich = lastCall('sendRichMessage');
+        assert.ok(bcRich && bcRich.payload.rich_message && bcRich.payload.rich_message.markdown === '**Broadcast**', 'broadcast did not send rich_message markdown: ' + JSON.stringify(captured.slice(-3)));
+        const bRow = await D1.prepare('SELECT id, format FROM broadcast_history ORDER BY id DESC LIMIT 1').first();
+        assert.equal(bRow.format, 'markdown', 'broadcast_history format not stored');
+        assert.ok(bcData.broadcast_id, 'broadcast_id missing: ' + JSON.stringify(bcData));
+
+        captured.length = 0;
+        const bEdit = await call('/api/broadcast/edit', { cookie, csrf, body: { broadcastId: bRow.id, message: '**Edited**', format: 'markdown' } });
+        const bEditData = await json(bEdit);
+        assert.equal(bEdit.status, 200, JSON.stringify(bEditData));
+        const editCall = lastCall('editMessageText');
+        assert.ok(editCall && editCall.payload.rich_message && editCall.payload.rich_message.markdown === '**Edited**', 'broadcast edit did not send rich_message: ' + JSON.stringify(captured.slice(-3)));
+        assert.equal(editCall.payload.text, undefined, 'editMessageText must send exactly one of text or rich_message');
+    } finally {
+        telegramHandler = bcHandler;
+    }
+
+    captured.length = 0;
+    const htmlCmd = await call('/api/commands', { cookie, csrf, body: { command: '/htmltest', response_type: 'text', content: '<b>HTML</b>', enabled: 1, access_level: 'everyone' } });
+    assert.equal(htmlCmd.status, 200, JSON.stringify(await json(htmlCmd)));
+    await sendWebhook({ update_id: 8805, message: { message_id: 504, date: 1700000000, chat: { id: 555, type: 'private' }, from: { id: 555, is_bot: false, first_name: 'MD User', username: 'mduser' }, text: '/htmltest' } });
+    assert.ok(lastCall('sendMessage') && lastCall('sendMessage').payload.parse_mode === 'HTML', 'HTML command path changed');
+    assert.equal(lastCall('sendRichMessage'), undefined, 'HTML command must not use sendRichMessage');
+    console.log('PASS patch 8 Markdown: validation, sendRichMessage, inline rich results, HTML captions, plain fallback, broadcast and edit payloads');
+}
+
 try {
     await testForward();
     await testInlineButtons();
@@ -819,6 +922,7 @@ try {
     testPatch4UiSharedComponents();
     testPatch5Navigation();
     testUiScale();
+    await testPatch8Markdown();
     await testMcpCategoryGate();
 } catch (e) {
     console.error(e);
