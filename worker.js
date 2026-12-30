@@ -46308,6 +46308,68 @@ async function sendReplyKeyboardMessage(token, chatId, replyMarkup, opts = {}) {
     }
     return res;
 }
+async function sendRichMarkdown(token, chatId, markdown, extra = {}, opts = {}) {
+    if (!markdown) return null;
+    if (opts && opts.business_connection_id) {
+        return await sendRichText(token, chatId, markdownToTelegramHtml(markdown), extra);
+    }
+    const safeExtra = Object.assign({},
+        extra && extra.reply_markup ? { reply_markup: extra.reply_markup } : {},
+        extra && extra.protect_content ? { protect_content: true } : {},
+        extra && extra.message_thread_id ? { message_thread_id: extra.message_thread_id } : {},
+        extra && extra.business_connection_id ? { business_connection_id: extra.business_connection_id } : {}
+    );
+    const payload = Object.assign({ chat_id: chatId, rich_message: { markdown: String(markdown) } }, safeExtra);
+    const data = await tgCall(token, 'sendRichMessage', payload, { retry: false });
+    if (data && data.ok) return data;
+    if (data) {
+        const desc = String(data.description || 'unknown error');
+        console.warn('Rich Markdown send failed; sending plain text:', desc);
+        if (opts && opts.db) { try { await logAction(opts.db, null, 'Rich Markdown send failed; sent plain text fallback: ' + desc.slice(0, 120)); } catch (e) {} }
+        const plainChunks = splitTelegramMessage(markdownToPlainText(markdown) || String(markdown)).slice(0, 4);
+        let last = null;
+        for (const ch of plainChunks) {
+            last = await tgCall(token, 'sendMessage', Object.assign({ chat_id: chatId, text: ch }, safeExtra), { retry: false });
+        }
+        return last;
+    }
+    // Network error: outcome is unknown. Do not send again to avoid duplicates.
+    console.warn('Rich Markdown send got no response; not retrying to avoid duplicates.');
+    if (opts && opts.db) { try { await logAction(opts.db, null, 'Rich Markdown send failed with no response; not retried'); } catch (e) {} }
+    return null;
+}
+async function sendFormattedMessage(token, chatId, text, format, extra = {}, opts = {}) {
+    if (normalizeMessageFormat(format) === MESSAGE_FORMAT_MARKDOWN && !(opts && opts.business_connection_id)) {
+        return await sendRichMarkdown(token, chatId, text, extra, opts);
+    }
+    return await sendRichText(token, chatId, text, extra);
+}
+async function editTextMessageByFormat(token, base, text, format, opts = {}) {
+    if (normalizeMessageFormat(format) === MESSAGE_FORMAT_MARKDOWN && !(opts && opts.business_connection_id)) {
+        const richPayload = Object.assign({}, base, { rich_message: { markdown: text || ' ' } });
+        delete richPayload.text; delete richPayload.parse_mode;
+        let res = await tgCall(token, 'editMessageText', richPayload, { retry: false });
+        if (res && (res.ok || /message is not modified/i.test(String(res.description || '')))) return res;
+        if (res) {
+            const desc = String(res.description || 'unknown error');
+            console.warn('Rich Markdown edit failed; editing as plain text:', desc);
+            if (opts && opts.db) { try { await logAction(opts.db, null, 'Rich Markdown edit failed; edited as plain text fallback: ' + desc.slice(0, 120)); } catch (e) {} }
+            const plain = Object.assign({}, base, { text: markdownToPlainText(text || ' ').slice(0, 4096) });
+            delete plain.parse_mode; delete plain.rich_message;
+            res = await tgCall(token, 'editMessageText', plain, { retry: false });
+        }
+        return res;
+    }
+    const htmlPayload = Object.assign({}, base, { text: text || ' ', parse_mode: 'HTML' });
+    let res = await tgCall(token, 'editMessageText', htmlPayload, { retry: false });
+    if (res && !res.ok && isHtmlParseError(res)) {
+        const plain = Object.assign({}, htmlPayload);
+        delete plain.parse_mode;
+        plain.text = htmlToPlain(htmlPayload.text);
+        res = await tgCall(token, 'editMessageText', plain, { retry: false });
+    }
+    return res;
+}
 async function sendRichText(token, chatId, text, extra = {}) {
     if (!text) return null;
     const chunks = text.length > 4000 ? splitEscapedHtml(text, 4000) : [text];
@@ -46361,21 +46423,23 @@ async function sendMediaMessage(token, chatId, mediaType, fileIdOrUrl, caption, 
     const extraRich = Object.assign({}, protect ? { protect_content: true } : {}, silent ? { disable_notification: true } : {}, bizConnId ? { business_connection_id: bizConnId } : {});
     if (mediaType === 'text' || !mediaType) {
         const textExtra = Object.assign({}, replyMarkup ? { reply_markup: replyMarkup } : {}, extraRich);
-        return await sendRichText(token, chatId, caption || '', textExtra);
+        return await sendFormattedMessage(token, chatId, caption || '', opts && opts.format, textExtra, { db: opts && opts.db });
     }
     const def = MEDIA_TYPE_METHODS[mediaType];
     if (!def) {
         const textExtra = Object.assign({}, replyMarkup ? { reply_markup: replyMarkup } : {}, extraRich);
-        return await sendRichText(token, chatId, caption || '', textExtra);
+        return await sendFormattedMessage(token, chatId, caption || '', opts && opts.format, textExtra, { db: opts && opts.db });
     }
     const media = fileIdOrUrl ? String(fileIdOrUrl).trim() : '';
     if (!media) return null;
 
+    const fmt = normalizeMessageFormat(opts && opts.format);
+    const captionDisplay = fmt === MESSAGE_FORMAT_MARKDOWN ? markdownToTelegramHtml(caption || '') : (caption || '');
     const TG_CAPTION_LIMIT = 1024;
-    let firstCaption = caption || '';
+    let firstCaption = captionDisplay;
     let overflow = '';
     if (firstCaption.length > TG_CAPTION_LIMIT) {
-        const safeParts = splitEscapedHtml(escapeTelegramHTML(firstCaption), TG_CAPTION_LIMIT);
+        const safeParts = splitEscapedHtml(fmt === MESSAGE_FORMAT_MARKDOWN ? captionDisplay : escapeTelegramHTML(firstCaption), TG_CAPTION_LIMIT);
         firstCaption = safeParts.shift() || '';
         overflow = safeParts.join('\n');
     }
@@ -46458,9 +46522,10 @@ async function sendMultiMediaMessage(token, chatId, items, caption, replyMarkup,
     const silent = !!(opts && opts.disable_notification);
     const bizConnId = (opts && opts.business_connection_id) ? String(opts.business_connection_id) : '';
     const extraRich = Object.assign({}, protect ? { protect_content: true } : {}, silent ? { disable_notification: true } : {}, bizConnId ? { business_connection_id: bizConnId } : {});
+    const fmt = normalizeMessageFormat(opts && opts.format);
     if (!list.length) {
         const extra = Object.assign({}, replyMarkup ? { reply_markup: replyMarkup } : {}, extraRich);
-        if (caption) return await sendRichText(token, chatId, caption, extra);
+        if (caption) return await sendFormattedMessage(token, chatId, caption, fmt, extra, { db: opts && opts.db });
         if (replyMarkup) return await tgCall(token, 'sendMessage', Object.assign({ chat_id: chatId, text: ' ', reply_markup: replyMarkup }, extraRich));
         return null;
     }
@@ -46493,7 +46558,8 @@ async function sendMultiMediaMessage(token, chatId, items, caption, replyMarkup,
         let groupCap = '';
         let overflowCap = '';
         if (!deferCaptionToMarkupMsg && captionLeft) {
-            if (captionLeft.length > 1024) {
+            const capDisplay = fmt === MESSAGE_FORMAT_MARKDOWN ? markdownToTelegramHtml(captionLeft) : captionLeft;
+            if (capDisplay.length > 1024) {
                 overflowCap = captionLeft;
             } else {
                 groupCap = captionLeft;
@@ -46507,7 +46573,7 @@ async function sendMultiMediaMessage(token, chatId, items, caption, replyMarkup,
                 media: it.file_id || it.media_url,
             };
             if (groupCap && idx === capIdx) {
-                entry.caption = groupCap;
+                entry.caption = fmt === MESSAGE_FORMAT_MARKDOWN ? markdownToTelegramHtml(groupCap) : groupCap;
                 entry.parse_mode = 'HTML';
             }
             return entry;
@@ -46518,13 +46584,13 @@ async function sendMultiMediaMessage(token, chatId, items, caption, replyMarkup,
         if (silent) payload.disable_notification = true;
         let gRes = await tgCall(token, 'sendMediaGroup', payload);
         if ((!gRes || !gRes.ok) && groupCap && isHtmlParseError(gRes)) {
-            mediaArr[capIdx].caption = htmlToPlain(groupCap);
+            mediaArr[capIdx].caption = fmt === MESSAGE_FORMAT_MARKDOWN ? markdownToPlainText(groupCap) : htmlToPlain(groupCap);
             delete mediaArr[capIdx].parse_mode;
             gRes = await tgCall(token, 'sendMediaGroup', payload);
         }
         if (gRes && gRes.ok) {
             lastResp = gRes;
-            if (overflowCap) await sendRichText(token, chatId, overflowCap, extraRich);
+            if (overflowCap) await sendFormattedMessage(token, chatId, overflowCap, fmt, extraRich, { db: opts && opts.db });
         } else {
             // Fallback: send items individually so nothing is dropped
             for (let si = 0; si < b.items.length; si++) {
@@ -46538,10 +46604,10 @@ async function sendMultiMediaMessage(token, chatId, items, caption, replyMarkup,
     if (deferCaptionToMarkupMsg) {
         const followText = captionLeft || '⬇️';
         const extra = Object.assign({ reply_markup: replyMarkup }, extraRich);
-        const followRes = await sendRichText(token, chatId, followText, extra);
+        const followRes = await sendFormattedMessage(token, chatId, followText, fmt, extra, { db: opts && opts.db });
         if (followRes && followRes.ok && !lastResp) lastResp = followRes;
     } else if (captionLeft) {
-        await sendRichText(token, chatId, captionLeft, extraRich);
+        await sendFormattedMessage(token, chatId, captionLeft, fmt, extraRich, { db: opts && opts.db });
     }
 
     return lastResp;
@@ -55963,24 +56029,32 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
     `).bind('bot-' + userId, userId, cmdRecord.command).run().catch(() => {});
     if (env && typeof env.__waitUntil === 'function') env.__waitUntil(sessionWriteP);
 
+    const msgFormat = (opts && opts.business_connection_id) ? MESSAGE_FORMAT_HTML : normalizeMessageFormat(cmdRecord.format);
+    const escVar = msgFormat === MESSAGE_FORMAT_MARKDOWN ? escapeMarkdownVariableValue : escapeArgsForHtml;
     const argsRaw = String(args || '');
-    const argsTokens = argsRaw.split(/\s+/).filter(Boolean).map(escapeArgsForHtml);
+    const argsTokens = argsRaw.split(/\s+/).filter(Boolean).map(escVar);
     let finalContent = cmdRecord.content ? String(cmdRecord.content)
-        .split('{{args}}').join(escapeArgsForHtml(argsRaw))
+        .split('{{args}}').join(escVar(argsRaw))
         .replace(/\{\{arg(\d+)\}\}/g, (m, n) => argsTokens[parseInt(n, 10) - 1] || '') : '';
     if (finalContent && /\{\{proxy_info(?::[^}]*)?\}\}/i.test(finalContent)) {
         const matches = finalContent.match(/\{\{proxy_info(?::([^}]*))?\}\}/gi) || [];
         for (const tag of matches) {
             const inner = tag.replace(/^\{\{proxy_info:?/i, '').replace(/\}\}$/, '').trim();
             const spec = parseProxySpec(inner || argsRaw);
-            let replacement = '⚠️ Invalid proxy.';
+            let replacement = msgFormat === MESSAGE_FORMAT_MARKDOWN ? 'Invalid proxy.' : '⚠️ Invalid proxy.';
             if (spec) {
-                try { replacement = formatProxyHtmlText(await inspectProxy(spec, env)); }
-                catch (e) { replacement = '⚠️ Proxy check failed.'; }
+                try {
+                    const proxyHtml = formatProxyHtmlText(await inspectProxy(spec, env));
+                    replacement = msgFormat === MESSAGE_FORMAT_MARKDOWN ? htmlToPlain(proxyHtml) : proxyHtml;
+                } catch (e) { replacement = msgFormat === MESSAGE_FORMAT_MARKDOWN ? 'Proxy check failed.' : '⚠️ Proxy check failed.'; }
             }
             finalContent = finalContent.split(tag).join(replacement);
         }
     }
+    const captionHtml = () => msgFormat === MESSAGE_FORMAT_MARKDOWN ? markdownToTelegramHtml(finalContent) : finalContent;
+    const textFitsEdit = msgFormat === MESSAGE_FORMAT_MARKDOWN ? markdownToPlainText(finalContent).length <= 32768 : finalContent.length <= 4096;
+    const captionFitsEdit = msgFormat === MESSAGE_FORMAT_MARKDOWN ? markdownToPlainText(finalContent).length <= 1024 : finalContent.length <= 1024;
+    const plainForFallback = () => msgFormat === MESSAGE_FORMAT_MARKDOWN ? markdownToPlainText(finalContent) : htmlToPlain(finalContent);
 
     const hideUnauthorized = await isHideUnauthorizedOn(env.DB);
     const btnFilterCtx = {
@@ -56079,29 +56153,18 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
     if (opts && opts.inlineMessageId) {
         const editMarkup = inlineMarkup || { inline_keyboard: [] };
         let editedOk = false;
-        if (mediaItems.length === 0 && finalContent.length <= 4096) {
-            const payload = {
-                inline_message_id: opts.inlineMessageId,
-                text: finalContent || '\u2800',
-                parse_mode: 'HTML',
-                reply_markup: editMarkup
-            };
-            let res = await tgCall(BOT_TOKEN, 'editMessageText', payload, { retry: false });
-            if (res && !res.ok && isHtmlParseError(res)) {
-                const plain = Object.assign({}, payload);
-                delete plain.parse_mode;
-                plain.text = htmlToPlain(payload.text);
-                res = await tgCall(BOT_TOKEN, 'editMessageText', plain, { retry: false });
-            }
+        if (mediaItems.length === 0 && textFitsEdit) {
+            const base = { inline_message_id: opts.inlineMessageId, reply_markup: editMarkup };
+            const res = await editTextMessageByFormat(BOT_TOKEN, base, finalContent || '\u2800', msgFormat, { db: env.DB });
             if ((res && res.ok) || (res && /message is not modified/i.test(String(res.description || '')))) editedOk = true;
-        } else if (mediaItems.length >= 1 && EDITABLE_MEDIA_KINDS.has(mediaItems[0].media_type) && finalContent.length <= 1024) {
+        } else if (mediaItems.length >= 1 && EDITABLE_MEDIA_KINDS.has(mediaItems[0].media_type) && captionFitsEdit) {
             const item = mediaItems[0];
             const mediaObj = { type: item.media_type, media: item.file_id || item.media_url };
-            if (finalContent) { mediaObj.caption = finalContent; mediaObj.parse_mode = 'HTML'; }
+            if (finalContent) { mediaObj.caption = captionHtml(); mediaObj.parse_mode = 'HTML'; }
             const payload = { inline_message_id: opts.inlineMessageId, media: mediaObj, reply_markup: editMarkup };
             let res = await tgCall(BOT_TOKEN, 'editMessageMedia', payload, { retry: false });
             if (res && !res.ok && finalContent && isHtmlParseError(res)) {
-                payload.media = Object.assign({}, mediaObj, { caption: htmlToPlain(finalContent) });
+                payload.media = Object.assign({}, mediaObj, { caption: plainForFallback() });
                 delete payload.media.parse_mode;
                 res = await tgCall(BOT_TOKEN, 'editMessageMedia', payload, { retry: false });
             }
@@ -56109,8 +56172,8 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
         }
         if (editedOk) return;
         // Fallback: deliver to the user's private DM if they started the bot
-        if (mediaItems.length > 0) await sendMultiMediaMessage(BOT_TOKEN, userId, mediaItems, finalContent, inlineMarkup, { protect_content: protect });
-        else if (finalContent) await sendRichText(BOT_TOKEN, userId, finalContent, inlineMarkup ? { reply_markup: inlineMarkup } : {});
+        if (mediaItems.length > 0) await sendMultiMediaMessage(BOT_TOKEN, userId, mediaItems, finalContent, inlineMarkup, { protect_content: protect, format: msgFormat });
+        else if (finalContent) await sendFormattedMessage(BOT_TOKEN, userId, finalContent, msgFormat, inlineMarkup ? { reply_markup: inlineMarkup } : {}, { db: env.DB });
         return;
     }
 
@@ -56128,21 +56191,9 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
         const editMarkup = inlineMarkup || { inline_keyboard: [] };
         let editedOk = false;
 
-        if (mediaItems.length === 0 && sourceKind === 'text' && !sourceIsAlbum && finalContent.length <= 4096) {
-            const payload = {
-                chat_id: chatId,
-                message_id: editTargetId,
-                text: finalContent || '\u2800',
-                parse_mode: 'HTML',
-                reply_markup: editMarkup
-            };
-            let res = await tgCall(BOT_TOKEN, 'editMessageText', payload, { retry: false });
-            if (res && !res.ok && isHtmlParseError(res)) {
-                const plain = Object.assign({}, payload);
-                delete plain.parse_mode;
-                plain.text = htmlToPlain(payload.text);
-                res = await tgCall(BOT_TOKEN, 'editMessageText', plain, { retry: false });
-            }
+        if (mediaItems.length === 0 && sourceKind === 'text' && !sourceIsAlbum && textFitsEdit) {
+            const base = { chat_id: chatId, message_id: editTargetId, reply_markup: editMarkup };
+            const res = await editTextMessageByFormat(BOT_TOKEN, base, finalContent || '\u2800', msgFormat, { db: env.DB });
             if ((res && res.ok) || (res && /message is not modified/i.test(String(res.description || '')))) {
                 editedOk = true;
             }
@@ -56151,7 +56202,7 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
             !sourceIsAlbum &&
             EDITABLE_MEDIA_KINDS.has(sourceKind) &&
             EDITABLE_MEDIA_KINDS.has(mediaItems[0].media_type) &&
-            finalContent.length <= 1024
+            captionFitsEdit
         ) {
             const item = mediaItems[0];
             const mediaObj = {
@@ -56159,7 +56210,7 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
                 media: item.file_id || item.media_url,
             };
             if (finalContent) {
-                mediaObj.caption = finalContent;
+                mediaObj.caption = captionHtml();
                 mediaObj.parse_mode = 'HTML';
             }
             const payload = {
@@ -56170,7 +56221,7 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
             };
             let res = await tgCall(BOT_TOKEN, 'editMessageMedia', payload, { retry: false });
             if (res && !res.ok && finalContent && isHtmlParseError(res)) {
-                payload.media = Object.assign({}, mediaObj, { caption: htmlToPlain(finalContent) });
+                payload.media = Object.assign({}, mediaObj, { caption: plainForFallback() });
                 delete payload.media.parse_mode;
                 res = await tgCall(BOT_TOKEN, 'editMessageMedia', payload, { retry: false });
             }
@@ -56196,16 +56247,16 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
         }
         let sentRes = null;
         if (mediaItems.length > 0) {
-            sentRes = await sendMultiMediaMessage(BOT_TOKEN, chatId, mediaItems, finalContent, markup, { protect_content: protect });
+            sentRes = await sendMultiMediaMessage(BOT_TOKEN, chatId, mediaItems, finalContent, markup, { protect_content: protect, format: msgFormat });
             if ((!sentRes || !sentRes.ok) && finalContent) {
                 const extra = Object.assign({}, markup ? { reply_markup: markup } : {}, protect ? { protect_content: true } : {});
-                sentRes = await sendRichText(BOT_TOKEN, chatId, finalContent, extra);
+                sentRes = await sendFormattedMessage(BOT_TOKEN, chatId, finalContent, msgFormat, extra, { db: env.DB });
             } else if (!sentRes && !finalContent && markup) {
                 sentRes = await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: '\u2800', reply_markup: markup }, protect ? { protect_content: true } : {}));
             }
         } else {
             const extra = Object.assign({}, markup ? { reply_markup: markup } : {}, protect ? { protect_content: true } : {});
-            if (finalContent) sentRes = await sendRichText(BOT_TOKEN, chatId, finalContent, extra);
+            if (finalContent) sentRes = await sendFormattedMessage(BOT_TOKEN, chatId, finalContent, msgFormat, extra, { db: env.DB });
             else if (extra.reply_markup) sentRes = await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: '\u2800', reply_markup: extra.reply_markup }, protect ? { protect_content: true } : {}));
         }
         await sendSecondaryCleanup(false);
@@ -56228,10 +56279,10 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
 
     let mainRes = null;
     if (mediaItems.length > 0) {
-        mainRes = await sendMultiMediaMessage(BOT_TOKEN, chatId, mediaItems, finalContent, markup, { protect_content: protect });
+        mainRes = await sendMultiMediaMessage(BOT_TOKEN, chatId, mediaItems, finalContent, markup, { protect_content: protect, format: msgFormat });
         if ((!mainRes || !mainRes.ok) && finalContent) {
             const extra = Object.assign({}, markup ? { reply_markup: markup } : {}, protect ? { protect_content: true } : {});
-            mainRes = await sendRichText(BOT_TOKEN, chatId, finalContent, extra);
+            mainRes = await sendFormattedMessage(BOT_TOKEN, chatId, finalContent, msgFormat, extra, { db: env.DB });
         } else if (!mainRes && !finalContent && markup) {
             mainRes = await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: '\u2800', reply_markup: markup }, protect ? { protect_content: true } : {}));
         }
@@ -56245,7 +56296,7 @@ async function executeCommand(chatId, userId, cmdRecord, BOT_TOKEN, env, chatTyp
     if (markup) extra.reply_markup = markup;
     if (protect) extra.protect_content = true;
     if (opts.messageThreadId) extra.message_thread_id = opts.messageThreadId;
-    if (finalContent) mainRes = await sendRichText(BOT_TOKEN, chatId, finalContent, extra);
+    if (finalContent) mainRes = await sendFormattedMessage(BOT_TOKEN, chatId, finalContent, msgFormat, extra, { db: env.DB });
     else if (extra.reply_markup) mainRes = await tgCall(BOT_TOKEN, 'sendMessage', Object.assign({ chat_id: chatId, text: '\u2800', reply_markup: extra.reply_markup }, protect ? { protect_content: true } : {}, opts.messageThreadId ? { message_thread_id: opts.messageThreadId } : {}));
     const sentId = extractFirstMessageId(mainRes);
     if (sentId) { await persistInlineAclForMsg(sentId); await sessionWriteP; await saveLastBotMessage(env.DB, userId, chatId, sentId, targetKind); }
