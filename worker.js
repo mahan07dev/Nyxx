@@ -7,7 +7,7 @@
 // Telegram bot builder + management dashboard for Cloudflare Workers + D1.
 // ============================================================================
 const VERSION = '6.9.0';
-const SCHEMA_VERSION = 47;
+const SCHEMA_VERSION = 48;
 // UI size for the dashboard. Each value is a number from 0 to 10:
 // 10 = original size before the compact scale, 2 = compact size (default), 0 = smallest.
 // Levels 0-1 shrink below the compact size and stack wide grids; levels 3-9 grow
@@ -30362,6 +30362,11 @@ const MIGRATIONS = {
         `ALTER TABLE commands ADD COLUMN flow_json TEXT DEFAULT ''`,
         `ALTER TABLE sessions ADD COLUMN flow_state TEXT DEFAULT ''`,
     ],
+    48: [
+        `ALTER TABLE commands ADD COLUMN format TEXT DEFAULT 'html'`,
+        `ALTER TABLE featured_replies ADD COLUMN format TEXT DEFAULT 'html'`,
+        `ALTER TABLE broadcast_history ADD COLUMN format TEXT DEFAULT 'html'`,
+    ],
 };
 
 // ============================================================================
@@ -30409,6 +30414,7 @@ const DESIRED_SCHEMA = {
         parent: { type: 'TEXT' },
         version: { type: 'INTEGER', default: '1' },
         response_type: { type: 'TEXT', default: "'text'" },
+        format: { type: 'TEXT', default: "'html'" },
         content: { type: 'TEXT' },
         media_url: { type: 'TEXT' },
         buttons_json: { type: 'TEXT' },
@@ -30521,6 +30527,7 @@ const DESIRED_SCHEMA = {
     broadcast_history: { columns: {
         id: { type: 'INTEGER', primary: true },
         message: { type: 'TEXT' },
+        format: { type: 'TEXT', default: "'html'" },
         photo_url: { type: 'TEXT' },
         kind: { type: 'TEXT', default: "'text'" },
         buttons_json: { type: 'TEXT' },
@@ -30562,6 +30569,7 @@ const DESIRED_SCHEMA = {
         command: { type: 'TEXT' },
         version: { type: 'INTEGER', default: '1' },
         kind: { type: 'TEXT', default: "'text'" },
+        format: { type: 'TEXT', default: "'html'" },
         content: { type: 'TEXT' },
         buttons_json: { type: 'TEXT' },
         success_text: { type: 'TEXT', default: "''" },
@@ -34002,7 +34010,7 @@ async function getCommands(env, url) {
         await initializeDatabase(env.DB);
         const summary = url && url.searchParams.get('summary') === '1';
         const cols = summary
-            ? "command, parent, response_type, enabled, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, expires_at, is_admin_only, protect_content, inline_enabled, edit_message, cmd_password, force_join_mode, media_items_json, order_idx, CASE WHEN buttons_json != '' THEN 1 ELSE 0 END AS has_buttons, show_reply_keyboard, CASE WHEN COALESCE(flow_json, '') != '' THEN 1 ELSE 0 END AS has_flow"
+            ? "command, parent, response_type, format, enabled, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, expires_at, is_admin_only, protect_content, inline_enabled, edit_message, cmd_password, force_join_mode, media_items_json, order_idx, CASE WHEN buttons_json != '' THEN 1 ELSE 0 END AS has_buttons, show_reply_keyboard, CASE WHEN COALESCE(flow_json, '') != '' THEN 1 ELSE 0 END AS has_flow"
             : '*';
         const result = await env.DB.prepare(`SELECT ${cols} FROM commands ORDER BY order_idx, command`).all();
         return apiJson({ commands: result.results || [] });
@@ -34088,6 +34096,9 @@ async function createCommand(request, env) {
         const finalFileId = primary ? primary.file_id : (file_id || '');
         const finalMediaMeta = primary ? JSON.stringify(primary.media_meta || {}) : (media_meta || '');
         const finalItemsJson = items.length ? JSON.stringify(items) : '';
+        const format = normalizeMessageFormat(body.format);
+        const fmtCheck = validateMessageFormatInput(format, content, { caption: rtype !== 'text' || items.length > 0 });
+        if (!fmtCheck.ok) return apiJson({ error: fmtCheck.error }, 400);
         const flowCheck = validateAndNormalizeFlowJson(body.flow_json);
         if (!flowCheck.ok) return apiJson({ error: flowCheck.error }, 400);
         const finalFlowJson = flowCheck.json;
@@ -34121,8 +34132,8 @@ async function createCommand(request, env) {
             const backLabel = body.back_label ? String(body.back_label).trim().slice(0, 64) : '';
             const removeReply = body.remove_reply_keyboard ? 1 : 0;
             const inlineEnabled = body.inline_enabled ? 1 : 0;
-            await env.DB.prepare(`INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, remove_reply_keyboard, flow_json, order_idx) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-                .bind(command, parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, protect_content ? 1 : 0, inlineEnabled, editMessage, editTriggers, inlineAccessLevel, inlineAllowed, inlineDisallowed, inlineAutoBack, inlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, fjMode, cmdPassword, pwPrompt, pwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', autoBack, backLabel, removeReply, finalFlowJson, orderIdx).run();
+            await env.DB.prepare(`INSERT INTO commands (command, parent, response_type, format, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, remove_reply_keyboard, flow_json, order_idx) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+                .bind(command, parent || null, rtype, format, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, protect_content ? 1 : 0, inlineEnabled, editMessage, editTriggers, inlineAccessLevel, inlineAllowed, inlineDisallowed, inlineAutoBack, inlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, fjMode, cmdPassword, pwPrompt, pwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', autoBack, backLabel, removeReply, finalFlowJson, orderIdx).run();
         } catch (e) {
             const m = String(e.message || '');
             console.error('createCommand INSERT failed:', m);
@@ -34177,6 +34188,9 @@ async function updateCommand(request, env) {
         const finalFileId = primary ? primary.file_id : (file_id || '');
         const finalMediaMeta = primary ? JSON.stringify(primary.media_meta || {}) : (media_meta || '');
         const finalItemsJson = rtype === 'text' && !items.length ? '' : (items.length ? JSON.stringify(items) : '');
+        const finalFormat = body.format !== undefined ? normalizeMessageFormat(body.format) : normalizeMessageFormat(existing ? existing.format : MESSAGE_FORMAT_HTML);
+        const fmtCheck = validateMessageFormatInput(finalFormat, content, { caption: rtype !== 'text' || items.length > 0 });
+        if (!fmtCheck.ok) return apiJson({ error: fmtCheck.error }, 400);
         const flowInput = body.flow_json !== undefined ? body.flow_json : (existing ? existing.flow_json : '');
         const flowCheck = validateAndNormalizeFlowJson(flowInput);
         if (!flowCheck.ok) return apiJson({ error: flowCheck.error }, 400);
@@ -34211,8 +34225,8 @@ async function updateCommand(request, env) {
             const clash = await env.DB.prepare('SELECT command FROM commands WHERE command = ?').bind(command).first();
             if (clash) return apiJson({ error: `A command named "${command}" already exists.` }, 400);
             if (parent && await commandIsDescendant(env.DB, command, parent)) return apiJson({ error: 'You cannot nest a command inside its own child.' }, 400);
-            await env.DB.prepare(`UPDATE commands SET command = ?, parent = ?, response_type = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, flow_json = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
-                .bind(command, parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, finalFlowJson, oldCommand).run();
+            await env.DB.prepare(`UPDATE commands SET command = ?, parent = ?, response_type = ?, format = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, flow_json = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
+                .bind(command, parent || null, rtype, finalFormat, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, finalFlowJson, oldCommand).run();
             await env.DB.prepare('UPDATE commands SET parent = ? WHERE parent = ?').bind(command, oldCommand).run();
             const refRows = await env.DB.prepare('SELECT command, buttons_json, reply_keyboard_json FROM commands WHERE buttons_json LIKE ? OR reply_keyboard_json LIKE ?').bind(`%${oldCommand}%`, `%${oldCommand}%`).all();
             for (const row of refRows.results) {
@@ -34224,8 +34238,8 @@ async function updateCommand(request, env) {
             }
         } else {
             if (parent && await commandIsDescendant(env.DB, command, parent)) return apiJson({ error: 'You cannot nest a command inside its own child.' }, 400);
-            await env.DB.prepare(`UPDATE commands SET parent = ?, response_type = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, flow_json = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
-                .bind(parent || null, rtype, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, finalFlowJson, command).run();
+            await env.DB.prepare(`UPDATE commands SET parent = ?, response_type = ?, format = ?, content = ?, media_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, protect_content = ?, inline_enabled = ?, edit_message = ?, edit_triggers = ?, inline_access_level = ?, inline_allowed_users = ?, inline_disallowed_users = ?, inline_auto_back = ?, inline_back_label = ?, buttons_json = ?, is_admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, force_join_mode = ?, cmd_password = ?, password_prompt = ?, password_dismiss_label = ?, expires_at = ?, enabled = ?, show_reply_keyboard = ?, reply_keyboard_json = ?, auto_back = ?, back_label = ?, remove_reply_keyboard = ?, flow_json = ?, version = COALESCE(version, 1) + 1 WHERE command = ?`)
+                .bind(parent || null, rtype, finalFormat, content || '', finalMediaUrl, finalFileId, finalMediaMeta, finalItemsJson, finalProtect, finalInlineEnabled, finalEditMessage, finalEditTriggers, finalInlineAccess, finalInlineAllowed, finalInlineDisallowed, finalInlineAutoBack, finalInlineBackLabel, buttons_json || '', accessLevel === 'admin' ? 1 : 0, accessLevel, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, finalFjMode, finalCmdPassword, finalPwPrompt, finalPwDismiss, expiresAt, enabled !== undefined ? enabled : 1, show_reply_keyboard ? 1 : 0, reply_keyboard_json || '', finalAutoBack, finalBackLabel, finalRemoveReply, finalFlowJson, command).run();
         }
         await bumpDomainEpoch(env.DB, 'reply_buttons');
         scheduleMenuSync(env);
@@ -34306,7 +34320,7 @@ async function exportCommandPack(env) {
     try {
         await initializeDatabase(env.DB);
         const [commands, scopeRows] = await Promise.all([
-            env.DB.prepare('SELECT command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, flow_json FROM commands ORDER BY order_idx, command').all(),
+            env.DB.prepare('SELECT command, parent, response_type, format, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, flow_json FROM commands ORDER BY order_idx, command').all(),
             env.DB.prepare("SELECT scope, language_code, commands_json, COALESCE(access_level, 'inherit') AS access_level, COALESCE(allowed_users, '') AS allowed_users, COALESCE(disallowed_users, '') AS disallowed_users FROM menu_command_scopes ORDER BY scope, language_code").all().catch(() => ({ results: [] })),
         ]);
         let menu = [];
@@ -34353,10 +34367,10 @@ async function importCommandPack(request, env) {
                 packButtonsJson = JSON.stringify(packObj);
             }
             return env.DB.prepare(`
-            INSERT INTO commands (command, parent, response_type, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, flow_json, order_idx)
+            INSERT INTO commands (command, parent, response_type, format, content, media_url, file_id, media_meta, media_items_json, protect_content, inline_enabled, edit_message, edit_triggers, inline_access_level, inline_allowed_users, inline_disallowed_users, inline_auto_back, inline_back_label, buttons_json, is_admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, force_join_mode, cmd_password, password_prompt, password_dismiss_label, expires_at, enabled, show_reply_keyboard, reply_keyboard_json, auto_back, back_label, flow_json, order_idx)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(command) DO UPDATE SET
-                parent = excluded.parent, response_type = excluded.response_type, content = excluded.content,
+                parent = excluded.parent, response_type = excluded.response_type, format = excluded.format, content = excluded.content,
                 media_url = excluded.media_url, file_id = excluded.file_id, media_meta = excluded.media_meta,
                 media_items_json = excluded.media_items_json, protect_content = excluded.protect_content,
                 inline_enabled = excluded.inline_enabled,
@@ -34372,7 +34386,7 @@ async function importCommandPack(request, env) {
                 show_reply_keyboard = excluded.show_reply_keyboard, reply_keyboard_json = excluded.reply_keyboard_json,
                 auto_back = excluded.auto_back, back_label = excluded.back_label,
                 flow_json = excluded.flow_json
-        `).bind(c.command, c.parent || null, c.response_type || 'text', c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', packButtonsJson, access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', flowJsonStr, i);
+        `).bind(c.command, c.parent || null, c.response_type || 'text', normalizeMessageFormat(c.format), c.content || '', c.media_url || '', c.file_id || '', c.media_meta || '', c.media_items_json || '', c.protect_content ? 1 : 0, c.inline_enabled ? 1 : 0, c.edit_message ? 1 : 0, c.edit_triggers || 'inline,reply,command', c.inline_access_level || 'everyone', normalizeAllowedUsersStr(c.inline_allowed_users), normalizeAllowedUsersStr(c.inline_disallowed_users), c.inline_auto_back ? 1 : 0, c.inline_back_label || '', packButtonsJson, access === 'admin' ? 1 : 0, access, normalizeAllowedUsersStr(c.allowed_users), normalizeAllowedUsersStr(c.disallowed_users), normalizeAllowedChatTypes(c.allowed_chat_types), normalizeAllowedChatIds(c.allowed_chat_ids), c.force_join_mode || 'inherit', c.cmd_password || '', c.password_prompt || '', c.password_dismiss_label || '', c.expires_at || null, c.enabled != 0 ? 1 : 0, c.show_reply_keyboard ? 1 : 0, c.reply_keyboard_json || '', c.auto_back !== undefined && c.auto_back !== null ? (c.auto_back ? 1 : 0) : 1, c.back_label || '', flowJsonStr, i);
         });
         await runBatchChunks(env.DB, stmts);
         if (Array.isArray(data.menu_scopes) && data.menu_scopes.length) {
@@ -35597,6 +35611,9 @@ async function createFeatured(request, env) {
         const successText = String(body.success_text || '').trim();
         const failureText = String(body.failure_text || '').trim();
         const kind = normalizeFeaturedKind(body.kind);
+        const format = normalizeMessageFormat(body.format);
+        const fmtCheck = validateMessageFormatInput(format, content, {});
+        if (!fmtCheck.ok) return apiJson({ error: fmtCheck.error }, 400);
         const enabled = body.enabled ? 1 : 0;
         const buttonStyle = ['primary', 'success', 'danger'].includes(String(body.button_style || '').trim()) ? String(body.button_style).trim() : '';
         let access = 'everyone';
@@ -35626,8 +35643,8 @@ async function createFeatured(request, env) {
         const inlineEnabled = body.inline_enabled ? 1 : 0;
         await initializeDatabase(env.DB);
         try {
-            await env.DB.prepare('INSERT INTO featured_replies (command, kind, content, buttons_json, success_text, failure_text, admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, extra_config, delete_user_message, inline_enabled, enabled, button_style) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-                .bind(command, kind, content, buttonsJson, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle).run();
+            await env.DB.prepare('INSERT INTO featured_replies (command, kind, format, content, buttons_json, success_text, failure_text, admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, extra_config, delete_user_message, inline_enabled, enabled, button_style) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                .bind(command, kind, format, content, buttonsJson, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle).run();
         } catch (e) {
             if (String(e.message || '').includes('UNIQUE')) return apiJson({ error: `A featured command with the command "${command}" already exists.` }, 400);
             throw e;
@@ -35653,6 +35670,9 @@ async function updateFeatured(request, env, url) {
         const successText = body.success_text !== undefined ? String(body.success_text).trim() : (existing.success_text || '');
         const failureText = body.failure_text !== undefined ? String(body.failure_text).trim() : (existing.failure_text || '');
         const kind = body.kind !== undefined ? normalizeFeaturedKind(body.kind) : normalizeFeaturedKind(existing.kind);
+        const format = body.format !== undefined ? normalizeMessageFormat(body.format) : normalizeMessageFormat(existing.format);
+        const fmtCheck = validateMessageFormatInput(format, content, {});
+        if (!fmtCheck.ok) return apiJson({ error: fmtCheck.error }, 400);
         const enabled = body.enabled !== undefined ? (body.enabled ? 1 : 0) : existing.enabled;
         const buttonStyle = body.button_style !== undefined
             ? (['primary', 'success', 'danger'].includes(String(body.button_style || '').trim()) ? String(body.button_style).trim() : '')
@@ -35691,8 +35711,8 @@ async function updateFeatured(request, env, url) {
             ? (body.delete_user_message ? 1 : 0)
             : (existing.delete_user_message !== undefined && existing.delete_user_message !== null ? (existing.delete_user_message ? 1 : 0) : 1);
         const inlineEnabled = body.inline_enabled !== undefined ? (body.inline_enabled ? 1 : 0) : (existing.inline_enabled ? 1 : 0);
-        await env.DB.prepare('UPDATE featured_replies SET command = ?, kind = ?, content = ?, buttons_json = ?, success_text = ?, failure_text = ?, admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, extra_config = ?, delete_user_message = ?, inline_enabled = ?, enabled = ?, button_style = ?, version = COALESCE(version, 1) + 1 WHERE id = ?')
-            .bind(command, kind, content, buttonsJson, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle, id).run();
+        await env.DB.prepare('UPDATE featured_replies SET command = ?, kind = ?, format = ?, content = ?, buttons_json = ?, success_text = ?, failure_text = ?, admin_only = ?, access_level = ?, allowed_users = ?, disallowed_users = ?, allowed_chat_types = ?, allowed_chat_ids = ?, extra_config = ?, delete_user_message = ?, inline_enabled = ?, enabled = ?, button_style = ?, version = COALESCE(version, 1) + 1 WHERE id = ?')
+            .bind(command, kind, format, content, buttonsJson, successText, failureText, adminOnly, access, allowedUsers, disallowedUsers, allowedChatTypes, allowedChatIds, extraConfig, deleteTrigger, inlineEnabled, enabled, buttonStyle, id).run();
         await bumpEpoch(env.DB);
         scheduleMenuSync(env);
         return apiJson({ success: true, warnings: btnWarnings });
@@ -38536,6 +38556,105 @@ function balanceTelegramHtml(html) {
     for (let i = stack.length - 1; i >= 0; i--) out += '</' + stack[i].tag + '>';
     return out;
 }
+// ---- Message formats: HTML (default) and Markdown (Rich Markdown) ----
+const MESSAGE_FORMAT_HTML = 'html';
+const MESSAGE_FORMAT_MARKDOWN = 'markdown';
+function normalizeMessageFormat(v) {
+    return String(v || '').trim().toLowerCase() === 'markdown' ? MESSAGE_FORMAT_MARKDOWN : MESSAGE_FORMAT_HTML;
+}
+// User-supplied values must be escaped before they enter Rich Markdown, because
+// Rich Markdown accepts raw HTML.
+function escapeMarkdownVariableValue(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function markdownInlineToTelegramHtml(src) {
+    var out = '', i = 0, m;
+    var re = /`([^`\n]+)`|\*\*([\s\S]+?)\*\*|__([\s\S]+?)__|~~([\s\S]+?)~~|\|\|([\s\S]+?)\|\||\[([^\]\n]+)\]\(([^)\s]+)\)|\*([^*\n]+)\*|_([^_\n]+)_/g;
+    while ((m = re.exec(src))) {
+        out += src.slice(i, m.index);
+        if (m[1] !== undefined) out += '<code>' + m[1] + '</code>';
+        else if (m[2] !== undefined) out += '<b>' + markdownInlineToTelegramHtml(m[2]) + '</b>';
+        else if (m[3] !== undefined) out += '<b>' + markdownInlineToTelegramHtml(m[3]) + '</b>';
+        else if (m[4] !== undefined) out += '<s>' + markdownInlineToTelegramHtml(m[4]) + '</s>';
+        else if (m[5] !== undefined) out += '<tg-spoiler>' + markdownInlineToTelegramHtml(m[5]) + '</tg-spoiler>';
+        else if (m[6] !== undefined) {
+            var href = m[7].replace(/&amp;/g, '&');
+            if (isSafeTelegramHref(href)) out += '<a href="' + href.replace(/"/g, '%22') + '">' + markdownInlineToTelegramHtml(m[6]) + '</a>';
+            else out += m[0];
+        } else if (m[8] !== undefined) out += '<i>' + markdownInlineToTelegramHtml(m[8]) + '</i>';
+        else if (m[9] !== undefined) out += '<i>' + markdownInlineToTelegramHtml(m[9]) + '</i>';
+        i = re.lastIndex;
+    }
+    out += src.slice(i);
+    return out;
+}
+// Converts the supported Markdown subset into sanitized Telegram HTML.
+// Raw HTML is escaped, not parsed. Used for captions and plain fallbacks.
+function markdownToTelegramHtml(md) {
+    if (md == null) return '';
+    var text = String(md).replace(/\r\n?/g, '\n');
+    var blocks = [];
+    text = text.replace(/```[^\n`]*\n?([\s\S]*?)```/g, function (m, code) {
+        blocks.push('<pre>' + escapeTelegramHTML(code.replace(/\n$/, '')) + '</pre>');
+        return '\u0002' + (blocks.length - 1) + '\u0002';
+    });
+    var lines = text.split('\n');
+    var out = [], quoteBuf = [];
+    function flushQuote() {
+        if (!quoteBuf.length) return;
+        out.push('<blockquote>' + markdownInlineToTelegramHtml(escapeTelegramHTML(quoteBuf.join('\n'))) + '</blockquote>');
+        quoteBuf = [];
+    }
+    for (var li = 0; li < lines.length; li++) {
+        var line = lines[li];
+        if (/^\u0002\d+\u0002\s*$/.test(line.trim())) { flushQuote(); out.push(line.trim()); continue; }
+        var qm = line.match(/^\s*>\s?(.*)$/);
+        if (qm) { quoteBuf.push(qm[1]); continue; }
+        flushQuote();
+        var hm = line.match(/^\s{0,3}#{1,6}\s+(.*)$/);
+        if (hm) { out.push('<b>' + markdownInlineToTelegramHtml(escapeTelegramHTML(hm[1])) + '</b>'); continue; }
+        var um = line.match(/^\s*[-*+]\s+(.*)$/);
+        if (um) { out.push('• ' + markdownInlineToTelegramHtml(escapeTelegramHTML(um[1]))); continue; }
+        out.push(markdownInlineToTelegramHtml(escapeTelegramHTML(line)));
+    }
+    flushQuote();
+    return out.join('\n').replace(/\u0002(\d+)\u0002/g, function (m, idx) { return blocks[parseInt(idx, 10)] || ''; });
+}
+function markdownToPlainText(md) {
+    return String(htmlToPlain(markdownToTelegramHtml(md)) || '').replace(/[ \t]+\n/g, '\n').trim();
+}
+function validateMarkdownMessage(text, opts) {
+    opts = opts || {};
+    var s = String(text == null ? '' : text);
+    if (!s.trim()) return { ok: true };
+    var noCode = s.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+    if (/!\[[^\]]*\]\([^)]*\)/.test(noCode)) return { ok: false, error: 'Markdown mode does not support images. Remove ![alt](url) or switch to HTML.' };
+    if (/<(?:!|\/?[a-zA-Z])/.test(noCode)) return { ok: false, error: 'Raw HTML tags are not allowed in Markdown mode. Switch to HTML to use HTML tags.' };
+    var lines = noCode.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+        if (/^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i]) || (lines[i].indexOf('|') >= 0 && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1]))) {
+            return { ok: false, error: 'Markdown tables are not supported. Use plain lines or switch to HTML.' };
+        }
+        if (/^\s*([-*_]\s*){3,}$/.test(lines[i])) return { ok: false, error: 'Markdown horizontal rules are not supported in Telegram messages.' };
+    }
+    var linkRe = /\[([^\]\n]+)\]\(([^)\s]+)\)/g, lm;
+    while ((lm = linkRe.exec(noCode))) {
+        if (!isSafeTelegramHref(lm[2])) return { ok: false, error: 'Markdown links must use http://, https:// or tg:// URLs.' };
+    }
+    var plain = markdownToPlainText(s);
+    if (opts.caption) {
+        if (plain.length > 1024) return { ok: false, error: 'Caption is ' + plain.length + ' characters after Markdown parsing. The limit is 1024.' };
+    } else {
+        if (plain.length > 32768) return { ok: false, error: 'Markdown message is ' + plain.length + ' characters after parsing. The limit is 32768.' };
+        var blocks = s.replace(/```[\s\S]*?```/g, 'code').split(/\n\s*\n/).filter(function (x) { return x.trim(); }).length;
+        if (blocks > 500) return { ok: false, error: 'Too many Markdown blocks (' + blocks + '). The limit is 500.' };
+    }
+    return { ok: true };
+}
+function validateMessageFormatInput(format, content, opts) {
+    if (normalizeMessageFormat(format) !== MESSAGE_FORMAT_MARKDOWN) return { ok: true };
+    return validateMarkdownMessage(content, opts || {});
+}
 // Converts the Markdown / reasoning-tag noise LLMs emit into Telegram-safe HTML.
 // Output still goes through escapeTelegramHTML() before sending.
 function formatAiReply(text) {
@@ -39922,13 +40041,13 @@ async function exportBackup(env, request) {
         }
         const [commands, featured, featuredVotesRows, mediaLib, users, messages, settingsRows, broadcastRows, groupsRows, dmRows, channelsRows, proxiesRows, scoresRows, menuScopesRows, groupExemptRows, groupAddsRows, groupRepRows, groupMembersRows, groupStrikesRows, inlineAclRows, bizConnRows, bizMsgRows, bizDraftRows, bizLogRows] = await Promise.all([
             env.DB.prepare('SELECT * FROM commands').all(),
-            env.DB.prepare('SELECT command, kind, content, buttons_json, success_text, failure_text, admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, extra_config, delete_user_message, inline_enabled, enabled, button_style FROM featured_replies').all(),
+            env.DB.prepare('SELECT command, kind, format, content, buttons_json, success_text, failure_text, admin_only, access_level, allowed_users, disallowed_users, allowed_chat_types, allowed_chat_ids, extra_config, delete_user_message, inline_enabled, enabled, button_style FROM featured_replies').all(),
             env.DB.prepare('SELECT chat_id, message_id, user_id, vote, created_at FROM featured_votes').all().catch(() => ({ results: [] })),
             env.DB.prepare('SELECT file_id, media_type, media_meta, label, caption, file_name, file_size, allowed_users, disallowed_users, expires_at, storage_chat_id, storage_message_id, is_valid, last_validated_at, uploaded_at FROM media_library ORDER BY id').all(),
             env.DB.prepare('SELECT * FROM users').all(),
             env.DB.prepare('SELECT chat_id, role, content, namespace, biz_connection_id, timestamp FROM ai_messages ORDER BY id').all(),
             env.DB.prepare('SELECT key, value FROM settings').all(),
-            env.DB.prepare('SELECT message, photo_url, kind, buttons_json, file_id, media_meta, media_items_json, recipient_count, sent_count, sent_at FROM broadcast_history ORDER BY id').all(),
+            env.DB.prepare('SELECT message, photo_url, kind, format, buttons_json, file_id, media_meta, media_items_json, recipient_count, sent_count, sent_at FROM broadcast_history ORDER BY id').all(),
             env.DB.prepare('SELECT * FROM groups').all(),
             env.DB.prepare('SELECT chat_id, message_id, direction, source, kind, text, photo_url, file_id, media_meta, media_items_json, buttons_json, created_at, edited_at, read_at FROM dm_messages ORDER BY id').all(),
             env.DB.prepare('SELECT * FROM channels').all(),
@@ -40179,8 +40298,8 @@ async function restoreBackup(request, env) {
             await runBatchChunks(env.DB, await buildGenericRestoreStmts(env.DB, 'inline_acl', data.inline_acl.filter(x => x && x.chat_id && x.message_id)));
         }
         if (wants('broadcast_history') && Array.isArray(data.broadcast_history)) {
-            await runBatchChunks(env.DB, data.broadcast_history.filter(h => h && (h.message || h.file_id || h.photo_url || h.media_items_json)).map(h => env.DB.prepare('INSERT INTO broadcast_history (message, photo_url, kind, buttons_json, file_id, media_meta, media_items_json, recipient_count, sent_count, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-                .bind(h.message || '', h.photo_url || null, h.kind || 'text', h.buttons_json || null, h.file_id || null, h.media_meta || null, h.media_items_json || '', h.recipient_count || 0, h.sent_count || 0, h.sent_at || new Date().toISOString())));
+            await runBatchChunks(env.DB, data.broadcast_history.filter(h => h && (h.message || h.file_id || h.photo_url || h.media_items_json)).map(h => env.DB.prepare('INSERT INTO broadcast_history (message, photo_url, kind, format, buttons_json, file_id, media_meta, media_items_json, recipient_count, sent_count, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                .bind(h.message || '', h.photo_url || null, h.kind || 'text', normalizeMessageFormat(h.format), h.buttons_json || null, h.file_id || null, h.media_meta || null, h.media_items_json || '', h.recipient_count || 0, h.sent_count || 0, h.sent_at || new Date().toISOString())));
         }
         const settings = Object.assign({}, data.settings || {}, decryptedSecrets || {});
         if (settings.group_defaults_json) settings.group_defaults_json = upgradeAndNormalizeGroupSettingsJson(settings.group_defaults_json);
@@ -42515,7 +42634,7 @@ function getMcpToolCatalog() {
     // ---- COMMANDS (Commands, Menus & DM Rules) ------------------------------
     push({ type: 'function', function: {
         name: 'list_commands',
-        description: 'List all commands (summary). Includes parent, response_type, enabled, is_admin_only, has_buttons, has_reply_keyboard, and a 120-char content preview. Use get_command for full details.',
+        description: 'List all commands (summary). Includes parent, response_type, format, enabled, is_admin_only, has_buttons, has_reply_keyboard, and a 120-char content preview. Use get_command for full details.',
         parameters: { type: 'object', properties: {} }
     }}, 'read', 'commands', true);
 
@@ -42532,6 +42651,7 @@ function getMcpToolCatalog() {
             command: { type: 'string', description: 'Command name including slash, e.g. /help' },
             parent: { type: 'string', description: 'Optional parent command name; leave empty for root.' },
             response_type: { type: 'string', enum: ['text','photo','video','animation','voice','audio','document','video_note','sticker'] },
+            format: { type: 'string', enum: ['html','markdown'], description: 'Message format: html (default) or markdown (Rich Markdown; captions use a supported Markdown subset).' },
             content: { type: 'string', description: 'Message content or caption (Telegram HTML allowed).' },
             media_url: { type: 'string', description: 'Direct media URL.' },
             file_id: { type: 'string', description: 'Telegram file_id.' },
@@ -43456,6 +43576,7 @@ async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
             return {
                 command: row.command, parent: row.parent || null,
                 response_type: row.response_type || 'text',
+                format: normalizeMessageFormat(row.format),
                 content: row.content || '', media_url: row.media_url || '',
                 file_id: row.file_id || '', media_meta: row.media_meta || '',
                 media_items: mediaItems, protect_content: !!row.protect_content,
