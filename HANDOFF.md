@@ -18,6 +18,7 @@ Recent commits (newest first), all on `main`, none pushed:
 
 | Commit | Summary |
 |---|---|
+| (this commit) | **Patch 7: claims audit report only.** Updated `HANDOFF.md` with the findings; no code or text changed, waiting for the user choice. |
 | `6969669` | **Patch 5: navigation.** Split System into **Bot** (Bot Profile, Permissions, Settings) and **System** (Backup, Automatic cleanup, Activity Log, Trace, Update). Unified nav, page heading and topbar names: Inbox, Bot AI, MCP Tools, Memory & D1, Permissions, Trace, Update. Merged the Commands DM tabs into **DM Rules** (Auto-Answers card + DM Filters card, one sticky bar with both save buttons). Renamed the Bot AI "MCP Tools" tab to **Tool Calling**. Replaced "Retention", "AI Assistant" and bare "JSON" labels. Kept old `contact` and `notifications` page ids as silent redirects to Inbox tabs. Updated `KB.txt`, embedded KB, `README.md`, `CONTRIBUTING.md`, and tests. |
 | `517448c` | **Compact UI, mobile pills/orb, bot links.** Hid the WebGL orb and status pill text at ≤1020px. Added a compact size scale on desktop and phones (tokens, cards, buttons, inputs, tabs, lists, stats, dialogs, nav, help boxes, chat). Bot `@username` mentions open `https://t.me/<bot>`: bot status pill, Overview Bot card and Bot connection row, Business setup username, and other dashboard text via `linkifyBotMentions`. |
 | `e3b1b10` | **Patch 4: shared UI components.** One primary header action plus a More menu, no destructive header buttons, destructive actions in More menus or Danger zone cards. Labelled dialogs (`aria-labelledby`), Tab trap, Escape close, focus return. Tabs get tab roles, `aria-selected`, roving tabindex and arrow keys. One save model per page (sticky bar or auto-save). List names wrap to two lines. Mobile hides the duplicate static page heading. Updated docs and tests. |
@@ -52,7 +53,11 @@ Test coverage added in the recent work:
 
 ## Open audit findings and known issues
 
-- **Patch 7 (claims vs. reality) is not started.** Feature claims in hints, help, KB and MCP tool descriptions have not been audited against code yet.
+- **Patch 7 (claims vs. reality): audit report delivered, waiting for user choice.** Do not change code or text yet.
+  - Checked: `KB.txt` / embedded `NYXX_SUPPORT_KB` claims, all 115 MCP tool catalog entries against `executeMcpTool` cases (categories, scopes, `require*` calls), and the 59 `<summary>` help sections. Field hints (151) and hint banners (70) were spot-checked only.
+  - Works: 7 featured kinds count (17), 7 mini-games, 21 EN + 21 FA aliases, 15 group template options, anti-raid defaults (on, 10/min), temp message ≤25s, Business 7-day retention defaults, Inbox 3 tabs and Business 4 tabs, Flow limits (25 steps / 30 jumps / 5 visits, rating 2-10), 5 fallbacks cap, MCP 4 categories / 9 scopes, inline off for mod/broadcast/post/report/mcp, 115 MCP tools all have a matching execute case and matching category gate.
+  - Partial: KB says Bot AI has "7 providers + 5 fallbacks", but the main fallback picker offers 6 providers (no custom); the help summary "Provider setup tips (OpenAI, Gemini, DeepSeek, Groq, Ollama)" omits OpenRouter and custom. MCP `manage_group_special_users` is in the `write` category, but its `list` action only needs `read`, so a read-only token cannot list special users. `get_command` description is accurate but shorter than the returned fields (returns flow, ACLs, media_items too).
+  - Missing: none found in the checked claims.
 - **Patch 8 (Markdown) is not started.** All messages and captions are HTML only. There is no per-message Markdown option.
 - **Patch 9 (release) is not started.**
   - `version.json` still has `version: 6.9.0` and `worker_sha256: 6d197c3c0014063ef41d5b43a91492a80baf99de4f32528f940107d585c57bf5`. `worker.js` has changed since that hash, so `worker_sha256` and `released` are stale until the release step.
