@@ -665,6 +665,7 @@ function testPatch4UiSharedComponents() {
     assert.ok(src.includes("b.setAttribute('aria-selected'"), 'aria-selected sync missing');
     assert.ok(src.includes("'ArrowRight'") && src.includes("'ArrowLeft'"), 'tab arrow keys missing');
     assert.ok(src.includes('function scheduleTabbarArrows'), 'tabbar arrow rAF scheduler missing');
+    assert.ok(src.includes("if (row[1] || !el.contains(document.activeElement)) return;"), 'hidden tabbar arrow focus handling missing');
     assert.ok(src.includes("bar.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' })"), 'smooth tabbar arrow scroll missing');
     assert.ok(src.includes('.tabbar-arrow.hidden { display: inline-flex !important; opacity: 0; pointer-events: none; }'), 'tabbar arrow fade CSS missing');
     assert.ok(!src.includes('@media (hover: none) and (pointer: coarse) { .tabbar-arrow { display: none !important; } }'), 'tabbar arrows are still hidden on touch screens');
@@ -753,8 +754,10 @@ function testPatch5Navigation() {
 function testTopbarNavAutoFit() {
     const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
     const kb = readFileSync(new URL('./KB.txt', import.meta.url), 'utf8');
-    // Top bar nav adapts before the 1020px hamburger mode: compact tier, then a More menu for trailing groups.
-    assert.ok(src.includes('function refreshTopbarNav()'), 'topbar nav auto-fit function missing');
+    // Top bar nav adapts before the 768px hamburger mode: compact tier, then a More menu for trailing groups.
+    assert.ok(src.includes('function refreshTopbarNav()') && src.includes('function runTopbarNavOverflow()'), 'topbar nav auto-fit functions missing');
+    assert.ok(src.includes('window.refreshTopbarNav = refreshTopbarNav;'), 'window export must not replace the refresh function');
+    assert.ok(!src.includes('window.refreshTopbarNav = scheduleTopbarNavRefresh'), 'window export replaces the refresh function');
     assert.ok(src.includes('function navOverflowGroup('), 'topbar More overflow group helper missing');
     assert.ok(src.includes("app.classList.add('nav-tb-compact')"), 'topbar compact tier class missing');
     assert.ok(src.includes("app.classList.add('nav-ovf')"), 'topbar overflow class missing');
@@ -764,11 +767,13 @@ function testTopbarNavAutoFit() {
     assert.ok(src.includes('.app.nav-struct-topbar.nav-ovf .sidebar .nav-group.nav-overflow { display: flex; }'), 'More dropdown CSS missing');
     assert.ok(src.includes('.app.nav-struct-topbar .sidebar .nav-overflow-head {'), 'More group headings CSS missing');
     assert.ok(src.includes("g.className = 'nav-group nav-overflow'") && src.includes("g.setAttribute('data-group', 'overflow')"), 'More group markup/ARIA missing');
-    assert.ok(src.includes('window.refreshTopbarNav = scheduleTopbarNavRefresh'), 'refreshTopbarNav not exposed on window');
     assert.ok(src.includes("if (typeof window.refreshTopbarNav === 'function') window.refreshTopbarNav();"), 'nav layout change does not refresh topbar overflow');
     assert.ok(src.includes("window.requestAnimationFrame(window.refreshTopbarNav)"), 'UI scale change does not refresh topbar overflow');
     assert.ok(src.includes('function syncNavOverflowBadges()') && src.includes('if (window.syncNavOverflowBadges) window.syncNavOverflowBadges();'), 'More menu badges are not synced');
-    assert.ok(!src.includes('1070'), 'topbar breakpoint must stay at 1020px, not move to 1070px');
+    assert.ok(!src.includes('1070') && !src.includes('1020') && !src.includes('1021'), 'old 1020px breakpoint remains');
+    assert.ok(src.includes('@media (min-width: 768px)') && src.includes('@media (max-width: 767px)'), '768px tablet breakpoint missing');
+    assert.ok(src.includes("window.innerWidth >= 768") && src.includes("window.innerWidth < 768"), 'JS breakpoint checks not updated to 768px');
+    assert.ok(src.includes('Applies to screens narrower than 768px.'), 'UI scale hint still shows old breakpoint');
     assert.ok(kb.includes('move trailing nav groups into a More dropdown menu'), 'KB missing topbar More overflow note');
     assert.ok(src.includes('move trailing nav groups into a More dropdown menu'), 'embedded KB missing topbar More overflow note');
     console.log('PASS topbar nav auto-fit: compact tier, More overflow, badge sync, docs');
@@ -793,20 +798,20 @@ async function testUiScale() {
         return el.textContent;
     };
     const def = run(2, 2);
-    assert.ok(def.includes('@media (min-width: 1021px)') && def.includes('@media (max-width: 1020px)'), 'default scale must build PC and phone blocks');
+    assert.ok(def.includes('@media (min-width: 768px)') && def.includes('@media (max-width: 767px)'), 'default scale must build PC and phone blocks');
     assert.ok(def.includes('--fs-body: 15px;') && def.includes('--fs-body: 13px;') && def.includes('--h-control: 35px;'), 'default level 2 must keep the compact sizes');
     assert.ok(!def.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }'), 'default level 2 must keep grid layout');
     const tiny = run(0, 0);
     assert.ok(tiny.includes('--fs-body: 10.5px;') && tiny.includes('--fs-body: 9.1px;') && !tiny.includes('--fs-body: 15px;'), 'level 0 must be smallest');
     assert.ok(tiny.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }') && tiny.includes('repeat(2, minmax(0, 1fr))'), 'level 0 must stack wide grids');
     const nearOrig = run(9, 9);
-    assert.ok(nearOrig.includes('@media (min-width: 1021px)') && nearOrig.includes('--fs-body: 17.1px;'), 'level 9 must be a little smaller than original');
+    assert.ok(nearOrig.includes('@media (min-width: 768px)') && nearOrig.includes('--fs-body: 17.1px;'), 'level 9 must be a little smaller than original');
     const orig = run(10, 10);
     assert.ok(!orig.includes('Compact scale') && !orig.includes('--fs-body: 13px;') && !orig.includes('--h-control: 35px;'), 'level 10 must restore original sizes');
     const pcOnly = run(10, 0);
-    assert.ok(pcOnly.includes('@media (min-width: 1021px)') && pcOnly.includes('--fs-body: 10.5px;') && !pcOnly.includes('--fs-body: 9.1px;'), 'PC level must not scale phones');
+    assert.ok(pcOnly.includes('@media (min-width: 768px)') && pcOnly.includes('--fs-body: 10.5px;') && !pcOnly.includes('--fs-body: 9.1px;'), 'PC level must not scale phones');
     const phoneOnly = run(0, 10);
-    assert.ok(!phoneOnly.includes('@media (min-width: 1021px) {\n.content { max-width: 1040px; }') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
+    assert.ok(!phoneOnly.includes('@media (min-width: 768px) {\n.content { max-width: 1040px; }') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
     assert.equal(run(-3, 99), phoneOnly, 'levels below 0 and above 10 must clamp');
     assert.ok(lastWin && typeof lastWin.applyUiScale === 'function', 'runtime applyUiScale function missing');
     assert.deepEqual(lastWin.applyUiScale(0, 10), { phone: 0, pc: 10 }, 'runtime applyUiScale must clamp and return levels');

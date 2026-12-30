@@ -61,7 +61,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 1020px breakpoint instead of overflowing. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 768px tablet breakpoint instead of overflowing. The phone and hamburger layout starts below 768px. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -827,7 +827,7 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .nyxx-ai-btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 12px 26px -8px rgba(94,92,230,0.75); }
 .nyxx-ai-btn:active { transform: scale(0.97); }
 .nyxx-ai-btn.nav-support-btn { width: calc(100% - 8px); margin: 0 4px var(--s3); flex-shrink: 0; }
-@media (min-width: 980px) {
+@media (min-width: 768px) {
     .app.nav-struct-topbar .sidebar .nyxx-ai-btn { width: auto; height: 34px; padding: 0 12px; font-size: 12px; border-radius: var(--r-pill); }
 }
 
@@ -1310,12 +1310,12 @@ details.help > div { padding: 0 16px 14px; font-size: var(--fs-footnote); line-h
     .perm-seg { width: 100%; display: flex; }
     .perm-seg button { flex: 1 1 0; padding: 9px 4px; font-size: 12px; }
 }
-@media (min-width: 1020px) {
+@media (min-width: 768px) {
     .app.sidebar-open .main { margin-left: 276px; }
     .app.sidebar-open .overlay-sidebar { display: none !important; }
     .hamburger { display: none; }
 }
-@media (max-width: 1020px) {
+@media (max-width: 767px) {
     .app.sidebar-open .overlay-sidebar.show { display: block; }
     .app.sidebar-open .main { margin-left: 0; }
     .content { padding: var(--s4) var(--s4) var(--s12); }
@@ -1523,7 +1523,7 @@ body { overflow-x: clip; }
 .app.nav-style-compact .nav-item { min-height: 34px; padding: 6px 10px; font-size: 13px; border-radius: 7px; }
 .app.nav-style-compact .nav-label { min-height: 28px; padding: 4px 10px; font-size: 10px; }
 .app.nav-style-compact .brand { padding: var(--s1) var(--s2) var(--s3); }
-@media (min-width: 1020px) {
+@media (min-width: 768px) {
     .app.nav-style-compact.sidebar-open .main { margin-left: 240px; }
 }
 
@@ -1539,7 +1539,7 @@ details.help.danger { background: var(--red-soft); border-left: 3px solid var(--
 details.help.danger > summary { color: var(--red); }
 
 /* ===== Navigation Structure: Top Bar (Desktop) ===== */
-@media (min-width: 1020px) {
+@media (min-width: 768px) {
     .app.nav-struct-topbar { flex-direction: column; }
     .app.nav-struct-topbar .main { margin-left: 0 !important; width: 100%; }
     .app.nav-struct-topbar .sidebar {
@@ -1629,7 +1629,7 @@ details.help.danger > summary { color: var(--red); }
 
 /* ===== Top bar navigation: compact tier and More overflow ===== */
 .nav-overflow { display: none; }
-@media (min-width: 1021px) {
+@media (min-width: 768px) {
     .app.nav-struct-topbar.nav-tb-compact .sidebar { padding-left: var(--s4); padding-right: var(--s4); gap: 2px; }
     .app.nav-struct-topbar.nav-tb-compact .sidebar .brand { padding: 0 10px 0 0; margin-right: 2px; gap: 0; }
     .app.nav-struct-topbar.nav-tb-compact .sidebar .brand > div { display: none; }
@@ -1697,7 +1697,7 @@ details.help.danger > summary { color: var(--red); }
 .card:has(+ .sub-tabbar) { margin-bottom: var(--s3); }
 .card > .tabbar:first-child { margin-top: calc(-1 * var(--s3)); }
 /* .app.nav-struct-topbar .sub-tabbar { top: 60px; } */
-@media (max-width: 980px) { .sub-tabbar { top: 50px; } }
+@media (max-width: 767px) { .sub-tabbar { top: 50px; } }
 .sub-tabpane { display: none; }
 .sub-tabpane.active { display: block; animation: fade 0.18s ease; }
 
@@ -1760,11 +1760,11 @@ details.help.danger > summary { color: var(--red); }
 @media (max-width: 640px) { #msg-modal .sheet { max-width: 100%; width: 100%; } }
 
 .nyxx-ai-btn.compact { height: 34px; padding: 0 10px; font-size: 12px; gap: 6px; }
-@media (min-width: 980px) {
+@media (min-width: 768px) {
     .app.nav-struct-topbar .sidebar .nyxx-ai-btn.nav-support-btn { width: auto; height: 34px; padding: 0 12px; border-radius: var(--r-pill); margin: 0 0 0 auto; order: 80; flex-shrink: 0; }
     .app.nav-struct-topbar .sidebar .nav-foot { gap: 6px; align-items: center; }
 }
-@media (min-width: 980px) and (max-width: 1120px) {
+@media (min-width: 768px) and (max-width: 1120px) {
     .app.nav-struct-topbar .sidebar .nyxx-ai-btn.nav-support-btn { width: 34px; padding: 0; border-radius: var(--r-sm); }
     .app.nav-struct-topbar .sidebar .nyxx-ai-btn.nav-support-btn span { display: none; }
 }
@@ -2205,7 +2205,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 .bubble { font-size: var(--fs-subhead); padding: 8px 11px; }
 .chat { padding: var(--s3); gap: var(--s2); }
 .bot-mention-link { color: var(--accent); font-weight: 600; }
-@media (max-width: 1020px) {
+@media (max-width: 767px) {
     :root {
         --s5: 13px; --s6: 12px; --s8: 16px; --s10: 18px; --s12: 22px; --s16: 26px;
         --r-xs: 5px; --r-sm: 8px; --r-md: 10px; --r-lg: 12px; --r-xl: 14px;
@@ -2343,7 +2343,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
     if (start < 0) return;
     var keep = originalCss.slice(0, start);
     var compact = originalCss.slice(start);
-    var phoneOpen = '@media (max-width: 1020px) {';
+    var phoneOpen = '@media (max-width: 767px) {';
     var smallOpen = '@media (max-width: 420px) {';
     var pi = compact.indexOf(phoneOpen);
     var si = compact.indexOf(smallOpen, pi + 1);
@@ -2372,9 +2372,9 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
         window.__nyxxPhoneUiScale = pPhone;
         window.__nyxxPcUiScale = pPc;
         var out = '';
-        if (pPc < 10) out += '@media (min-width: 1021px) {' + nl + fixed + scalePx(base + layoutRules(pPc), factors[pPc]) + nl + '}' + nl;
+        if (pPc < 10) out += '@media (min-width: 768px) {' + nl + fixed + scalePx(base + layoutRules(pPc), factors[pPc]) + nl + '}' + nl;
         if (pPhone < 10) {
-            out += '@media (max-width: 1020px) {' + nl + fixed + scalePx(base, factors[pPhone]) + scalePx(phoneRules + layoutRules(pPhone), factors[pPhone]) + nl + '}' + nl;
+            out += '@media (max-width: 767px) {' + nl + fixed + scalePx(base, factors[pPhone]) + scalePx(phoneRules + layoutRules(pPhone), factors[pPhone]) + nl + '}' + nl;
             var brace = small.indexOf('{');
             out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]);
         }
@@ -6157,7 +6157,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label" for="set-phone-scale">Phone / mobile scale: <span id="set-phone-scale-val">2</span></label>
                             <input type="range" id="set-phone-scale" min="0" max="10" step="1" value="2" style="width:100%;accent-color:var(--accent);" oninput="previewUiScale()" onchange="saveUiScale()" aria-label="Phone interface scale">
-                            <span class="field-hint">Applies to screens up to 1020px wide. 10 restores the original phone sizes.</span>
+                            <span class="field-hint">Applies to screens narrower than 768px. 10 restores the original phone sizes.</span>
                         </div>
                     </div>
                     <div id="ui-scale-result" class="small" style="margin-top:10px;"></div>
@@ -9835,7 +9835,7 @@ function toggleSidebar(force) {
     if (overlay) overlay.classList.toggle('show', open);
 }
 function isTopbarDesktop() {
-    return currentNavStructure === 'topbar' && window.innerWidth > 1020;
+    return currentNavStructure === 'topbar' && window.innerWidth >= 768;
 }
 function closeTopbarDropdowns(except) {
     document.querySelectorAll('.nav-group[data-group].tb-open').forEach(function (g) {
@@ -9918,13 +9918,13 @@ function resetTopbarNavOverflow(app, sidebar) {
         if (items) items.innerHTML = '';
     }
 }
-function refreshTopbarNav() {
+function runTopbarNavOverflow() {
     var app = document.querySelector('.app');
     if (!app) return;
     var sidebar = app.querySelector('.sidebar');
     if (!sidebar) return;
     resetTopbarNavOverflow(app, sidebar);
-    if (currentNavStructure !== 'topbar' || window.innerWidth <= 1020) return;
+    if (currentNavStructure !== 'topbar' || window.innerWidth < 768) return;
     if (sidebar.scrollWidth <= sidebar.clientWidth + 1) return;
     app.classList.add('nav-tb-compact');
     if (sidebar.scrollWidth <= sidebar.clientWidth + 1) return;
@@ -9977,20 +9977,20 @@ function refreshTopbarNav() {
     more.classList.toggle('has-active', !!box.querySelector('.nav-item.active'));
     more.classList.remove('collapsed');
 }
-function scheduleTopbarNavRefresh() {
+function refreshTopbarNav() {
     if (__navOverflowRaf) return;
-    __navOverflowRaf = requestAnimationFrame(function () { __navOverflowRaf = 0; refreshTopbarNav(); });
+    __navOverflowRaf = requestAnimationFrame(function () { __navOverflowRaf = 0; runTopbarNavOverflow(); });
 }
-window.refreshTopbarNav = scheduleTopbarNavRefresh;
+window.refreshTopbarNav = refreshTopbarNav;
 window.syncNavOverflowBadges = syncNavOverflowBadges;
-window.addEventListener('resize', scheduleTopbarNavRefresh, { passive: true });
-window.addEventListener('load', scheduleTopbarNavRefresh);
-if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(scheduleTopbarNavRefresh);
+window.addEventListener('resize', refreshTopbarNav, { passive: true });
+window.addEventListener('load', refreshTopbarNav);
+if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(refreshTopbarNav);
 if (typeof ResizeObserver !== 'undefined') {
     var __sbForOverflow = document.querySelector('.app .sidebar');
-    if (__sbForOverflow) new ResizeObserver(scheduleTopbarNavRefresh).observe(__sbForOverflow);
+    if (__sbForOverflow) new ResizeObserver(refreshTopbarNav).observe(__sbForOverflow);
 }
-scheduleTopbarNavRefresh();
+refreshTopbarNav();
 function initNav() {
     // Collapse every data-group except the one containing the active page.
     document.querySelectorAll('.nav-group[data-group]').forEach(function (g) {
@@ -21346,7 +21346,7 @@ function setFeaturedButtonsMode(mode) {
             html = '<div class="cmd-ac-note">No matching commands — press + to use "' + esc(input.value.trim() || '/custom') + '" manually.</div>';
         } else {
             html += shown.map(function (c) {
-                var meta = window.matchMedia('(max-width: 768px)').matches
+                var meta = window.matchMedia('(max-width: 767px)').matches
                     ? ''
                     : (c.parent ? ('in ' + c.parent) : (c.response_type || 'text'));
                 return '<button type="button" class="cmd-ac-item" data-val="' + esc(c.command) + '">' +
@@ -21910,7 +21910,7 @@ async function performUpdate(force) {
 (function initSidebar() {
     var app = document.querySelector('.app');
     if (!app) return;
-    if (window.innerWidth > 1020) app.classList.add('sidebar-open');
+    if (window.innerWidth >= 768) app.classList.add('sidebar-open');
 })();
 
 // Prefetch on hover — when a user hovers over a nav item, warm the data
@@ -21949,7 +21949,7 @@ window.addEventListener('resize', function () {
     __lastWinWidth = w;
     var app = document.querySelector('.app');
     if (!app) return;
-    if (w > 1020) app.classList.add('sidebar-open');
+    if (w >= 768) app.classList.add('sidebar-open');
     else {
         var active = document.activeElement;
         if (active && active.closest && active.closest('#sidebar')) return;
@@ -23361,6 +23361,17 @@ function updateTabbarArrows(bar) {
     var overflow = (bar.scrollWidth - bar.clientWidth) > 4;
     var showLeft = overflow && bar.scrollLeft > 4;
     var showRight = overflow && (bar.scrollLeft + bar.clientWidth) < (bar.scrollWidth - 4);
+    // Move focus off an arrow before hiding it, so aria-hidden never covers the focused element.
+    [[leftEl, showLeft, rightEl], [rightEl, showRight, leftEl]].forEach(function (row) {
+        var el = row[0];
+        if (row[1] || !el.contains(document.activeElement)) return;
+        var other = row[2];
+        if (other && !other.classList.contains('hidden')) other.focus();
+        else {
+            var tab = bar.querySelector('button.active') || bar.querySelector('button');
+            if (tab) tab.focus(); else el.blur();
+        }
+    });
     leftEl.classList.toggle('hidden', !showLeft);
     rightEl.classList.toggle('hidden', !showRight);
     leftEl.tabIndex = showLeft ? 0 : -1;
@@ -26412,7 +26423,7 @@ checkStatus();
         if (reduced || (typeof cores === 'number' && cores <= 4)) return;
 
         var isMobile = function () {
-            return window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            return window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         };
         var isDarkTheme = function () {
             var attr = document.documentElement.getAttribute('data-theme') || 'auto';
