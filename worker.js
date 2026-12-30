@@ -30,7 +30,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; on phones the topbar title replaces the duplicate page heading, and status pills show short labels.
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones; on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram.
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -1279,10 +1279,11 @@ details.help > div { padding: 0 16px 14px; font-size: var(--fs-footnote); line-h
     .page-head { margin-bottom: var(--s4); }
     .page-head h1 { font-size: var(--fs-title1); }
     .auth-card { padding: var(--s6) var(--s4); }
-    .status-pills { flex-wrap: nowrap; gap: 4px; min-width: 0; }
-    .pill { padding: 5px 7px; gap: 4px; font-size: 11px; max-width: 110px; min-width: 0; }
-    .pill .txt { display: inline; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pill i { font-size: 12px; flex-shrink: 0; }
+    .status-pills { flex-wrap: nowrap; gap: 3px; min-width: 0; }
+    .pill { padding: 4px 6px; gap: 0; font-size: 10px; max-width: none; min-width: 0; }
+    .pill .txt { display: none; }
+    .pill i { font-size: 11px; flex-shrink: 0; }
+    .nyxx-orb-wrap { display: none !important; }
     .lr-actions-desktop { display: none !important; }
     .lr-actions-mobile { display: inline-block; }
     .mem-badge { display: none !important; }
@@ -2067,6 +2068,196 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
     .trace-step-body { padding-left: 11px; }
     .trace-copy-btn { font-size: var(--fs-caption2); padding-left: 6px; padding-right: 6px; }
 }
+
+/* ===== Compact scale: smaller controls and spacing on desktop and phones ===== */
+:root {
+    --s5: 16px; --s6: 18px; --s8: 24px; --s10: 28px; --s12: 32px; --s16: 40px;
+    --r-md: 12px; --r-lg: 14px; --r-xl: 18px;
+    --fs-large: 27px; --fs-title1: 22px; --fs-title2: 18px; --fs-title3: 16px;
+    --fs-headline: 15px; --fs-body: 15px; --fs-callout: 14px; --fs-subhead: 13px;
+    --fs-footnote: 12px; --fs-caption: 11px; --fs-caption2: 10px;
+    --h-control: 38px; --h-control-sm: 31px; --h-control-lg: 44px;
+}
+.btn, .btn-sm, .btn-lg, .icon-btn, .nav-item, .nav-label, .chip, .tabbar button, .segmented button, .sheet-close, .pw-toggle { min-height: 0; }
+summary { min-height: 0; }
+.content { max-width: 1040px; }
+.topbar { min-height: 50px; padding: 7px var(--s6); gap: 10px; }
+.app.nav-struct-topbar .topbar { padding: 10px var(--s6) 0; }
+.topbar-title { font-size: 16px; }
+.page-head { gap: var(--s3); margin-bottom: var(--s4); }
+.page-head .lead { min-width: 180px; }
+.page-head p { margin-top: 2px; }
+.page-head .page-actions { gap: 6px; }
+.btn { padding: 0 13px; gap: 6px; }
+.btn-sm { padding: 0 10px; }
+.btn-lg { padding: 0 18px; }
+.icon-btn { width: 32px; height: 32px; font-size: 14px; border-radius: 8px; }
+.field { margin-bottom: var(--s4); }
+.field-label { margin-bottom: 4px; }
+.input, .textarea, select.input { padding: 0 10px; }
+.textarea { min-height: 78px; padding: 8px 10px; }
+.card { padding: var(--s4); margin-bottom: var(--s4); }
+.card-head { margin-bottom: var(--s3); gap: var(--s2); }
+.card-title { font-size: var(--fs-headline); }
+.card-sub { margin-top: 1px; }
+.switch-row { padding: 10px 12px; margin-bottom: var(--s2); gap: var(--s3); }
+.switch { width: 44px; height: 26px; }
+.switch::after { width: 22px; height: 22px; }
+.switch.on::after { transform: translateX(18px); }
+.segmented button { padding: 6px 10px; }
+.chip { padding: 5px 11px; }
+.list-row { padding: 10px 12px; min-height: 48px; gap: var(--s3); }
+.stats { gap: var(--s3); margin-bottom: var(--s4); grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); }
+.stat { padding: var(--s3) var(--s4); }
+.stat .st-ic { width: 30px; height: 30px; font-size: 13px; border-radius: 8px; margin-bottom: var(--s2); }
+.stat .st-val { font-size: 22px; }
+.toolbar { gap: var(--s2); margin-bottom: var(--s3); }
+.chips { gap: 6px; margin-bottom: var(--s3); }
+.tabbar { margin-bottom: var(--s3); }
+.tabbar button { padding: 8px 12px; }
+.sheet { max-height: 88vh; }
+.sheet-head { min-height: 46px; padding: 9px var(--s4); gap: var(--s2); }
+.sheet-body { padding: var(--s4); }
+.sheet-foot { padding: 10px var(--s4); }
+.sidebar { padding: var(--s3) var(--s2) var(--s2); gap: 4px; }
+.brand { padding: var(--s1) var(--s2) var(--s3); }
+.brand img { width: 30px; height: 30px; }
+.nav-group { margin-bottom: 4px; }
+.nav-item { min-height: 36px; padding: 7px 10px; gap: 10px; }
+.nav-item i { width: 18px; font-size: 14px; }
+.nav-label { min-height: 28px; padding: 4px 10px; }
+.nav-search { height: 31px; margin-bottom: var(--s2); }
+.sticky-actions { padding: 8px var(--s4) max(8px, env(safe-area-inset-bottom)); margin-top: var(--s4); }
+.hint-banner { padding: 8px 10px; font-size: var(--fs-footnote); gap: 7px; }
+details.help { margin-bottom: var(--s3); }
+details.help > summary { padding: 8px 12px; min-height: var(--h-control-sm); font-size: var(--fs-footnote); gap: 7px; }
+details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-height: 1.5; }
+.ov-main-grid { gap: var(--s4); margin-bottom: var(--s4); }
+.ov-actions { gap: 6px; }
+.ov-action { padding: 9px 10px; gap: 10px; }
+.ov-action-ic { width: 30px; height: 30px; border-radius: 8px; font-size: 13px; }
+.ov-action-title { font-size: var(--fs-callout); }
+.ov-action-sub { font-size: var(--fs-caption); }
+.bubble { font-size: var(--fs-subhead); padding: 8px 11px; }
+.chat { padding: var(--s3); gap: var(--s2); }
+.bot-mention-link { color: var(--accent); font-weight: 600; }
+@media (max-width: 1020px) {
+    :root {
+        --s5: 13px; --s6: 12px; --s8: 16px; --s10: 18px; --s12: 22px; --s16: 26px;
+        --r-xs: 5px; --r-sm: 8px; --r-md: 10px; --r-lg: 12px; --r-xl: 14px;
+        --fs-large: 22px; --fs-title1: 19px; --fs-title2: 16px; --fs-title3: 14.5px;
+        --fs-headline: 13.5px; --fs-body: 13px; --fs-callout: 12.5px; --fs-subhead: 12px;
+        --fs-footnote: 11px; --fs-caption: 10px; --fs-caption2: 9px;
+        --h-control: 35px; --h-control-sm: 29px; --h-control-lg: 38px;
+    }
+    body { line-height: 1.4; }
+    .topbar { min-height: 42px; padding: 4px 10px; gap: 6px; }
+    .topbar-title { font-size: 14.5px; }
+    .icon-btn { width: 30px; height: 30px; min-width: 0; font-size: 13px; border-radius: 8px; }
+    .content { padding: 9px 9px 34px; }
+    .page-head { margin-bottom: 9px; gap: 6px; }
+    .page-head .lead { min-width: 0; }
+    .page-head h1 { font-size: 18px; }
+    .page-head p { font-size: 11px; line-height: 1.35; }
+    .page-actions { gap: 5px; }
+    .btn, .btn-sm, .btn-lg { gap: 5px; border-radius: 8px; }
+    .btn { height: 34px; min-height: 34px; padding: 0 10px; }
+    .btn-sm { height: 30px; min-height: 30px; padding: 0 8px; }
+    .btn-lg { height: 36px; min-height: 36px; padding: 0 12px; }
+    .sheet-close, .pw-toggle { min-height: 28px; }
+    .sheet-close { width: 26px; height: 26px; min-width: 26px; font-size: 13px; }
+    .pw-toggle { width: 28px; height: 28px; min-width: 28px; }
+    .card { padding: 9px; border-radius: 11px; margin-bottom: 8px; }
+    .card-head { margin-bottom: 7px; gap: 5px; }
+    .card-title { font-size: 12.5px; gap: 5px; }
+    .card-sub { font-size: 10px; }
+    .section-title { font-size: 10px; margin: 10px 0 5px; }
+    .field { margin-bottom: 9px; }
+    .field-label { font-size: 11.5px; margin-bottom: 3px; }
+    .field-hint { font-size: 10px; margin-top: 3px; line-height: 1.4; }
+    .input, .textarea, select.input { border-radius: 8px; padding: 0 8px; }
+    .textarea { min-height: 62px; padding: 6px 8px; }
+    select.input { padding-right: 26px; background-position: right 8px center; }
+    .grid { gap: 7px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 7px; }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 7px; }
+    .row { gap: 6px; }
+    .switch-row { padding: 7px 8px; margin-bottom: 6px; gap: 7px; border-radius: 9px; }
+    .switch-row .sw-label { font-size: 12px; line-height: 1.3; }
+    .switch-row .sw-sub { font-size: 10px; line-height: 1.35; }
+    .switch { width: 37px; height: 22px; }
+    .switch::after { width: 18px; height: 18px; top: 2px; left: 2px; }
+    .switch.on::after { transform: translateX(15px); }
+    .segmented { padding: 2px; border-radius: 8px; }
+    .segmented button { padding: 4px 7px; min-height: 26px; font-size: 10.5px; border-radius: 6px; }
+    .chip { padding: 4px 8px; min-height: 26px; font-size: 10.5px; }
+    .badge { font-size: 9px; padding: 2px 5px; gap: 3px; }
+    .toolbar { gap: 5px; margin-bottom: 7px; }
+    .toolbar .grow, .search { min-width: 110px; }
+    .search { padding: 0 8px; gap: 5px; border-radius: 8px; height: 34px; }
+    .search i { font-size: 11px; }
+    .search input { font-size: 13px; }
+    .chips { gap: 4px; margin-bottom: 7px; }
+    .stats { gap: 5px; margin-bottom: 8px; grid-template-columns: repeat(auto-fit, minmax(102px, 1fr)); }
+    .stat { padding: 7px; border-radius: 9px; }
+    .stat .st-ic { width: 23px; height: 23px; font-size: 10px; border-radius: 6px; margin-bottom: 4px; }
+    .stat .st-val { font-size: 16px; }
+    .stat .st-lbl { font-size: 9.5px; margin-top: 1px; }
+    .stat .st-extra { font-size: 9px; margin-top: 2px; }
+    .tabbar { margin-bottom: 7px; }
+    .tabbar button { padding: 6px 8px; min-height: 30px; font-size: 11.5px; }
+    .tabbar button.active::after { left: 6px; right: 6px; }
+    .tabbar-arrow { width: 24px; min-height: 32px; }
+    .list-row { padding: 6px 8px; min-height: 38px; gap: 7px; }
+    .list-row .lr-title { font-size: 12px; }
+    .list-row .lr-sub, .small { font-size: 10.5px; }
+    .tiny { font-size: 9.5px; }
+    .sheet { max-height: 92vh; }
+    .sheet-head { min-height: 36px; padding: 5px 9px; gap: 5px; }
+    .sheet-title { font-size: 12.5px; }
+    .sheet-body { padding: 9px; }
+    .sheet-foot { padding: 7px 9px; gap: 5px; }
+    .modal { padding: 6px; }
+    .sidebar { padding: 8px 7px 6px; gap: 2px; }
+    .brand { padding: 2px 5px 6px; gap: 7px; }
+    .brand img { width: 26px; height: 26px; border-radius: 7px; }
+    .brand-name { font-size: 13px; }
+    .brand-ver { font-size: 9px; }
+    .nav-group { margin-bottom: 2px; }
+    .nav-items { gap: 1px; }
+    .nav-label { min-height: 24px; padding: 3px 7px; font-size: 9px; border-radius: 6px; }
+    .nav-item { min-height: 33px; padding: 5px 8px; gap: 8px; font-size: 12px; border-radius: 7px; }
+    .nav-item i { width: 15px; font-size: 11.5px; }
+    .nav-badge { font-size: 9px; padding: 1px 5px; min-width: 15px; }
+    .nav-search { height: 28px; margin: 0 2px 6px; padding: 0 7px; gap: 5px; }
+    .nav-search input { font-size: 11.5px; min-height: 28px; }
+    .nav-foot { padding-top: 6px; gap: 5px; }
+    .nyxx-credit { font-size: 9px; margin-top: 4px; }
+    .sticky-actions { padding: 6px 9px max(6px, env(safe-area-inset-bottom)); gap: 5px; margin: 8px -9px 0; }
+    .hint-banner { padding: 6px 8px; font-size: 10.5px; gap: 5px; border-radius: 8px; }
+    details.help { margin-bottom: 7px; border-radius: 9px; }
+    details.help > summary { padding: 6px 9px; min-height: 30px; font-size: 11px; gap: 6px; }
+    details.help > div { padding: 0 9px 8px; font-size: 10.5px; line-height: 1.45; }
+    .ov-main-grid { gap: 8px; margin-bottom: 8px; }
+    .ov-actions { gap: 5px; }
+    .ov-action { padding: 6px 7px; gap: 7px; border-radius: 8px; }
+    .ov-action-ic { width: 24px; height: 24px; border-radius: 6px; font-size: 11px; }
+    .ov-action-title { font-size: 11.5px; }
+    .ov-action-sub { font-size: 9.5px; }
+    .bubble { font-size: 11.5px; padding: 6px 9px; border-radius: 12px; max-width: 88%; }
+    .bubble .b-meta, .bubble .b-actions button { font-size: 9px; }
+    .chat { padding: 7px; gap: 6px; border-radius: 10px; }
+    .auth-card { padding: 16px 12px; border-radius: 14px; }
+    .auth-icon { width: 40px; height: 40px; font-size: 17px; border-radius: 11px; margin-bottom: 10px; }
+    .auth-title { font-size: 15px; }
+    .auth-msg { font-size: 12px; margin-bottom: 12px; }
+    .check { font-size: 12px; gap: 6px; }
+    .check input { width: 15px; height: 15px; }
+}
+@media (max-width: 420px) {
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -2175,7 +2366,7 @@ details.help.danger > summary:hover::after, details.help.danger[open] > summary:
                 <span class="nyxx-orb-wrap" id="nyxx-orb-wrap" data-state="idle" title="System status: Idle"><canvas id="nyxx-gl-orb" width="38" height="38" aria-hidden="true"></canvas><i class="fa-solid fa-circle-dot nyxx-orb-fallback" aria-hidden="true"></i></span>
                 <span class="pill clickable warn hidden" id="pill-contact" onclick="go('inbox')" title="Unread contact messages — tap to open Inbox" aria-label="Unread contact messages"><i class="fa-solid fa-inbox"></i><span class="txt" id="pill-contact-txt">0 new</span></span>
                 <span class="pill clickable" id="pill-d1" onclick="refreshStatusPill()" title="Database status — tap to recheck" aria-label="Database status"><i class="fa-solid fa-database"></i><span class="txt">D1</span></span>
-                <span class="pill clickable" id="pill-bot" onclick="refreshStatusPill()" title="Bot status — tap to recheck" aria-label="Bot status"><i class="fa-brands fa-telegram"></i><span class="txt">Bot</span></span>
+                <span class="pill clickable" id="pill-bot" onclick="openBotInTelegram()" title="Bot status — open in Telegram" aria-label="Bot status"><i class="fa-brands fa-telegram"></i><span class="txt">Bot</span></span>
             </div>
             <button class="update-pill hidden" id="update-pill" onclick="go('update')"><span class="dot"></span> Update available</button>
         </header>
@@ -9691,7 +9882,84 @@ function showAuthStatus(kind, title, msg, actions, help) {
     var h = $('status-help'); if (h) h.innerHTML = help || '';
 }
 
+var __botUsername = '';
+function botTgUrl(u) {
+    u = String(u || '').replace(/^@/, '');
+    return /^[A-Za-z0-9_]{3,32}$/.test(u) ? 'https://t.me/' + u : '';
+}
+function botMentionLink(u, label) {
+    var url = botTgUrl(u);
+    var text = label || ('@' + String(u || '').replace(/^@/, ''));
+    if (!url) return esc(text);
+    return '<a class="bot-mention-link" href="' + url + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + esc(text) + '</a>';
+}
+function openBotInTelegram() {
+    var url = botTgUrl(window.__botUsername || __botUsername);
+    if (url) window.open(url, '_blank', 'noopener');
+    else refreshStatusPill();
+}
+function linkifyBotMentions(root) {
+    var u = String(window.__botUsername || __botUsername || '').replace(/^@/, '');
+    if (!u || !root) return;
+    if (!/^[A-Za-z0-9_]{3,32}$/.test(u)) return;
+    var rx = new RegExp('(^|[^A-Za-z0-9_@])@(' + u + ')(?![A-Za-z0-9_])', 'gi');
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+            if (!n.nodeValue || n.nodeValue.indexOf('@') < 0) return NodeFilter.FILTER_REJECT;
+            var p = n.parentElement;
+            if (!p || p.closest('a, script, style, textarea, input, .bubble, .chat, .pill, #biz-setup-bot-user')) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+        }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function (node) {
+        var text = node.nodeValue;
+        if (!text.match(rx)) return;
+        var frag = document.createDocumentFragment(), last = 0, m;
+        rx.lastIndex = 0;
+        while ((m = rx.exec(text))) {
+            var at = m.index + m[1].length;
+            if (at > last) frag.appendChild(document.createTextNode(text.slice(last, at)));
+            var a = document.createElement('a');
+            a.className = 'bot-mention-link';
+            a.href = 'https://t.me/' + m[2];
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = '@' + m[2];
+            frag.appendChild(a);
+            last = at + m[2].length + 1;
+        }
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        node.parentNode.replaceChild(frag, node);
+    });
+}
+(function () {
+    if (typeof MutationObserver !== 'function') return;
+    var timer = null;
+    function run() {
+        timer = null;
+        var root = document.getElementById('step-dashboard');
+        if (root) linkifyBotMentions(root);
+        var tb = document.querySelector('.topbar');
+        if (tb) linkifyBotMentions(tb);
+    }
+    function schedule() { if (!timer) timer = setTimeout(run, 120); }
+    var obs = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+            var m = muts[i], t = m.target;
+            if (t && t.nodeType === 1 && t.closest && t.closest('a.bot-mention-link')) continue;
+            if (t && t.nodeType === 3 && t.parentElement && t.parentElement.closest && t.parentElement.closest('a.bot-mention-link')) continue;
+            if (m.type === 'childList' && m.addedNodes.length === 1 && m.addedNodes[0].nodeType === 1 && m.addedNodes[0].classList && m.addedNodes[0].classList.contains('bot-mention-link')) continue;
+            schedule();
+            return;
+        }
+    });
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('load', schedule);
+})();
 function updateStatusPills(data) {
+    if (data && data.bot_username) { window.__botUsername = data.bot_username; __botUsername = data.bot_username; }
     var d1 = $('pill-d1'), bot = $('pill-bot');
     if (d1) {
         d1.className = 'pill clickable ' + (data.d1_bound ? 'ok' : 'err');
@@ -9704,9 +9972,10 @@ function updateStatusPills(data) {
         bot.className = 'pill clickable ' + (data.tg_configured ? 'bot' : 'err');
         var t2 = bot.querySelector('.txt');
         if (t2) t2.textContent = data.tg_configured ? (data.bot_username ? '@' + data.bot_username : 'Bot') : 'No bot';
-        bot.title = data.tg_configured ? ('Bot connected' + (data.bot_username ? ' (@' + data.bot_username + ')' : '') + ' — tap to recheck') : 'No bot token — tap to recheck';
+        bot.title = data.tg_configured ? ('Bot connected' + (data.bot_username ? ' (@' + data.bot_username + ')' : '') + ' — open in Telegram') : 'No bot token — tap to recheck';
         bot.setAttribute('aria-label', data.tg_configured ? ('Bot connected' + (data.bot_username ? ' @' + data.bot_username : '')) : 'No bot token');
     }
+    if (typeof linkifyBotMentions === 'function') { var dRoot = document.getElementById('step-dashboard'); if (dRoot) linkifyBotMentions(dRoot); }
     var appSuffix = data.bot_username ? ('@' + data.bot_username) : (window.location.hostname || '').split('.')[0];
     if (appSuffix) {
         document.title = 'Nyxx | ' + appSuffix;
@@ -10463,7 +10732,7 @@ async function loadOverview(force) {
             card('green', 'fa-user-group', s.users_total, 'Users', s.users_private + ' started bot') +
             card('purple', 'fa-comments', s.groups_total, 'Groups', s.groups_active + ' active') +
             card('orange', 'fa-brain', s.ai_memory_count, 'AI memory', s.ai_replies_24h + ' replies / 24h') +
-            card(s.bot_linked ? 'green' : 'red', 'fa-robot', s.bot_linked ? 'Linked' : 'Offline', 'Bot', s.bot_username ? '@' + esc(s.bot_username) : '');
+            card(s.bot_linked ? 'green' : 'red', 'fa-robot', s.bot_linked ? 'Linked' : 'Offline', 'Bot', s.bot_username ? botMentionLink(s.bot_username, '@' + s.bot_username) : '');
         var steps = [
             { done: s.bot_linked, label: 'Connect your bot token', page: 'settings' },
             { done: (s.admins_total || 0) > 0, label: 'Add an admin as owner', page: 'users' },
@@ -10482,7 +10751,7 @@ async function loadOverview(force) {
         var statusBox = $('ov-status-list');
         if (statusBox) {
             var rows = [
-                { ok: !!s.bot_linked,  label: 'Bot connection', detail: s.bot_linked ? ('@' + (s.bot_username || 'connected')) : 'Not connected' },
+                { ok: !!s.bot_linked,  label: 'Bot connection', detail: s.bot_linked ? ('@' + (s.bot_username || 'connected')) : 'Not connected', html: s.bot_linked && s.bot_username ? botMentionLink(s.bot_username, '@' + s.bot_username) : '' },
                 { ok: !!s.bot_linked,  label: 'Database (D1)',  detail: 'Connected' },
                 { ok: !!s.ai_enabled,  label: 'AI replies',     detail: s.ai_enabled ? 'Enabled' : 'Disabled' },
                 { ok: s.commands_total > 0, label: 'Commands',  detail: s.commands_total > 0 ? (s.commands_total + ' configured') : 'None yet' }
@@ -10493,7 +10762,7 @@ async function loadOverview(force) {
                         '<span class="ov-status-dot" style="background:' + (r.ok ? 'var(--green)' : 'var(--red)') + ';"></span>' +
                         '<span class="ov-status-label">' + esc(r.label) + '</span>' +
                     '</div>' +
-                    '<span class="ov-status-detail">' + esc(r.detail) + '</span>' +
+                    '<span class="ov-status-detail">' + (r.html ? r.html : esc(r.detail)) + '</span>' +
                 '</div>';
             }).join('');
         }
@@ -23518,7 +23787,10 @@ function renderBizOverview(d) {
             ? ((activeConn.first_name || 'Owner') + (activeConn.username ? ' (@' + activeConn.username + ')' : '') + ' · ID ' + activeConn.user_id)
             : 'Connect via Telegram Settings → Chat Automation';
     }
-    if ($('biz-setup-bot-user') && d.bot_username) $('biz-setup-bot-user').textContent = '@' + d.bot_username;
+    if ($('biz-setup-bot-user') && d.bot_username) {
+        window.__botUsername = d.bot_username; __botUsername = d.bot_username;
+        $('biz-setup-bot-user').innerHTML = botMentionLink(d.bot_username, '@' + d.bot_username);
+    }
     if (activeConn && $('biz-prof-first') && !$('biz-prof-first').value) $('biz-prof-first').value = activeConn.first_name || '';
     toggleSwitch('biz-kill-switch', d.biz_enabled !== false);
     if ($('biz-inbox-switch')) toggleSwitch('biz-inbox-switch', d.biz_inbox_enabled !== false);

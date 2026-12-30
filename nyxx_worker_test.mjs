@@ -667,10 +667,19 @@ function testPatch4UiSharedComponents() {
     assert.ok(src.includes("btn.setAttribute('aria-expanded', 'true')"), 'dropdown aria-expanded missing');
     assert.ok(/function toggleAutoRemove\(\) \{[^}]*show\(\$\('arm-settings'\), on\);[^}]*saveMemPolicies\(\)/.test(src), 'auto-remove toggle does not auto-save');
 
-    // Mobile polish: status labels visible, duplicate static page titles hidden, names wrap.
-    assert.ok(src.includes('.pill .txt { display: inline;'), 'mobile status labels still hidden');
+    // Mobile polish: icon-only pills, hidden orb, duplicate static page titles hidden, names wrap, compact scale.
+    assert.ok(src.includes('.pill .txt { display: none; }'), 'mobile status labels must be hidden');
+    assert.ok(src.includes('.nyxx-orb-wrap { display: none !important; }'), 'mobile orb is not hidden');
     assert.ok(src.includes('.page-head .lead > h1:not([id]) { display: none; }'), 'duplicate mobile page title rule missing');
     assert.ok(src.includes('-webkit-line-clamp: 2;'), 'long names do not wrap');
+    assert.ok(src.includes('Compact scale: smaller controls and spacing'), 'compact scale CSS missing');
+    assert.ok(src.includes('--fs-body: 13px;') && src.includes('--h-control: 35px;'), 'compact mobile tokens missing');
+
+    // Bot @username mentions link to Telegram.
+    assert.ok(src.includes('function botMentionLink(') && src.includes('function botTgUrl('), 'bot mention link helpers missing');
+    assert.ok(src.includes('function linkifyBotMentions('), 'bot mention decorator missing');
+    assert.ok(src.includes('id="pill-bot" onclick="openBotInTelegram()"'), 'bot status pill does not open the bot');
+    assert.ok(src.includes('$(' + "'biz-setup-bot-user'" + ').innerHTML = botMentionLink('), 'business setup bot username is not a link');
 
     // Docs updated.
     const kb = readFileSync(new URL('./KB.txt', import.meta.url), 'utf8');
