@@ -28279,9 +28279,10 @@ function renderAlts() {
             '<div class="row" style="margin-bottom:8px;"><strong class="small">Fallback ' + (i + 1) + '</strong>' +
             '<div style="flex:1"></div><button class="icon-btn danger" onclick="delAlt(' + i + ')" aria-label="Remove"><i class="fa-regular fa-trash-can"></i></button></div>' +
             '<div class="grid grid-2">' +
-            '<select class="input" onchange="setAltProvider(' + i + ', this.value)">' + ['openai', 'gemini', 'deepseek', 'groq', 'openrouter', 'ollama'].map(function (p) { return '<option value="' + p + '"' + (a.provider === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>' +
+            '<select class="input" onchange="setAltProvider(' + i + ', this.value)">' + ['openai', 'gemini', 'deepseek', 'groq', 'openrouter', 'ollama', 'custom'].map(function (p) { return '<option value="' + p + '"' + (a.provider === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>' +
             '<input class="input" type="password" value="' + esc(keyVal) + '" placeholder="' + esc(keyPlaceholder) + '" oninput="setAltApiKey(' + i + ', this.value)">' +
             '<input class="input" value="' + esc(a.model || '') + '" placeholder="Model" oninput="setAltModel(' + i + ', this.value)">' +
+            (a.provider === 'custom' ? '<input class="input" value="' + esc(a.baseUrl || '') + '" placeholder="Base URL (https://.../v1)" oninput="setAltBaseUrl(' + i + ', this.value)">' : '') +
             '</div>' +
             '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap;">' +
                 '<button class="btn btn-gray btn-sm" onclick="testAltProvider(' + i + ')"><i class="fa-solid fa-plug"></i> Test provider</button>' +
@@ -28311,9 +28312,10 @@ function addAltProvider() {
     renderAlts();
 }
 function delAlt(i) { alts.splice(i, 1); renderAlts(); }
-function setAltProvider(i, v) { if (alts[i]) alts[i].provider = v; }
+function setAltProvider(i, v) { if (alts[i]) { alts[i].provider = v; if (v === 'custom') renderAlts(); } }
 function setAltApiKey(i, v) { if (alts[i]) alts[i].apiKey = v; }
 function setAltModel(i, v) { if (alts[i]) alts[i].model = v; }
+function setAltBaseUrl(i, v) { if (alts[i]) alts[i].baseUrl = v; }
 
 // ---- Quick replies ----
 function renderSqs() {
