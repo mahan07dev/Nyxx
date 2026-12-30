@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, unquote
 
-STATE = {"scenario": "normal", "delay": 0, "count": 12}
+STATE = {"scenario": "normal", "delay": 0, "count": 12, "phone_ui_scale": 2, "pc_ui_scale": 2}
 OVERRIDES = {}  # "/api/path" -> custom JSON, set from the debug panel
 CHAT_EXTRA = {}  # session_key -> {session_key, title, mode, size_bytes, updated_at, messages}
 CHAT_DELETED = set()
@@ -68,6 +68,8 @@ def load_html(path):
             # re-escape backslashes so unescape() below leaves the JSON intact
             body = body.replace(token, json.dumps(val(), ensure_ascii=False).replace("\\", "\\\\"))
     body = re.sub(r"(?<!\\)\$\{(\w+)\}", lambda x: consts.get(x.group(1), x.group(0)), body)
+    body = body.replace("__NYXX_PHONE_UI_SCALE__", str(STATE.get("phone_ui_scale", consts.get("PHONE_UI_SCALE", "2"))))
+    body = body.replace("__NYXX_PC_UI_SCALE__", str(STATE.get("pc_ui_scale", consts.get("PC_UI_SCALE", "2"))))
     html = unescape(body)
     cut = html.rfind("</body>")
     return html[:cut] + DEBUG_UI + html[cut:]
@@ -223,7 +225,8 @@ def mock(path):
         "logs": {"logs": logs}, "logs/settings": {"settings": {}},
         "broadcast/history": {"history": history}, "broadcast/settings": {"settings": {}},
         "cron": {"settings": {"cron_enabled": "1"}, "last_run": {"at": ago(5)}},
-        "settings": {}, "settings/global_defaults": {"settings": {}}, "ai_settings": {"settings": {"ai_display_name": "Nyxx"}},
+        "settings": {"phone_ui_scale": STATE.get("phone_ui_scale", 2), "pc_ui_scale": STATE.get("pc_ui_scale", 2)},
+        "settings/global_defaults": {"settings": {}}, "ai_settings": {"settings": {"ai_display_name": "Nyxx"}},
         "contact/settings": {"settings": {}}, "contact/stats": {"unread": min(n, 2), "today": n, "week": n * 4, "total": n * 9, "messages": n},
         "contact/messages": {"messages": msgs},
         "memory/overview": {"users": users, "groups": groups, "business": [], "totals": {"ai": n, "dm": n, "users": n, "groups": n, "biz_ai": 0, "business_chats": 0}},
@@ -348,6 +351,22 @@ class Handler(BaseHTTPRequestHandler):
                 if self.command == "POST" and len(parts) == 6:
                     print("mock", self.command, path)
                     return self.reply(chat_post(path, raw))
+            if self.command == "POST" and path == "/api/settings/ui_scale":
+                try:
+                    b = json.loads(raw or b"{}")
+                except Exception:
+                    b = {}
+                def clamp_scale(v, fallback=2):
+                    try:
+                        n = int(round(float(v)))
+                    except Exception:
+                        return fallback
+                    return max(0, min(10, n))
+                phone = clamp_scale(b.get("phone_scale", b.get("phone_ui_scale", 2)))
+                pc = clamp_scale(b.get("pc_scale", b.get("pc_ui_scale", 2)))
+                STATE["phone_ui_scale"] = phone
+                STATE["pc_ui_scale"] = pc
+                return self.reply({"success": True, "phone_ui_scale": phone, "pc_ui_scale": pc})
             if self.command == "POST" and path == "/api/messages/forward":
                 try:
                     b = json.loads(raw or b"{}")

@@ -61,7 +61,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -648,7 +648,7 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .chat-compose { display: flex; gap: var(--s2); align-items: flex-end; margin-top: var(--s3); }
 .chat-compose .textarea { min-height: 44px; max-height: 160px; resize: none; border-radius: var(--r-md); }
 
-.tabbar { display: flex; gap: 2px; border-bottom: 1px solid var(--hairline); margin-bottom: var(--s4); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
+.tabbar { --tabbar-edge-bg: var(--bg); position: relative; display: flex; gap: 2px; border-bottom: 1px solid var(--hairline); margin-bottom: var(--s4); overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; overscroll-behavior-x: contain; }
 .tabbar::-webkit-scrollbar { display: none; }
 @media (hover: hover) and (pointer: fine) {
     .tabbar { scrollbar-width: thin; scrollbar-color: var(--fill-3) transparent; }
@@ -657,23 +657,37 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
     .tabbar::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 4px; }
     .tabbar:hover::-webkit-scrollbar-thumb { background: var(--fill-3); }
 }
-.tabbar.dragging { scroll-behavior: auto; cursor: grabbing; user-select: none; }
+.tabbar.dragging, .tabbar.no-smooth-scroll { scroll-behavior: auto; cursor: grabbing; user-select: none; }
+.tabbar.no-smooth-scroll { cursor: inherit; user-select: auto; }
 .tabbar button { border: none; background: none; color: var(--text-3); font-size: var(--fs-subhead); font-weight: 600; padding: 10px 16px; cursor: pointer; position: relative; white-space: nowrap; flex-shrink: 0; }
 .tabbar button.active { color: var(--text); }
 .tabbar button.active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0px; height: 2px; background: var(--accent); border-radius: 2px; }
 .tabbar-arrow {
     position: sticky; top: 0; bottom: 0; z-index: 3; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
-    width: 30px; min-height: 38px; cursor: pointer;
-    color: var(--text-2); background: var(--bg); font-size: 11px;
-    transition: color 0.15s, background 0.15s; user-select: none;
+    width: 34px; min-height: 38px; padding: 0; cursor: pointer; border: 0;
+    color: var(--text-2); background: transparent; font-size: 11px;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
+    transition: opacity 0.18s ease, color 0.15s ease;
 }
-.tabbar-arrow:hover { color: var(--accent); background: var(--surface-2); }
-.tabbar-arrow-l { left: 0; border-right: 1px solid var(--hairline); box-shadow: 6px 0 12px -4px rgba(0,0,0,0.14); }
-.tabbar-arrow-r { right: 0; margin-left: auto; border-left: 1px solid var(--hairline); box-shadow: -6px 0 12px -4px rgba(0,0,0,0.14); }
-.card .tabbar-arrow { background: var(--surface); }
-.sheet .tabbar-arrow { background: var(--bg-elev); }
-@media (hover: none) and (pointer: coarse) { .tabbar-arrow { display: none !important; } }
+.tabbar-arrow.hidden { display: inline-flex !important; opacity: 0; pointer-events: none; }
+.tabbar-arrow i {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 23px; height: 23px; border-radius: 50%;
+    background: var(--tabbar-edge-bg); border: 1px solid var(--hairline);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.10); font-size: 9px;
+    transition: transform 0.14s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.tabbar-arrow:hover i, .tabbar-arrow:focus-visible i { color: var(--accent); background: var(--surface-2); box-shadow: 0 2px 7px rgba(0,0,0,0.14); }
+.tabbar-arrow:focus-visible { outline: none; }
+.tabbar-arrow:focus-visible i { box-shadow: 0 0 0 2px var(--accent-soft), 0 2px 7px rgba(0,0,0,0.14); }
+.tabbar-arrow:active i { transform: scale(0.92); }
+.tabbar-arrow-l { left: 0; margin-right: -12px; padding-right: 6px; background: linear-gradient(to right, var(--tabbar-edge-bg) 62%, transparent); }
+.tabbar-arrow-r { right: 0; margin-left: auto; padding-left: 6px; background: linear-gradient(to left, var(--tabbar-edge-bg) 62%, transparent); }
+.card .tabbar { --tabbar-edge-bg: var(--surface); }
+.sheet .tabbar { --tabbar-edge-bg: var(--bg-elev); }
+@media (pointer: coarse) { .tabbar-arrow { width: 40px; } .tabbar-arrow i { width: 27px; height: 27px; font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .tabbar { scroll-behavior: auto; } .tabbar-arrow, .tabbar-arrow i { transition: none; } }
 .tabpane { display: none; }
 .tabpane.active { display: block; }
 
@@ -2239,7 +2253,10 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
     .tabbar { margin-bottom: 7px; }
     .tabbar button { padding: 6px 8px; min-height: 30px; font-size: 11.5px; }
     .tabbar button.active::after { left: 6px; right: 6px; }
-    .tabbar-arrow { width: 24px; min-height: 32px; }
+    .tabbar-arrow { width: 30px; min-height: 32px; }
+    .tabbar-arrow i { width: 20px; height: 20px; font-size: 8px; }
+    .tabbar-arrow-l { margin-right: -10px; padding-right: 5px; }
+    .tabbar-arrow-r { padding-left: 5px; }
     .list-row { padding: 6px 8px; min-height: 38px; gap: 7px; }
     .list-row .lr-title { font-size: 12px; }
     .list-row .lr-sub, .small { font-size: 10.5px; }
@@ -23208,46 +23225,75 @@ function updateTabbarArrows(bar) {
     var rightEl = bar.querySelector('.tabbar-arrow-r');
     if (!leftEl || !rightEl) return;
     var overflow = (bar.scrollWidth - bar.clientWidth) > 4;
-    if (!overflow) {
-        leftEl.classList.add('hidden');
-        rightEl.classList.add('hidden');
-        return;
-    }
-    leftEl.classList.toggle('hidden', bar.scrollLeft <= 4);
-    rightEl.classList.toggle('hidden', (bar.scrollLeft + bar.clientWidth) >= (bar.scrollWidth - 4));
+    var showLeft = overflow && bar.scrollLeft > 4;
+    var showRight = overflow && (bar.scrollLeft + bar.clientWidth) < (bar.scrollWidth - 4);
+    leftEl.classList.toggle('hidden', !showLeft);
+    rightEl.classList.toggle('hidden', !showRight);
+    leftEl.tabIndex = showLeft ? 0 : -1;
+    rightEl.tabIndex = showRight ? 0 : -1;
+    leftEl.setAttribute('aria-hidden', showLeft ? 'false' : 'true');
+    rightEl.setAttribute('aria-hidden', showRight ? 'false' : 'true');
+}
+function scheduleTabbarArrows(bar) {
+    if (!bar || bar.__tbArrowRaf) return;
+    bar.__tbArrowRaf = requestAnimationFrame(function () {
+        bar.__tbArrowRaf = 0;
+        updateTabbarArrows(bar);
+    });
 }
 function refreshAllTabbars() {
-    __tabbarsList.forEach(updateTabbarArrows);
+    __tabbarsList.forEach(function (bar) { scheduleTabbarArrows(bar); });
 }
 (function initTabbarScrollControls() {
+    var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     document.querySelectorAll('.tabbar').forEach(function (bar) {
         if (bar.dataset.tbEnhanced) return;
         bar.dataset.tbEnhanced = '1';
         var leftEl = document.createElement('span');
         leftEl.className = 'tabbar-arrow tabbar-arrow-l hidden';
         leftEl.setAttribute('role', 'button');
-        leftEl.setAttribute('tabindex', '0');
+        leftEl.setAttribute('tabindex', '-1');
         leftEl.setAttribute('aria-label', 'Scroll tabs left');
+        leftEl.setAttribute('aria-hidden', 'true');
         leftEl.innerHTML = '<i class="fa-solid fa-chevron-left"></i>';
         var rightEl = document.createElement('span');
         rightEl.className = 'tabbar-arrow tabbar-arrow-r hidden';
         rightEl.setAttribute('role', 'button');
-        rightEl.setAttribute('tabindex', '0');
+        rightEl.setAttribute('tabindex', '-1');
         rightEl.setAttribute('aria-label', 'Scroll tabs right');
+        rightEl.setAttribute('aria-hidden', 'true');
         rightEl.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
         bar.insertBefore(leftEl, bar.firstChild);
         bar.appendChild(rightEl);
         __tabbarsList.push(bar);
 
-        leftEl.addEventListener('click', function (e) { e.stopPropagation(); bar.scrollBy({ left: -180, behavior: 'smooth' }); });
-        rightEl.addEventListener('click', function (e) { e.stopPropagation(); bar.scrollBy({ left: 180, behavior: 'smooth' }); });
-        bar.addEventListener('scroll', function () { updateTabbarArrows(bar); }, { passive: true });
+        function scrollTabs(dir) {
+            var max = bar.scrollWidth - bar.clientWidth;
+            if (max <= 4) return;
+            var step = Math.max(140, Math.min(Math.round(bar.clientWidth * 0.65), 320));
+            var target = Math.max(0, Math.min(max, bar.scrollLeft + dir * step));
+            try { bar.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+            catch (e) { bar.scrollLeft = target; }
+        }
+        function wireArrow(el, dir) {
+            el.addEventListener('click', function (e) { e.stopPropagation(); scrollTabs(dir); });
+            el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); scrollTabs(dir); }
+            });
+        }
+        wireArrow(leftEl, -1);
+        wireArrow(rightEl, 1);
+        bar.addEventListener('scroll', function () { scheduleTabbarArrows(bar); }, { passive: true });
 
+        var wheelTimer = 0;
         bar.addEventListener('wheel', function (e) {
             if ((bar.scrollWidth - bar.clientWidth) <= 4) return;
             if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
                 e.preventDefault();
+                bar.classList.add('no-smooth-scroll');
                 bar.scrollLeft += e.deltaY;
+                clearTimeout(wheelTimer);
+                wheelTimer = setTimeout(function () { bar.classList.remove('no-smooth-scroll'); }, 120);
             }
         }, { passive: false });
 
@@ -23278,13 +23324,17 @@ function refreshAllTabbars() {
             var btn = e.target.closest('button');
             if (btn && bar.contains(btn)) {
                 setTimeout(function () {
-                    try { btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (err) {}
-                    updateTabbarArrows(bar);
+                    try { btn.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'nearest', block: 'nearest' }); } catch (err) {}
+                    scheduleTabbarArrows(bar);
                 }, 20);
             }
         }, true);
     });
-    window.addEventListener('resize', function () { requestAnimationFrame(refreshAllTabbars); });
+    window.addEventListener('resize', function () { requestAnimationFrame(refreshAllTabbars); }, { passive: true });
+    window.addEventListener('load', function () { requestAnimationFrame(refreshAllTabbars); });
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function () { requestAnimationFrame(refreshAllTabbars); });
+    }
     if (typeof ResizeObserver !== 'undefined') {
         var ro = new ResizeObserver(function () { refreshAllTabbars(); });
         __tabbarsList.forEach(function (b) { ro.observe(b); });

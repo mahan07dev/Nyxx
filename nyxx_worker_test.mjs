@@ -664,6 +664,10 @@ function testPatch4UiSharedComponents() {
     assert.ok(src.includes("bar.setAttribute('role', 'tablist')"), 'tablist role missing');
     assert.ok(src.includes("b.setAttribute('aria-selected'"), 'aria-selected sync missing');
     assert.ok(src.includes("'ArrowRight'") && src.includes("'ArrowLeft'"), 'tab arrow keys missing');
+    assert.ok(src.includes('function scheduleTabbarArrows'), 'tabbar arrow rAF scheduler missing');
+    assert.ok(src.includes("bar.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' })"), 'smooth tabbar arrow scroll missing');
+    assert.ok(src.includes('.tabbar-arrow.hidden { display: inline-flex !important; opacity: 0; pointer-events: none; }'), 'tabbar arrow fade CSS missing');
+    assert.ok(!src.includes('@media (hover: none) and (pointer: coarse) { .tabbar-arrow { display: none !important; } }'), 'tabbar arrows are still hidden on touch screens');
     assert.ok(src.includes("btn.setAttribute('aria-expanded', 'true')"), 'dropdown aria-expanded missing');
     assert.ok(/function toggleAutoRemove\(\) \{[^}]*show\(\$\('arm-settings'\), on\);[^}]*saveMemPolicies\(\)/.test(src), 'auto-remove toggle does not auto-save');
 
