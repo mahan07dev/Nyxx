@@ -748,7 +748,7 @@ function testPatch5Navigation() {
 
 function testUiScale() {
     const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
-    assert.ok(src.includes('const PHONE_UI_SCALE = 4;') && src.includes('const PC_UI_SCALE = 4;'), 'UI scale constants missing or wrong default');
+    assert.ok(src.includes('const PHONE_UI_SCALE = 2;') && src.includes('const PC_UI_SCALE = 2;'), 'UI scale constants missing or wrong default');
     const html = src.slice(src.indexOf('const DASHBOARD_HTML'), src.indexOf('const CHAT_HTML'));
     const style = html.match(/<style id="nyxx-v496-ui">([\s\S]*?)<\/style>/);
     assert.ok(style && style[1].includes('/* ===== Compact scale'), 'compact style block missing');
@@ -761,19 +761,23 @@ function testUiScale() {
         new Function('document', body)({ getElementById: () => el });
         return el.textContent;
     };
-    const def = run(4, 4);
+    const def = run(2, 2);
     assert.ok(def.includes('@media (min-width: 1021px)') && def.includes('@media (max-width: 1020px)'), 'default scale must build PC and phone blocks');
-    assert.ok(def.includes('--fs-body: 13px;') && def.includes('--h-control: 35px;'), 'default must keep the current compact sizes');
+    assert.ok(def.includes('--fs-body: 15px;') && def.includes('--fs-body: 13px;') && def.includes('--h-control: 35px;'), 'default level 2 must keep the compact sizes');
+    assert.ok(!def.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }'), 'default level 2 must keep grid layout');
     const tiny = run(0, 0);
-    assert.ok(tiny.includes('--fs-body: 9.1px;') && !tiny.includes('--fs-body: 13px;'), 'level 0 must be smallest');
-    const orig = run(5, 5);
-    assert.ok(!orig.includes('Compact scale') && !orig.includes('--fs-body: 13px;') && !orig.includes('--h-control: 35px;'), 'level 5 must restore original sizes');
-    const pcOnly = run(5, 0);
+    assert.ok(tiny.includes('--fs-body: 10.5px;') && tiny.includes('--fs-body: 9.1px;') && !tiny.includes('--fs-body: 15px;'), 'level 0 must be smallest');
+    assert.ok(tiny.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }') && tiny.includes('repeat(2, minmax(0, 1fr))'), 'level 0 must stack wide grids');
+    const nearOrig = run(9, 9);
+    assert.ok(nearOrig.includes('@media (min-width: 1021px)') && nearOrig.includes('--fs-body: 17.1px;'), 'level 9 must be a little smaller than original');
+    const orig = run(10, 10);
+    assert.ok(!orig.includes('Compact scale') && !orig.includes('--fs-body: 13px;') && !orig.includes('--h-control: 35px;'), 'level 10 must restore original sizes');
+    const pcOnly = run(10, 0);
     assert.ok(pcOnly.includes('@media (min-width: 1021px)') && pcOnly.includes('--fs-body: 10.5px;') && !pcOnly.includes('--fs-body: 9.1px;'), 'PC level must not scale phones');
-    const phoneOnly = run(0, 5);
+    const phoneOnly = run(0, 10);
     assert.ok(!phoneOnly.includes('@media (min-width: 1021px)') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
-    assert.equal(run(-3, 9), phoneOnly, 'levels below 0 and above 5 must clamp');
-    console.log('PASS UI scale: 0-5 phone/PC levels, default compact, level 5 original, clamping');
+    assert.equal(run(-3, 99), phoneOnly, 'levels below 0 and above 10 must clamp');
+    console.log('PASS UI scale: 0-10 phone/PC levels, default level 2 compact, level 10 original, clamping');
 }
 
 try {

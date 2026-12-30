@@ -8,11 +8,13 @@
 // ============================================================================
 const VERSION = '6.9.0';
 const SCHEMA_VERSION = 47;
-// UI size for the dashboard. Each value is a number from 0 to 5:
-// 5 = original size before the compact scale, 4 = current compact size (default), 0 = smallest.
+// UI size for the dashboard. Each value is a number from 0 to 10:
+// 10 = original size before the compact scale, 2 = compact size (default), 0 = smallest.
+// Levels 0-1 shrink below the compact size and stack wide grids; levels 3-9 grow
+// smoothly toward the original size.
 // First is for phones, second is for PC screens.
-const PHONE_UI_SCALE = 4;
-const PC_UI_SCALE = 4;
+const PHONE_UI_SCALE = 2;
+const PC_UI_SCALE = 2;
 
 const NYXX_SUPPORT_SYSTEM_PROMPT = `You are Nyxx AI Support, the official built-in assistant inside the Nyxx dashboard.
 Help the user configure commands, keyboards, Force Join, proxies, custom domains, AI, MCP, channels, groups, and media library.
@@ -35,7 +37,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (global constants PHONE_UI_SCALE for phones and PC_UI_SCALE for PC screens, each 0-5: 5 is the original size, 4 is the compact default, 0 is the smallest); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (global constants PHONE_UI_SCALE for phones and PC_UI_SCALE for PC screens, each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -2270,9 +2272,9 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
     var phone = Number(${PHONE_UI_SCALE});
     var pc = Number(${PC_UI_SCALE});
     function clampLevel(v) {
-        if (!isFinite(v)) return 4;
+        if (!isFinite(v)) return 2;
         v = Math.round(v);
-        return Math.max(0, Math.min(5, v));
+        return Math.max(0, Math.min(10, v));
     }
     phone = clampLevel(phone);
     pc = clampLevel(pc);
@@ -2291,20 +2293,27 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
     var base = compact.slice(0, pi);
     var phoneRules = compact.slice(pi + phoneOpen.length, si);
     var small = compact.slice(si);
-    // Level 4 is the compact look. Lower levels shrink it. Level 5 keeps the original sizes.
-    var factors = [0.70, 0.775, 0.85, 0.925, 1];
+    // Level 2 is the compact look. Levels 0-1 shrink it; levels 3-9 grow it toward the original.
+    // Level 10 keeps the original sizes.
+    var factors = [0.70, 0.85, 1, 1.02, 1.04, 1.06, 1.08, 1.10, 1.12, 1.14];
     function scalePx(text, f) {
         return text.replace(/(-?[0-9]*[.]?[0-9]+)px/g, function (m, n) {
             return (Math.round(parseFloat(n) * f * 100) / 100) + 'px';
         });
     }
     var nl = String.fromCharCode(10);
+    function layoutRules(level) {
+        if (level > 1) return '';
+        return '.grid-2, .grid-3 { grid-template-columns: 1fr; }' + nl + '.stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }' + nl;
+    }
+    var fixed = '.content { max-width: 1040px; }' + nl;
+    base = base.replace('.content { max-width: 1040px; }', '');
     var out = '';
-    if (pc < 5) out += '@media (min-width: 1021px) {' + nl + scalePx(base, factors[pc]) + nl + '}' + nl;
-    if (phone < 5) {
-        out += '@media (max-width: 1020px) {' + nl + scalePx(base, factors[phone]) + scalePx(phoneRules, factors[phone]) + nl + '}' + nl;
+    if (pc < 10) out += '@media (min-width: 1021px) {' + nl + fixed + scalePx(base + layoutRules(pc), factors[pc]) + nl + '}' + nl;
+    if (phone < 10) {
+        out += '@media (max-width: 1020px) {' + nl + fixed + scalePx(base, factors[phone]) + scalePx(phoneRules + layoutRules(phone), factors[phone]) + nl + '}' + nl;
         var brace = small.indexOf('{');
-        out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1), factors[phone]);
+        out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(phone), factors[phone]);
     }
     el.textContent = keep + out;
 })();
