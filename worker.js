@@ -5458,11 +5458,12 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                 <div class="card">
                     <div class="card-head"><div class="card-title c-purple"><i class="fa-solid fa-key"></i> Provider &amp; connection</div></div>
                     <details class="help">
-                        <summary><i class="fa-solid fa-circle-info"></i> Provider setup tips (OpenAI, Gemini, DeepSeek, Groq, Ollama)</summary>
+                        <summary><i class="fa-solid fa-circle-info"></i> Provider setup tips (OpenAI, Gemini, DeepSeek, Groq, OpenRouter, Ollama, Custom)</summary>
                         <div>
                             Pick an AI service, paste your API key, choose a model.<br>
                             <b>OpenAI</b>, <b>Gemini</b>, <b>DeepSeek</b>, <b>Groq</b> and <b>OpenRouter</b> all work with a key you can get from their website.<br>
-                            <b>Ollama</b> is for self-hosted models — leave the base URL alone unless you run your own.
+                            <b>Ollama</b> is for self-hosted models — leave the base URL alone unless you run your own.<br>
+                            <b>Custom</b> works with any OpenAI-compatible API — paste its base URL and model.
                         </div>
                     </details>
                     <div class="grid grid-2">
