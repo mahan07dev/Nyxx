@@ -709,6 +709,11 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
 .kb-btn-card .arw.del:hover { background: var(--red-soft); color: var(--red); }
 .kb-btn-card .arw.edit:hover { background: var(--accent-soft); color: var(--accent); }
 .kb-btn-card .arw-spacer { flex: 1; }
+.kb-btn-card button.typ { font-family: inherit; border: none; }
+.kb-btn-card button.val { border: none; background: transparent; padding: 0; width: 100%; text-align: left; cursor: pointer; }
+.kb-btn-card .val.empty { color: var(--text-4); font-style: italic; }
+.kb-act-editor { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0; }
+.kb-act-editor .kb-act-input { flex: 1 1 160px; min-width: 0; }
 
 @media (max-width: 640px) {
     .kb-rowchips { padding: 10px 0; gap: 10px; align-items: stretch; }
@@ -716,9 +721,15 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
     .kb-btn-card { flex: 1 1 100%; padding: 12px 14px; }
     .kb-btn-card .lbl { font-size: 15px; }
     .kb-btn-card .val { font-size: 12px; }
-    .kb-btn-card .arw { width: 36px; height: 36px; font-size: 14px; }
+    .kb-btn-card .arw { width: 44px; height: 44px; font-size: 15px; }
     .kb-btn-card .kb-card-actions { flex-wrap: wrap; justify-content: center; row-gap: 8px; column-gap: 6px; padding-top: 10px; margin-top: 6px; }
     .kb-btn-card .arw-spacer { flex: 0 0 100%; height: 0; margin: -4px 0; padding: 0; overflow: hidden; pointer-events: none; }
+    .kb-btn-card .kb-color-row { flex-wrap: wrap; gap: 10px; }
+    .kb-color-swatch { width: 44px; height: 44px; }
+    .kb-act-editor .btn-sm { min-height: 44px; }
+    #cmd-pane-keyboards .btn-sm, #msg-pane-keyboards .btn-sm { min-height: 44px; min-width: 44px; }
+    #cmd-pane-keyboards .input, #msg-pane-keyboards .input { min-height: 44px; }
+    #cmd-pane-keyboards .segmented button, #msg-pane-keyboards .segmented button { min-height: 44px; }
 }
 .kb-preview { display: flex; flex-direction: column; gap: 4px; margin-top: var(--s3); padding: var(--s3); background: var(--surface-2); border-radius: var(--r-sm); border: 1px dashed var(--hairline); }
 .kb-preview .pv-label { font-size: var(--fs-caption2); color: var(--text-4); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
@@ -6646,19 +6657,19 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div class="switch-row"><div><div class="sw-label">Inline keyboard</div><div class="sw-sub">Buttons attached under the message.</div></div><button class="switch" id="cmd-inline-toggle" onclick="toggleCmdSection('inline')"></button></div>
                 <div id="cmd-inline-section" class="hidden" style="margin-bottom:16px;">
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
-                        <input class="input" id="kbCmd-inline-label" placeholder="Label" style="flex:1.2 1 130px;min-width:110px;">
-                        <select class="input" id="kbCmd-inline-type" onchange="kbInlineTypeToggle('kbCmd')" style="flex: 1.2 1 130px;">
+                        <input class="input" id="kbCmd-inline-label" placeholder="Label" maxlength="64" aria-label="Button label" style="flex:1.2 1 130px;min-width:110px;">
+                        <select class="input" id="kbCmd-inline-type" aria-label="Button type" onchange="kbInlineTypeToggle('kbCmd')" style="flex: 1.2 1 130px;">
                             <option value="command">Command</option><option value="callback">Callback</option><option value="url">URL</option><option value="alert">Popup alert</option><option value="toast">Toast</option><option value="copy">Copy text</option><option value="login_url">Login URL</option><option value="web_app">Web App</option><option value="switch_inline_query">Share via inline query</option><option value="switch_inline_query_current_chat">Inline query in this chat</option><option value="switch_inline_query_chosen_chat">Inline query in chosen chat</option>
                         </select>
-                        <select class="input" id="kbCmd-inline-style" style="flex: 1.2 1 130px;" title="Button color">
+                        <select class="input" id="kbCmd-inline-style" style="flex: 1.2 1 130px;" title="Button color" aria-label="Button color">
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
                         </select>
                         <div class="cmd-ac-wrap" id="kbCmd-inline-wrap">
-                            <input class="input" id="kbCmd-inline-value" data-cmd-ac="command" placeholder="/command (search or type custom)" autocomplete="off">
+                            <input class="input" id="kbCmd-inline-value" data-cmd-ac="command" placeholder="/command (search or type custom)" autocomplete="off" aria-label="Button value">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
-                        <select class="input hidden" id="kbCmd-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
-                        <select class="input" id="kbCmd-inline-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
+                        <select class="input hidden" id="kbCmd-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker" aria-label="Allowed chats for inline query"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
+                        <select class="input" id="kbCmd-inline-row" style="width:auto;" title="Target row" aria-label="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
                         <button type="button" class="btn btn-primary btn-sm" id="kbCmd-inline-add-btn" onclick="kbCmd.inlineAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbCmd.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
@@ -6689,7 +6700,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
                         <div class="field" style="margin-bottom:8px;">
                             <label class="field-label tiny">Who can see / use this button?</label>
-                            <div class="segmented segmented_mobile" id="kbCmd-inline-vis">
+                            <div class="segmented segmented_mobile" id="kbCmd-inline-vis" role="group" aria-label="Button visibility">
                                 <button type="button" class="active" data-v="everyone" onclick="setSeg('kbCmd-inline-vis','everyone')">Everyone</button>
                                 <button type="button" data-v="admin" onclick="setSeg('kbCmd-inline-vis','admin')">Admins only</button>
                                 <button type="button" data-v="moderator" onclick="setSeg('kbCmd-inline-vis','moderator')">Admins + Moderators</button>
@@ -6746,18 +6757,18 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div class="switch-row"><div><div class="sw-label">Reply keyboard</div><div class="sw-sub">Persistent buttons below the chat input box.</div></div><button class="switch" id="cmd-reply-toggle" onclick="toggleCmdSection('reply')"></button></div>
                 <div id="cmd-reply-section" class="hidden" style="margin-bottom:16px;">
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
-                        <input class="input" id="kbCmd-reply-label" placeholder="Button text" style="flex:1.2 1 130px;min-width:110px;">
-                        <select class="input" id="kbCmd-reply-type" onchange="kbReplyTypeToggle('kbCmd')" style="flex:1.2 1 150px;" title="Button type">
+                        <input class="input" id="kbCmd-reply-label" placeholder="Button text" maxlength="64" aria-label="Button label" style="flex:1.2 1 130px;min-width:110px;">
+                        <select class="input" id="kbCmd-reply-type" onchange="kbReplyTypeToggle('kbCmd')" style="flex:1.2 1 150px;" title="Button type" aria-label="Button type">
                             <option value="">Command / text</option><option value="request_contact">Request contact</option><option value="request_location">Request location</option><option value="request_poll">Request poll</option><option value="request_users">Request users</option><option value="request_chat">Request chat</option><option value="web_app">Web App</option>
                         </select>
                         <div class="cmd-ac-wrap">
-                            <input class="input" id="kbCmd-reply-value" data-cmd-ac="command" placeholder="Run /command (search or type custom)" autocomplete="off">
+                            <input class="input" id="kbCmd-reply-value" data-cmd-ac="command" placeholder="Run /command (search or type custom)" autocomplete="off" aria-label="Reply button value">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
-                        <select class="input" id="kbCmd-reply-style" style="flex: 1.2 1 130px;" title="Button color">
+                        <select class="input" id="kbCmd-reply-style" style="flex: 1.2 1 130px;" title="Button color" aria-label="Button color">
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
                         </select>
-                        <select class="input" id="kbCmd-reply-row" style="flex: 1.2 1 130px;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
+                        <select class="input" id="kbCmd-reply-row" style="flex: 1.2 1 130px;" title="Target row" aria-label="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
                         <button type="button" class="btn btn-primary btn-sm" id="kbCmd-reply-add-btn" onclick="kbCmd.replyAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbCmd.addRow('reply')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
@@ -6765,7 +6776,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
                         <div class="field" style="margin-bottom:8px;">
                             <label class="field-label tiny">Who can see / use this button?</label>
-                            <div class="segmented segmented_mobile" id="kbCmd-reply-vis">
+                            <div class="segmented segmented_mobile" id="kbCmd-reply-vis" role="group" aria-label="Button visibility">
                                 <button type="button" class="active" data-v="everyone" onclick="setSeg('kbCmd-reply-vis','everyone')">Everyone</button>
                                 <button type="button" data-v="admin" onclick="setSeg('kbCmd-reply-vis','admin')">Admins only</button>
                                 <button type="button" data-v="moderator" onclick="setSeg('kbCmd-reply-vis','moderator')">Admins + Moderators</button>
@@ -7082,19 +7093,19 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div class="switch-row"><div><div class="sw-label">Inline keyboard</div><div class="sw-sub">Buttons under the message.</div></div><button class="switch" id="msg-inline-toggle" onclick="toggleMsgSection('inline')"></button></div>
                 <div id="msg-inline-section" class="hidden" style="margin-bottom:16px;">
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
-                        <input class="input" id="kbMe-inline-label" placeholder="Label" style="flex:1.2 1 130px;min-width:110px;">
-                        <select class="input" id="kbMe-inline-type" onchange="kbInlineTypeToggle('kbMe')" style="flex: 1.2 1 130px;">
+                        <input class="input" id="kbMe-inline-label" placeholder="Label" maxlength="64" aria-label="Button label" style="flex:1.2 1 130px;min-width:110px;">
+                        <select class="input" id="kbMe-inline-type" aria-label="Button type" onchange="kbInlineTypeToggle('kbMe')" style="flex: 1.2 1 130px;">
                             <option value="command">Command</option><option value="callback">Callback</option><option value="url">URL</option><option value="alert">Popup alert</option><option value="toast">Toast</option><option value="copy">Copy text</option><option value="login_url">Login URL</option><option value="web_app">Web App</option><option value="switch_inline_query">Share via inline query</option><option value="switch_inline_query_current_chat">Inline query in this chat</option><option value="switch_inline_query_chosen_chat">Inline query in chosen chat</option>
                         </select>
-                        <select class="input" id="kbMe-inline-style" style="flex: 1.2 1 130px;" title="Button color">
+                        <select class="input" id="kbMe-inline-style" style="flex: 1.2 1 130px;" title="Button color" aria-label="Button color">
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
                         </select>
                         <div class="cmd-ac-wrap" id="kbMe-inline-wrap">
-                            <input class="input" id="kbMe-inline-value" data-cmd-ac="command" placeholder="/command (search or type custom)" autocomplete="off">
+                            <input class="input" id="kbMe-inline-value" data-cmd-ac="command" placeholder="/command (search or type custom)" autocomplete="off" aria-label="Button value">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
-                        <select class="input hidden" id="kbMe-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
-                        <select class="input" id="kbMe-inline-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
+                        <select class="input hidden" id="kbMe-inline-chat" style="flex:1.2 1 150px;" title="Allowed chats for the inline query picker" aria-label="Allowed chats for inline query"><option value="user,group">Users &amp; groups</option><option value="user">Users only</option><option value="group">Groups only</option><option value="channel">Channels only</option><option value="user,group,channel">Users, groups &amp; channels</option></select>
+                        <select class="input" id="kbMe-inline-row" style="width:auto;" title="Target row" aria-label="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
                         <button type="button" class="btn btn-primary btn-sm" id="kbMe-inline-add-btn" onclick="kbMe.inlineAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbMe.addRow('inline')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
@@ -7102,7 +7113,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
                         <div class="field" style="margin-bottom:8px;">
                             <label class="field-label tiny">Who can see / use this button?</label>
-                            <div class="segmented segmented_mobile" id="kbMe-inline-vis">
+                            <div class="segmented segmented_mobile" id="kbMe-inline-vis" role="group" aria-label="Button visibility">
                                 <button type="button" class="active" data-v="everyone" onclick="setSeg('kbMe-inline-vis','everyone')">Everyone</button>
                                 <button type="button" data-v="admin" onclick="setSeg('kbMe-inline-vis','admin')">Admins only</button>
                                 <button type="button" data-v="moderator" onclick="setSeg('kbMe-inline-vis','moderator')">Admins + Moderators</button>
@@ -7139,18 +7150,18 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <div class="switch-row"><div><div class="sw-label">Reply keyboard</div><div class="sw-sub">Persistent buttons below the input box.</div></div><button class="switch" id="msg-reply-toggle" onclick="toggleMsgSection('reply')"></button></div>
                 <div id="msg-reply-section" class="hidden">
                     <div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;">
-                        <input class="input" id="kbMe-reply-label" placeholder="Button text" style="flex:1.2 1 130px;min-width:110px;">
-                        <select class="input" id="kbMe-reply-type" onchange="kbReplyTypeToggle('kbMe')" style="flex:1.2 1 150px;" title="Button type">
+                        <input class="input" id="kbMe-reply-label" placeholder="Button text" maxlength="64" aria-label="Button label" style="flex:1.2 1 130px;min-width:110px;">
+                        <select class="input" id="kbMe-reply-type" onchange="kbReplyTypeToggle('kbMe')" style="flex:1.2 1 150px;" title="Button type" aria-label="Button type">
                             <option value="">Command / text</option><option value="request_contact">Request contact</option><option value="request_location">Request location</option><option value="request_poll">Request poll</option><option value="request_users">Request users</option><option value="request_chat">Request chat</option><option value="web_app">Web App</option>
                         </select>
                         <div class="cmd-ac-wrap">
-                            <input class="input" id="kbMe-reply-value" data-cmd-ac="command" placeholder="Run /command (search or type custom)" autocomplete="off">
+                            <input class="input" id="kbMe-reply-value" data-cmd-ac="command" placeholder="Run /command (search or type custom)" autocomplete="off" aria-label="Reply button value">
                             <button type="button" class="cmd-ac-btn" tabindex="-1" aria-label="Browse commands"><i class="fa-solid fa-chevron-down"></i></button>
                         </div>
-                        <select class="input" id="kbMe-reply-style" style="flex: 1.2 1 130px;" title="Button color">
+                        <select class="input" id="kbMe-reply-style" style="flex: 1.2 1 130px;" title="Button color" aria-label="Button color">
                             <option value="">Default</option><option value="primary">Blue</option><option value="success">Green</option><option value="danger">Red</option>
                         </select>
-                        <select class="input" id="kbMe-reply-row" style="width:auto;" title="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
+                        <select class="input" id="kbMe-reply-row" style="width:auto;" title="Target row" aria-label="Target row"><option value="auto">Auto row</option><option value="new">+ New row</option></select>
                         <button type="button" class="btn btn-primary btn-sm" id="kbMe-reply-add-btn" onclick="kbMe.replyAdd()" title="Add / Save button" aria-label="Add / Save button"><i class="fa-solid fa-plus"></i></button>
                         <button type="button" class="btn btn-gray btn-sm" onclick="kbMe.addRow('reply')" title="Add an empty row"><i class="fa-solid fa-grip-lines"></i> + Row</button>
                     </div>
@@ -7158,7 +7169,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                         <summary><i class="fa-solid fa-eye"></i> Button visibility (optional — default: Everyone)</summary>
                         <div class="field" style="margin-bottom:8px;">
                             <label class="field-label tiny">Who can see / use this button?</label>
-                            <div class="segmented segmented_mobile" id="kbMe-reply-vis">
+                            <div class="segmented segmented_mobile" id="kbMe-reply-vis" role="group" aria-label="Button visibility">
                                 <button type="button" class="active" data-v="everyone" onclick="setSeg('kbMe-reply-vis','everyone')">Everyone</button>
                                 <button type="button" data-v="admin" onclick="setSeg('kbMe-reply-vis','admin')">Admins only</button>
                                 <button type="button" data-v="moderator" onclick="setSeg('kbMe-reply-vis','moderator')">Admins + Moderators</button>
@@ -19203,6 +19214,7 @@ function createKeyboardBuilder(prefix, opts) {
     var reply = { rows: [], actions: {}, resize: true, one_time: false, persistent: true, placeholder: '', prompt: '', force_refresh: false };
     var editingInline = null; // {ri, bi} | null
     var editingReply = null;  // {ri, bi} | null
+    var editingAction = null; // {ri, bi} | null
 
     function el(id) { return $(prefix + '-' + id); }
 
@@ -19232,7 +19244,7 @@ function createKeyboardBuilder(prefix, opts) {
             ['danger', 'sw-danger', 'Red']
         ];
         return '<div class="kb-color-row"><span class="kb-color-label">Color</span>' + colors.map(function (c) {
-            return '<button type="button" class="kb-color-swatch ' + c[1] + (cur === c[0] ? ' active' : '') + '" title="' + c[2] + '" onclick="' + prefix + 'Color(\\'' + which + '\\',' + ri + ',' + bi + ',\\'' + c[0] + '\\')"></button>';
+            return '<button type="button" class="kb-color-swatch ' + c[1] + (cur === c[0] ? ' active' : '') + '" title="' + c[2] + '" aria-label="' + c[2] + '" aria-pressed="' + (cur === c[0] ? 'true' : 'false') + '" onclick="' + prefix + 'Color(\\'' + which + '\\',' + ri + ',' + bi + ',\\'' + c[0] + '\\')"></button>';
         }).join('') + '</div>';
     }
 
@@ -19250,9 +19262,9 @@ function createKeyboardBuilder(prefix, opts) {
                     '<span class="kb-rlabel">Row ' + (ri + 1) + ' <span class="muted">(' + row.length + ')</span></span>' +
                     '<div class="kb-row-actions">' +
                         '<button type="button" onclick="' + prefix + 'FocusRow(\\'inline\\',' + ri + ')" title="Target this row when adding"><i class="fa-solid fa-plus"></i> Add here</button>' +
-                        '<button type="button" onclick="' + prefix + 'MoveIR(' + ri + ',-1)" ' + (ri === 0 ? 'disabled' : '') + ' title="Move entire row up"><i class="fa-solid fa-arrow-up"></i></button>' +
-                        '<button type="button" onclick="' + prefix + 'MoveIR(' + ri + ',1)" ' + (ri === inline.length - 1 ? 'disabled' : '') + ' title="Move entire row down"><i class="fa-solid fa-arrow-down"></i></button>' +
-                        '<button type="button" class="del" onclick="' + prefix + 'DelRow(\\'inline\\',' + ri + ')" title="Delete entire row"><i class="fa-regular fa-trash-can"></i></button>' +
+                        '<button type="button" onclick="' + prefix + 'MoveIR(' + ri + ',-1)" ' + (ri === 0 ? 'disabled' : '') + ' title="Move entire row up" aria-label="Move entire row up"><i class="fa-solid fa-arrow-up"></i></button>' +
+                        '<button type="button" onclick="' + prefix + 'MoveIR(' + ri + ',1)" ' + (ri === inline.length - 1 ? 'disabled' : '') + ' title="Move entire row down" aria-label="Move entire row down"><i class="fa-solid fa-arrow-down"></i></button>' +
+                        '<button type="button" class="del" onclick="' + prefix + 'DelRow(\\'inline\\',' + ri + ')" title="Delete entire row" aria-label="Delete entire row"><i class="fa-regular fa-trash-can"></i></button>' +
                     '</div>' +
                 '</div>' +
                 '<div class="kb-rowchips" style="border:none;padding:0;">';
@@ -19316,9 +19328,9 @@ function createKeyboardBuilder(prefix, opts) {
                         '<span class="kb-rlabel">Row ' + (ri + 1) + ' <span class="muted">(' + row.length + ')</span></span>' +
                         '<div class="kb-row-actions">' +
                             '<button type="button" onclick="' + prefix + 'FocusRow(\\'reply\\',' + ri + ')" title="Target this row when adding"><i class="fa-solid fa-plus"></i> Add here</button>' +
-                            '<button type="button" onclick="' + prefix + 'MoveRR(' + ri + ',-1)" ' + (ri === 0 ? 'disabled' : '') + ' title="Move entire row up"><i class="fa-solid fa-arrow-up"></i></button>' +
-                            '<button type="button" onclick="' + prefix + 'MoveRR(' + ri + ',1)" ' + (ri === reply.rows.length - 1 ? 'disabled' : '') + ' title="Move entire row down"><i class="fa-solid fa-arrow-down"></i></button>' +
-                            '<button type="button" class="del" onclick="' + prefix + 'DelRow(\\'reply\\',' + ri + ')" title="Delete entire row"><i class="fa-regular fa-trash-can"></i></button>' +
+                            '<button type="button" onclick="' + prefix + 'MoveRR(' + ri + ',-1)" ' + (ri === 0 ? 'disabled' : '') + ' title="Move entire row up" aria-label="Move entire row up"><i class="fa-solid fa-arrow-up"></i></button>' +
+                            '<button type="button" onclick="' + prefix + 'MoveRR(' + ri + ',1)" ' + (ri === reply.rows.length - 1 ? 'disabled' : '') + ' title="Move entire row down" aria-label="Move entire row down"><i class="fa-solid fa-arrow-down"></i></button>' +
+                            '<button type="button" class="del" onclick="' + prefix + 'DelRow(\\'reply\\',' + ri + ')" title="Delete entire row" aria-label="Delete entire row"><i class="fa-regular fa-trash-can"></i></button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="kb-rowchips" style="border:none;padding:0;">';
@@ -19327,7 +19339,9 @@ function createKeyboardBuilder(prefix, opts) {
                 }
                 row.forEach(function (b, bi) {
                     var act = reply.actions[b.text] || '';
+                    var isActionBtn = !b.type;
                     var editing = editingReply && editingReply.ri === ri && editingReply.bi === bi;
+                    var actEditing = isActionBtn && editingAction && editingAction.ri === ri && editingAction.bi === bi;
                     var canMoveUp = ri > 0 || row.length > 1;
                     var canMoveDown = ri < reply.rows.length - 1 || row.length > 1;
                     var rHasVis = !!((b.vis && b.vis !== 'everyone') || b.vis_allowed || b.vis_disallowed);
@@ -19336,11 +19350,21 @@ function createKeyboardBuilder(prefix, opts) {
                         '<div class="kb-card-head">' +
                             '<span class="lbl" onclick="' + prefix + 'EditR(' + ri + ',' + bi + ')" title="Click to edit this button">' + esc(b.text) + '</span>' +
                             (rHasVis ? '<span class="badge purple" style="font-size:9px;padding:2px 6px;" title="Button visibility restricted"><i class="fa-solid fa-eye-slash"></i> ' + esc(rVisLbl) + '</span>' : '') +
-                            '<span class="typ ' + (act ? 'type-command' : '') + '" style="cursor:pointer;" onclick="' + prefix + 'SetAct(' + ri + ',' + bi + ')" title="Click to set the command this button runs">' + (act ? 'Action' : 'No action') + '</span>' +
+                            (isActionBtn
+                                ? '<button type="button" class="typ ' + (act ? 'type-command' : '') + '" style="cursor:pointer;" onclick="' + prefix + 'SetAct(' + ri + ',' + bi + ')" title="Click to set the command this button runs" aria-label="Edit action for ' + esc(b.text) + '">' + (act ? 'Action' : 'No action') + '</button>'
+                                : '<span class="typ">' + esc(b.type || '') + '</span>') +
                         '</div>' +
-                        (act
-                            ? '<div class="val" title="' + esc(act) + '" style="cursor:pointer;" onclick="' + prefix + 'SetAct(' + ri + ',' + bi + ')">' + esc(act) + '</div>'
-                            : '<div class="val" style="cursor:pointer;color:var(--text-4);font-style:italic;" onclick="' + prefix + 'SetAct(' + ri + ',' + bi + ')">Click to set action…</div>') +
+                        (actEditing
+                            ? '<div class="kb-act-editor">' +
+                                '<input class="input kb-act-input" id="' + prefix + '-act-input" type="text" maxlength="256" value="' + esc(act) + '" placeholder="/command (for example /menu or /help 123)" aria-label="Action command for ' + esc(b.text) + '">' +
+                                '<button type="button" class="btn btn-primary btn-sm" onclick="' + prefix + 'SaveAct()" aria-label="Save action">Save</button>' +
+                                '<button type="button" class="btn btn-gray btn-sm" onclick="' + prefix + 'CancelAct()" aria-label="Cancel editing action">Cancel</button>' +
+                              '</div>'
+                            : (act
+                                ? '<button type="button" class="val kb-act-open" title="' + esc(act) + '" onclick="' + prefix + 'SetAct(' + ri + ',' + bi + ')" aria-label="Edit action for ' + esc(b.text) + '">' + esc(act) + '</button>'
+                                : (isActionBtn
+                                    ? '<button type="button" class="val kb-act-open empty" onclick="' + prefix + 'SetAct(' + ri + ',' + bi + ')" aria-label="Set action for ' + esc(b.text) + '">Click to set action…</button>'
+                                    : ''))) +
                         swatchHtml('reply', ri, bi, b.style) +
                         '<div class="kb-card-actions">' +
                             '<button type="button" class="arw" onclick="' + prefix + 'MoveR(' + ri + ',' + bi + ',-1)" ' + (bi === 0 ? 'disabled' : '') + ' title="Move left" aria-label="Move left"><i class="fa-solid fa-arrow-left"></i></button>' +
@@ -19410,6 +19434,7 @@ function createKeyboardBuilder(prefix, opts) {
         var style = el('inline-style') ? el('inline-style').value : '';
         var rowTarget = el('inline-row') ? el('inline-row').value : 'auto';
         if (!lbl) { toast('Enter a label.', 'error'); return; }
+        if (lbl.length > 64) { toast('Button label must be 64 characters or fewer.', 'error'); return; }
         if (type === 'command') {
             if (!val) { toast('Enter a command or value.', 'error'); return; }
             if (val.charAt(0) !== '/') val = '/' + val;
@@ -19453,8 +19478,10 @@ function createKeyboardBuilder(prefix, opts) {
     }
 
     function replyAdd() {
+        editingAction = null;
         var lbl = el('reply-label').value.trim();
         if (!lbl) { toast('Enter button text.', 'error'); return; }
+        if (lbl.length > 64) { toast('Button label must be 64 characters or fewer.', 'error'); return; }
         var rtype = el('reply-type') ? el('reply-type').value : '';
         var act = el('reply-value').value.trim();
         var style = el('reply-style') ? el('reply-style').value : '';
@@ -19526,6 +19553,7 @@ function createKeyboardBuilder(prefix, opts) {
         if (which === 'reply') {
             rows[ri].forEach(function (b) { delete reply.actions[b.text]; });
             editingReply = null;
+            editingAction = null;
         } else {
             editingInline = null;
         }
@@ -19537,6 +19565,7 @@ function createKeyboardBuilder(prefix, opts) {
         var rows = which === 'inline' ? inline : reply.rows;
         var row = rows[ri];
         if (!row || !row[bi]) return;
+        if (which === 'reply') editingAction = null;
         var item = row.splice(bi, 1)[0];
         var targetRi = ri + dir;
         if (dir < 0) {
@@ -19562,6 +19591,7 @@ function createKeyboardBuilder(prefix, opts) {
     function dupBtn(which, ri, bi) {
         var rows = which === 'inline' ? inline : reply.rows;
         if (!rows[ri] || !rows[ri][bi]) return;
+        if (which === 'reply') editingAction = null;
         var copy = Object.assign({}, rows[ri][bi]);
         if (rows[ri].length < 8) rows[ri].splice(bi + 1, 0, copy);
         else rows.splice(ri + 1, 0, [copy]);
@@ -19593,6 +19623,7 @@ function createKeyboardBuilder(prefix, opts) {
 
     function editReply(ri, bi) {
         var b = reply.rows[ri][bi];
+        editingAction = null;
         el('reply-label').value = b.text;
         if (el('reply-type')) el('reply-type').value = b.type || '';
         el('reply-value').value = b.type ? (b.value || '') : (reply.actions[b.text] || '');
@@ -19607,13 +19638,32 @@ function createKeyboardBuilder(prefix, opts) {
     }
 
     function setAct(ri, bi) {
-        var b = reply.rows[ri][bi];
-        var cur = reply.actions[b.text] || '';
-        var v = prompt('Command for "' + b.text + '" (e.g. /menu or /help 123):', cur);
-        if (v === null) return;
-        v = v.trim();
-        if (v) reply.actions[b.text] = v.charAt(0) === '/' ? v : '/' + v;
+        var b = reply.rows[ri] && reply.rows[ri][bi];
+        if (!b || b.type) return;
+        editingReply = null;
+        editingAction = { ri: ri, bi: bi };
+        renderReply();
+        try {
+            var inp = el('act-input');
+            if (inp) { inp.focus(); inp.select(); }
+        } catch (e) {}
+    }
+    function saveAct() {
+        if (!editingAction) return;
+        var ri = editingAction.ri, bi = editingAction.bi;
+        var b = reply.rows[ri] && reply.rows[ri][bi];
+        if (!b) { editingAction = null; renderReply(); return; }
+        var inp = el('act-input');
+        var v = inp ? inp.value.trim() : '';
+        if (v.length > 256) { toast('Button action must be 256 characters or fewer.', 'error'); return; }
+        if (v && v.charAt(0) !== '/') v = '/' + v;
+        if (v) reply.actions[b.text] = v;
         else delete reply.actions[b.text];
+        editingAction = null;
+        renderReply();
+    }
+    function cancelAct() {
+        editingAction = null;
         renderReply();
     }
 
@@ -19639,9 +19689,10 @@ function createKeyboardBuilder(prefix, opts) {
         if (addBtn) addBtn.innerHTML = '<i class="fa-solid fa-plus"></i>';
         renderInline();
     }
-    function moveR(ri, bi, d) { var row = reply.rows[ri]; var j = bi + d; if (j < 0 || j >= row.length) return; var t = row.splice(bi, 1)[0]; row.splice(j, 0, t); renderReply(); }
-    function moveRR(ri, d) { var j = ri + d; if (j < 0 || j >= reply.rows.length) return; var t = reply.rows.splice(ri, 1)[0]; reply.rows.splice(j, 0, t); renderReply(); }
+    function moveR(ri, bi, d) { editingAction = null; var row = reply.rows[ri]; var j = bi + d; if (j < 0 || j >= row.length) return; var t = row.splice(bi, 1)[0]; row.splice(j, 0, t); renderReply(); }
+    function moveRR(ri, d) { editingAction = null; var j = ri + d; if (j < 0 || j >= reply.rows.length) return; var t = reply.rows.splice(ri, 1)[0]; reply.rows.splice(j, 0, t); renderReply(); }
     function delR(ri, bi) {
+        editingAction = null;
         var t = reply.rows[ri].splice(bi, 1)[0];
         delete reply.actions[t.text];
         var rowRemoved = !reply.rows[ri].length;
@@ -19695,6 +19746,7 @@ function createKeyboardBuilder(prefix, opts) {
 
     function loadReply(raw) {
         reply = { rows: [], actions: {}, resize: true, one_time: false, persistent: true, placeholder: '', prompt: '', force_refresh: false };
+        editingAction = null;
         if (raw) {
             try {
                 var o = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -19750,6 +19802,7 @@ function createKeyboardBuilder(prefix, opts) {
         reply = { rows: [], actions: {}, resize: true, one_time: false, persistent: true, placeholder: '', prompt: '', force_refresh: false };
         editingInline = null;
         editingReply = null;
+        editingAction = null;
         const ib = el('inline-add-btn'); if (ib) ib.innerHTML = '<i class="fa-solid fa-plus"></i>';
         const rb = el('reply-add-btn');  if (rb) rb.innerHTML = '<i class="fa-solid fa-plus"></i>';
         writeVis('inline', null);
@@ -19778,6 +19831,8 @@ function createKeyboardBuilder(prefix, opts) {
     window[prefix + 'MoveI'] = moveI; window[prefix + 'MoveIR'] = moveIR; window[prefix + 'DelI'] = delI;
     window[prefix + 'MoveR'] = moveR; window[prefix + 'MoveRR'] = moveRR; window[prefix + 'DelR'] = delR;
     window[prefix + 'SetAct'] = setAct;
+    window[prefix + 'SaveAct'] = saveAct;
+    window[prefix + 'CancelAct'] = cancelAct;
     window[prefix + 'EditI'] = editInline;
     window[prefix + 'EditR'] = editReply;
     window[prefix + 'MoveBtnRow'] = moveBtnRow;
@@ -19798,6 +19853,7 @@ function kbInlineTypeToggle(prefix) {
     if (chatSel) chatSel.classList.toggle('hidden', type !== 'switch_inline_query_chosen_chat');
     if (valEl) {
         valEl.dataset.acEnabled = isCmd ? '1' : '0';
+        valEl.maxLength = isCmd ? 256 : ((type === 'copy' || type === 'switch_inline_query' || type === 'switch_inline_query_current_chat' || type === 'switch_inline_query_chosen_chat') ? 256 : ((type === 'alert' || type === 'toast') ? 200 : (type === 'callback' ? 256 : 2048)));
         var ph = '/command (search or type custom)';
         if (!isCmd) {
             if (type === 'url') ph = 'https://… (or https://t.me/proxy?…)';
@@ -19825,6 +19881,7 @@ function kbReplyTypeToggle(prefix) {
     var valEl = $(prefix + '-reply-value');
     if (!valEl) return;
     valEl.dataset.acEnabled = type === '' ? '1' : '0';
+    valEl.maxLength = type === '' ? 256 : (type === 'web_app' ? 2048 : 16);
     if (type === '') valEl.placeholder = 'Run /command (search or type custom)';
     else if (type === 'request_poll') valEl.placeholder = 'regular or quiz';
     else if (type === 'request_users' || type === 'request_chat') valEl.placeholder = 'Numeric request ID (for example 1)';
