@@ -6,7 +6,7 @@ Repo: `C:\Users\HP\Desktop\Nyxx\Nyxx` (branch `main`, Git Bash on Windows)
 ## Current state
 
 - `VERSION = '6.9.0'`, `SCHEMA_VERSION = 48` in `worker.js`. No release bump yet. Checked 2026-12-30.
-- `HEAD` is `c745857` (Patch 8 payload tests; report commit on top). Working tree is clean. `AGENTS.md` and the `980`→`1020` breakpoint edit are already committed earlier (`af54f41`).
+- `HEAD` is `fcaf6f1` (tabbar arrow padding and UI scale steps/defaults; HANDOFF commit on top). Working tree is clean. `AGENTS.md` and the `980`→`1020` breakpoint edit are already committed earlier (`af54f41`).
 - Nothing has been pushed or tagged. Push and tag only after the user confirms.
 - Reviews done during development were DOM and computed-style checks in the mock browser. No screenshot or visual look review was done.
 
@@ -16,7 +16,8 @@ Recent commits (newest first), all on `main`, none pushed:
 
 | Commit | Summary |
 |---|---|
-| (this commit) | **Patch 8 handoff.** Updated `HANDOFF.md` with Patch 8 status, commits, untested parts and live-test checklist; no code changed. |
+| (this commit) | **HANDOFF update.** Recorded tabbar arrow padding fix, even UI scale ladder, new defaults and the pending Command editor wireframe; no code changed. |
+| `fcaf6f1` | **Tabbar arrow padding and UI scale steps.** Hidden tabbar arrows collapse to zero width and cancel the tabbar gap. UI scale 0-10 now scales one compact CSS base with even ~6% steps (level 10 is no longer the old CSS jump). Fresh defaults: phone 8, PC 7; `REQUIRED_SETTINGS` uses the constants; mock defaults, KB, README and `testUiScale` updated. |
 | `c745857` | **Patch 8: Markdown payload tests.** Added `testPatch8Markdown` covering save validation, `sendRichMessage` + variable escaping, inline rich results, HTML caption conversion, plain fallback without retry, broadcast send/edit, and unchanged HTML path. |
 | `5c54518` | **Patch 8: format UI, preview and docs.** Format selector in command, featured and broadcast UIs; Markdown preview renderer; hints, KB (both copies), README and MCP featured descriptions updated. |
 | `1fd7c65` | **Patch 8: inline, broadcast, forward and featured.** Inline command/featured rich results, broadcast/forward format handling, featured formatted sends. |
@@ -56,7 +57,7 @@ Test coverage added in the recent work:
 - **Patch 4 save model:** forms either auto-save or use a sticky save bar, never both. Memory & D1 policy and auto-remove controls auto-save on change (no Save button). Explicit sticky save bars stay on DM Rules, Group, Channel, Contact, Business, Force Join, Bot AI, Permissions, Bot Profile, Web App and Automatic cleanup. Menu keeps "Save locally" and "Sync to Telegram".
 - **Destructive actions:** live in More menus or Danger zone cards only. Group and Channel Leave buttons are in the Danger zone cards.
 - **Mobile:** hide the WebGL orb and status pill text at ≤1020px (pills keep `aria-label`). Hide the static page heading at ≤900px because the topbar shows the page name; dynamic user/group/channel titles stay. Inputs stay 16px on ≤640px so iOS does not zoom.
-- **UI scale (user request):** `PHONE_UI_SCALE` and `PC_UI_SCALE` are 0-10, default 2 (old compact level 4). Level 10 is the original CSS, level 2 the compact CSS, levels 0-1 shrink below compact and stack `.grid-2`/`.grid-3` in one column with 2-column stats, levels 3-9 scale the compact CSS smoothly up to 1.14x. `KB.txt`, embedded KB, README and `testUiScale` match.
+- **UI scale (user request):** `PHONE_UI_SCALE` = 8 (phones) and `PC_UI_SCALE` = 7 (PC) are the fresh-install defaults, chosen from browser checks (PC 7 matches the old compact look at 15.18px body; phone 8 gives a 13.92px body). Levels 0-10 all scale the same compact CSS with an even ~6% factor ladder (`[0.680, 0.720, 0.762, 0.807, 0.854, 0.904, 0.956, 1.012, 1.071, 1.134, 1.200]`), so adjacent steps look alike. Levels 0-1 also stack `.grid-2`/`.grid-3` in one column with 2-column stats. `KB.txt`, embedded KB, README and `testUiScale` match.
 - **Bot mentions:** any visible `@bot` username mention opens the bot in Telegram. Chat bubbles and pills are skipped by the text decorator.
 - **Patch 5 sitemap (approved and implemented):** new Bot group, unified page names, one MCP setup page (Bot AI tab is "Tool Calling"), one Contact entry (Inbox → Contact Settings), one DM tab (DM Rules), and clear Export / Import (JSON) labels. Internal setting keys, JSON `type` values, filenames and API routes did not change.
 - **Patch 6:** deferred by the user's choice. Do not implement it.
@@ -118,7 +119,7 @@ This runs `worker.js` with an in-memory D1 (`bun:sqlite`) and a fake Telegram AP
 PASS featured builder model: ...
 PASS patch 4 shared UI: ...
 PASS patch 5 navigation: ...
-PASS UI scale: 0-10 phone/PC levels, default level 2 compact, level 10 original, clamping
+PASS UI scale: even 0-10 steps, phone 8 / PC 7 defaults, runtime apply, D1 save/load and HTML injection, clamping
 PASS MCP category gate: empty and partial category lists enforced
 ```
 
@@ -175,6 +176,10 @@ Live-test checklist:
 10. Business: send the same Markdown command in a Business chat. Confirm it stays HTML-only (no `sendRichMessage`).
 11. UI/preview: open Command, Featured and Broadcast editors. Confirm the Format selector saves and reloads. Check the chat history preview renders bold, italic, strike, spoiler, code, quote, list and links, and that HTML messages look the same as before.
 12. Docs: check the in-panel hints, support KB, README and MCP tool descriptions match the deployed behavior.
+
+### Next patch: Command editor full page (wireframe awaiting approval)
+
+Move the Command editor from `#cmd-modal` to a full page with no stacked dialogs. Warn before leaving with unsaved changes, keep Back and browser Back working, and keep all existing fields and save behavior. Media picker, Export / Import and the leave warning must not open as dialogs on top of the editor. Wireframe sent to the user; wait for approval before coding. Propose other editors only after this one is approved.
 
 ### Patch 9: release
 
