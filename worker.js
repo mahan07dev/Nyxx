@@ -9,12 +9,11 @@
 const VERSION = '6.9.0';
 const SCHEMA_VERSION = 48;
 // UI size for the dashboard. Each value is a number from 0 to 10:
-// 10 = original size before the compact scale, 2 = compact size (default), 0 = smallest.
-// Levels 0-1 shrink below the compact size and stack wide grids; levels 3-9 grow
-// smoothly toward the original size.
+// 0 = smallest, 10 = largest. Every step changes sizes by about 6%, so the gaps
+// between levels feel the same. Levels 0-1 also stack wide grids.
 // First is for phones, second is for PC screens.
-const PHONE_UI_SCALE = 2;
-const PC_UI_SCALE = 2;
+const PHONE_UI_SCALE = 8;
+const PC_UI_SCALE = 7;
 function clampUiScaleValue(v, fallback) {
     if (v === null || v === undefined || v === '') return fallback;
     const n = Number(v);
@@ -61,7 +60,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 768px tablet breakpoint instead of overflowing. The phone and hamburger layout starts below 768px. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 0 is the smallest size and 10 is the largest; every level scales the same compact CSS by about 6% per step, so each step looks equally large; defaults are 8 for phones and 7 for PC; levels 0-1 stack wide grids and use 2-column stats); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support; hidden arrows take no space, so tabbars have no extra edge padding. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 768px tablet breakpoint instead of overflowing. The phone and hamburger layout starts below 768px. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -668,9 +667,11 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 34px;
     width: 34px; min-height: 38px; padding: 0; cursor: pointer; border: 0;
     color: var(--text-2); background: transparent; font-size: 11px;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none;
-    transition: opacity 0.18s ease, color 0.15s ease;
+    transition: opacity 0.18s ease, color 0.15s ease, width 0.18s ease, padding 0.18s ease, margin 0.18s ease;
 }
-.tabbar-arrow.hidden { display: inline-flex !important; opacity: 0; pointer-events: none; }
+.tabbar-arrow.hidden { display: inline-flex !important; width: 0; min-width: 0; min-height: 0; height: 0; padding: 0; opacity: 0; pointer-events: none; overflow: hidden; }
+.tabbar-arrow-l.hidden { margin-left: 0; margin-right: -2px; }
+.tabbar-arrow-r.hidden { margin-left: -2px; margin-right: 0; padding-left: 0; }
 .tabbar-arrow i {
     display: inline-flex; align-items: center; justify-content: center;
     width: 23px; height: 23px; border-radius: 50%;
@@ -2328,7 +2329,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 </style>
 <script>
 (function () {
-    var DEFAULT_LEVEL = 2;
+    var DEFAULT_LEVEL = 7;
     function clampLevel(v) {
         if (!isFinite(v)) return DEFAULT_LEVEL;
         v = Math.round(v);
@@ -2351,9 +2352,9 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
     var base = compact.slice(0, pi);
     var phoneRules = compact.slice(pi + phoneOpen.length, si);
     var small = compact.slice(si);
-    // Level 2 is the compact look. Levels 0-1 shrink it; levels 3-9 grow it toward the original.
-    // Level 10 keeps the original sizes.
-    var factors = [0.70, 0.85, 1, 1.02, 1.04, 1.06, 1.08, 1.10, 1.12, 1.14];
+    // Every level scales the same compact CSS. The factor grows by about 6% per step,
+    // so each move between two levels looks equally large: 0 is smallest, 10 is largest.
+    var factors = [0.680, 0.720, 0.762, 0.807, 0.854, 0.904, 0.956, 1.012, 1.071, 1.134, 1.200];
     function scalePx(text, f) {
         return text.replace(/(-?[0-9]*[.]?[0-9]+)px/g, function (m, n) {
             return (Math.round(parseFloat(n) * f * 100) / 100) + 'px';
@@ -2372,12 +2373,10 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
         window.__nyxxPhoneUiScale = pPhone;
         window.__nyxxPcUiScale = pPc;
         var out = '';
-        if (pPc < 10) out += '@media (min-width: 768px) {' + nl + fixed + scalePx(base + layoutRules(pPc), factors[pPc]) + nl + '}' + nl;
-        if (pPhone < 10) {
-            out += '@media (max-width: 767px) {' + nl + fixed + scalePx(base, factors[pPhone]) + scalePx(phoneRules + layoutRules(pPhone), factors[pPhone]) + nl + '}' + nl;
-            var brace = small.indexOf('{');
-            out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]);
-        }
+        out += '@media (min-width: 768px) {' + nl + fixed + scalePx(base + layoutRules(pPc), factors[pPc]) + nl + '}' + nl;
+        out += '@media (max-width: 767px) {' + nl + fixed + scalePx(base, factors[pPhone]) + scalePx(phoneRules + layoutRules(pPhone), factors[pPhone]) + nl + '}' + nl;
+        var brace = small.indexOf('{');
+        out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]);
         el.textContent = keep + out;
         if (typeof window.refreshTopbarNav === 'function') {
             if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(window.refreshTopbarNav);
@@ -6146,18 +6145,18 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head"><div class="card-title c-blue"><i class="fa-solid fa-text-height"></i> Interface scale</div></div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-sliders"></i>
-                        <div>Set the dashboard size for PC screens and phones separately. Changes preview live and save to the D1 database for every session. 0 is the smallest size, 2 is the compact default, and 10 is the original size.</div>
+                        <div>Set the dashboard size for PC screens and phones separately. Changes preview live and save to the D1 database for every session. 0 is the smallest size and 10 is the largest. Each step changes sizes by about 6%, so every step looks equally large. The default is 7 for PC and 8 for phones.</div>
                     </div>
                     <div class="grid-2">
                         <div class="field" style="margin-bottom:0;">
-                            <label class="field-label" for="set-pc-scale">PC / desktop scale: <span id="set-pc-scale-val">2</span></label>
-                            <input type="range" id="set-pc-scale" min="0" max="10" step="1" value="2" style="width:100%;accent-color:var(--accent);" oninput="previewUiScale()" onchange="saveUiScale()" aria-label="PC interface scale">
-                            <span class="field-hint">Levels 0-1 stack wide grids in one column. Levels 3-9 grow toward the original size.</span>
+                            <label class="field-label" for="set-pc-scale">PC / desktop scale: <span id="set-pc-scale-val">${PC_UI_SCALE}</span></label>
+                            <input type="range" id="set-pc-scale" min="0" max="10" step="1" value="${PC_UI_SCALE}" style="width:100%;accent-color:var(--accent);" oninput="previewUiScale()" onchange="saveUiScale()" aria-label="PC interface scale">
+                            <span class="field-hint">Levels 0-1 stack wide grids in one column and use 2 columns for stats.</span>
                         </div>
                         <div class="field" style="margin-bottom:0;">
-                            <label class="field-label" for="set-phone-scale">Phone / mobile scale: <span id="set-phone-scale-val">2</span></label>
-                            <input type="range" id="set-phone-scale" min="0" max="10" step="1" value="2" style="width:100%;accent-color:var(--accent);" oninput="previewUiScale()" onchange="saveUiScale()" aria-label="Phone interface scale">
-                            <span class="field-hint">Applies to screens narrower than 768px. 10 restores the original phone sizes.</span>
+                            <label class="field-label" for="set-phone-scale">Phone / mobile scale: <span id="set-phone-scale-val">${PHONE_UI_SCALE}</span></label>
+                            <input type="range" id="set-phone-scale" min="0" max="10" step="1" value="${PHONE_UI_SCALE}" style="width:100%;accent-color:var(--accent);" oninput="previewUiScale()" onchange="saveUiScale()" aria-label="Phone interface scale">
+                            <span class="field-hint">Applies to screens narrower than 768px.</span>
                         </div>
                     </div>
                     <div id="ui-scale-result" class="small" style="margin-top:10px;"></div>
@@ -25810,8 +25809,8 @@ function getPermissionsImportCfg() {
 function readUiScaleForTransfer() {
     var phone = parseInt(($('set-phone-scale') || {}).value, 10);
     var pc = parseInt(($('set-pc-scale') || {}).value, 10);
-    if (!isFinite(phone)) phone = 2;
-    if (!isFinite(pc)) pc = 2;
+    if (!isFinite(phone)) phone = ${PHONE_UI_SCALE};
+    if (!isFinite(pc)) pc = ${PC_UI_SCALE};
     return { phone: Math.max(0, Math.min(10, phone)), pc: Math.max(0, Math.min(10, pc)) };
 }
 function getGeneralUiJsonData() {
@@ -27047,8 +27046,8 @@ async function loadSettings(force) {
         window.__botTokenSet = d.bot_token_set;
         if (d.cf_token_set) $('up-token').placeholder = 'Token already stored — click Generate to replace';
         setSeg('sys-lang', d.system_language || 'en');
-        var uiPhone = d.phone_ui_scale !== undefined ? d.phone_ui_scale : 2;
-        var uiPc = d.pc_ui_scale !== undefined ? d.pc_ui_scale : 2;
+        var uiPhone = d.phone_ui_scale !== undefined ? d.phone_ui_scale : ${PHONE_UI_SCALE};
+        var uiPc = d.pc_ui_scale !== undefined ? d.pc_ui_scale : ${PC_UI_SCALE};
         if ($('set-phone-scale')) $('set-phone-scale').value = uiPhone;
         if ($('set-pc-scale')) $('set-pc-scale').value = uiPc;
         if ($('set-phone-scale-val')) $('set-phone-scale-val').textContent = uiPhone;
@@ -27076,8 +27075,8 @@ async function loadSettings(force) {
 function uiScaleInputs() {
     var phone = parseInt(($('set-phone-scale') || {}).value, 10);
     var pc = parseInt(($('set-pc-scale') || {}).value, 10);
-    if (!isFinite(phone)) phone = 2;
-    if (!isFinite(pc)) pc = 2;
+    if (!isFinite(phone)) phone = ${PHONE_UI_SCALE};
+    if (!isFinite(pc)) pc = ${PC_UI_SCALE};
     return { phone: Math.max(0, Math.min(10, phone)), pc: Math.max(0, Math.min(10, pc)) };
 }
 function previewUiScale() {
@@ -31407,8 +31406,8 @@ const REQUIRED_SETTINGS = {
     system_language_sections: '{}',
     nav_style: 'glass',
     nav_structure: 'topbar',
-    phone_ui_scale: '2',
-    pc_ui_scale: '2',
+    phone_ui_scale: String(PHONE_UI_SCALE),
+    pc_ui_scale: String(PC_UI_SCALE),
     permissions_json: '{}',
     permissions_acl_json: '{}',
     global_bot_access_json: '{}',

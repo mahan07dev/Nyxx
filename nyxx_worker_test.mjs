@@ -667,7 +667,8 @@ function testPatch4UiSharedComponents() {
     assert.ok(src.includes('function scheduleTabbarArrows'), 'tabbar arrow rAF scheduler missing');
     assert.ok(src.includes("if (row[1] || !el.contains(document.activeElement)) return;"), 'hidden tabbar arrow focus handling missing');
     assert.ok(src.includes("bar.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' })"), 'smooth tabbar arrow scroll missing');
-    assert.ok(src.includes('.tabbar-arrow.hidden { display: inline-flex !important; opacity: 0; pointer-events: none; }'), 'tabbar arrow fade CSS missing');
+    assert.ok(src.includes('.tabbar-arrow.hidden { display: inline-flex !important; width: 0; min-width: 0; min-height: 0; height: 0; padding: 0; opacity: 0; pointer-events: none; overflow: hidden; }'), 'tabbar arrow fade and collapse CSS missing');
+    assert.ok(src.includes('.tabbar-arrow-l.hidden { margin-left: 0; margin-right: -2px; }') && src.includes('.tabbar-arrow-r.hidden { margin-left: -2px; margin-right: 0; padding-left: 0; }'), 'hidden tabbar arrows must cancel the tabbar gap and take no space');
     assert.ok(!src.includes('@media (hover: none) and (pointer: coarse) { .tabbar-arrow { display: none !important; } }'), 'tabbar arrows are still hidden on touch screens');
     assert.ok(src.includes("btn.setAttribute('aria-expanded', 'true')"), 'dropdown aria-expanded missing');
     assert.ok(/function toggleAutoRemove\(\) \{[^}]*show\(\$\('arm-settings'\), on\);[^}]*saveMemPolicies\(\)/.test(src), 'auto-remove toggle does not auto-save');
@@ -781,11 +782,11 @@ function testTopbarNavAutoFit() {
 
 async function testUiScale() {
     const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
-    assert.ok(src.includes('const PHONE_UI_SCALE = 2;') && src.includes('const PC_UI_SCALE = 2;'), 'UI scale constants missing or wrong default');
+    assert.ok(src.includes('const PHONE_UI_SCALE = 8;') && src.includes('const PC_UI_SCALE = 7;'), 'UI scale constants missing or wrong default');
     const html = src.slice(src.indexOf('const DASHBOARD_HTML'), src.indexOf('const CHAT_HTML'));
     const style = html.match(/<style id="nyxx-v496-ui">([\s\S]*?)<\/style>/);
     assert.ok(style && style[1].includes('/* ===== Compact scale'), 'compact style block missing');
-    const script = html.match(/<script>\s*\(function \(\) \{\s*var DEFAULT_LEVEL = 2;[\s\S]*?<\/script>/);
+    const script = html.match(/<script>\s*\(function \(\) \{\s*var DEFAULT_LEVEL = 7;[\s\S]*?<\/script>/);
     assert.ok(script, 'UI scale script missing');
     const code = script[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
     let lastWin = null;
@@ -797,21 +798,38 @@ async function testUiScale() {
         lastWin = win;
         return el.textContent;
     };
-    const def = run(2, 2);
+    const def = run(8, 7);
     assert.ok(def.includes('@media (min-width: 768px)') && def.includes('@media (max-width: 767px)'), 'default scale must build PC and phone blocks');
-    assert.ok(def.includes('--fs-body: 15px;') && def.includes('--fs-body: 13px;') && def.includes('--h-control: 35px;'), 'default level 2 must keep the compact sizes');
-    assert.ok(!def.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }'), 'default level 2 must keep grid layout');
+    assert.ok(def.includes('--fs-body: 15.18px;') && def.includes('--fs-body: 13.92px;'), 'default levels must use the PC 7 and phone 8 factors');
+    assert.ok(!def.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }'), 'default levels must keep grid layout');
     const tiny = run(0, 0);
-    assert.ok(tiny.includes('--fs-body: 10.5px;') && tiny.includes('--fs-body: 9.1px;') && !tiny.includes('--fs-body: 15px;'), 'level 0 must be smallest');
+    assert.ok(tiny.includes('--fs-body: 10.2px;') && tiny.includes('--fs-body: 8.84px;'), 'level 0 must be smallest');
     assert.ok(tiny.includes('.grid-2, .grid-3 { grid-template-columns: 1fr; }') && tiny.includes('repeat(2, minmax(0, 1fr))'), 'level 0 must stack wide grids');
-    const nearOrig = run(9, 9);
-    assert.ok(nearOrig.includes('@media (min-width: 768px)') && nearOrig.includes('--fs-body: 17.1px;'), 'level 9 must be a little smaller than original');
-    const orig = run(10, 10);
-    assert.ok(!orig.includes('Compact scale') && !orig.includes('--fs-body: 13px;') && !orig.includes('--h-control: 35px;'), 'level 10 must restore original sizes');
+    // Every level scales the same compact CSS by an even ratio, so adjacent steps look alike.
+    const bodySizes = [];
+    for (let lv = 0; lv <= 10; lv++) {
+        const m = run(lv, lv).match(/--fs-body: ([0-9.]+)px;/);
+        assert.ok(m, 'missing PC body size for level ' + lv);
+        bodySizes.push(Number(m[1]));
+    }
+    for (let lv = 1; lv <= 10; lv++) {
+        const ratio = bodySizes[lv] / bodySizes[lv - 1];
+        assert.ok(bodySizes[lv] > bodySizes[lv - 1], 'level ' + lv + ' must be larger than level ' + (lv - 1));
+        assert.ok(ratio > 1.05 && ratio < 1.07, 'step ' + (lv - 1) + ' to ' + lv + ' must be about 6%, got ' + ratio.toFixed(3));
+    }
+    const nearTop = run(9, 9);
+    assert.ok(nearTop.includes('@media (min-width: 768px)') && nearTop.includes('--fs-body: 17.01px;'), 'level 9 must be close to level 10');
+    const top = run(10, 10);
+    assert.ok(top.includes('--fs-body: 18px;') && top.includes('--fs-body: 15.6px;') && top.includes('.topbar { min-height: 60px;'), 'level 10 must be the scaled compact CSS, not a jump to the old CSS');
     const pcOnly = run(10, 0);
-    assert.ok(pcOnly.includes('@media (min-width: 768px)') && pcOnly.includes('--fs-body: 10.5px;') && !pcOnly.includes('--fs-body: 9.1px;'), 'PC level must not scale phones');
+    const pcMark = '@media (min-width: 768px) {\n.content { max-width: 1040px; }';
+    const phoneMark = '@media (max-width: 767px) {\n.content { max-width: 1040px; }';
+    const pcBlockOf = (s) => s.slice(s.indexOf(pcMark), s.indexOf(phoneMark));
+    const phoneBlockOf = (s) => s.slice(s.indexOf(phoneMark), s.lastIndexOf('@media (max-width: 420px) {'));
+    assert.ok(pcBlockOf(pcOnly).includes('--fs-body: 10.2px;') && !pcBlockOf(pcOnly).includes('--fs-body: 15.6px;'), 'PC block must use the PC level only');
     const phoneOnly = run(0, 10);
-    assert.ok(!phoneOnly.includes('@media (min-width: 768px) {\n.content { max-width: 1040px; }') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
+    assert.ok(phoneBlockOf(phoneOnly).includes('--fs-body: 8.84px;') && !phoneBlockOf(phoneOnly).includes('--fs-body: 15.6px;') && !phoneBlockOf(phoneOnly).includes('--fs-body: 18px;'), 'phone block must use the phone level only');
+    assert.ok(pcBlockOf(phoneOnly).includes('--fs-body: 18px;'), 'PC block must still render when phone level is 0');
     assert.equal(run(-3, 99), phoneOnly, 'levels below 0 and above 10 must clamp');
     assert.ok(lastWin && typeof lastWin.applyUiScale === 'function', 'runtime applyUiScale function missing');
     assert.deepEqual(lastWin.applyUiScale(0, 10), { phone: 0, pc: 10 }, 'runtime applyUiScale must clamp and return levels');
@@ -819,8 +837,8 @@ async function testUiScale() {
 
     const { cookie, csrf } = await getSessionCtx();
     const defaults = await json(await call('/api/settings', { cookie }));
-    assert.equal(defaults.phone_ui_scale, 2, 'default phone scale missing');
-    assert.equal(defaults.pc_ui_scale, 2, 'default PC scale missing');
+    assert.equal(defaults.phone_ui_scale, 8, 'default phone scale missing');
+    assert.equal(defaults.pc_ui_scale, 7, 'default PC scale missing');
     const saved = await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 5, pc_scale: 7 } });
     const savedData = await json(saved);
     assert.equal(saved.status, 200, JSON.stringify(savedData));
@@ -838,8 +856,8 @@ async function testUiScale() {
     const clamped = await json(await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 99, pc_scale: -4 } }));
     assert.equal(clamped.phone_ui_scale, 10, 'phone scale must clamp to 10');
     assert.equal(clamped.pc_ui_scale, 0, 'PC scale must clamp to 0');
-    await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 2, pc_scale: 2 } });
-    console.log('PASS UI scale: 0-10 phone/PC levels, runtime apply, D1 save/load and HTML injection, clamping');
+    await call('/api/settings/ui_scale', { cookie, csrf, body: { phone_scale: 8, pc_scale: 7 } });
+    console.log('PASS UI scale: even 0-10 steps, phone 8 / PC 7 defaults, runtime apply, D1 save/load and HTML injection, clamping');
 }
 
 async function testMcpCategoryGate() {
