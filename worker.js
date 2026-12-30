@@ -61,7 +61,7 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
 - Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones (Settings → General & UI → Interface scale saves phone_ui_scale and pc_ui_scale in the D1 settings table for live PC and phone sizes, with PHONE_UI_SCALE and PC_UI_SCALE as defaults; each 0-10: 10 is the original size, 2 is the compact default, 0 is the smallest; levels 0-1 stack wide grids, levels 3-9 grow toward the original); on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Wide tabbars show fading edge arrows on PC and phones, with smooth scroll, keyboard support, swipe, mouse drag and wheel support. In the Top Bar navigation layout, narrow PC widths first compact the bar (logo only, icon-only Nyxx Support button, tighter spacing) and then move trailing nav groups into a More dropdown menu, so the top bar stays in use down to the 1020px breakpoint instead of overflowing. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
@@ -1627,6 +1627,24 @@ details.help.danger > summary { color: var(--red); }
     .app.nav-struct-topbar .content { padding-top: var(--s3); }
 }
 
+/* ===== Top bar navigation: compact tier and More overflow ===== */
+.nav-overflow { display: none; }
+@media (min-width: 1021px) {
+    .app.nav-struct-topbar.nav-tb-compact .sidebar { padding-left: var(--s4); padding-right: var(--s4); gap: 2px; }
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .brand { padding: 0 10px 0 0; margin-right: 2px; gap: 0; }
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .brand > div { display: none; }
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .nyxx-ai-btn { width: 34px; padding: 0; gap: 0; }
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .nyxx-ai-btn span { display: none; }
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .nav-primary .nav-item,
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .nav-group[data-group] > .nav-label { padding-left: 9px; padding-right: 9px; font-size: 12.5px; }
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .nav-foot { padding-left: 8px; margin-left: 2px; }
+    .app.nav-struct-topbar.nav-tb-compact .sidebar .topbar-search-trigger { padding: 0 7px; }
+    .app.nav-struct-topbar.nav-ovf .sidebar .nav-group.nav-overflow { display: flex; }
+    .app.nav-struct-topbar .sidebar .nav-group.nav-overflow > .nav-items { left: auto; right: 0; min-width: 236px; max-height: min(70vh, 460px); overflow-y: auto; }
+    .app.nav-struct-topbar .sidebar .nav-overflow-head { padding: 8px 12px 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-4); white-space: nowrap; }
+    .app.nav-struct-topbar .sidebar .nav-overflow-head:first-child { padding-top: 4px; }
+}
+
 /* ===== Nav Preset Cards in Settings ===== */
 .nav-preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
 .nav-preset-card {
@@ -2361,6 +2379,10 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
             out += small.slice(0, brace + 1) + scalePx(small.slice(brace + 1) + layoutRules(pPhone), factors[pPhone]);
         }
         el.textContent = keep + out;
+        if (typeof window.refreshTopbarNav === 'function') {
+            if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(window.refreshTopbarNav);
+            else window.refreshTopbarNav();
+        }
         return { phone: pPhone, pc: pPc };
     }
     window.applyUiScale = function (pPhone, pPc) { return apply(pPhone, pPc); };
@@ -9859,6 +9881,116 @@ function expandNavGroupFor(page) {
         el = parent ? parent.closest('.nav-group[data-group]') : null;
     }
 }
+/* Top bar navigation auto-fit: compact the bar first, then move trailing groups into a More menu. */
+var __navOverflowRaf = 0;
+function navOverflowGroup(sidebar) {
+    var g = document.getElementById('nav-overflow-group');
+    if (!g && sidebar) {
+        g = document.createElement('nav');
+        g.className = 'nav-group nav-overflow';
+        g.id = 'nav-overflow-group';
+        g.setAttribute('data-group', 'overflow');
+        g.setAttribute('aria-label', 'More pages');
+        g.innerHTML = '<button class="nav-label" type="button" onclick="toggleNavGroup(this)" aria-haspopup="true"><span>More</span><i class="fa-solid fa-chevron-down nav-chev"></i></button><div class="nav-items"></div>';
+        var foot = sidebar.querySelector('.nav-foot');
+        sidebar.insertBefore(g, foot || null);
+    }
+    return g;
+}
+function syncNavOverflowBadges() {
+    var more = document.getElementById('nav-overflow-group');
+    if (!more) return;
+    [['contact-nav-badge', 'inbox'], ['biz-nav-badge', 'business']].forEach(function (pair) {
+        var src = document.getElementById(pair[0]);
+        var dst = more.querySelector('.nav-item[data-page="' + pair[1] + '"] .nav-badge');
+        if (!src || !dst) return;
+        dst.textContent = src.textContent;
+        dst.style.display = src.style.display;
+    });
+}
+function resetTopbarNavOverflow(app, sidebar) {
+    app.classList.remove('nav-tb-compact', 'nav-ovf');
+    sidebar.querySelectorAll(':scope > .nav-group').forEach(function (g) { g.style.display = ''; });
+    var more = document.getElementById('nav-overflow-group');
+    if (more) {
+        more.classList.remove('tb-open', 'has-active');
+        var items = more.querySelector('.nav-items');
+        if (items) items.innerHTML = '';
+    }
+}
+function refreshTopbarNav() {
+    var app = document.querySelector('.app');
+    if (!app) return;
+    var sidebar = app.querySelector('.sidebar');
+    if (!sidebar) return;
+    resetTopbarNavOverflow(app, sidebar);
+    if (currentNavStructure !== 'topbar' || window.innerWidth <= 1020) return;
+    if (sidebar.scrollWidth <= sidebar.clientWidth + 1) return;
+    app.classList.add('nav-tb-compact');
+    if (sidebar.scrollWidth <= sidebar.clientWidth + 1) return;
+    var more = navOverflowGroup(sidebar);
+    app.classList.add('nav-ovf');
+    var groups = Array.prototype.slice.call(sidebar.querySelectorAll(':scope > .nav-group')).filter(function (g) {
+        return g !== more && !g.classList.contains('nav-primary');
+    });
+    var moved = [];
+    while (groups.length && sidebar.scrollWidth > sidebar.clientWidth + 1) {
+        var g = groups.pop();
+        g.style.display = 'none';
+        moved.unshift(g);
+    }
+    var box = more.querySelector('.nav-items');
+    box.innerHTML = '';
+    moved.forEach(function (grp) {
+        var head = document.createElement('div');
+        head.className = 'nav-overflow-head';
+        var lbl = grp.querySelector(':scope > .nav-label span');
+        head.textContent = lbl ? lbl.textContent : '';
+        box.appendChild(head);
+        grp.querySelectorAll('.nav-items .nav-item[data-page]').forEach(function (item) {
+            if (item.classList.contains('hidden')) return;
+            var page = item.dataset.page;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nav-item' + (item.classList.contains('active') ? ' active' : '');
+            btn.setAttribute('data-page', page);
+            btn.setAttribute('onclick', "go('" + page.replace(/'/g, "\\'") + "')");
+            var ic = document.createElement('i');
+            ic.className = (item.querySelector('i') || {}).className || '';
+            ic.setAttribute('aria-hidden', 'true');
+            var sp = document.createElement('span');
+            var nameSpan = item.querySelector('span');
+            sp.textContent = nameSpan ? nameSpan.textContent : page;
+            btn.appendChild(ic);
+            btn.appendChild(sp);
+            var badge = item.querySelector('.nav-badge');
+            if (badge) {
+                var nb = document.createElement('span');
+                nb.className = 'nav-badge';
+                nb.style.display = badge.style.display;
+                nb.textContent = badge.textContent;
+                btn.appendChild(nb);
+            }
+            box.appendChild(btn);
+        });
+    });
+    more.classList.toggle('has-active', !!box.querySelector('.nav-item.active'));
+    more.classList.remove('collapsed');
+}
+function scheduleTopbarNavRefresh() {
+    if (__navOverflowRaf) return;
+    __navOverflowRaf = requestAnimationFrame(function () { __navOverflowRaf = 0; refreshTopbarNav(); });
+}
+window.refreshTopbarNav = scheduleTopbarNavRefresh;
+window.syncNavOverflowBadges = syncNavOverflowBadges;
+window.addEventListener('resize', scheduleTopbarNavRefresh, { passive: true });
+window.addEventListener('load', scheduleTopbarNavRefresh);
+if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(scheduleTopbarNavRefresh);
+if (typeof ResizeObserver !== 'undefined') {
+    var __sbForOverflow = document.querySelector('.app .sidebar');
+    if (__sbForOverflow) new ResizeObserver(scheduleTopbarNavRefresh).observe(__sbForOverflow);
+}
+scheduleTopbarNavRefresh();
 function initNav() {
     // Collapse every data-group except the one containing the active page.
     document.querySelectorAll('.nav-group[data-group]').forEach(function (g) {
@@ -14672,6 +14804,7 @@ async function updateContactBadge() {
             if (unread > 0) { badge.textContent = unread > 99 ? '99+' : String(unread); badge.style.display = 'inline-block'; }
             else { badge.style.display = 'none'; }
         }
+        if (window.syncNavOverflowBadges) window.syncNavOverflowBadges();
         var pill = $('pill-contact');
         var pillTxt = $('pill-contact-txt');
         if (pill) {
@@ -21893,6 +22026,7 @@ function applyNavLayout(style, structure) {
         localStorage.setItem('nyxx-nav-style', style);
         localStorage.setItem('nyxx-nav-structure', structure);
     } catch (e) {}
+    if (typeof window.refreshTopbarNav === 'function') window.refreshTopbarNav();
 }
 (function initNavLayout() {
     var s = 'glass', st = 'topbar';
@@ -24322,6 +24456,7 @@ async function loadBizInbox(silent) {
             if (unreadTotal > 0) { badge.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal); badge.style.display = 'inline-block'; }
             else badge.style.display = 'none';
         }
+        if (window.syncNavOverflowBadges) window.syncNavOverflowBadges();
         var sig = bizDrafts.length + ':' + (bizConvs[0] ? (bizConvs[0].last_msg_id + ':' + bizConvs[0].unread_count) : '0');
         if (bizLastMsgSig && sig !== bizLastMsgSig) {
             var orbWrap = $('nyxx-orb-wrap');

@@ -750,6 +750,30 @@ function testPatch5Navigation() {
     console.log('PASS patch 5 navigation: Bot/System split, unified names, merged DM tab, Tool Calling, label cleanup');
 }
 
+function testTopbarNavAutoFit() {
+    const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
+    const kb = readFileSync(new URL('./KB.txt', import.meta.url), 'utf8');
+    // Top bar nav adapts before the 1020px hamburger mode: compact tier, then a More menu for trailing groups.
+    assert.ok(src.includes('function refreshTopbarNav()'), 'topbar nav auto-fit function missing');
+    assert.ok(src.includes('function navOverflowGroup('), 'topbar More overflow group helper missing');
+    assert.ok(src.includes("app.classList.add('nav-tb-compact')"), 'topbar compact tier class missing');
+    assert.ok(src.includes("app.classList.add('nav-ovf')"), 'topbar overflow class missing');
+    assert.ok(src.includes('sidebar.scrollWidth <= sidebar.clientWidth + 1'), 'topbar overflow measurement missing');
+    assert.ok(src.includes('.app.nav-struct-topbar.nav-tb-compact .sidebar .brand > div { display: none; }'), 'compact tier must hide brand text');
+    assert.ok(src.includes('.app.nav-struct-topbar.nav-tb-compact .sidebar .nyxx-ai-btn span { display: none; }'), 'compact tier must make support button icon-only');
+    assert.ok(src.includes('.app.nav-struct-topbar.nav-ovf .sidebar .nav-group.nav-overflow { display: flex; }'), 'More dropdown CSS missing');
+    assert.ok(src.includes('.app.nav-struct-topbar .sidebar .nav-overflow-head {'), 'More group headings CSS missing');
+    assert.ok(src.includes("g.className = 'nav-group nav-overflow'") && src.includes("g.setAttribute('data-group', 'overflow')"), 'More group markup/ARIA missing');
+    assert.ok(src.includes('window.refreshTopbarNav = scheduleTopbarNavRefresh'), 'refreshTopbarNav not exposed on window');
+    assert.ok(src.includes("if (typeof window.refreshTopbarNav === 'function') window.refreshTopbarNav();"), 'nav layout change does not refresh topbar overflow');
+    assert.ok(src.includes("window.requestAnimationFrame(window.refreshTopbarNav)"), 'UI scale change does not refresh topbar overflow');
+    assert.ok(src.includes('function syncNavOverflowBadges()') && src.includes('if (window.syncNavOverflowBadges) window.syncNavOverflowBadges();'), 'More menu badges are not synced');
+    assert.ok(!src.includes('1070'), 'topbar breakpoint must stay at 1020px, not move to 1070px');
+    assert.ok(kb.includes('move trailing nav groups into a More dropdown menu'), 'KB missing topbar More overflow note');
+    assert.ok(src.includes('move trailing nav groups into a More dropdown menu'), 'embedded KB missing topbar More overflow note');
+    console.log('PASS topbar nav auto-fit: compact tier, More overflow, badge sync, docs');
+}
+
 async function testUiScale() {
     const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
     assert.ok(src.includes('const PHONE_UI_SCALE = 2;') && src.includes('const PC_UI_SCALE = 2;'), 'UI scale constants missing or wrong default');
@@ -782,7 +806,7 @@ async function testUiScale() {
     const pcOnly = run(10, 0);
     assert.ok(pcOnly.includes('@media (min-width: 1021px)') && pcOnly.includes('--fs-body: 10.5px;') && !pcOnly.includes('--fs-body: 9.1px;'), 'PC level must not scale phones');
     const phoneOnly = run(0, 10);
-    assert.ok(!phoneOnly.includes('@media (min-width: 1021px)') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
+    assert.ok(!phoneOnly.includes('@media (min-width: 1021px) {\n.content { max-width: 1040px; }') && phoneOnly.includes('--fs-body: 9.1px;'), 'phone level must not scale PC');
     assert.equal(run(-3, 99), phoneOnly, 'levels below 0 and above 10 must clamp');
     assert.ok(lastWin && typeof lastWin.applyUiScale === 'function', 'runtime applyUiScale function missing');
     assert.deepEqual(lastWin.applyUiScale(0, 10), { phone: 0, pc: 10 }, 'runtime applyUiScale must clamp and return levels');
@@ -968,6 +992,7 @@ try {
     await testFeaturedBuilderModel();
     testPatch4UiSharedComponents();
     testPatch5Navigation();
+    testTopbarNavAutoFit();
     await testUiScale();
     await testPatch8Markdown();
     await testMcpCategoryGate();
