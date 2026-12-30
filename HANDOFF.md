@@ -18,7 +18,13 @@ Recent commits (newest first), all on `main`, none pushed:
 
 | Commit | Summary |
 |---|---|
-| (this commit) | **Patch 7: claims audit report only.** Updated `HANDOFF.md` with the findings; no code or text changed, waiting for the user choice. |
+| (this commit) | **Update HANDOFF.md** after the Patch 7 fixes and the UI scale change. |
+| `606734f` | **UI scale 0-10.** Levels are now 0-10: 10 = original size, 2 = compact default (old level 4), 0 = smallest. Levels 0-1 shrink the compact look and stack wide grids with 2-column stats; levels 3-9 grow smoothly toward the original. Updated constants, KB, README and tests. |
+| `8be8c4b` | **Patch 7: `get_command` description.** MCP catalog now lists all returned fields (media, flow, ACL, password, expiry). |
+| `2b8eeb3` | **Patch 7: MCP special users.** Added read-only `list_group_special_users` tool so read-only tokens can list special users; `manage_group_special_users` stays in `write`. MCP tool count is 116. |
+| `33bb071` | **Patch 7: provider setup help.** Summary and body now list OpenRouter and Custom. |
+| `5cba68f` | **Patch 7: AI fallback providers.** Main fallback picker now offers `custom` and shows a Base URL field for it (backend already supported it). KB claim "7 providers + 5 fallbacks" is now true for the picker too. |
+| `9d648b0` | **Patch 7: claims audit report.** Updated `HANDOFF.md` with the findings; no code or text changed. |
 | `6969669` | **Patch 5: navigation.** Split System into **Bot** (Bot Profile, Permissions, Settings) and **System** (Backup, Automatic cleanup, Activity Log, Trace, Update). Unified nav, page heading and topbar names: Inbox, Bot AI, MCP Tools, Memory & D1, Permissions, Trace, Update. Merged the Commands DM tabs into **DM Rules** (Auto-Answers card + DM Filters card, one sticky bar with both save buttons). Renamed the Bot AI "MCP Tools" tab to **Tool Calling**. Replaced "Retention", "AI Assistant" and bare "JSON" labels. Kept old `contact` and `notifications` page ids as silent redirects to Inbox tabs. Updated `KB.txt`, embedded KB, `README.md`, `CONTRIBUTING.md`, and tests. |
 | `517448c` | **Compact UI, mobile pills/orb, bot links.** Hid the WebGL orb and status pill text at ≤1020px. Added a compact size scale on desktop and phones (tokens, cards, buttons, inputs, tabs, lists, stats, dialogs, nav, help boxes, chat). Bot `@username` mentions open `https://t.me/<bot>`: bot status pill, Overview Bot card and Bot connection row, Business setup username, and other dashboard text via `linkifyBotMentions`. |
 | `e3b1b10` | **Patch 4: shared UI components.** One primary header action plus a More menu, no destructive header buttons, destructive actions in More menus or Danger zone cards. Labelled dialogs (`aria-labelledby`), Tab trap, Escape close, focus return. Tabs get tab roles, `aria-selected`, roving tabindex and arrow keys. One save model per page (sticky bar or auto-save). List names wrap to two lines. Mobile hides the duplicate static page heading. Updated docs and tests. |
@@ -43,6 +49,7 @@ Test coverage added in the recent work:
 - **Patch 4 save model:** forms either auto-save or use a sticky save bar, never both. Memory & D1 policy and auto-remove controls auto-save on change (no Save button). Explicit sticky save bars stay on DM Rules, Group, Channel, Contact, Business, Force Join, Bot AI, Permissions, Bot Profile, Web App and Automatic cleanup. Menu keeps "Save locally" and "Sync to Telegram".
 - **Destructive actions:** live in More menus or Danger zone cards only. Group and Channel Leave buttons are in the Danger zone cards.
 - **Mobile:** hide the WebGL orb and status pill text at ≤1020px (pills keep `aria-label`). Hide the static page heading at ≤900px because the topbar shows the page name; dynamic user/group/channel titles stay. Inputs stay 16px on ≤640px so iOS does not zoom.
+- **UI scale (user request):** `PHONE_UI_SCALE` and `PC_UI_SCALE` are 0-10, default 2 (old compact level 4). Level 10 is the original CSS, level 2 the compact CSS, levels 0-1 shrink below compact and stack `.grid-2`/`.grid-3` in one column with 2-column stats, levels 3-9 scale the compact CSS smoothly up to 1.14x. `KB.txt`, embedded KB, README and `testUiScale` match.
 - **Bot mentions:** any visible `@bot` username mention opens the bot in Telegram. Chat bubbles and pills are skipped by the text decorator.
 - **Patch 5 sitemap (approved and implemented):** new Bot group, unified page names, one MCP setup page (Bot AI tab is "Tool Calling"), one Contact entry (Inbox → Contact Settings), one DM tab (DM Rules), and clear Export / Import (JSON) labels. Internal setting keys, JSON `type` values, filenames and API routes did not change.
 - **Patch 6:** deferred by the user's choice. Do not implement it.
@@ -53,10 +60,10 @@ Test coverage added in the recent work:
 
 ## Open audit findings and known issues
 
-- **Patch 7 (claims vs. reality): audit report delivered, waiting for user choice.** Do not change code or text yet.
-  - Checked: `KB.txt` / embedded `NYXX_SUPPORT_KB` claims, all 115 MCP tool catalog entries against `executeMcpTool` cases (categories, scopes, `require*` calls), and the 59 `<summary>` help sections. Field hints (151) and hint banners (70) were spot-checked only.
-  - Works: 7 featured kinds count (17), 7 mini-games, 21 EN + 21 FA aliases, 15 group template options, anti-raid defaults (on, 10/min), temp message ≤25s, Business 7-day retention defaults, Inbox 3 tabs and Business 4 tabs, Flow limits (25 steps / 30 jumps / 5 visits, rating 2-10), 5 fallbacks cap, MCP 4 categories / 9 scopes, inline off for mod/broadcast/post/report/mcp, 115 MCP tools all have a matching execute case and matching category gate.
-  - Partial: KB says Bot AI has "7 providers + 5 fallbacks", but the main fallback picker offers 6 providers (no custom); the help summary "Provider setup tips (OpenAI, Gemini, DeepSeek, Groq, Ollama)" omits OpenRouter and custom. MCP `manage_group_special_users` is in the `write` category, but its `list` action only needs `read`, so a read-only token cannot list special users. `get_command` description is accurate but shorter than the returned fields (returns flow, ACLs, media_items too).
+- **Patch 7 (claims vs. reality): fixed.** All four partial claims are fixed in commits `5cba68f`, `33bb071`, `2b8eeb3`, `8be8c4b`.
+  - Checked: `KB.txt` / embedded `NYXX_SUPPORT_KB` claims, all MCP tool catalog entries against `executeMcpTool` cases (categories, scopes, `require*` calls), and the 59 `<summary>` help sections. Field hints (151) and hint banners (70) were spot-checked only.
+  - Works: 7 featured kinds count (17), 7 mini-games, 21 EN + 21 FA aliases, 15 group template options, anti-raid defaults (on, 10/min), temp message ≤25s, Business 7-day retention defaults, Inbox 3 tabs and Business 4 tabs, Flow limits (25 steps / 30 jumps / 5 visits, rating 2-10), 5 fallbacks cap, MCP 4 categories / 9 scopes, inline off for mod/broadcast/post/report/mcp, 116 MCP tools all have a matching execute case and matching category gate.
+  - Fixed partials: main fallback picker now offers `custom` with a Base URL field; provider setup help lists OpenRouter and Custom; read-only `list_group_special_users` MCP tool added (read scope, groups); `get_command` description lists all returned fields.
   - Missing: none found in the checked claims.
 - **Patch 8 (Markdown) is not started.** All messages and captions are HTML only. There is no per-message Markdown option.
 - **Patch 9 (release) is not started.**
@@ -85,6 +92,7 @@ This runs `worker.js` with an in-memory D1 (`bun:sqlite`) and a fake Telegram AP
 PASS featured builder model: ...
 PASS patch 4 shared UI: ...
 PASS patch 5 navigation: ...
+PASS UI scale: 0-10 phone/PC levels, default level 2 compact, level 10 original, clamping
 ```
 
 Exit code is 0 when all pass, 1 on failure.
