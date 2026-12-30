@@ -29,12 +29,12 @@ Data in user's D1; media on Telegram. Backups exclude bot token/webhook/CF secre
 
 INSTALL & PAGES
 - Method 1: Installer URL (OAuth or API token; hosted/self-hosted proxy.js). Method 2: self-host proxy.js (needs DB D1 binding). Method 3: wrangler (binding="DB", optional ADMIN_USER/ADMIN_PASS, crons=["0 3 * * *"]).
-- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox & Contact, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: AI Assistant, MCP Tools, Memory & D1 | System: Bot Profile, Permissions, Settings, Backup, Retention, Activity Log, Trace, Update.
-- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones; on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram.
+- Pages: Overview | Messaging: Commands, Menu & Featured, Broadcast, Inbox, Business | Community: Users, Groups, Channels, Force Join | Content: Media Library, Proxies, Mini-Games, Web App Host | AI & Data: Bot AI, MCP Tools, Memory & D1 | Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup, Activity Log, Trace, Update.
+- Dashboard UI patterns: each page header has one primary action plus a More menu for secondary and destructive actions; list toolbars put search first, then filters, then small icon actions; dialogs share one header/body layout with a labelled title, close on Escape, keep Tab focus inside, and return focus to the trigger on close; tabs expose tab roles, aria-selected and arrow-key navigation; destructive actions live in More menus or Danger zone cards. Forms either auto-save or use a sticky save bar, never both. List names wrap to two lines instead of clipping; controls and spacing use a compact scale on desktop and phones; on phones the topbar title replaces the duplicate page heading, status pills show icons only, and the WebGL orb is hidden. Every @bot username mention opens the bot in Telegram. Nav, page headings and topbar titles use the same page names; buttons that open JSON export/import say Export / Import (JSON).
 - Search ("/"), Top Bar default on desktop, "AI Support" opens /chat?mode=support. Installable PWA (manifest.webmanifest) tracks the worker version with circular any & maskable SVG icons. Collapsible help hints across tabs. WebGL layer skips mobile/low-core/reduced-motion/unsupported devices automatically; HTML UI works independently.
 
 COMMANDS, MENU & FEATURED
-- Commands (3 sub-tabs: Slash Commands | DM Auto-Answers | DM Filters & Rules): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Inline button types: Command, Callback, URL, Popup alert, Toast, Copy text (Telegram copy_text; empty custom text copies the command's own reply text or caption, max 256 chars), Login URL, Web App, and inline-query sharing (any chat, this chat, or chosen chat with allowed chat types). Reply keyboard buttons: command, Request contact, Request location, Request poll (regular/quiz), Request users, Request chat, and Web App; shared contact/location/user/chat replies become flow variables. Both Command and Message modals have a dedicated JSON tab that opens the unified JSON Data Transfer modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
+- Commands (2 sub-tabs: Slash Commands | DM Rules — DM Auto-Answers, then DM Filters): Text/Photo/Video/Animation/Voice/Audio/Document/Round video/Sticker; multi-file bundles; exact args (/start vip); placeholders {{args}}, {{arg1}}…, {{proxy_info:...}}; Edit in place per trigger, Protect content, Inline query (@bot), Force Join override, password lock, expiry, inline ACL, visual keyboard builder, and interactive multi-step conversation flows (Flow tab with input types, quick buttons, variable captures, conditional branches & actions). Inline button types: Command, Callback, URL, Popup alert, Toast, Copy text (Telegram copy_text; empty custom text copies the command's own reply text or caption, max 256 chars), Login URL, Web App, and inline-query sharing (any chat, this chat, or chosen chat with allowed chat types). Reply keyboard buttons: command, Request contact, Request location, Request poll (regular/quiz), Request users, Request chat, and Web App; shared contact/location/user/chat replies become flow variables. Both Command and Message modals have an Export / Import tab that opens the Export / Import (JSON) modal (Export/Copy & Import/Paste with validation, cross-modal field notices, and Media Library file_id checks; secrets never exported). Per-button visibility (Everyone / Admins only / Admins + Moderators / Group admins / Specific users + allow/deny lists where deny wins) hides buttons and enforces on tap. DM Auto-Answers support multi-file Media Library attachments + quick text filters.
 - Menu & Featured (Menus | Featured Commands): Scopes (All, Default, DMs, Groups, Group admins) × Languages (All, Persian, English) — commands in the "All" scope for a language are automatically prepended to the top of every other scope for that language; Telegram matches user app language or falls back to All. "Hide commands from users without permission" (ON default) filters scoped menus, inline queries, and buttons per user; "Group admins" gate uses Telegram group creator/admin status (separate from global Nyxx Admins/Mods). Compact mode ON default. Per-scope & per-menu-command gates (per-scope takes priority). Save locally vs Sync to Telegram stay visible; Group template, Compact mode and All JSON live in the card More menu, and Reset scope is in the scope row More menu. "Group template" presets on Menus & Featured show an overwrite diff preview, optional JSON backup download, and one-step Undo. 17 Featured kinds: DM, Buttons, Anonymous, Report, Suggestion Box, Poll, Media Search, ID Lookup, Random Picker, Proxy Tester, AI Transform, Temp Message (≤25s), Quick Mod, User Inspector, Chat Broadcast, Channel Post, MCP. Inline customization (commands, featured commands, mini-games): optional result title, description, thumbnail (emoji/icon or image URL, or attached media), extra search keywords, sort priority, visibility (Everyone / Specific users / Moderator+ / Group admins / Admin only), allowed and disallowed user IDs, allowed chat types (empty = everywhere), and content override; empty fields keep the default result. The optional inline settings stay collapsed until clicked. Inline results follow the item's inline scope and chat-type gate (Telegram menu scope gates and command chat gates do not filter inline results), and admins see all results. ID Lookup fields are selectable in the editor (user ID, @username, chat, topic, replied message/sender, forward origin, replied media file_id, language), with reply/non-reply defaults, optional hidden text or buttons, and /id args: @user, numeric ID, me, chat, reply (Persian words too).
 - FLOW BUILDER UI: the Flow tab has one-click templates (verification gate, support ticket, quiz, promo unlock, registration, appeal, feedback), step cards with a summary line, drag or arrows to reorder, collapse, duplicate and delete, a branch editor with AND/OR condition rows and per-type action fields, variable chips that insert {{flow.name}}, per-step variable hints, inline error badges before save, and a preview panel that simulates the flow without sending messages. Entry step and jump limits round-trip. Raw JSON is still in the JSON tab.
 - FLOW ENGINE: flows run per command (Flow tab or flow_json). Input types: text, number, email, phone, choice, confirm (Yes/No), multiselect, rating (2-10), review (summary with Confirm), photo/document/video/voice/audio/any_media/any. Each step can require input (required), set min/max length, min/max number, regex, allow Back and Skip buttons, and save to a flow variable used as {{flow.name}}. Branches can be AND/OR groups with contains any of, one of, case-insensitive compare, and conditions on is admin, chat type, language, has username, premium, or a stored variable (var_equals/var_contains/var_gt/var_lt). Actions: send_reply, run_command, notify, run_ai, go_to, retry, end, set_var (persistent per user or per chat; set/add/subtract for counters and scores), grant_access (grant or revoke a command or Media Library item for the user), send_media, delete_message, ticket_id (for example TK-...), admin_review (Approve/Deny buttons that approve, mute, unmute, ban, unban, restrict or unrestrict the user only in groups where the bot is admin and never against admins), and http_request (https only, public host, 5s timeout, response saved to a variable). Limits: 25 steps, max 30 jumps, max 5 visits per step, no role changes. Admin decisions are stored under the flwa_ setting prefix.
@@ -42,17 +42,17 @@ COMMANDS, MENU & FEATURED
 
 COMMUNITY, CONTENT, INBOX & BUSINESS
 - Chat Previews & Forwarding: Shared chat renderer shows Telegram HTML formatting, media albums/lightbox, inline/reply buttons, and Forward on every bubble (forward with attribution or copy without attribution to users, groups, and channels, optionally saving to target history). Messages with buttons default to Copy and keep their buttons; plain forward preserves buttons only when Telegram's forward rules allow it. AI memory bubbles offer Copy only; unreachable or inactive targets cannot be selected.
-- Inbox & Contact (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
-- Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default Retention, separate "business" AI memory namespace.
-- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs (Delete unreachable and Check all reachable live in the header More menu; Refresh is the primary action). The Memory hub's Save user list toggle stops automatic user-list saving; users under DM approval are still saved so approval works. Save group member activity controls the group member index.
+- Inbox (3 sub-tabs: Messages | Contact Settings | Push Alerts): Away mode (UTC), auto-reply, rate limit (needs Save featured messages ON), Web Push (VAPID, works when closed).
+- Business (4 sub-tabs: Inbox & Drafts | Away & Rules | AI Auto-Reply | Status & Profile): Telegram Settings → Chat Automation (no Premium needed for connection). Global kill switch, Business Inbox switch (pauses storing/showing inbox messages & history while keeping rules, away & AI working without deleting stored data), Allowed Users access control (Everyone / Admins only / Admins + Moderators / Specific users + allowed IDs), allow/deny chat IDs, scheduled Away message (timezone + owner cooldown + multi-file attachments), Business auto-answer rules (multi-file Media Picker + per-chat cooldown + quick filters), AI auto-reply (Inherit main AI or Custom provider/model/KB/fallbacks; Draft & Approve default or Auto-send; daily cap, delay, pause on manual owner reply, optional disclosure, Test reply), Inbox (read/reply/delete, edited/deleted history, 10s polling), Business profile name/bio update (checks rights/Premium), 7-day default retention, separate "business" AI memory namespace.
+- Users: DM Access Policy (Open / Require Approval / Admins Only), roles, reachable check/bulk delete, DM & AI memory tabs (Delete unreachable and Check all reachable live in the header More menu; Refresh is the primary action). The Memory & D1 Save user list toggle stops automatic user-list saving; users under DM approval are still saved so approval works. Save group member activity controls the group member index.
 - Groups: Group Access Policy (Require Approval default), Subtypes (Group/Supergroup/Forum/Discussion/DM Group), Recommended template modal with 15 toggleable options + live preview, Welcome/Goodbye, /rules, Captcha, Warns, Flood Protection, Slow/Night mode, Anti-raid (ON default, 10/min), Probation, Forced Join/Add, Reputation (+/-/منفی, /top), Content Locks, Auto-answers (multi-file Media Picker), 21 EN + 21 FA word aliases and live /aliases generator command.
 - Channels & Force Join: Channel Access Policy (Require Approval default), Sync, auto-capture, auto-pin, Parse HTML in new channel posts, footer HTML, auto buttons, posts. Force Join global or per-command. Force Join saves with the sticky Save bar; JSON and Verify bot access are in the header More menu. Group and Channel Leave buttons are in the Danger zone card.
 - Content: Media Library (storage chat, Reindex, ≤45MB upload / ≤2GB channel/DM, Validate, ACL & expiry), Proxies (Compact UI default & card view, bulk paste/import with live validation & dedup, enable/disable toggle, tags/plans, expiry, multi-format copy & .txt export, prune offline, Undo in the header More menu), Mini-Games (7 games, /games & direct access OFF default, Group admins gate, inline result customization; sticky Save bar, Refresh + More in header), Web App Host (/app/* Site Explorer, snippets, templates, live preview; Save & Publish /app is in the sticky bar, Open Live is the header primary action, Preview and Copy /app URL are in More).
 
 AI, MCP, SYSTEM, JSON TOOLS & CUSTOM DOMAIN
-- AI & Data: AI Assistant (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, MCP tools Auto/Full/Minimal, faster reply path: background memory writes, parallel D1 reads, single-query rate limits) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes) | Memory hub & D1 (one hub for DM, Group, and Business AI namespaces: private/group AI memory limits, Save Business AI memory, Save user list, Save group member activity, direct-message saving controls, storage breakdown, per-part clear buttons, auto-remove, memory JSON). Memory hub policy and auto-remove controls auto-save on change (no Save button).
+- AI & Data: Bot AI (7 providers + 5 fallbacks, KBs, strict mode, RTL, streaming, Playground, Tool Calling tab with MCP tools Auto/Full/Minimal, faster reply path: background memory writes, parallel D1 reads, single-query rate limits) | MCP Tools (POST /mcp JSON-RPC 2.0, bearer token, 4 action categories, 9 feature scopes incl. Business, Lite Mode for weak/low-context models, /chat modes; the only MCP setup page) | Memory & D1 (one hub for DM, Group, and Business AI namespaces: private/group AI memory limits, Save Business AI memory, Save user list, Save group member activity, direct-message saving controls, storage breakdown, per-part clear buttons, auto-remove, memory JSON). Memory & D1 policy and auto-remove controls auto-save on change (no Save button).
 - Trace (System → Trace): dry-run simulator for private, group and supergroup updates with chat type, sender user ID, chat ID and a visible Dry run label. Renders the bot replies from replies with media placeholders and clickable inline buttons; clicking a callback button simulates callback_query. Each bubble has a Trace button with an ordered timeline (status colors, detail, ms or dash, total, slowest highlighted, skipped steps collapsed, Copy trace JSON). Dynamic content is escaped, no messages are sent, no D1 writes are saved, and chat history is in memory only. Sub-admins need the Trace Simulator area.
-- JSON Tools (Unified Data Transfer): A single JSON button opens the unified Export/Copy & Import/Paste modal with a shared nyxx JSON envelope, validation, diff preview & confirmation, and Media Library file_id checks on every list item and every single-instance settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters/Auto-Answers, Memory policies, General & UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP). Secrets (API keys, tokens, passphrases) are never exported and never blanked on import.
+- Export / Import (JSON): Export / Import buttons open the unified Export/Copy & Import/Paste modal with a shared nyxx JSON envelope, validation, diff preview & confirmation, and Media Library file_id checks on every list item and every single-instance settings section (Bot AI, Business, Automatic cleanup, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Rules, Memory policies, General & UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP). Secrets (API keys, tokens, passphrases) are never exported and never blanked on import.
 - System → Settings (General & UI | Bot & Webhook | Custom Domain | Flood Protection | Accounts | Security & DB | Browser & Recovery):
   - Custom Domain: attach CF domain via OAuth/API token (Workers Routes:Edit + Zone:Read) or Save Domain Only after manual CF setup; Test & Verify HTTPS before enabling Primary URL redirect (emergency bypass: *.workers.dev/?fallback=1); sync/restore Telegram webhook.
   - System language + 14 per-section overrides, Global Flood Protection, Accounts (sub-admins), Schema auto-heal, Browser & Cache Tools, Factory reset.
@@ -1555,7 +1555,8 @@ details.help.danger > summary { color: var(--red); }
         display: flex !important;
         animation: fade 0.15s ease;
     }
-    .app.nav-struct-topbar .sidebar .nav-group[data-group="system"] > .nav-items {
+    .app.nav-struct-topbar .sidebar .nav-group[data-group="system"] > .nav-items,
+    .app.nav-struct-topbar .sidebar .nav-group[data-group="bot"] > .nav-items {
         left: auto; right: 0;
     }
     .app.nav-struct-topbar .sidebar .nav-group[data-group] .nav-item {
@@ -2293,7 +2294,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                 <button class="nav-item" data-page="commands" data-label="commands cmd terminal bot replies dm filters auto answers" onclick="go('commands')"><i class="fa-solid fa-terminal"></i><span>Commands</span></button>
                 <button class="nav-item" data-page="menu" data-label="menu featured commands telegram" onclick="go('menu')"><i class="fa-solid fa-list"></i><span>Menu &amp; Featured</span></button>
                 <button class="nav-item" data-page="broadcast" data-label="broadcast send message users announce" onclick="go('broadcast')"><i class="fa-solid fa-bullhorn"></i><span>Broadcast</span></button>
-                <button class="nav-item" data-page="inbox" data-label="inbox messages replies unread contact settings notifications alerts push" onclick="go('inbox')"><i class="fa-solid fa-inbox"></i><span>Inbox &amp; Contact</span><span class="nav-badge" id="contact-nav-badge" style="display:none;"></span></button>
+                <button class="nav-item" data-page="inbox" data-label="inbox messages replies unread contact settings notifications alerts push" onclick="go('inbox')"><i class="fa-solid fa-inbox"></i><span>Inbox</span><span class="nav-badge" id="contact-nav-badge" style="display:none;"></span></button>
                 <button class="nav-item" data-page="business" data-label="business chat automation away ai replies drafts inbox" onclick="go('business')"><i class="fa-solid fa-briefcase"></i><span>Business</span><span class="nav-badge" id="biz-nav-badge" style="display:none;"></span></button>
             </div>
         </nav>
@@ -2327,12 +2328,18 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
             </div>
         </nav>
 
-        <nav class="nav-group" data-group="system">
-            <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>System</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
+        <nav class="nav-group" data-group="bot">
+            <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>Bot</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
             <div class="nav-items">
                 <button class="nav-item" data-page="botinfo" data-label="bot profile info name description menu button" onclick="go('botinfo')"><i class="fa-solid fa-circle-info"></i><span>Bot Profile</span></button>
                 <button class="nav-item" data-page="permissions" data-label="permissions access admin moderator roles" onclick="go('permissions')"><i class="fa-solid fa-shield-halved"></i><span>Permissions</span></button>
                 <button class="nav-item" data-page="settings" data-label="settings config token webhook custom domain password flood accounts" onclick="go('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+            </div>
+        </nav>
+
+        <nav class="nav-group" data-group="system">
+            <button class="nav-label" type="button" onclick="toggleNavGroup(this)"><span>System</span><i class="fa-solid fa-chevron-down nav-chev"></i></button>
+            <div class="nav-items">
                 <button class="nav-item" data-page="backup" data-label="backup restore export import" onclick="go('backup')"><i class="fa-solid fa-box-archive"></i><span>Backup</span></button>
                 <button class="nav-item" data-page="cron" data-label="retention cleanup cron schedule delete" onclick="go('cron')"><i class="fa-solid fa-clock-rotate-left"></i><span>Automatic cleanup</span></button>
                 <button class="nav-item" data-page="logs" data-label="logs activity audit history" onclick="go('logs')"><i class="fa-solid fa-clipboard-list"></i><span>Activity Log</span></button>
@@ -2697,15 +2704,14 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More command actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
                             <button type="button" role="menuitem" onclick="openCmdTemplatesModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Templates</button>
-                            <button type="button" role="menuitem" onclick="openDataTransfer('commands')"><i class="fa-solid fa-code"></i> JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('commands')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         </div>
                     </div>
                 </div>
                 </div>
                 <div class="tabbar sub-tabbar" id="cmd-page-tabs">
                     <button type="button" class="active" data-tab="cmds" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','cmds')"><i class="fa-solid fa-terminal"></i> Slash Commands</button>
-                    <button type="button" data-tab="dm-answers" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','dm-answers');loadDmAutoAnswers()"><i class="fa-solid fa-comment-dots"></i> DM Auto-Answers</button>
-                    <button type="button" data-tab="dm-filters" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','dm-filters');ensureModule('settings').then(function(){if(window.loadGlobalDefaults)window.loadGlobalDefaults();})"><i class="fa-solid fa-filter"></i> DM Filters &amp; Rules</button>
+                    <button type="button" data-tab="dm-rules" onclick="switchSubTab('page-commands','cmd-page-tabs','cmd-pane-','dm-rules');loadDmAutoAnswers();ensureModule('settings').then(function(){if(window.loadGlobalDefaults)window.loadGlobalDefaults();})"><i class="fa-solid fa-comment-dots"></i> DM Rules</button>
                 </div>
                 <div class="sub-tabpane active" id="cmd-pane-cmds">
                     <details class="help">
@@ -2737,12 +2743,12 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     </div>
                     <div id="cmd-list"></div>
                 </div>
-                <div class="sub-tabpane" id="cmd-pane-dm-answers">
+                <div class="sub-tabpane" id="cmd-pane-dm-rules">
                     <div class="card">
                         <div class="card-head">
                             <div class="card-title c-purple"><i class="fa-solid fa-comment-dots"></i> DM Auto-Answers</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_auto_answers')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_auto_answers')" title="Export or import JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                         </div>
                         <div class="hint-banner">
                             <i class="fa-solid fa-circle-info"></i>
@@ -2756,7 +2762,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <div id="dm-cf-rules-list" style="margin-bottom:8px;"></div>
                         <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="addDmAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'dm-cf-rules-list',globalName:'dmAutoRules',saveFn:saveDmAutoAnswers})"><i class="fa-solid fa-code"></i> Rules JSON</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'dm-cf-rules-list',globalName:'dmAutoRules',saveFn:saveDmAutoAnswers})"><i class="fa-solid fa-code"></i> Export / Import rules (JSON)</button>
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label">Quick text filters (<code>keyword =&gt; reply</code>)</label>
@@ -2764,18 +2770,13 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             <span class="field-hint">One rule per line: <code>keyword =&gt; HTML reply</code>. Case-insensitive match.</span>
                         </div>
                     </div>
-                    <div class="sticky-actions">
-                        <button type="button" class="btn btn-primary" onclick="saveDmAutoAnswers()"><i class="fa-solid fa-check"></i> Save DM auto-answers</button>
-                    </div>
-                </div>
-                <div class="sub-tabpane" id="cmd-pane-dm-filters">
                     <div id="set-global-loader"></div>
                     <div id="set-global-content" class="hidden">
                         <div class="card">
                             <div class="card-head">
-                                <div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters &amp; Rules (Private Chats Only)</div>
+                                <div class="card-title c-green"><i class="fa-solid fa-user-shield"></i> DM Filters (Private Chats Only)</div>
                                 <div style="flex:1"></div>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_filters')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_filters')" title="Export or import JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                             </div>
                             <div class="hint-banner">
                                 <i class="fa-solid fa-circle-info"></i>
@@ -2803,9 +2804,10 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             <div class="field" style="margin-bottom:0;"><label class="field-label tiny">DM /rules text</label><textarea class="textarea" id="dmf-rules-text" rows="2" placeholder="1. No spam in DMs…"></textarea></div>
                         </div>
 
-                        <div class="sticky-actions">
-                            <button type="button" class="btn btn-primary" id="gg-save-btn" onclick="saveGlobalDefaults()"><i class="fa-solid fa-check"></i> Save DM filters</button>
-                        </div>
+                    </div>
+                    <div class="sticky-actions">
+                        <button type="button" class="btn btn-primary" onclick="saveDmAutoAnswers()"><i class="fa-solid fa-check"></i> Save DM auto-answers</button>
+                        <button type="button" class="btn btn-primary" id="gg-save-btn" onclick="saveGlobalDefaults()"><i class="fa-solid fa-check"></i> Save DM filters</button>
                     </div>
                 </div>
             </section>
@@ -2833,7 +2835,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                                 <button type="button" role="menuitem" class="hidden" id="menu-undo-tpl-btn" onclick="undoMenuGroupTemplate()"><i class="fa-solid fa-rotate-left"></i> Undo template</button>
                                 <button type="button" role="menuitem" id="menu-group-tpl-btn" onclick="openMenuGroupTemplateModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Group template</button>
                                 <button type="button" role="menuitem" id="menu-compact-btn" onclick="toggleMenuCompactMode()"><i class="fa-solid fa-compress"></i> Compact mode</button>
-                                <button type="button" role="menuitem" onclick="openDataTransfer('menu_scopes')"><i class="fa-solid fa-code"></i> All menu scopes JSON</button>
+                                <button type="button" role="menuitem" onclick="openDataTransfer('menu_scopes')"><i class="fa-solid fa-code"></i> Export / Import all menu scopes (JSON)</button>
                             </div>
                         </div>
                     </div>
@@ -2896,7 +2898,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
                         <select class="input" id="menu-copy-from" style="max-width:250px;height:32px;font-size:13px;"><option value="">Copy from another scope…</option></select>
                         <button type="button" class="btn btn-gray btn-sm" onclick="copyMenuFromScope()"><i class="fa-regular fa-copy"></i> Copy from…</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('menu_scope')"><i class="fa-solid fa-code"></i> Scope JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('menu_scope')"><i class="fa-solid fa-code"></i> Export / Import scope (JSON)</button>
                         <div class="dropdown">
                             <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More scope actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                             <div class="dropdown-menu page-overflow-menu hidden" role="menu">
@@ -2927,7 +2929,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                                 <div class="dropdown-menu page-overflow-menu hidden" role="menu">
                                     <button type="button" role="menuitem" class="hidden" id="fr-undo-tpl-btn" onclick="undoFeaturedGroupTemplate()"><i class="fa-solid fa-rotate-left"></i> Undo template</button>
                                     <button type="button" role="menuitem" id="fr-group-tpl-btn" onclick="openFeaturedGroupTemplateModal()"><i class="fa-solid fa-wand-magic-sparkles"></i> Group template</button>
-                                    <button type="button" role="menuitem" onclick="openDataTransfer('featured_list')"><i class="fa-solid fa-code"></i> Featured commands JSON</button>
+                                    <button type="button" role="menuitem" onclick="openDataTransfer('featured_list')"><i class="fa-solid fa-code"></i> Export / Import featured commands (JSON)</button>
                                 </div>
                             </div>
                         </div>
@@ -2993,7 +2995,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Private DM Access Policy</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_access_policy')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('dm_access_policy')" title="Export or import JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> Control who can message or start this bot in private DMs</summary>
@@ -3102,7 +3104,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More group actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('groups')"><i class="fa-solid fa-code"></i> JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('groups')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -3111,7 +3113,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Group Access Policy</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('group_access_policy')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('group_access_policy')" title="Export or import JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> Control who is allowed to add your bot to Telegram groups</summary>
@@ -3174,7 +3176,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <select class="input" id="gm-copy-source" style="max-width:260px;height:32px;font-size:13px;"><option value="">Copy settings from another group…</option></select>
                         <button class="btn btn-gray btn-sm" onclick="copyGroupSettingsFrom()"><i class="fa-regular fa-copy"></i> Copy settings</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('group')"><i class="fa-solid fa-code"></i> JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('group')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         <button class="btn btn-success btn-sm hidden" id="gm-approve-btn" onclick="approveGroup(manageGroup.id)"><i class="fa-solid fa-check"></i> Approve</button>
                     </div>
                     <div class="field-hint" style="margin-top:8px;">
@@ -3904,7 +3906,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div id="gm-cf-rules-list" style="margin-bottom:8px;"></div>
                     <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-gray btn-sm" onclick="addGroupAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'gm-cf-rules-list',globalName:'gmAutoRules',saveFn:saveGroupSettings})"><i class="fa-solid fa-code"></i> Rules JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'gm-cf-rules-list',globalName:'gmAutoRules',saveFn:saveGroupSettings})"><i class="fa-solid fa-code"></i> Export / Import rules (JSON)</button>
                     </div>
                     <div class="field" style="margin-bottom:0;">
                         <label class="field-label">Quick text filters (Rose <code>/filter</code> style)</label>
@@ -3954,7 +3956,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More channel actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('channels')"><i class="fa-solid fa-code"></i> JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('channels')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -3963,7 +3965,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head">
                         <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Channel Access Policy</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channel_access_policy')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channel_access_policy')" title="Export or import JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> Control who is allowed to add your bot to Telegram channels</summary>
@@ -4014,7 +4016,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="row" style="gap:8px;flex-wrap:wrap;">
                         <button class="btn btn-gray btn-sm" onclick="syncChannel()"><i class="fa-solid fa-rotate"></i> Sync with Telegram</button>
                         <button class="btn btn-gray btn-sm" id="chm-set-storage-btn" onclick="setChannelAsMediaStorage()"><i class="fa-solid fa-database"></i> Use as Media Storage</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channel')"><i class="fa-solid fa-code"></i> JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('channel')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         <button class="btn btn-success btn-sm hidden" id="chm-approve-btn" onclick="approveChannel(manageChannel.id)"><i class="fa-solid fa-check"></i> Approve</button>
                         <div style="flex:1"></div>
                         <span class="badge" id="chm-status-badge">—</span>
@@ -4126,7 +4128,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div id="chm-cf-rules-list" style="margin-bottom:8px;"></div>
                     <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-gray btn-sm" onclick="addChannelAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'chm-cf-rules-list',globalName:'chmAutoRules',saveFn:saveChannelSettings})"><i class="fa-solid fa-code"></i> Rules JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'chm-cf-rules-list',globalName:'chmAutoRules',saveFn:saveChannelSettings})"><i class="fa-solid fa-code"></i> Export / Import rules (JSON)</button>
                     </div>
                     <div class="field" style="margin-bottom:0;">
                         <label class="field-label">Quick text filters (<code>keyword =&gt; reply</code>)</label>
@@ -4238,7 +4240,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             </div>
                             <div class="row" style="gap:6px;flex-wrap:wrap;">
                                 <button class="btn btn-gray btn-sm" onclick="saveBroadcastPacing()"><i class="fa-solid fa-check"></i> Save pacing</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('broadcast_settings')" title="JSON Export / Import"><i class="fa-solid fa-code"></i> JSON</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('broadcast_settings')" title="Export or import JSON"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                             </div>
                         </div>
                     </details>
@@ -4260,7 +4262,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 
             <section class="page" id="page-inbox">
                 <div class="page-head">
-                    <div class="lead"><h1>Inbox &amp; Contact</h1><p>Read messages from <code>/contact</code>, configure auto-replies, and manage push alerts.</p></div>
+                    <div class="lead"><h1>Inbox</h1><p>Read messages from <code>/contact</code>, configure auto-replies, and manage push alerts.</p></div>
                 <div class="page-actions" id="inbox-msg-actions">
                     <button type="button" class="btn btn-primary btn-sm" onclick="markAllContactRead()"><i class="fa-solid fa-check-double"></i> Mark all read</button>
                     <div class="dropdown">
@@ -4309,7 +4311,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <div class="card-head">
                             <div class="card-title c-green"><i class="fa-solid fa-bell"></i> Telegram Admin Notifications</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('contact_settings')" title="Contact Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('contact_settings')" title="Export / import contact settings (JSON)"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                         </div>
                         <div class="switch-row">
                             <div><div class="sw-label">Notify admins of new messages</div><div class="sw-sub">Sends a Telegram DM to admins whenever a user contacts you.</div></div>
@@ -4429,7 +4431,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More business actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('business_settings')"><i class="fa-solid fa-code"></i> Business Settings JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('business_settings')"><i class="fa-solid fa-code"></i> Export / Import business settings (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -4547,7 +4549,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <div id="biz-cf-rules-list" style="margin-bottom:8px;"></div>
                         <div class="row" style="gap:6px;margin-bottom:12px;flex-wrap:wrap;">
                             <button type="button" class="btn btn-gray btn-sm" onclick="addBizAutoAnswerRule()"><i class="fa-solid fa-plus"></i> Add auto-answer rule</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'biz-cf-rules-list',globalName:'bizAutoRules',saveFn:saveBizRulesAndAway})"><i class="fa-solid fa-code"></i> Rules JSON</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('auto_answer_rules',{boxId:'biz-cf-rules-list',globalName:'bizAutoRules',saveFn:saveBizRulesAndAway})"><i class="fa-solid fa-code"></i> Export / Import rules (JSON)</button>
                         </div>
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label">Quick text filters (<code>keyword =&gt; reply</code>)</label>
@@ -4619,7 +4621,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             <div id="biz-ai-alts"></div>
                             <div class="row" style="gap:6px;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-gray btn-sm" id="biz-add-alt-btn" onclick="addBizAltProvider()"><i class="fa-solid fa-plus"></i> Add fallback model</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('biz_fallbacks')"><i class="fa-solid fa-code"></i> JSON</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('biz_fallbacks')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                             </div>
                         </div>
                         <div class="field">
@@ -4631,7 +4633,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             <div id="biz-ai-kb-list"></div>
                             <div class="row" style="gap:6px;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-gray btn-sm" onclick="addBizKb()"><i class="fa-solid fa-plus"></i> Add knowledge base</button>
-                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('biz_kbs')"><i class="fa-solid fa-code"></i> JSON</button>
+                                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('biz_kbs')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                             </div>
                         </div>
                     </div>
@@ -4758,7 +4760,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 
             <section class="page" id="page-memory">
                 <div class="page-head">
-                    <div class="lead"><h1>Memory hub</h1><p>Manage everything the bot stores in one place — AI memory, direct messages, user lists, groups, Business AI and D1 storage. Turn saving parts on or off and clear stored data.</p></div>
+                    <div class="lead"><h1>Memory &amp; D1</h1><p>Manage everything the bot stores in one place — AI memory, direct messages, user lists, groups, Business AI and D1 storage. Turn saving parts on or off and clear stored data.</p></div>
                 <div class="page-actions">
                     <button type="button" class="btn btn-primary btn-sm" onclick="loadMemory(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                 </div>
@@ -4779,7 +4781,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 
                 <div class="card" id="mem-hub-card">
                     <div class="card-head">
-                        <div class="card-title c-purple"><i class="fa-solid fa-sliders"></i> Memory hub — saving controls</div>
+                        <div class="card-title c-purple"><i class="fa-solid fa-sliders"></i> Memory &amp; D1 — saving controls</div>
                         <div style="flex:1"></div>
                         <button type="button" class="btn btn-primary btn-sm" onclick="saveMemPolicies()"><i class="fa-solid fa-check"></i> Save</button>
                     </div>
@@ -4833,7 +4835,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head">
                         <div class="card-title c-orange"><i class="fa-solid fa-clock-rotate-left"></i> Auto-remove memory</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('memory_settings')" title="Memory Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('memory_settings')" title="Export / import memory settings (JSON)"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                     </div>
                     <details class="help warn">
                         <summary><i class="fa-solid fa-triangle-exclamation"></i> Requires a Cron Trigger &amp; how retention sync works</summary>
@@ -4932,7 +4934,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Force Join actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
                             <button type="button" role="menuitem" onclick="verifyAllForceJoinChats()"><i class="fa-solid fa-stethoscope"></i> Verify bot access</button>
-                            <button type="button" role="menuitem" onclick="openDataTransfer('force_join')"><i class="fa-solid fa-code"></i> Force Join JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('force_join')"><i class="fa-solid fa-code"></i> Export / Import force join (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -5016,7 +5018,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             <button type="button" role="menuitem" onclick="testAllProxies()"><i class="fa-solid fa-gauge-high"></i> Test all</button>
                             <button type="button" role="menuitem" class="hidden" id="proxy-undo-btn" onclick="undoProxyDelete()"><i class="fa-solid fa-rotate-left"></i> Undo last delete</button>
                             <div class="dropdown-sep" role="separator"></div>
-                            <button type="button" role="menuitem" onclick="openDataTransfer('proxies')"><i class="fa-solid fa-code"></i> JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('proxies')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                             <div class="dropdown-sep" role="separator"></div>
                             <button type="button" role="menuitem" class="danger" onclick="deleteOfflineProxies()"><i class="fa-solid fa-broom"></i> Delete offline proxies</button>
                         </div>
@@ -5099,7 +5101,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Mini-Games actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('games_settings')"><i class="fa-solid fa-code"></i> Mini-Games Settings JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('games_settings')"><i class="fa-solid fa-code"></i> Export / Import Mini-Games settings (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -5191,7 +5193,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         </select>
                         <input class="input mono" id="games-lb-chat" placeholder="Chat ID (blank = all chats)" style="max-width:200px;" oninput="loadGameLeaderboard()">
                     </div>
-                    <div class="field-hint" style="margin-top:0;margin-bottom:10px;"><i class="fa-solid fa-database"></i> Leaderboard scores are kept forever by default. If you run out of D1 storage, you can auto-delete old scores in <a href="#" onclick="go('cron');return false;"><b>System → Retention</b></a>.</div>
+                    <div class="field-hint" style="margin-top:0;margin-bottom:10px;"><i class="fa-solid fa-database"></i> Leaderboard scores are kept forever by default. If you run out of D1 storage, you can auto-delete old scores in <a href="#" onclick="go('cron');return false;"><b>System → Automatic cleanup</b></a>.</div>
                     <div id="games-lb-list"></div>
                 </div>
                 <div class="sticky-actions">
@@ -5260,7 +5262,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             <button class="switch" id="media-delete-after" onclick="toggleMediaDeleteAfter()"></button>
                         </div>
                         <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('media_storage')" title="Media Storage JSON"><i class="fa-solid fa-code"></i> JSON</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('media_storage')" title="Export / import media storage (JSON)"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         </div>
                         <div id="media-storage-result" class="small" style="margin-top:8px;"></div>
                     </div>
@@ -5381,7 +5383,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Bot AI actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('ai_settings')"><i class="fa-solid fa-code"></i> AI Settings JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('ai_settings')"><i class="fa-solid fa-code"></i> Export / Import Bot AI settings (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -5399,7 +5401,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <button type="button" data-aitab="prompt" onclick="aiSetTab('prompt')"><i class="fa-solid fa-brain"></i> Prompt &amp; KB</button>
                     <button type="button" data-aitab="triggers" onclick="aiSetTab('triggers')"><i class="fa-solid fa-filter"></i> Triggers &amp; Chats</button>
                     <button type="button" data-aitab="perf" onclick="aiSetTab('perf')"><i class="fa-solid fa-gauge-high"></i> Performance</button>
-                    <button type="button" data-aitab="mcp" onclick="aiSetTab('mcp')"><i class="fa-solid fa-plug"></i> MCP Tools</button>
+                    <button type="button" data-aitab="mcp" onclick="aiSetTab('mcp')"><i class="fa-solid fa-plug"></i> Tool Calling</button>
                     <button type="button" data-aitab="playground" onclick="aiSetTab('playground')"><i class="fa-solid fa-flask"></i> Playground</button>
                 </div>
 
@@ -5444,7 +5446,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div id="ai-alts"></div>
                     <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px;">
                         <button class="btn btn-gray btn-sm" id="add-alt-provider-btn" onclick="addAltProvider()"><i class="fa-solid fa-plus"></i> Add fallback provider</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_fallbacks')"><i class="fa-solid fa-code"></i> JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_fallbacks')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         <button class="btn btn-primary btn-sm" onclick="testAi()"><i class="fa-solid fa-plug"></i> Test connections</button>
                     </div>
                     <div id="ai-test-result" class="small" style="margin-top:10px;"></div>
@@ -5513,7 +5515,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <div id="kb-list"></div>
                         <div class="row" style="gap:6px;flex-wrap:wrap;">
                             <button class="btn btn-gray btn-sm" onclick="addKb()"><i class="fa-solid fa-plus"></i> Add knowledge base</button>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('knowledge_bases')"><i class="fa-solid fa-code"></i> JSON</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('knowledge_bases')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         </div>
                         <span class="field-hint">Free text the AI can reference. Toggle each one on or off.</span>
                     </div>
@@ -5649,7 +5651,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     </div>
                     <div id="sq-list"></div>
                     <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('quick_replies')"><i class="fa-solid fa-code"></i> Quick Replies JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('quick_replies')"><i class="fa-solid fa-code"></i> Export / Import quick replies (JSON)</button>
                     </div>
                 </div>
 
@@ -5672,7 +5674,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="row" style="justify-content:space-between;">
                         <span class="memory-pill"><i class="fa-solid fa-memory"></i> <span id="mem-count">…</span></span>
                         <div class="row">
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_settings')" title="AI Settings JSON" aria-label="AI Settings JSON"><i class="fa-solid fa-code"></i></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('ai_settings')" title="Export / import Bot AI settings (JSON)" aria-label="Export / import Bot AI settings"><i class="fa-solid fa-code"></i></button>
                             <div class="dropdown">
                                 <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More AI settings actions"><i class="fa-solid fa-ellipsis"></i></button>
                                 <div class="dropdown-menu page-overflow-menu hidden" role="menu">
@@ -5694,13 +5696,13 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 
                         <section class="page" id="page-mcp">
                 <div class="page-head">
-                    <div class="lead"><h1>MCP</h1><p>Model Context Protocol — let AI (Claude Desktop, Cursor, Cline, or the built-in chat below) manage your bot with the tools you enable here.</p></div>
+                    <div class="lead"><h1>MCP Tools</h1><p>Model Context Protocol — let AI (Claude Desktop, Cursor, Cline, or the built-in chat below) manage your bot with the tools you enable here.</p></div>
                 <div class="page-actions">
                     <button type="button" class="btn btn-primary btn-sm" onclick="loadMcp(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More MCP actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('mcp_settings')"><i class="fa-solid fa-code"></i> MCP Settings JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('mcp_settings')"><i class="fa-solid fa-code"></i> Export / Import MCP settings (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -5776,7 +5778,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                                 </select>
                                 <span class="field-hint">1 exchange = 1 user message + 1 assistant reply.</span>
                             </div>
-                            <div class="field"><label class="field-label">Retention (hours)</label>
+                            <div class="field"><label class="field-label">Keep sessions for (hours)</label>
                                 <input type="number" class="input" id="mcp-memory-ttl" min="1" max="720" value="24">
                                 <span class="field-hint">Sessions idle for longer than this are purged automatically.</span>
                             </div>
@@ -5903,13 +5905,13 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
 
             <section class="page" id="page-permissions">
                 <div class="page-head">
-                    <div class="lead"><h1>Admin &amp; Permissions</h1><p>Centralised access control, synced across the whole worker. Applies to bot commands, AI replies, MCP tool calls, featured commands and button taps.</p></div>
+                    <div class="lead"><h1>Permissions</h1><p>Centralised access control, synced across the whole worker. Applies to bot commands, AI replies, MCP tool calls, featured commands and button taps.</p></div>
                 <div class="page-actions">
                     <button type="button" class="btn btn-primary btn-sm" onclick="loadPermissions(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More permission actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('permissions_settings')"><i class="fa-solid fa-code"></i> Permissions JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('permissions_settings')"><i class="fa-solid fa-code"></i> Export / Import permissions (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -6007,11 +6009,11 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head">
                         <div class="card-title c-green"><i class="fa-solid fa-language"></i> Language</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('general_ui_settings')" title="General &amp; UI JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('general_ui_settings')" title="Export / import general &amp; UI settings (JSON)"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                     </div>
                     <details class="help">
                         <summary><i class="fa-solid fa-circle-info"></i> What system language affects</summary>
-                        <div>Changes the language of <b>system prompts</b> — messages the bot sends to users (contact notifications, error messages), the AI assistant's built-in rules, and the MCP admin prompt. It does <b>not</b> change the dashboard UI or AI replies (those follow the AI tab's language setting).</div>
+                        <div>Changes the language of <b>system prompts</b> — messages the bot sends to users (contact notifications, error messages), the Bot AI's built-in rules, and the MCP admin prompt. It does <b>not</b> change the dashboard UI or AI replies (those follow the AI tab's language setting).</div>
                     </details>
                     <div class="field">
                         <label class="field-label">Global system language</label>
@@ -6128,7 +6130,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="card-head">
                         <div class="card-title c-orange"><i class="fa-solid fa-shield-halved"></i> Global Flood Protection (Default Policy)</div>
                         <div style="flex:1"></div>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('global_flood_settings')" title="Flood Protection JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('global_flood_settings')" title="Export / import flood protection (JSON)"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                     </div>
                     <div class="hint-banner">
                         <i class="fa-solid fa-circle-info"></i>
@@ -6214,7 +6216,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <div class="card-head">
                             <div class="card-title"><i class="fa-solid fa-globe"></i> Custom Domain (Primary Panel URL)</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('custom_domain_settings')" title="Custom Domain JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('custom_domain_settings')" title="Export / import custom domain (JSON)"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                             <span class="badge" id="cd-status-badge">Not configured</span>
                         </div>
                         <details class="help">
@@ -6296,7 +6298,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                         <div class="card-head">
                             <div class="card-title c-purple"><i class="fa-solid fa-users-gear"></i> Panel Accounts Manager</div>
                             <div style="flex:1"></div>
-                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('accounts_permissions')"><i class="fa-solid fa-code"></i> JSON</button>
+                            <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('accounts_permissions')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                             <button type="button" class="btn btn-primary btn-sm" onclick="openAccountModal()"><i class="fa-solid fa-user-plus"></i> New account</button>
                         </div>
                         <div class="hint-banner">
@@ -6316,7 +6318,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                     <div class="dropdown">
                         <button type="button" class="btn btn-gray btn-sm page-more-btn" onclick="toggleDropdown(this)" aria-haspopup="menu" aria-expanded="false" aria-label="More Bot Profile actions"><i class="fa-solid fa-ellipsis"></i><span class="hide-mobile">More</span></button>
                         <div class="dropdown-menu page-overflow-menu hidden" role="menu">
-                            <button type="button" role="menuitem" onclick="openDataTransfer('bot_profile')"><i class="fa-solid fa-code"></i> Bot Profile JSON</button>
+                            <button type="button" role="menuitem" onclick="openDataTransfer('bot_profile')"><i class="fa-solid fa-code"></i> Export / Import bot profile (JSON)</button>
                         </div>
                     </div>
                 </div>
@@ -6526,7 +6528,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                             <option value="store">🛍️ Digital Storefront / Link Hub</option>
                         </select>
                         <button type="button" class="btn btn-gray btn-sm" onclick="applySelectedWebAppTemplate()"><i class="fa-solid fa-wand-magic-sparkles"></i> Apply template</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('webapp_files')"><i class="fa-solid fa-code"></i> JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('webapp_files')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                         <input type="file" id="wa-upload-input" multiple accept=".html,.htm,.css,.js,.json,.svg,.txt" class="hidden" onchange="uploadWebAppLocalFiles(this.files)">
                     </div>
                 </div>
@@ -6549,7 +6551,7 @@ details.help > div { padding: 0 12px 10px; font-size: var(--fs-footnote); line-h
                 <div class="page-head">
                     <div class="lead"><h1>Automatic cleanup</h1><p>Optionally prune old data on a schedule.</p></div>
                     <div class="page-actions">
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('retention_settings')" title="Retention Settings JSON"><i class="fa-solid fa-code"></i> <span class="hide-mobile">JSON</span></button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('retention_settings')" title="Export / import automatic cleanup settings (JSON)"><i class="fa-solid fa-code"></i> <span class="hide-mobile">Export / Import</span></button>
                     </div>
                 </div>
                 <details class="help warn">
@@ -6585,8 +6587,8 @@ crons = ["0 3 * * *"]</code></pre>
             <section class="page" id="page-backup">
                 <div class="page-head"><div class="lead"><h1>Backup</h1><p>Download or restore a snapshot of your bot.</p></div></div>
                 <details class="help">
-                    <summary><i class="fa-solid fa-code"></i> JSON tools: copy, paste, export, or import a single area</summary>
-                    <div><b>JSON tools:</b> Use <b>Full</b> or <b>Custom backup</b> below for a full bot snapshot. Need to copy or transfer a single area instead? Every settings section (AI, Business, Retention, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters &amp; Auto-Answers, Memory policies, General &amp; UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP) and individual items (Commands, Messages, Groups, Channels, Menus, Featured, Proxies, Accounts) include <b>Copy / Paste / Export / Import JSON</b> buttons with validation and preview-before-apply. Secrets are never exported and never blanked on import.</div>
+                    <summary><i class="fa-solid fa-code"></i> Export / Import tools: copy, paste, export, or import a single area</summary>
+                    <div><b>Export / Import tools:</b> Use <b>Full</b> or <b>Custom backup</b> below for a full bot snapshot. Need to copy or transfer a single area instead? Every settings section (AI, Business, Automatic cleanup, Contact, Force Join, Bot Profile, Permissions, Broadcast pacing, DM Filters &amp; Auto-Answers, Memory policies, General &amp; UI, Custom Domain, Flood Protection, Log cleanup, Media Storage, Games, Web App, MCP) and individual items (Commands, Messages, Groups, Channels, Menus, Featured, Proxies, Accounts) include <b>Copy / Paste / Export / Import JSON</b> buttons with validation and preview-before-apply. Secrets are never exported and never blanked on import.</div>
                 </details>
                 <div class="hint-banner warn">
                     <i class="fa-solid fa-shield-halved"></i>
@@ -6648,7 +6650,7 @@ crons = ["0 3 * * *"]</code></pre>
                     </div>
                     <div class="row" style="gap:6px;flex-wrap:wrap;">
                         <button class="btn btn-primary btn-sm" onclick="saveLogClean()"><i class="fa-solid fa-check"></i> Save</button>
-                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('log_clean_settings')" title="Log Cleanup JSON"><i class="fa-solid fa-code"></i> JSON</button>
+                        <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('log_clean_settings')" title="Export / import activity log cleanup (JSON)"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                     </div>
                 </div>
                 <div class="toolbar">
@@ -6745,6 +6747,10 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     .update-feature .uf-desc{font-size:var(--fs-caption2)}
 }
 </style>
+
+<div class="page-head">
+    <div class="lead"><h1>Update</h1><p>Check for a newer Nyxx version and deploy it to your Worker.</p></div>
+</div>
 
 <div class="update-hero">
     <div class="update-hero-inner">
@@ -6876,6 +6882,9 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
 </section>
 
 <section class="page" id="page-trace">
+            <div class="page-head">
+                <div class="lead"><h1>Trace</h1><p>Simulate an incoming Telegram update and inspect each decision step.</p></div>
+            </div>
     <div class="card">
         <div class="card-head">
             <div class="trace-head-main">
@@ -6940,7 +6949,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <button type="button" data-ctab="flow" onclick="cmdModalSetTab('flow')"><i class="fa-solid fa-diagram-project"></i> Flow</button>
                 <button type="button" data-ctab="behavior" onclick="cmdModalSetTab('behavior')"><i class="fa-solid fa-sliders"></i> Behavior</button>
                 <button type="button" data-ctab="access" onclick="cmdModalSetTab('access')"><i class="fa-solid fa-shield-halved"></i> Access</button>
-                <button type="button" data-ctab="json" onclick="cmdModalSetTab('json')"><i class="fa-solid fa-code"></i> JSON</button>
+                <button type="button" data-ctab="json" onclick="cmdModalSetTab('json')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
             </div>
 
             <div class="cmd-tabpane active" id="cmd-pane-content">
@@ -7368,7 +7377,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                     <i class="fa-solid fa-code"></i>
                     <div>Export, copy, paste, or import this command's full configuration as Nyxx JSON (attachments, buttons, visibility, permissions &amp; options; secrets excluded).</div>
                 </div>
-                <button type="button" class="btn btn-primary btn-block" onclick="openDataTransfer('command')"><i class="fa-solid fa-code"></i> Open JSON Data Transfer</button>
+                <button type="button" class="btn btn-primary btn-block" onclick="openDataTransfer('command')"><i class="fa-solid fa-code"></i> Open Export / Import</button>
             </div>
 
             <div class="err-box" id="cmd-error"></div>
@@ -7389,7 +7398,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <button type="button" class="active" data-mtab="content" onclick="msgModalSetTab('content')"><i class="fa-regular fa-file-lines"></i> Content &amp; Media</button>
                 <button type="button" data-mtab="keyboards" onclick="msgModalSetTab('keyboards')"><i class="fa-regular fa-keyboard"></i> Keyboards</button>
                 <button type="button" data-mtab="options" onclick="msgModalSetTab('options')"><i class="fa-solid fa-sliders"></i> Options</button>
-                <button type="button" data-mtab="json" onclick="msgModalSetTab('json')"><i class="fa-solid fa-code"></i> JSON</button>
+                <button type="button" data-mtab="json" onclick="msgModalSetTab('json')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
             </div>
             <div class="cmd-tabpane active" id="msg-pane-content">
             <div class="field">
@@ -7565,7 +7574,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                     <i class="fa-solid fa-code"></i>
                     <div>Export, copy, paste, or import this message's full configuration as Nyxx JSON (attachments, buttons, visibility &amp; options). Command-only fields are safely ignored when importing into a message.</div>
                 </div>
-                <button type="button" class="btn btn-primary btn-block" onclick="openDataTransfer('message')"><i class="fa-solid fa-code"></i> Open JSON Data Transfer</button>
+                <button type="button" class="btn btn-primary btn-block" onclick="openDataTransfer('message')"><i class="fa-solid fa-code"></i> Open Export / Import</button>
             </div>
             <div class="err-box" id="msg-error"></div>
         </div>
@@ -7585,7 +7594,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <span class="tiny muted" style="font-weight:700;text-transform:uppercase;">Type</span>
                 <span class="badge blue" id="featured-kind-badge">DM</span>
                 <div style="flex:1"></div>
-                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('featured')"><i class="fa-solid fa-code"></i> JSON</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('featured')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                 <button type="button" class="btn btn-gray btn-sm" onclick="switchFeaturedKindFromEditor()"><i class="fa-solid fa-repeat"></i> Change type</button>
             </div>
             <div class="field">
@@ -7881,7 +7890,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px;">
                 <button type="button" class="btn btn-gray btn-sm" onclick="validateEditingMedia()"><i class="fa-regular fa-square-check"></i> Validate file_id</button>
                 <button type="button" class="btn btn-gray btn-sm" onclick="testSendEditingMedia()"><i class="fa-solid fa-paper-plane"></i> Test send</button>
-                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('media_meta')"><i class="fa-solid fa-code"></i> JSON</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('media_meta')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
                 <button type="button" class="btn btn-primary btn-sm" onclick="createCommandFromEditingMedia()"><i class="fa-solid fa-terminal"></i> Create command</button>
             </div>
             <div id="me-status" class="small" style="margin-top:8px;"></div>
@@ -7994,7 +8003,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
             </div>
             <div class="switch-row"><div><div class="sw-label">Enabled</div><div class="sw-sub">Disabled proxies stay in inventory and are excluded from active stock.</div></div><button type="button" class="switch on" id="px-enabled" onclick="toggleSwitch('px-enabled')"></button></div>
             <div class="row" style="gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('proxy')"><i class="fa-solid fa-code"></i> JSON</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('proxy')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
             </div>
             <div class="err-box" id="proxy-error"></div>
         </div>
@@ -8271,7 +8280,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
                 <textarea class="textarea mono" id="ge-chat-ids" rows="2" placeholder="-1001234567890, @mygroup"></textarea>
             </div>
             <div class="row" style="gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('game_config')"><i class="fa-solid fa-code"></i> JSON</button>
+                <button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer('game_config')"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>
             </div>
         </div>
     </div>
@@ -8432,7 +8441,7 @@ html[data-theme="dark"] .update-hero{background:linear-gradient(135deg,rgba(10,1
     <div class="sheet">
         <div class="sheet-head">
             <button type="button" class="btn btn-plain" onclick="closeModalJsonImport()">Close</button>
-            <div class="sheet-title" id="jio-title">JSON Data Transfer</div>
+            <div class="sheet-title" id="jio-title">Export / Import (JSON)</div>
             <button type="button" class="btn btn-plain hidden" id="jio-action-btn" onclick="validateModalJsonImport()">Preview</button>
         </div>
         <div class="sheet-body">
@@ -9522,9 +9531,9 @@ var PAGE_TITLES = {
     'user-manage': 'User', groups: 'Groups', 'group-manage': 'Group',
     channels: 'Channels', 'channel-manage': 'Channel',
     forcejoin: 'Force Join', proxies: 'Proxies',
-    broadcast: 'Broadcast', contact: 'Inbox & Contact', inbox: 'Inbox & Contact', notifications: 'Inbox & Contact', business: 'Business', memory: 'Memory & D1', media: 'Media Library', ai: 'Bot AI', settings: 'Settings', botinfo: 'Bot Profile', webapp: 'Web App Host',
-    cron: 'Automatic cleanup', backup: 'Backup', logs: 'Activity Log', update: 'Update', mcp: 'MCP',
-    permissions: 'Admin & Permissions', games: 'Mini-Games', trace: 'Trace'
+    broadcast: 'Broadcast', contact: 'Inbox', inbox: 'Inbox', notifications: 'Inbox', business: 'Business', memory: 'Memory & D1', media: 'Media Library', ai: 'Bot AI', settings: 'Settings', botinfo: 'Bot Profile', webapp: 'Web App Host',
+    cron: 'Automatic cleanup', backup: 'Backup', logs: 'Activity Log', update: 'Update', mcp: 'MCP Tools',
+    permissions: 'Permissions', games: 'Mini-Games', trace: 'Trace'
 };
 var currentPage = 'overview';
 function canUseAccountArea(area) {
@@ -11024,7 +11033,7 @@ function renderCommands() {
                     (!searchingAll ? '<button class="icon-btn" onclick="moveCmd(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + ' aria-label="Move up" title="Move up"><i class="fa-solid fa-arrow-up"></i></button>' : '') +
                     (!searchingAll ? '<button class="icon-btn" onclick="moveCmd(' + i + ',1)" ' + (i === list.length - 1 ? 'disabled' : '') + ' aria-label="Move down" title="Move down"><i class="fa-solid fa-arrow-down"></i></button>' : '') +
                     '<button class="icon-btn" onclick="copyCommandLink(\\'' + cmdEsc + '\\')" aria-label="Copy link or command" title="Copy command / deep link"><i class="fa-regular fa-copy"></i></button>' +
-                    '<button class="icon-btn" onclick="openDataTransfer(\\'command\\',{command:\\'' + cmdEsc + '\\'})" aria-label="Command JSON" title="Command JSON"><i class="fa-solid fa-code"></i></button>' +
+                    '<button class="icon-btn" onclick="openDataTransfer(\\'command\\',{command:\\'' + cmdEsc + '\\'})" aria-label="Export / import command" title="Export / import command (JSON)"><i class="fa-solid fa-code"></i></button>' +
                     '<button class="icon-btn" onclick="duplicateCommand(\\'' + cmdEsc + '\\')" aria-label="Duplicate" title="Clone command"><i class="fa-regular fa-clone"></i></button>' +
                     '<button class="icon-btn" onclick="openCommandModal(null, \\'' + cmdEsc + '\\')" aria-label="Add sub-command" title="Add sub-command"><i class="fa-solid fa-plus"></i></button>' +
                     '<button class="icon-btn" onclick="editCommand(\\'' + cmdEsc + '\\')" aria-label="Edit" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>' +
@@ -11036,7 +11045,7 @@ function renderCommands() {
                         (!searchingAll ? '<button onclick="moveCmd(' + i + ',-1)" ' + (i === 0 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-up"></i> Move up</button>' : '') +
                         (!searchingAll ? '<button onclick="moveCmd(' + i + ',1)" ' + (i === list.length - 1 ? 'disabled' : '') + '><i class="fa-solid fa-arrow-down"></i> Move down</button>' : '') +
                         '<button onclick="copyCommandLink(\\'' + cmdEsc + '\\')"><i class="fa-regular fa-copy"></i> Copy link / command</button>' +
-                        '<button onclick="openDataTransfer(\\'command\\',{command:\\'' + cmdEsc + '\\'})"><i class="fa-solid fa-code"></i> JSON</button>' +
+                        '<button onclick="openDataTransfer(\\'command\\',{command:\\'' + cmdEsc + '\\'})"><i class="fa-solid fa-code"></i> Export / Import (JSON)</button>' +
                         '<button onclick="duplicateCommand(\\'' + cmdEsc + '\\')"><i class="fa-regular fa-clone"></i> Clone command</button>' +
                         '<button onclick="openCommandModal(null, \\'' + cmdEsc + '\\')"><i class="fa-solid fa-plus"></i> Add sub-command</button>' +
                         '<button onclick="editCommand(\\'' + cmdEsc + '\\')"><i class="fa-regular fa-pen-to-square"></i> Edit</button>' +
@@ -16072,7 +16081,7 @@ window.NyxxJson = (function () {
         curCfg = null;
         curExport = null;
         curValidated = null;
-        $('jio-title').textContent = title || 'JSON Data Transfer';
+        $('jio-title').textContent = title || 'Export / Import (JSON)';
         show($('jio-loader'), true);
         show($('jio-main'), false);
         show($('jio-action-btn'), false);
@@ -16499,7 +16508,7 @@ function buildModalJsonImportCfg(target) {
     return {
         type: target === 'cmd' ? 'command' : 'message',
         acceptTypes: ['command', 'message'],
-        title: target === 'cmd' ? 'Import Command JSON' : 'Import Message JSON',
+        title: target === 'cmd' ? 'Import Command (JSON)' : 'Import Message (JSON)',
         checkMedia: true,
         knownKeys: knownKeys,
         currentData: buildExportPayloadFromModal(target),
@@ -16682,7 +16691,7 @@ function renderAiMemory(msgs) {
         emptyIcon: 'fa-solid fa-brain',
         emptyText: 'No AI memory stored.',
         getDirection: function (m) { return m.role !== 'user'; },
-        getSender: function (m) { return '<div class="b-sender">' + (m.role === 'user' ? 'User' : 'AI Assistant') + '</div>'; },
+        getSender: function (m) { return '<div class="b-sender">' + (m.role === 'user' ? 'User' : 'Bot AI') + '</div>'; },
         getForwardInfo: function (m) {
             return { sourceType: 'memory', chatId: manageUser && manageUser.id, text: m.content, noForwardReason: 'AI memory entries have no Telegram message ID — use Copy (re-send) mode.' };
         },
@@ -17361,7 +17370,7 @@ function renderGroups() {
                 '<div class="lr-title">' + esc(g.title || 'Group ' + g.id) + '</div>' +
                 '<div class="lr-sub">' + esc(subLbl) + ' · ' + (g.member_count ? g.member_count + ' members · ' : '') + 'last active ' + fmtTime(g.last_active) + '</div>' +
             '</div>' + pendingBadge + subBadge + ai + (g.is_active == 1 ? '' : '<span class="badge red">Removed</span>') +
-            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="openDataTransfer(\\'group\\',{id:' + g.id + '})" title="Group settings JSON" aria-label="Group JSON"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openGroup(' + g.id + ')" aria-label="Open group"><i class="fa-solid fa-chevron-right"></i></button></div>' +
+            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="openDataTransfer(\\'group\\',{id:' + g.id + '})" title="Export / import group settings (JSON)" aria-label="Export / import group settings"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openGroup(' + g.id + ')" aria-label="Open group"><i class="fa-solid fa-chevron-right"></i></button></div>' +
             '</div>';
     }).join('') + '</div>';
 }
@@ -17515,7 +17524,7 @@ function renderAutoAnswerRulesEditor(boxId, rulesArr, globalName) {
                 '<div class="rule-att-box">' +
                     '<div class="row" style="gap:6px;flex-wrap:wrap;">' +
                         '<button type="button" class="btn btn-gray btn-sm" onclick="openRuleMediaPicker(\\'' + boxId + '\\',\\'' + globalName + '\\',' + i + ')"><i class="fa-solid fa-photo-film"></i> Attach media' + (items.length ? ' (' + items.length + ')' : ' · Text only') + '</button>' +
-                        '<button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer(\\'auto_answer_rule\\',{boxId:\\'' + boxId + '\\',globalName:\\'' + globalName + '\\',idx:' + i + '})" title="Rule JSON"><i class="fa-solid fa-code"></i></button>' +
+                        '<button type="button" class="btn btn-gray btn-sm" onclick="openDataTransfer(\\'auto_answer_rule\\',{boxId:\\'' + boxId + '\\',globalName:\\'' + globalName + '\\',idx:' + i + '})" title="Export / import auto-answer rule (JSON)"><i class="fa-solid fa-code"></i></button>' +
                         '<button type="button" class="btn btn-danger btn-sm" onclick="' + globalName + '.splice(' + i + ',1);renderAutoAnswerRulesEditor(\\'' + boxId + '\\',' + globalName + ',\\'' + globalName + '\\')"><i class="fa-regular fa-trash-can"></i> Remove</button>' +
                     '</div>' +
                     chipsHtml +
@@ -18227,7 +18236,7 @@ async function loadGroupMemory() {
             emptyIcon: 'fa-solid fa-brain',
             emptyText: 'No memory stored yet.',
             getDirection: function (m) { return m.role !== 'user'; },
-            getSender: function (m) { return '<div class="b-sender">' + (m.role === 'user' ? 'Member' : 'AI Assistant') + '</div>'; },
+            getSender: function (m) { return '<div class="b-sender">' + (m.role === 'user' ? 'Member' : 'Bot AI') + '</div>'; },
             getForwardInfo: function (m) {
                 return { sourceType: 'memory', chatId: manageGroup && manageGroup.id, text: m.content, noForwardReason: 'Group AI memory entries have no Telegram message ID — use Copy (re-send) mode.' };
             },
@@ -21765,7 +21774,7 @@ function renderChannels() {
                 '<div class="lr-sub">' + (c.username ? '@' + esc(c.username) + ' · ' : '') + 'ID ' + esc(c.id) + (c.member_count ? ' · ' + c.member_count + ' subscribers' : '') + '</div>' +
             '</div>' +
             badges +
-            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="openDataTransfer(\\'channel\\',{id:' + c.id + '})" title="Channel JSON" aria-label="Channel JSON"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openChannel(' + c.id + ')" aria-label="Open channel"><i class="fa-solid fa-chevron-right"></i></button></div>' +
+            '<div class="lr-actions">' + pendingBtns + '<button class="icon-btn" onclick="openDataTransfer(\\'channel\\',{id:' + c.id + '})" title="Export / import channel settings (JSON)" aria-label="Export / import channel settings"><i class="fa-solid fa-code"></i></button><button class="icon-btn" onclick="openChannel(' + c.id + ')" aria-label="Open channel"><i class="fa-solid fa-chevron-right"></i></button></div>' +
         '</div>';
     }).join('') + '</div>';
 }
@@ -22251,7 +22260,7 @@ function renderForceJoinChats() {
                 '<div class="lr-sub mono">' + esc(c.id) + (c.invite_link ? ' · ' + esc(c.invite_link) : ' · ⚠️ Missing invite link') + '</div>' +
             '</div>' +
             '<div class="lr-actions">' +
-                '<button class="icon-btn" onclick="openDataTransfer(\\'force_join_chat\\',{idx:' + i + '})" title="Chat JSON"><i class="fa-solid fa-code"></i></button>' +
+                '<button class="icon-btn" onclick="openDataTransfer(\\'force_join_chat\\',{idx:' + i + '})" title="Export / import chat (JSON)"><i class="fa-solid fa-code"></i></button>' +
                 '<button class="icon-btn" onclick="editFjLink(' + i + ')" title="Edit invite link"><i class="fa-regular fa-pen-to-square"></i></button>' +
                 '<button class="icon-btn danger" onclick="removeForceJoinChat(' + i + ')" title="Remove"><i class="fa-regular fa-trash-can"></i></button>' +
             '</div>' +
@@ -22607,7 +22616,7 @@ function renderProxies() {
                         '<button type="button" class="icon-btn hide-sm" onclick="testSingleProxy(' + p.id + ',this)" title="Test"><i class="fa-solid fa-gauge-high"></i></button>' +
                         '<button type="button" class="icon-btn hide-sm" onclick="openProxyModal(' + p.id + ')" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>' +
                         '<button type="button" class="icon-btn danger hide-sm" onclick="deleteProxy(' + p.id + ')" title="Delete"><i class="fa-regular fa-trash-can"></i></button>' +
-                        '<button type="button" class="icon-btn hide-sm" onclick="openDataTransfer(\\'proxy\\',{id:' + p.id + '})" title="Proxy JSON"><i class="fa-solid fa-code"></i></button>' +
+                        '<button type="button" class="icon-btn hide-sm" onclick="openDataTransfer(\\'proxy\\',{id:' + p.id + '})" title="Export / import proxy (JSON)"><i class="fa-solid fa-code"></i></button>' +
                         '<button type="button" class="icon-btn" onclick="toggleProxyExpand(' + p.id + ')" title="Expand details"><i class="fa-solid fa-chevron-' + (exp ? 'up' : 'down') + '"></i></button>' +
                     '</div>' +
                 '</div>' +
@@ -23188,7 +23197,7 @@ function aiSetTab(tab) {
 function settingsSetTab(tab) {
     if (tab === 'global') {
         go('commands');
-        switchSubTab('page-commands', 'cmd-page-tabs', 'cmd-pane-', 'dm-filters');
+        switchSubTab('page-commands', 'cmd-page-tabs', 'cmd-pane-', 'dm-rules');
         ensureModule('settings').then(function () { if (window.loadGlobalDefaults) window.loadGlobalDefaults(); });
         return;
     }
@@ -23712,7 +23721,7 @@ function renderBizKbs() {
             '<div class="row" style="margin-bottom:6px;">' +
                 '<button type="button" class="switch ' + (kb.enabled !== false ? 'on' : '') + '" onclick="bizAiKbs[' + i + '].enabled=(bizAiKbs[' + i + '].enabled===false);renderBizKbs()"></button>' +
                 '<input class="input" value="' + esc(kb.label || '') + '" placeholder="Label (e.g. Pricing / FAQ)" oninput="bizAiKbs[' + i + '].label=this.value" style="flex:1;">' +
-                '<button type="button" class="icon-btn" onclick="openDataTransfer(\\'biz_kb\\',{index:' + i + '})" title="KB JSON"><i class="fa-solid fa-code"></i></button>' +
+                '<button type="button" class="icon-btn" onclick="openDataTransfer(\\'biz_kb\\',{index:' + i + '})" title="Export / import knowledge base (JSON)"><i class="fa-solid fa-code"></i></button>' +
                 '<button type="button" class="icon-btn danger" aria-label="Remove keyboard" title="Remove keyboard" onclick="bizAiKbs.splice(' + i + ',1);renderBizKbs()"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>' +
             '</div>' +
             '<textarea class="textarea" rows="3" placeholder="Knowledge text…" oninput="bizAiKbs[' + i + '].content=this.value">' + esc(kb.content || '') + '</textarea>' +
@@ -24255,7 +24264,7 @@ function getGroupImportCfg() {
     if (!manageGroup) return null;
     return {
         type: 'group',
-        title: 'Import Group Settings JSON',
+        title: 'Import Group Settings (JSON)',
         checkMedia: true,
         currentData: collectGroupSettingsUi(),
         sections: GROUP_JSON_SECTIONS,
@@ -24334,7 +24343,7 @@ function getChannelImportCfg() {
     if (!manageChannel) return null;
     return {
         type: 'channel',
-        title: 'Import Channel Automation JSON',
+        title: 'Import Channel Automation (JSON)',
         checkMedia: true,
         currentData: collectChannelSettingsUi(),
         sections: CHANNEL_JSON_SECTIONS,
@@ -24499,7 +24508,7 @@ function buildFeaturedRowPayload(f) {
 function getFeaturedModalImportCfg() {
     return {
         type: 'featured',
-        title: 'Import Featured Command JSON',
+        title: 'Import Featured Command (JSON)',
         canCreateNew: !!featuredEditing,
         currentData: buildFeaturedModalData(),
         onApply: async function (filtered, opts) {
@@ -24645,7 +24654,7 @@ function buildProxyRowPayload(p) {
 function getProxyModalImportCfg() {
     return {
         type: 'proxy',
-        title: 'Import Proxy JSON',
+        title: 'Import Proxy (JSON)',
         canCreateNew: !!editingProxy,
         currentData: getProxyModalData(),
         onApply: async function (filtered, opts) {
@@ -24675,7 +24684,7 @@ function getAllProxiesData() { return proxiesList.map(buildProxyRowPayload); }
 function getAllProxiesImportCfg() {
     return {
         type: 'proxies',
-        title: 'Import Proxies JSON',
+        title: 'Import Proxies (JSON)',
         isList: true,
         currentData: proxiesList,
         acceptLegacy: function (p) { if (p && p.app === 'nyxx' && p.type === 'proxy' && p.data) return [p.data]; return null; },
@@ -24724,7 +24733,7 @@ function getGameModalData() {
 }
 function getGameModalImportCfg() {
     return {
-        type: 'game_config', title: 'Import Game Config JSON', currentData: getGameModalData(),
+        type: 'game_config', title: 'Import Game Config (JSON)', currentData: getGameModalData(),
         onApply: function (filtered) {
             var m = Object.assign({}, getGameModalData(), filtered);
             toggleSwitch('ge-enabled', !!m.enabled);
@@ -24791,7 +24800,7 @@ function getDmAutoAnswersJsonData() {
 function getDmAutoAnswersImportCfg() {
     return {
         type: 'dm_auto_answers',
-        title: 'Import DM Auto-Answers JSON',
+        title: 'Import DM Auto-Answers (JSON)',
         checkMedia: true,
         knownKeys: ['enabled', 'custom_filters_rules', 'custom_filters'],
         currentData: getDmAutoAnswersJsonData(),
@@ -24832,7 +24841,7 @@ function getDmFiltersJsonData() {
 function getDmFiltersImportCfg() {
     return {
         type: 'dm_filters',
-        title: 'Import DM Filters & Rules JSON',
+        title: 'Import DM Filters & Rules (JSON)',
         knownKeys: ['blacklist_enabled','blacklist_words','blacklist_action','link_filter_enabled','allowed_domains','link_filter_scope','max_message_length_enabled','max_message_length','slow_mode_enabled','slow_mode_seconds','rules_in_private','rules_text'],
         currentData: getDmFiltersJsonData(),
         sections: [
@@ -24870,7 +24879,7 @@ function getAccessPolicyImportCfg(kind) {
     var m = getAccessPolicyMeta(kind);
     return {
         type: m.type,
-        title: 'Import ' + m.title + ' JSON',
+        title: 'Import ' + m.title + ' (JSON)',
         knownKeys: ['policy'],
         currentData: { policy: getSeg(m.seg) || 'open' },
         sections: [{ id: 'policy', label: m.title, keys: ['policy'] }],
@@ -24892,7 +24901,7 @@ function getBroadcastSettingsJsonData() {
 function getBroadcastSettingsImportCfg() {
     return {
         type: 'broadcast_settings',
-        title: 'Import Broadcast Pacing JSON',
+        title: 'Import Broadcast Pacing (JSON)',
         knownKeys: ['batch_size', 'delay_ms', 'timeout_ms'],
         currentData: getBroadcastSettingsJsonData(),
         sections: [
@@ -24929,7 +24938,7 @@ function getContactSettingsJsonData() {
 function getContactSettingsImportCfg() {
     return {
         type: 'contact_settings',
-        title: 'Import Contact Settings JSON',
+        title: 'Import Contact Settings (JSON)',
         knownKeys: ['notify_enabled','notify_include_user','notify_admins','notify_custom_ids','autoreply_enabled','autoreply_text','away_enabled','away_start_hour','away_end_hour','away_text','rate_limit'],
         currentData: getContactSettingsJsonData(),
         sections: [
@@ -24992,7 +25001,7 @@ function getBusinessSettingsJsonData() {
 function getBusinessSettingsImportCfg() {
     return {
         type: 'business_settings',
-        title: 'Import Business Settings JSON',
+        title: 'Import Business Settings (JSON)',
         checkMedia: true,
         knownKeys: ['biz_enabled', 'biz_inbox_enabled', 'connect_access', 'connect_allowed_users', 'allow_chats', 'deny_chats', 'away', 'auto_answers', 'ai'],
         currentData: getBusinessSettingsJsonData(),
@@ -25065,7 +25074,7 @@ function getMemorySettingsJsonData() {
 function getMemorySettingsImportCfg() {
     return {
         type: 'memory_settings',
-        title: 'Import Memory & Auto-Remove JSON',
+        title: 'Import Memory & Auto-Remove (JSON)',
         knownKeys: ['dm_save_private', 'dm_save_featured', 'ai_memory', 'ai_group_memory', 'save_user_list', 'save_group_members', 'save_business_memory', 'auto_remove_enabled', 'dm_value', 'dm_unit'],
         currentData: getMemorySettingsJsonData(),
         sections: [
@@ -25123,7 +25132,7 @@ function getForceJoinJsonData() {
 function getForceJoinImportCfg() {
     return {
         type: 'force_join',
-        title: 'Import Force Join JSON',
+        title: 'Import Force Join (JSON)',
         knownKeys: ['enabled','apply_to_commands','apply_to_ai','apply_to_featured','apply_to_callbacks','exempt_admins_mods','enforce_in_groups','message','check_label','not_joined_alert','joined_text','chats'],
         currentData: getForceJoinJsonData(),
         acceptLegacy: function (p) {
@@ -25177,7 +25186,7 @@ function getGamesSettingsJsonData() {
 function getGamesSettingsImportCfg() {
     return {
         type: 'games_settings',
-        title: 'Import Mini-Games Settings JSON',
+        title: 'Import Mini-Games Settings (JSON)',
         knownKeys: ['domain_enabled','allow_direct_access','announce_mode','announce_cooldown_sec','ready_text','edit_message','edit_triggers','games'],
         currentData: getGamesSettingsJsonData(),
         acceptLegacy: function (p) {
@@ -25223,7 +25232,7 @@ function getMediaStorageJsonData() {
 function getMediaStorageImportCfg() {
     return {
         type: 'media_storage',
-        title: 'Import Media Storage Config JSON',
+        title: 'Import Media Storage Config (JSON)',
         knownKeys: ['chatId', 'deleteAfterUpload'],
         currentData: getMediaStorageJsonData(),
         sections: [
@@ -25259,7 +25268,7 @@ function getAiSettingsJsonData() {
 function getAiSettingsImportCfg() {
     return {
         type: 'ai_settings',
-        title: 'Import AI Settings JSON',
+        title: 'Import AI Settings (JSON)',
         currentData: getAiSettingsJsonData(),
         acceptLegacy: function (p) {
             if (p && !p.app && (p.ai_provider !== undefined || p.ai_system_prompt !== undefined)) {
@@ -25313,7 +25322,7 @@ function getAiSettingsImportCfg() {
 function getMcpSettingsImportCfg() {
     return {
         type: 'mcp_settings',
-        title: 'Import MCP Settings JSON',
+        title: 'Import MCP Settings (JSON)',
         knownKeys: ['mcp_enabled','mcp_categories','mcp_scopes','mcp_lite_mode','mcp_memory_limit','mcp_memory_ttl_hours','mcp_rate_limit','mcp_rate_limit_window','mcp_ai_provider','mcp_ai_model','mcp_ai_base_url'],
         currentData: window.getMcpExportData(),
         sections: [
@@ -25349,7 +25358,7 @@ function getPermissionsJsonData() {
 function getPermissionsImportCfg() {
     return {
         type: 'permissions_settings',
-        title: 'Import Permissions JSON',
+        title: 'Import Permissions (JSON)',
         knownKeys: ['global_bot_access', 'permissions', 'acl'],
         currentData: getPermissionsJsonData(),
         sections: [
@@ -25399,7 +25408,7 @@ function getGeneralUiJsonData() {
 function getGeneralUiImportCfg() {
     return {
         type: 'general_ui_settings',
-        title: 'Import General & UI Settings JSON',
+        title: 'Import General & UI Settings (JSON)',
         knownKeys: ['system_language', 'system_language_sections', 'nav_style', 'nav_structure'],
         currentData: getGeneralUiJsonData(),
         sections: [
@@ -25440,7 +25449,7 @@ function getGlobalFloodJsonData() {
 function getGlobalFloodImportCfg() {
     return {
         type: 'global_flood_settings',
-        title: 'Import Global Flood Protection JSON',
+        title: 'Import Global Flood Protection (JSON)',
         knownKeys: ['enabled', 'limit', 'mute_minutes', 'action', 'kick_after', 'ban_after', 'exempt'],
         currentData: getGlobalFloodJsonData(),
         sections: [
@@ -25474,7 +25483,7 @@ function getCustomDomainJsonData() {
 function getCustomDomainImportCfg() {
     return {
         type: 'custom_domain_settings',
-        title: 'Import Custom Domain Settings JSON',
+        title: 'Import Custom Domain Settings (JSON)',
         knownKeys: ['custom_domain', 'fallback_workers_url', 'custom_domain_redirect'],
         currentData: getCustomDomainJsonData(),
         sections: [
@@ -25510,7 +25519,7 @@ function getBotProfileJsonData() {
 function getBotProfileImportCfg() {
     return {
         type: 'bot_profile',
-        title: 'Import Bot Profile JSON',
+        title: 'Import Bot Profile (JSON)',
         knownKeys: ['name', 'description', 'short_description', 'menu_button', 'default_admin_rights_groups', 'default_admin_rights_channels'],
         currentData: getBotProfileJsonData(),
         sections: [
@@ -25555,13 +25564,13 @@ function getRetentionImportCfg() {
     var fields = (window.CRON_FIELDS || []).map(function (f) { return f[0]; });
     return {
         type: 'retention_settings',
-        title: 'Import Retention Settings JSON',
+        title: 'Import Automatic cleanup settings (JSON)',
         knownKeys: ['cron_enabled'].concat(fields),
         currentData: getRetentionJsonData(),
         sections: [
             { id: 'enabled', label: 'Enable Automatic Cleanup', keys: ['cron_enabled'] },
             { id: 'core', label: 'Sessions, Logs, AI, DM & Broadcasts', keys: ['cron_sessions_days','cron_bot_sessions_days','cron_login_attempts_hours','cron_rate_limits_hours','cron_logs_days','cron_ai_messages_days','cron_dm_messages_days','cron_broadcast_days','cron_game_scores_days','cron_featured_votes_days','cron_inactive_users_days'] },
-            { id: 'biz', label: 'Telegram Business Retention', keys: ['cron_biz_messages_days','cron_biz_history_days','cron_biz_logs_days','cron_biz_drafts_days'] }
+            { id: 'biz', label: 'Business data cleanup', keys: ['cron_biz_messages_days','cron_biz_history_days','cron_biz_logs_days','cron_biz_drafts_days'] }
         ],
         onApply: async function (filtered) {
             var m = Object.assign({}, getRetentionJsonData(), filtered);
@@ -25585,12 +25594,12 @@ function getLogCleanJsonData() {
 function getLogCleanImportCfg() {
     return {
         type: 'log_clean_settings',
-        title: 'Import Activity Log Cleanup JSON',
+        title: 'Import Activity Log Cleanup (JSON)',
         knownKeys: ['enabled', 'days'],
         currentData: getLogCleanJsonData(),
         sections: [
             { id: 'enabled', label: 'Auto-Delete Old Logs', keys: ['enabled'] },
-            { id: 'days', label: 'Retention Days', keys: ['days'] }
+            { id: 'days', label: 'Keep for (days)', keys: ['days'] }
         ],
         onApply: async function (filtered) {
             var m = Object.assign({}, getLogCleanJsonData(), filtered);
@@ -25608,7 +25617,7 @@ function getLogCleanImportCfg() {
    ============================================================ */
 var DATA_TRANSFER_REGISTRY = {
     commands: {
-        title: 'Commands Pack JSON',
+        title: 'Export / Import — Commands Pack (JSON)',
         prepare: async function () {
             var d = await api('GET', '/api/commands/export');
             return { commands: (d.data && d.data.commands) || [], menu: (d.data && d.data.menu) || [], menu_scopes: (d.data && d.data.menu_scopes) || [] };
@@ -25619,7 +25628,7 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: function (ctx, prep) { return getCommandPackImportCfg(prep); }
     },
     command: {
-        title: function (ctx) { return (ctx && ctx.command) ? ('Command ' + ctx.command + ' JSON') : 'Command JSON'; },
+        title: function (ctx) { return (ctx && ctx.command) ? ('Export / Import — Command ' + ctx.command + ' (JSON)') : 'Export / Import — Command (JSON)'; },
         prepare: async function (ctx) {
             if (ctx && ctx.command) {
                 var d = await api('GET', '/api/commands/' + encodeURIComponent(ctx.command));
@@ -25639,25 +25648,25 @@ var DATA_TRANSFER_REGISTRY = {
         }
     },
     message: {
-        title: 'Message JSON',
+        title: 'Export / Import — Message (JSON)',
         getExport: function () {
             return { type: 'message', data: buildExportPayloadFromModal('msg'), filename: 'nyxx-message-' + stamp() + '.json', opts: { excluded: ['cmd_password', 'bot_token', 'secrets'] } };
         },
         getImport: function () { return buildModalJsonImportCfg('msg'); }
     },
     dm_auto_answers: {
-        title: 'DM Auto-Answers JSON',
+        title: 'Export / Import — DM Auto-Answers (JSON)',
         getExport: function () { return { type: 'dm_auto_answers', data: getDmAutoAnswersJsonData(), filename: 'nyxx-dm-auto-answers-' + stamp() + '.json' }; },
         getImport: function () { return getDmAutoAnswersImportCfg(); }
     },
     dm_filters: {
-        title: 'DM Filters & Rules JSON',
+        title: 'Export / Import — DM Filters & Rules (JSON)',
         modules: ['settings'],
         getExport: function () { return { type: 'dm_filters', data: getDmFiltersJsonData(), filename: 'nyxx-dm-filters-' + stamp() + '.json' }; },
         getImport: function () { return getDmFiltersImportCfg(); }
     },
     auto_answer_rules: {
-        title: 'Auto-Answer Rules JSON',
+        title: 'Export / Import — Auto-Answer Rules (JSON)',
         getExport: function (ctx) {
             var arr = serializeAutoAnswerRules(window[ctx && ctx.globalName] || []);
             return { type: 'auto_answer_rules', data: arr, filename: 'nyxx-auto-answers-' + stamp() + '.json' };
@@ -25668,7 +25677,7 @@ var DATA_TRANSFER_REGISTRY = {
         }
     },
     auto_answer_rule: {
-        title: 'Auto-Answer Rule JSON',
+        title: 'Export / Import — Auto-Answer Rule (JSON)',
         getExport: function (ctx) {
             var arr = window[ctx && ctx.globalName] || [];
             var r = arr[ctx ? ctx.idx : -1];
@@ -25681,14 +25690,14 @@ var DATA_TRANSFER_REGISTRY = {
         }
     },
     menu_scope: {
-        title: function () { return 'Menu Scope JSON (' + menuScope + ')'; },
+        title: function () { return 'Export / Import — Menu Scope ' + menuScope + ' (JSON)'; },
         getExport: function () {
             return { type: 'menu_scope', data: getCurrentMenuScopeExport(), filename: 'nyxx-menu-' + menuScope + (menuLang ? '-' + menuLang : '') + '-' + stamp() + '.json', opts: { excluded: ['last_synced_at', 'bot_token', 'secrets'] } };
         },
         getImport: function () { return getMenuScopeImportCfg(); }
     },
     menu_scopes: {
-        title: 'All Menu Scopes JSON',
+        title: 'Export / Import — All Menu Scopes (JSON)',
         prepare: async function () { if (!menuLoaded) await loadMenu(true); },
         getExport: function () {
             return { type: 'menu_scopes', data: buildMenuSnapshotObject(), filename: 'nyxx-menus-all-' + stamp() + '.json', opts: { excluded: ['last_synced_at', 'bot_token', 'secrets'] } };
@@ -25696,7 +25705,7 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: function () { return getAllMenuScopesImportCfg(); }
     },
     featured: {
-        title: 'Featured Command JSON',
+        title: 'Export / Import — Featured Command (JSON)',
         getExport: function (ctx) {
             var data = (ctx && ctx.id) ? (function () { var f = featured.find(function (x) { return x.id === ctx.id; }); return f ? buildFeaturedRowPayload(f) : null; })() : buildFeaturedModalData();
             if (!data) return null;
@@ -25705,14 +25714,14 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: function (ctx) { return (ctx && ctx.id) ? null : getFeaturedModalImportCfg(); }
     },
     featured_list: {
-        title: 'Featured Commands JSON',
+        title: 'Export / Import — Featured Commands (JSON)',
         getExport: function () {
             return { type: 'featured_list', data: getAllFeaturedData(), filename: 'nyxx-featured-' + stamp() + '.json', opts: { excluded: ['id', 'version', 'created_at', 'bot_token', 'secrets'] } };
         },
         getImport: function () { return getAllFeaturedImportCfg(); }
     },
     access_policy: {
-        title: function (ctx) { return getAccessPolicyMeta(ctx && ctx.kind).title + ' JSON'; },
+        title: function (ctx) { return 'Export / Import — ' + getAccessPolicyMeta(ctx && ctx.kind).title + ' (JSON)'; },
         getExport: function (ctx) {
             var m = getAccessPolicyMeta(ctx && ctx.kind);
             return { type: m.type, data: { policy: getSeg(m.seg) || 'open' }, filename: 'nyxx-' + ((ctx && ctx.kind) || 'dm') + '-policy-' + stamp() + '.json' };
@@ -25720,22 +25729,22 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: function (ctx) { return getAccessPolicyImportCfg(ctx && ctx.kind); }
     },
     dm_access_policy: {
-        title: 'Private DM Access Policy JSON',
+        title: 'Export / Import — Private DM Access Policy (JSON)',
         getExport: function () { return DATA_TRANSFER_REGISTRY.access_policy.getExport({ kind: 'dm' }); },
         getImport: function () { return getAccessPolicyImportCfg('dm'); }
     },
     group_access_policy: {
-        title: 'Group Access Policy JSON',
+        title: 'Export / Import — Group Access Policy (JSON)',
         getExport: function () { return DATA_TRANSFER_REGISTRY.access_policy.getExport({ kind: 'group' }); },
         getImport: function () { return getAccessPolicyImportCfg('group'); }
     },
     channel_access_policy: {
-        title: 'Channel Access Policy JSON',
+        title: 'Export / Import — Channel Access Policy (JSON)',
         getExport: function () { return DATA_TRANSFER_REGISTRY.access_policy.getExport({ kind: 'channel' }); },
         getImport: function () { return getAccessPolicyImportCfg('channel'); }
     },
     group: {
-        title: 'Group Settings JSON',
+        title: 'Export / Import — Group Settings (JSON)',
         prepare: async function (ctx) {
             if (ctx && ctx.id) {
                 var d = await api('GET', '/api/groups/' + ctx.id);
@@ -25749,12 +25758,12 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: function (ctx) { return (ctx && ctx.id) ? null : getGroupImportCfg(); }
     },
     groups: {
-        title: 'All Groups Settings JSON',
+        title: 'Export / Import — All Groups Settings (JSON)',
         getExport: function () { return { type: 'groups', data: getAllGroupsData(), filename: 'nyxx-groups-' + stamp() + '.json', opts: { excluded: ['bot_token', 'secrets'] } }; },
         getImport: function () { return getAllGroupsImportCfg(); }
     },
     channel: {
-        title: 'Channel Automation JSON',
+        title: 'Export / Import — Channel Automation (JSON)',
         prepare: async function (ctx) {
             if (ctx && ctx.id) {
                 var d = await api('GET', '/api/channels/' + ctx.id);
@@ -25768,32 +25777,32 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: function (ctx) { return (ctx && ctx.id) ? null : getChannelImportCfg(); }
     },
     channels: {
-        title: 'All Channels Automation JSON',
+        title: 'Export / Import — All Channels Automation (JSON)',
         getExport: function () { return { type: 'channels', data: getAllChannelsData(), filename: 'nyxx-channels-' + stamp() + '.json', opts: { excluded: ['bot_token', 'secrets'] } }; },
         getImport: function () { return getAllChannelsImportCfg(); }
     },
     broadcast_settings: {
-        title: 'Broadcast Pacing JSON',
+        title: 'Export / Import — Broadcast Pacing (JSON)',
         getExport: function () { return { type: 'broadcast_settings', data: getBroadcastSettingsJsonData(), filename: 'nyxx-broadcast-pacing-' + stamp() + '.json' }; },
         getImport: function () { return getBroadcastSettingsImportCfg(); }
     },
     contact_settings: {
-        title: 'Contact Settings JSON',
+        title: 'Export / Import — Contact Settings (JSON)',
         getExport: function () { return { type: 'contact_settings', data: getContactSettingsJsonData(), filename: 'nyxx-contact-settings-' + stamp() + '.json' }; },
         getImport: function () { return getContactSettingsImportCfg(); }
     },
     business_settings: {
-        title: 'Business Settings JSON',
+        title: 'Export / Import — Business Settings (JSON)',
         getExport: function () { return { type: 'business_settings', data: getBusinessSettingsJsonData(), filename: 'nyxx-business-settings-' + stamp() + '.json', opts: { excluded: ['custom_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] } }; },
         getImport: function () { return getBusinessSettingsImportCfg(); }
     },
     biz_kbs: {
-        title: 'Business Knowledge Bases JSON',
+        title: 'Export / Import — Business Knowledge Bases (JSON)',
         getExport: function () { return { type: 'knowledge_bases', data: bizAiKbs, filename: 'nyxx-biz-kb-' + stamp() + '.json' }; },
         getImport: function () { return getBizKbsImportCfg(); }
     },
     biz_kb: {
-        title: 'Business Knowledge Base JSON',
+        title: 'Export / Import — Business Knowledge Base (JSON)',
         getExport: function (ctx) {
             var item = bizAiKbs[ctx ? ctx.index : -1];
             return item ? { type: 'knowledge_base', data: item, filename: 'nyxx-biz-kb-item-' + stamp() + '.json' } : null;
@@ -25801,27 +25810,27 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: null
     },
     biz_fallbacks: {
-        title: 'Business Fallback Models JSON',
+        title: 'Export / Import — Business Fallback Models (JSON)',
         getExport: function () { return { type: 'ai_fallbacks', data: bizAiAlts, filename: 'nyxx-biz-fallbacks-' + stamp() + '.json', opts: { stripKeys: ['apiKey', 'apiKeyMasked'], excluded: ['apiKey', 'apiKeyMasked', 'secrets'] } }; },
         getImport: function () { return getBizAltsImportCfg(); }
     },
     memory_settings: {
-        title: 'Memory & Auto-Remove JSON',
+        title: 'Export / Import — Memory & Auto-Remove (JSON)',
         getExport: function () { return { type: 'memory_settings', data: getMemorySettingsJsonData(), filename: 'nyxx-memory-settings-' + stamp() + '.json' }; },
         getImport: function () { return getMemorySettingsImportCfg(); }
     },
     force_join: {
-        title: 'Force Join Settings JSON',
+        title: 'Export / Import — Force Join Settings (JSON)',
         getExport: function () { return { type: 'force_join', data: getForceJoinJsonData(), filename: 'nyxx-force-join-' + stamp() + '.json' }; },
         getImport: function () { return getForceJoinImportCfg(); }
     },
     force_join_chats: {
-        title: 'Force Join Chats JSON',
+        title: 'Export / Import — Force Join Chats (JSON)',
         getExport: function () { return { type: 'force_join_chats', data: fjData.chats || [], filename: 'nyxx-forcejoin-' + stamp() + '.json' }; },
         getImport: function () { return getForceJoinChatsImportCfg(); }
     },
     proxy: {
-        title: 'Proxy JSON',
+        title: 'Export / Import — Proxy (JSON)',
         getExport: function (ctx) {
             var data = (ctx && ctx.id) ? (function () { var p = proxiesList.find(function (x) { return x.id === ctx.id; }); return p ? buildProxyRowPayload(p) : null; })() : getProxyModalData();
             return data ? { type: 'proxy', data: data, filename: 'nyxx-proxy-' + stamp() + '.json', opts: { excluded: PROXY_EXCLUDED_FIELDS } } : null;
@@ -25829,121 +25838,121 @@ var DATA_TRANSFER_REGISTRY = {
         getImport: function (ctx) { return (ctx && ctx.id) ? null : getProxyModalImportCfg(); }
     },
     proxies: {
-        title: 'Proxies JSON',
+        title: 'Export / Import — Proxies (JSON)',
         getExport: function () { return { type: 'proxies', data: getAllProxiesData(), filename: 'nyxx-proxies-' + stamp() + '.json', opts: { excluded: PROXY_EXCLUDED_FIELDS } }; },
         getImport: function () { return getAllProxiesImportCfg(); }
     },
     games_settings: {
-        title: 'Mini-Games Settings JSON',
+        title: 'Export / Import — Mini-Games Settings (JSON)',
         getExport: function () { return { type: 'games_settings', data: getGamesSettingsJsonData(), filename: 'nyxx-games-settings-' + stamp() + '.json' }; },
         getImport: function () { return getGamesSettingsImportCfg(); }
     },
     game_config: {
-        title: 'Mini-Game Config JSON',
+        title: 'Export / Import — Mini-Game Config (JSON)',
         getExport: function () { return { type: 'game_config', data: getGameModalData(), filename: 'nyxx-game-' + (editingGameId || 'config') + '-' + stamp() + '.json' }; },
         getImport: function () { return getGameModalImportCfg(); }
     },
     media_storage: {
-        title: 'Media Storage Config JSON',
+        title: 'Export / Import — Media Storage Config (JSON)',
         getExport: function () { return { type: 'media_storage', data: getMediaStorageJsonData(), filename: 'nyxx-media-storage-' + stamp() + '.json' }; },
         getImport: function () { return getMediaStorageImportCfg(); }
     },
     media_meta: {
-        title: 'Media Metadata / ACL JSON',
+        title: 'Export / Import — Media Metadata / ACL (JSON)',
         getExport: function () { return editingMediaItem ? { type: 'media_meta', data: getMediaMetaJsonData(), filename: 'nyxx-media-meta-' + stamp() + '.json', opts: { excluded: ['id', 'file_id', 'storage_chat_id', 'storage_message_id', 'bot_token', 'secrets'] } } : null; },
         getImport: function () { return getMediaMetaImportCfg(); }
     },
     webapp_files: {
-        title: 'Web App Host Files JSON',
+        title: 'Export / Import — Web App Host Files (JSON)',
         modules: ['settings'],
         getExport: function () { return window.getWebAppExportSpec ? window.getWebAppExportSpec() : null; },
         getImport: function () { return window.getWebAppImportCfg ? window.getWebAppImportCfg() : null; }
     },
     ai_settings: {
-        title: 'AI Settings JSON',
+        title: 'Export / Import — AI Settings (JSON)',
         modules: ['ai'],
         getExport: function () { return { type: 'ai_settings', data: getAiSettingsJsonData(), filename: 'nyxx-ai-settings-' + stamp() + '.json', opts: { excluded: ['ai_api_key', 'apiKey', 'apiKeyMasked', 'bot_token', 'secrets'] } }; },
         getImport: function () { return getAiSettingsImportCfg(); }
     },
     knowledge_base: {
-        title: 'Knowledge Base JSON',
+        title: 'Export / Import — Knowledge Base (JSON)',
         modules: ['ai'],
         getExport: function (ctx) { return window.getAiKbItemExportSpec ? window.getAiKbItemExportSpec(ctx ? ctx.index : 0) : null; },
         getImport: null
     },
     knowledge_bases: {
-        title: 'Knowledge Bases JSON',
+        title: 'Export / Import — Knowledge Bases (JSON)',
         modules: ['ai'],
         getExport: function () { return window.getAiKbsExportSpec ? window.getAiKbsExportSpec() : null; },
         getImport: function () { return window.getAiKbsImportCfg ? window.getAiKbsImportCfg() : null; }
     },
     ai_fallbacks: {
-        title: 'AI Fallback Providers JSON',
+        title: 'Export / Import — AI Fallback Providers (JSON)',
         modules: ['ai'],
         getExport: function () { return window.getAiAltsExportSpec ? window.getAiAltsExportSpec() : null; },
         getImport: function () { return window.getAiAltsImportCfg ? window.getAiAltsImportCfg() : null; }
     },
     quick_replies: {
-        title: 'AI Quick Replies JSON',
+        title: 'Export / Import — AI Quick Replies (JSON)',
         modules: ['ai'],
         getExport: function () { return window.getAiSqsExportSpec ? window.getAiSqsExportSpec() : null; },
         getImport: function () { return window.getAiSqsImportCfg ? window.getAiSqsImportCfg() : null; }
     },
     mcp_settings: {
-        title: 'MCP Settings JSON',
+        title: 'Export / Import — MCP Settings (JSON)',
         modules: ['mcp'],
         getExport: function () { return { type: 'mcp_settings', data: window.getMcpExportData(), filename: 'nyxx-mcp-settings-' + stamp() + '.json', opts: { excluded: ['mcp_ai_api_key', 'mcp_tokens', 'bot_token', 'secrets'] } }; },
         getImport: function () { return getMcpSettingsImportCfg(); }
     },
     permissions_settings: {
-        title: 'Permissions JSON',
+        title: 'Export / Import — Permissions (JSON)',
         getExport: function () { return { type: 'permissions_settings', data: getPermissionsJsonData(), filename: 'nyxx-permissions-' + stamp() + '.json' }; },
         getImport: function () { return getPermissionsImportCfg(); }
     },
     general_ui_settings: {
-        title: 'General & UI Settings JSON',
+        title: 'Export / Import — General & UI Settings (JSON)',
         modules: ['settings'],
         getExport: function () { return { type: 'general_ui_settings', data: getGeneralUiJsonData(), filename: 'nyxx-general-ui-' + stamp() + '.json' }; },
         getImport: function () { return getGeneralUiImportCfg(); }
     },
     global_flood_settings: {
-        title: 'Global Flood Protection JSON',
+        title: 'Export / Import — Global Flood Protection (JSON)',
         modules: ['settings'],
         getExport: function () { return { type: 'global_flood_settings', data: getGlobalFloodJsonData(), filename: 'nyxx-flood-settings-' + stamp() + '.json' }; },
         getImport: function () { return getGlobalFloodImportCfg(); }
     },
     custom_domain_settings: {
-        title: 'Custom Domain Settings JSON',
+        title: 'Export / Import — Custom Domain Settings (JSON)',
         modules: ['settings'],
         getExport: function () { return { type: 'custom_domain_settings', data: getCustomDomainJsonData(), filename: 'nyxx-custom-domain-' + stamp() + '.json', opts: { excluded: ['cf_domain_token', 'cf_api_token', 'bot_token', 'secrets'] } }; },
         getImport: function () { return getCustomDomainImportCfg(); }
     },
     account_permissions: {
-        title: 'Account Permissions JSON',
+        title: 'Export / Import — Account Permissions (JSON)',
         modules: ['settings'],
         getExport: function (ctx) { return window.getAccountExportSpec ? window.getAccountExportSpec(ctx ? ctx.id : 0) : null; },
         getImport: null
     },
     accounts_permissions: {
-        title: 'Sub-Admin Accounts Permissions JSON',
+        title: 'Export / Import — Sub-Admin Accounts Permissions (JSON)',
         modules: ['settings'],
         getExport: function () { return window.getAccountsExportSpec ? window.getAccountsExportSpec() : null; },
         getImport: function () { return window.getAccountsImportCfg ? window.getAccountsImportCfg() : null; }
     },
     bot_profile: {
-        title: 'Bot Profile JSON',
+        title: 'Export / Import — Bot Profile (JSON)',
         modules: ['settings'],
         getExport: function () { return { type: 'bot_profile', data: getBotProfileJsonData(), filename: 'nyxx-bot-profile-' + stamp() + '.json' }; },
         getImport: function () { return getBotProfileImportCfg(); }
     },
     retention_settings: {
-        title: 'Retention Settings JSON',
+        title: 'Export / Import — Automatic cleanup settings (JSON)',
         modules: ['settings'],
         getExport: function () { return { type: 'retention_settings', data: getRetentionJsonData(), filename: 'nyxx-retention-' + stamp() + '.json' }; },
         getImport: function () { return getRetentionImportCfg(); }
     },
     log_clean_settings: {
-        title: 'Activity Log Cleanup JSON',
+        title: 'Export / Import — Activity Log Cleanup (JSON)',
         modules: ['settings'],
         getExport: function () { return { type: 'log_clean_settings', data: getLogCleanJsonData(), filename: 'nyxx-log-cleanup-' + stamp() + '.json' }; },
         getImport: function () { return getLogCleanImportCfg(); }
@@ -27276,7 +27285,7 @@ async function saveCron() {
     await withSelfBusy(async function () {
         var body = { cron_enabled: sw('cron-enable') ? '1' : '0' };
         CRON_FIELDS.forEach(function (f) { var n = parseInt($('cf-' + f[0]).value); if (!isNaN(n)) body[f[0]] = n; });
-        try { await api('POST', '/api/cron', body); toast('Retention settings saved.'); loadCron(); }
+        try { await api('POST', '/api/cron', body); toast('Automatic cleanup settings saved.'); loadCron(); }
         catch (e) { toast(e.message, 'error'); }
     });
 }
@@ -27783,7 +27792,7 @@ async function loadAccounts() {
                 '<div class="lr-main"><div class="lr-title">' + esc(a.username) + (isOwner ? ' <span class="badge purple">Owner</span>' : ' <span class="badge blue">Sub-admin</span>') + (a.enabled ? '' : ' <span class="badge red">Disabled</span>') + '</div>' +
                 '<div class="lr-sub">' + esc(areaLbl) + (a.last_login_at ? ' · last login ' + fmtTime(a.last_login_at) : '') + '</div></div>' +
                 '<div class="lr-actions">' +
-                    '<button class="icon-btn" onclick="openDataTransfer(\\'account_permissions\\',{id:' + a.id + '})" title="Permissions JSON"><i class="fa-solid fa-code"></i></button>' +
+                    '<button class="icon-btn" onclick="openDataTransfer(\\'account_permissions\\',{id:' + a.id + '})" title="Export / import permissions (JSON)"><i class="fa-solid fa-code"></i></button>' +
                     '<button class="icon-btn" onclick="openAccountModal(' + a.id + ')" title="Edit"><i class="fa-regular fa-pen-to-square"></i></button>' +
                     (!isOwner ? '<button class="icon-btn danger" onclick="deleteAccount(' + a.id + ')" title="Delete"><i class="fa-regular fa-trash-can"></i></button>' : '') +
                 '</div></div>';
@@ -28007,12 +28016,12 @@ window.clearLogs             = clearLogs;
 `;
 
 // ============================================================================
-// LAZY-LOADED CLIENT MODULE — AI Assistant
+// LAZY-LOADED CLIENT MODULE — Bot AI
 // ============================================================================
 // Served at /js/ai.js. Loaded on demand when the user opens the AI tab.
 // Exposes every function on window so the inline onclick="..." handlers
 // (and the document change listener for ai-trigger) can reach them.
-const AI_JS = `// Nyxx — AI Assistant module
+const AI_JS = `// Nyxx — Bot AI module
 // Lazy-loaded by the dashboard. Functions are re-exposed on window below.
 
 const $              = window.$;
@@ -28149,7 +28158,7 @@ function renderKbs() {
             '<div class="row" style="margin-bottom:8px;">' +
             '<button class="switch ' + (kb.enabled !== false ? 'on' : '') + '" onclick="toggleKb(' + i + ')" title="Enable" aria-label="Toggle"></button>' +
             '<input class="input" value="' + esc(kb.label || '') + '" placeholder="Label (e.g. FAQ)" oninput="setKbLabel(' + i + ', this.value)" style="flex:1;">' +
-            '<button type="button" class="icon-btn" onclick="openDataTransfer(\\'knowledge_base\\',{index:' + i + '})" title="KB JSON"><i class="fa-solid fa-code"></i></button>' +
+            '<button type="button" class="icon-btn" onclick="openDataTransfer(\\'knowledge_base\\',{index:' + i + '})" title="Export / import knowledge base (JSON)"><i class="fa-solid fa-code"></i></button>' +
             '<button class="icon-btn danger" onclick="delKb(' + i + ')" aria-label="Remove"><i class="fa-regular fa-trash-can"></i></button></div>' +
             '<textarea class="textarea" rows="4" placeholder="Paste your facts, documentation, FAQ…" oninput="setKbContent(' + i + ', this.value)">' + esc(kb.content || '') + '</textarea></div>';
     }).join('');
@@ -41904,7 +41913,7 @@ const MCP_SCOPE_META = [
     { id: 'content',   title: 'Media, Proxies, Games & WebApp', icon: 'fa-solid fa-photo-film',   desc: 'Media Library, MTProto/SOCKS5 proxies, Mini-Games & /app Web App Host.' },
     { id: 'inbox',     title: 'Contact & Inbox',                icon: 'fa-solid fa-inbox',        desc: 'Contact auto-reply/away settings, inbox messages & read status.' },
     { id: 'ai_memory', title: 'AI & Memory',                    icon: 'fa-solid fa-brain',        desc: 'Main AI settings, memory overview & AI memory cleanup.' },
-    { id: 'system',    title: 'System, Retention & Logs',       icon: 'fa-solid fa-gear',         desc: 'System settings, retention cleanup, activity logs & schema auto-heal.' },
+    { id: 'system',    title: 'System, Cleanup & Logs',       icon: 'fa-solid fa-gear',         desc: 'System settings, automatic cleanup, activity logs & schema auto-heal.' },
 ];
 const MCP_SCOPE_KEYS = MCP_SCOPE_META.map(s => s.id);
 const MCP_DEFAULT_SETTINGS = {
@@ -43146,7 +43155,7 @@ function getMcpToolCatalog() {
     // ---- AI & MEMORY --------------------------------------------------------
     push({ type: 'function', function: {
         name: 'get_ai_settings',
-        description: 'Read current AI Assistant configuration (API keys are masked).',
+        description: 'Read current Bot AI configuration (API keys are masked).',
         parameters: { type: 'object', properties: {} }
     }}, 'read', 'ai_memory', false);
 
@@ -43213,13 +43222,13 @@ function getMcpToolCatalog() {
 
     push({ type: 'function', function: {
         name: 'get_cron_settings',
-        description: 'Read Retention / Automatic cleanup schedule settings.',
+        description: 'Read Automatic cleanup schedule settings.',
         parameters: { type: 'object', properties: {} }
     }}, 'read', 'system', false);
 
     push({ type: 'function', function: {
         name: 'update_cron_settings',
-        description: 'Update Retention / Automatic cleanup settings.',
+        description: 'Update Automatic cleanup settings.',
         parameters: { type: 'object', properties: { settings: { type: 'object' } }, required: ['settings'] }
     }}, 'write', 'system', false);
 
@@ -45135,7 +45144,7 @@ function emptyState(){
         return '<div class="empty-chat">'+
             '<div class="ic"><i class="fa-solid fa-robot"></i></div>'+
             '<h2>Chat with '+esc(bName)+'</h2>'+
-            '<p>Testing your bot\\'s live AI persona, system prompt, and knowledge bases from the AI Assistant tab.</p>'+
+            '<p>Testing your bot\\'s live AI persona, system prompt, and knowledge bases from the Bot AI tab.</p>'+
             '<div class="suggestions">'+
             '<div class="sugg" onclick="fillAndSend(\\'Hi! Who are you and what can you help me with?\\')"><b>Introduce yourself</b><span>Test persona &amp; greeting</span></div>'+
             '<div class="sugg" onclick="fillAndSend(\\'What commands do you have available?\\')"><b>Available commands</b><span>Check bot awareness</span></div>'+
@@ -45868,7 +45877,7 @@ async function sendChatMessage(request, env, url) {
         if (mode === 'support' || mode === 'bot_ai') {
             const aiCfg = await getAiSettingsFromDb(env);
             if (!aiCfg.ai_api_key) {
-                return apiJson({ success: false, error: 'No AI API key is configured. Open Dashboard → AI Assistant to add your provider & API key.' }, 200);
+                return apiJson({ success: false, error: 'No AI API key is configured. Open Dashboard → Bot AI to add your provider & API key.' }, 200);
             }
             const cleanHistory = history.filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string');
             let replyText;

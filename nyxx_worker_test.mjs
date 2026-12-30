@@ -684,9 +684,66 @@ function testPatch4UiSharedComponents() {
     // Docs updated.
     const kb = readFileSync(new URL('./KB.txt', import.meta.url), 'utf8');
     assert.ok(kb.includes('Dashboard UI patterns:'), 'KB missing UI patterns line');
-    assert.ok(kb.includes('Memory hub policy and auto-remove controls auto-save on change'), 'KB missing memory auto-save note');
+    assert.ok(kb.includes('Memory & D1 policy and auto-remove controls auto-save on change'), 'KB missing memory auto-save note');
     assert.ok(src.includes('Dashboard UI patterns:'), 'embedded KB missing UI patterns line');
     console.log('PASS patch 4 shared UI: labelled dialogs, header overflow, tabs aria, focus handling, save model, mobile labels');
+}
+
+function testPatch5Navigation() {
+    const src = readFileSync(new URL('./worker.js', import.meta.url), 'utf8');
+    const html = src.slice(src.indexOf('const DASHBOARD_HTML'), src.indexOf('const CHAT_HTML'));
+    const nav = html.slice(html.indexOf('<aside class="sidebar"'), html.indexOf('</aside>'));
+    const group = (name) => { const i = nav.indexOf('data-group="' + name + '"'); const j = nav.indexOf('</nav>', i); return nav.slice(i, j); };
+    const pages = (g) => [...group(g).matchAll(/data-page="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(pages('bot'), ['botinfo', 'permissions', 'settings']);
+    assert.deepEqual(pages('system'), ['backup', 'cron', 'logs', 'trace', 'update']);
+    assert.deepEqual(pages('ai'), ['ai', 'mcp', 'memory']);
+    assert.ok(!group('system').includes('data-page="botinfo"'), 'Bot Profile still in System');
+    assert.ok(nav.includes('data-page="inbox"') && />Inbox<\/span>/.test(nav), 'Inbox label missing');
+
+    // Page names match across nav, heading and topbar titles.
+    const pt = src.slice(src.indexOf('var PAGE_TITLES = {'), src.indexOf('var currentPage'));
+    const titles = {};
+    for (const m of pt.matchAll(/(?:'([a-z-]+)'|([a-z]+)):\s*'([^']+)'/g)) titles[m[1] || m[2]] = m[3];
+    const unesc = (t) => t.replace(/&amp;/g, '&').replace(/<[^>]+>/g, '').trim();
+    const navLabels = {};
+    for (const m of nav.matchAll(/data-page="([^"]+)"[^>]*>.*?<span>([^<]+)<\/span>/g)) navLabels[m[1]] = unesc(m[2]);
+    let checked = 0;
+    for (const [pid, label] of Object.entries(navLabels)) {
+        assert.equal(titles[pid], label, 'topbar title mismatch for ' + pid);
+        const sec = html.slice(html.indexOf('id="page-' + pid + '"'));
+        const h = /<div class="page-head">[\s\S]*?<h1[^>]*>([\s\S]*?)<\/h1>/.exec(sec);
+        assert.ok(h, 'missing page head for ' + pid);
+        assert.equal(unesc(h[1]), label, 'heading mismatch for ' + pid);
+        checked++;
+    }
+    assert.ok(checked >= 22, 'expected 22 nav pages, got ' + checked);
+    assert.ok(!html.includes('Inbox &amp; Contact') && !html.includes('Admin &amp; Permissions'), 'old page name remains');
+    assert.ok(html.includes('<h1>MCP Tools</h1>') && html.includes('<h1>Permissions</h1>'), 'MCP/Permissions headings wrong');
+    assert.ok(titles.mcp === 'MCP Tools' && titles.permissions === 'Permissions' && titles.cron === 'Automatic cleanup', 'PAGE_TITLES not unified');
+
+    // DM tabs merged; MCP tab renamed.
+    assert.ok(html.includes('data-tab="dm-rules"') && !html.includes('data-tab="dm-answers"') && !html.includes('data-tab="dm-filters"'), 'DM tabs not merged');
+    assert.ok(html.includes('id="cmd-pane-dm-rules"') && !html.includes('id="cmd-pane-dm-filters"'), 'DM pane not merged');
+    assert.ok(src.includes("switchSubTab('page-commands', 'cmd-page-tabs', 'cmd-pane-', 'dm-rules')"), 'settings global jump not updated');
+    const aiTabs = html.slice(html.indexOf('id="ai-tabs"'), html.indexOf('</div>', html.indexOf('id="ai-tabs"')));
+    assert.ok(aiTabs.includes('> Tool Calling</button>') && !aiTabs.includes('> MCP Tools</button>'), 'Bot AI MCP tab not renamed');
+
+    // Label fixes.
+    const dash = html + src.slice(src.indexOf('var DATA_TRANSFER_REGISTRY = {'), src.indexOf('function openDataTransfer('));
+    assert.ok(!html.includes('System → Retention') && !html.includes('>Retention (hours)<'), 'Retention label remains');
+    assert.ok(!dash.includes('Retention Settings JSON') && !dash.includes('Telegram Business Retention') && !dash.includes('Retention Days'), 'Retention JSON labels remain');
+    assert.ok(!dash.includes('AI Assistant'), 'AI Assistant label remains');
+    assert.ok(!/<\/i>\s*JSON<\/button>/.test(html) && !html.includes('>JSON</span>'), 'bare JSON button label remains');
+    assert.ok(html.includes('Export / Import') && src.includes("'Export / Import — "), 'Export / Import labels missing');
+    assert.ok(!html.includes('JSON Data Transfer') && !html.includes('Open JSON Data Transfer'), 'old JSON transfer label remains');
+    assert.ok(html.includes('<h1>Trace</h1>') && html.includes('<h1>Update</h1>'), 'Trace/Update headings missing');
+
+    const kb = readFileSync(new URL('./KB.txt', import.meta.url), 'utf8');
+    assert.ok(kb.includes('Bot: Bot Profile, Permissions, Settings | System: Backup, Automatic cleanup'), 'KB page map not updated');
+    assert.ok(!kb.includes('AI Assistant') && !kb.includes('Inbox & Contact'), 'KB old names remain');
+    assert.ok(kb.includes('DM Rules') && kb.includes('Export / Import (JSON)'), 'KB nav/label notes missing');
+    console.log('PASS patch 5 navigation: Bot/System split, unified names, merged DM tab, Tool Calling, label cleanup');
 }
 
 try {
@@ -696,6 +753,7 @@ try {
     await testFeaturedSaveValidation();
     await testFeaturedBuilderModel();
     testPatch4UiSharedComponents();
+    testPatch5Navigation();
 } catch (e) {
     console.error(e);
     process.exitCode = 1;
