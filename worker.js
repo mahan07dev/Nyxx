@@ -43346,7 +43346,7 @@ function getMcpToolDefinitions(categories, opts = {}) {
 
 async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
     args = args || {};
-    const enabled = new Set(categories || ['read', 'write']);
+    const enabled = new Set(Array.isArray(categories) ? categories : ['read', 'write']);
     if (!_toolCatMap) getMcpToolCatalog();
     const toolCat = _toolCatMap.get(name);
     if (toolCat && !enabled.has(toolCat)) {

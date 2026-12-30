@@ -780,6 +780,36 @@ function testUiScale() {
     console.log('PASS UI scale: 0-10 phone/PC levels, default level 2 compact, level 10 original, clamping');
 }
 
+async function testMcpCategoryGate() {
+    const { cookie, csrf } = await getSessionCtx();
+    const save = await call('/api/mcp/settings', { cookie, csrf, body: { mcp_enabled: '1', mcp_categories: [] } });
+    assert.equal(save.status, 200, 'MCP settings save failed');
+    const tokRes = await json(await call('/api/mcp/token/generate', { cookie, csrf, body: { label: 'gate-test' } }));
+    assert.ok(tokRes.token, 'MCP token generation failed');
+    const mcpCall = async (name, args) => {
+        const res = await worker.fetch(new Request(ORIGIN + '/mcp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokRes.token },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args || {} } }),
+        }), env);
+        return await res.json();
+    };
+    // An empty category list must not fall back to read/write.
+    let out = await mcpCall('get_stats');
+    assert.ok(out.result && out.result.isError && out.result.content[0].text.includes('Read tools are disabled.'), 'empty categories must reject read tools');
+    out = await mcpCall('update_cron_settings', { settings: {} });
+    assert.ok(out.result && out.result.isError && out.result.content[0].text.includes('Write tools are disabled.'), 'empty categories must reject write tools');
+    // A disabled category is rejected before the tool runs, even when another category is enabled.
+    await call('/api/mcp/settings', { cookie, csrf, body: { mcp_categories: ['write'] } });
+    out = await mcpCall('get_stats');
+    assert.ok(out.result && out.result.isError && out.result.content[0].text.includes('Read tools are disabled.'), 'read must be rejected when only write is enabled');
+    await call('/api/mcp/settings', { cookie, csrf, body: { mcp_categories: ['read'] } });
+    out = await mcpCall('update_cron_settings', { settings: {} });
+    assert.ok(out.result && out.result.isError && out.result.content[0].text.includes('Write tools are disabled.'), 'write must be rejected when only read is enabled');
+    await call('/api/mcp/settings', { cookie, csrf, body: { mcp_categories: ['read', 'write'] } });
+    console.log('PASS MCP category gate: empty and partial category lists enforced');
+}
+
 try {
     await testForward();
     await testInlineButtons();
@@ -789,6 +819,7 @@ try {
     testPatch4UiSharedComponents();
     testPatch5Navigation();
     testUiScale();
+    await testMcpCategoryGate();
 } catch (e) {
     console.error(e);
     process.exitCode = 1;
