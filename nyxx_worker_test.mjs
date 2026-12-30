@@ -343,7 +343,72 @@ async function testInlineButtons() {
     assert.equal(dm.payload.text, 'Hi!');
     assert.ok(calls('answerCallbackQuery').length >= 1, 'callback query was not answered');
 
-    console.log('PASS inline buttons: all types, colors, rows, switches, webapp fallback, inline_message_id callbacks');
+    console.log('PASS inline buttons: all types, colors, rows, switches, webapp omission, inline_message_id callbacks');
+}
+
+async function testRowSeparatorAndSpoiler() {
+    const { cookie, csrf } = await getSessionCtx();
+    const baseBody = {
+        command: '/rows', kind: 'buttons', content: 'Use /rows', success_text: '', failure_text: '',
+        access_level: 'everyone', allowed_users: '', disallowed_users: '', allowed_chat_types: '', allowed_chat_ids: '',
+        extra_config: JSON.stringify({ buttons_per_row: 3, allow_copy_text: true, allow_web_app: true }),
+        admin_only: 0, delete_user_message: 0, inline_enabled: 1, enabled: 1, button_style: '',
+    };
+    const created = await call('/api/featured', { cookie, csrf, body: baseBody });
+    assert.equal(created.status, 200, JSON.stringify(await json(created)));
+
+    // Inline: ;; row break, ;; kept inside a URL and copy text, old || still parsed.
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 520,
+        inline_query: { id: 'iq-rows', from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' }, query: 'Sep | A:https://a.example/x;;y | B:copy:one;;two ;; C:https://c.example | D:https://d.example', offset: '', chat_type: 'private' },
+    });
+    const rItem = lastCall('answerInlineQuery').payload.results.find(r => r.id.startsWith('feat_'));
+    assert.ok(rItem && rItem.reply_markup, ';; inline result missing keyboard');
+    const rRows = rItem.reply_markup.inline_keyboard;
+    assert.deepEqual(rRows.map(r => r.length), [2, 2], ';; row layout wrong: ' + JSON.stringify(rRows));
+    assert.equal(rRows[0][0].url, 'https://a.example/x;;y', 'URL with ;; was split');
+    assert.deepEqual(rRows[0][1].copy_text, { text: 'one;;two' }, 'copy text with ;; was split');
+    assert.equal(rRows[1][0].url, 'https://c.example');
+    assert.equal(rRows[1][1].url, 'https://d.example');
+
+    // Chat: ;; works and preserves ;; inside URL / copy text.
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 521,
+        message: {
+            message_id: 9101, date: Math.floor(Date.now() / 1000),
+            chat: { id: 1000, type: 'private' }, from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' },
+            text: '/rows Hi | A:https://a.example/x;;y | B:copy:one;;two ;; C:https://c.example',
+        },
+    });
+    const chatSent = lastCall('sendMessage');
+    assert.ok(chatSent && chatSent.payload.reply_markup, 'chat ;; command missing keyboard: ' + JSON.stringify(captured.slice(-3)));
+    const chatRows = chatSent.payload.reply_markup.inline_keyboard;
+    assert.deepEqual(chatRows.map(r => r.length), [2, 1], 'chat ;; row layout wrong: ' + JSON.stringify(chatRows));
+    assert.equal(chatRows[0][0].url, 'https://a.example/x;;y');
+    assert.deepEqual(chatRows[0][1].copy_text, { text: 'one;;two' });
+    assert.equal(chatRows[1][0].url, 'https://c.example');
+
+    // Chat: a spoiler entity returns an error that suggests ;;.
+    captured.length = 0;
+    await sendWebhook({
+        update_id: 522,
+        message: {
+            message_id: 9102, date: Math.floor(Date.now() / 1000),
+            chat: { id: 1000, type: 'private' }, from: { id: 1000, first_name: 'Inline User', username: 'inlineuser' },
+            text: '/rows Hi | A:https://a.example hush',
+            entities: [{ type: 'spoiler', offset: 33, length: 4 }],
+        },
+    });
+    const spoilSent = lastCall('sendMessage');
+    assert.ok(spoilSent, 'spoiler command did not reply');
+    const spoilText = String(spoilSent.payload.text || '');
+    assert.ok(spoilText.includes(';;'), 'spoiler error did not suggest ;;: ' + spoilText);
+    assert.ok(/spoiler/i.test(spoilText), 'spoiler error did not mention spoiler: ' + spoilText);
+    assert.equal(spoilSent.payload.reply_markup, undefined, 'spoiler error should not send a keyboard');
+
+    console.log('PASS row separator: ;; rows, ;; in URL/copy text, old || rows, spoiler error');
 }
 
 async function testFeaturedSaveValidation() {

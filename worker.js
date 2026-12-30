@@ -34515,13 +34515,48 @@ function describeFeaturedBtnError(rawLabel, value, opts = {}) {
     }
     return 'invalid button';
 }
+function looksLikeButtonEntryStart(rest) {
+    const s = String(rest || '').replace(/^[ \t]+/, '');
+    if (!s) return false;
+    if (/^\{[^{}]*\}\([^()]*\)/.test(s)) return true;
+    if (/^---(?:\s|$|\|)/.test(s)) return true;
+    if (/^(?:https?|tg):\/\//i.test(s)) return false;
+    const stop = s.search(/[|\n]|;;/);
+    const head = stop >= 0 ? s.slice(0, stop) : s;
+    const colon = head.indexOf(':');
+    if (colon <= 0) return false;
+    return !!head.slice(0, colon).trim();
+}
+function splitSimpleRowChunks(str) {
+    const chunks = [];
+    let cur = '';
+    const s = String(str || '');
+    const push = () => { chunks.push(cur); cur = ''; };
+    for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '\\' && i + 1 < s.length) { cur += ch + s[i + 1]; i++; continue; }
+        if (ch === '\r') { if (s[i + 1] === '\n') i++; push(); continue; }
+        if (ch === '\n') { push(); continue; }
+        if (s[i] === '|' && s[i + 1] === '|') { push(); i++; continue; }
+        if (s[i] === ';' && s[i + 1] === ';' && looksLikeButtonEntryStart(s.slice(i + 2))) { push(); i++; continue; }
+        cur += ch;
+    }
+    push();
+    return chunks;
+}
 function parseButtonsCommandArgs(args, opts = {}) {
     // Supported syntaxes:
-    //   Advanced:  /menu "Hi there!" {Google}(https://google.com){Copy}(copy:CODE) || {App}(webapp:https://...)
-    //   Simple:    /menu Hi there! | Google:https://google.com | Copy:copy:CODE || App:webapp:https://...
-    const result = { message: '', buttons: [], rows: [], hasExplicitRows: false, errors: [] };
+    //   Advanced:  /menu "Hi there!" {Google}(https://google.com){Copy}(copy:CODE) ;; {App}(webapp:https://...)
+    //   Simple:    /menu Hi there! | Google:https://google.com | Copy:copy:CODE ;; App:webapp:https://...
+    // Row breaks: ;; or newline (|| is kept for saved data).
+    const result = { message: '', buttons: [], rows: [], hasExplicitRows: false, errors: [], warnings: [] };
     const reportBad = (rawEntry, rawLabel, value) => {
         if (opts.collectErrors) result.errors.push(String(rawEntry) + ' (' + describeFeaturedBtnError(rawLabel, value, opts) + ')');
+    };
+    const reportWarn = (rawEntry, btn) => {
+        if (opts.collectErrors && btn && btn.type === 'web_app') {
+            result.warnings.push(String(rawEntry) + ' (web_app buttons are omitted in groups and inline results)');
+        }
     };
     let working = String(args || '').trim();
     if (!working) return result;
@@ -34533,7 +34568,7 @@ function parseButtonsCommandArgs(args, opts = {}) {
             result.message = msgMatch[1].replace(/\\"/g, '"');
             working = working.slice(msgMatch[0].length).trim();
         }
-        const re = /\{([^{}]*)\}\(([^()]*)\)|(\|\||\n|---)/g;
+        const re = /\{([^{}]*)\}\(([^()]*)\)|(\|\||;;|\n|---)/g;
         let currentRow = [];
         let m;
         while ((m = re.exec(working))) {
@@ -34546,6 +34581,7 @@ function parseButtonsCommandArgs(args, opts = {}) {
             const value = stripOuterQuotes(m[2]);
             const btn = classifyFeaturedBtnValue(rawLabel, value, opts);
             if (!btn) { reportBad(m[0], rawLabel, value); continue; }
+            reportWarn(m[0], btn);
             result.buttons.push(btn);
             currentRow.push(btn);
             if (result.buttons.length >= 100) break;
@@ -34570,12 +34606,7 @@ function parseButtonsCommandArgs(args, opts = {}) {
     const btnSpecStr = working.slice(firstPipe + 1).replace(/^\|+/, '').trim();
     if (!btnSpecStr) return result;
 
-    const rawRowChunks = [];
-    for (const seg of splitUnescaped(btnSpecStr, '||')) {
-        for (const line of String(seg).split(/\r?\n/)) {
-            rawRowChunks.push(line);
-        }
-    }
+    const rawRowChunks = splitSimpleRowChunks(btnSpecStr);
     if (rawRowChunks.length > 1) result.hasExplicitRows = true;
 
     for (const rowChunk of rawRowChunks) {
@@ -34598,6 +34629,7 @@ function parseButtonsCommandArgs(args, opts = {}) {
             const value = stripOuterQuotes(part.slice(colonIdx + 1).trim());
             const btn = classifyFeaturedBtnValue(rawLabel, value, opts);
             if (!btn) { reportBad(part, rawLabel, value); continue; }
+            reportWarn(part, btn);
             result.buttons.push(btn);
             rowBtns.push(btn);
             if (result.buttons.length >= 100) break;
@@ -45238,6 +45270,7 @@ const SYSTEM_STRINGS = {
         // MCP & Featured
         mcp_disabled_msg: '⚠️ MCP is not enabled. Turn it on in the dashboard (System → MCP).',
         mcp_usage: 'Usage: <code>{cmd} your question or instruction</code>',
+        btn_spoiler_error: 'Telegram turned <code>||</code> into a spoiler. Use <code>;;</code> for row breaks instead, for example: <code>Label:value ;; Label:value</code>',
         mcp_error: '⚠️ MCP error: ',
         mcp_no_response: '(no response)',
         mcp_tools_used: 'Tools used:',
@@ -45603,6 +45636,7 @@ Guidelines:
         // MCP & Featured
         mcp_disabled_msg: '⚠️ MCP فعال نیست. آن را در داشبورد (System → MCP) فعال کنید.',
         mcp_usage: 'روش استفاده: <code>{cmd} سؤال یا دستور شما</code>',
+        btn_spoiler_error: 'تلگرام <code>||</code> را به اسپویلر تبدیل کرد. برای شکستن ردیف از <code>;;</code> استفاده کنید، برای مثال: <code>Label:value ;; Label:value</code>',
         mcp_error: '⚠️ خطای MCP: ',
         mcp_no_response: '(بدون پاسخ)',
         mcp_tools_used: 'ابزارهای استفاده‌شده:',
@@ -48097,6 +48131,11 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                 if (!argsTrimmed) {
                                     if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
                                     traceStep(env, 'featured', 'featured_command', 'pass', 'Featured buttons command content sent');
+                                    return;
+                                }
+                                if (Array.isArray(msg.entities) && msg.entities.some(function (e) { return e && e.type === 'spoiler'; })) {
+                                    await sendRichText(BOT_TOKEN, chatId, sysStr('featured').btn_spoiler_error, threadId ? { message_thread_id: threadId } : {});
+                                    traceStep(env, 'featured', 'featured_command', 'fail', 'Featured buttons command had a spoiler entity instead of a row break');
                                     return;
                                 }
                                 const parsed = parseButtonsCommandArgs(argsTrimmed, {
