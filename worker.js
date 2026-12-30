@@ -42437,6 +42437,7 @@ function buildButtonPayloads(args) {
 const _toolDefCache = new Map();
 let _allMcpToolsCatalog = null;
 let _toolScopeMap = null;
+let _toolCatMap = null;
 
 function compactToolSchemaForLite(def) {
     const fn = def.function || {};
@@ -43319,6 +43320,7 @@ function getMcpToolCatalog() {
 
     _allMcpToolsCatalog = catalog;
     _toolScopeMap = new Map(catalog.map(c => [c.def.function.name, c.scope]));
+    _toolCatMap = new Map(catalog.map(c => [c.def.function.name, c.cat]));
     return catalog;
 }
 
@@ -43345,6 +43347,17 @@ function getMcpToolDefinitions(categories, opts = {}) {
 async function executeMcpTool(name, args, env, categories, origin, opts = {}) {
     args = args || {};
     const enabled = new Set(categories || ['read', 'write']);
+    if (!_toolCatMap) getMcpToolCatalog();
+    const toolCat = _toolCatMap.get(name);
+    if (toolCat && !enabled.has(toolCat)) {
+        const catErrors = {
+            read: 'Read tools are disabled.',
+            write: 'Write tools are disabled.',
+            outbound: 'Outbound tools are disabled. Enable them in the MCP tab.',
+            dangerous: 'Destructive tools are disabled.',
+        };
+        throw new Error(catErrors[toolCat] || `Tool category "${toolCat}" is disabled.`);
+    }
     if (Array.isArray(opts.scopes)) {
         if (!_toolScopeMap) getMcpToolCatalog();
         const toolScope = _toolScopeMap.get(name);
