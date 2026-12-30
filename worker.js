@@ -38004,13 +38004,13 @@ async function broadcastToUser(token, uid, built, markup, content, timeoutMs) {
         effMarkup = effBuilt && effBuilt.markup ? effBuilt.markup : null;
     }
     const items = Array.isArray(content.items) ? content.items : [];
-    const sendOpts = { protect_content: !!content.protect_content };
+    const sendOpts = { protect_content: !!content.protect_content, format: content.format, db: content.db };
     let res;
     if (items.length) {
         res = await sendMultiMediaMessage(token, uid, items, content.text || '', effMarkup, sendOpts);
     } else if (content.mediaType === 'text' || !content.mediaType) {
         const extra = Object.assign({}, effMarkup ? { reply_markup: effMarkup } : {}, content.protect_content ? { protect_content: true } : {});
-        res = await sendRichText(token, uid, content.text, extra);
+        res = await sendFormattedMessage(token, uid, content.text, content.format, extra, { db: content.db });
     } else {
         res = await sendMediaMessage(token, uid, content.mediaType, content.mediaUrl, content.text || '', effMarkup, content.mediaMeta, sendOpts);
     }
@@ -38035,9 +38035,14 @@ async function handleBroadcast(request, env) {
         const bcBody = await request.json();
         const { userIds, message, photo_url: photoUrl, buttons_json: buttonsJson,
                 media_type: mediaTypeRaw, file_id: fileIdRaw, media_meta: mediaMetaRaw,
-                media_items_json: mediaItemsRaw, protect_content: protectContent } = bcBody;
+                media_items_json: mediaItemsRaw, protect_content: protectContent, format: formatRaw } = bcBody;
         const items = normalizeMediaItems(mediaItemsRaw, { media_type: mediaTypeRaw || (photoUrl ? 'photo' : 'text'), file_id: fileIdRaw, media_url: photoUrl, media_meta: mediaMetaRaw });
         const mediaType = items.length ? items[0].media_type : normalizeMediaType(mediaTypeRaw || (photoUrl ? 'photo' : 'text'));
+        const format = normalizeMessageFormat(formatRaw);
+        if (format === MESSAGE_FORMAT_MARKDOWN) {
+            const fmtCheck = validateMarkdownMessage(message || '', { caption: mediaType !== 'text' });
+            if (!fmtCheck.ok) return apiJson({ error: fmtCheck.error }, 400);
+        }
         const fileId = items.length ? items[0].file_id : (fileIdRaw ? String(fileIdRaw).trim() : '');
         const mediaMeta = items.length ? items[0].media_meta : parseMediaMeta(mediaMetaRaw);
         const mediaItemsStr = items.length ? JSON.stringify(items) : '';
@@ -38059,13 +38064,13 @@ async function handleBroadcast(request, env) {
             for (const r of (rows.results || [])) blockedSet.add(r.user_id);
         }
         const hasPerBtnVis = !!(buttonsJson && /"vis"\s*:\s*"(?:admin|moderator|specific)"|"vis_allowed"\s*:|"vis_disallowed"\s*:/.test(String(buttonsJson)));
-        const content = { mediaType, text: message || '', mediaUrl: fileId || (items[0] && items[0].media_url) || photoUrl || '', mediaMeta, items, protect_content: !!protectContent, buttonsJson: buttonsJson || '', db: env.DB, perUserButtons: hasPerBtnVis, env };
+        const content = { mediaType, text: message || '', mediaUrl: fileId || (items[0] && items[0].media_url) || photoUrl || '', mediaMeta, items, protect_content: !!protectContent, buttonsJson: buttonsJson || '', db: env.DB, perUserButtons: hasPerBtnVis, env, format };
         const existingBroadcastId = bcBody.broadcastId ? parseInt(bcBody.broadcastId) : null;
         const totalRecipientCount = bcBody.totalCount ? parseInt(bcBody.totalCount) : uniqueIds.length;
         let broadcastId = existingBroadcastId;
         if (!broadcastId) {
             try {
-                const histRes = await env.DB.prepare('INSERT INTO broadcast_history (message, photo_url, kind, buttons_json, file_id, media_meta, media_items_json, recipient_count, sent_count, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, datetime("now"))').bind(message || '', (items[0] && items[0].media_url) || photoUrl || null, mediaType, buttonsJson || null, fileId || null, JSON.stringify(mediaMeta || {}), mediaItemsStr, totalRecipientCount).run();
+                const histRes = await env.DB.prepare('INSERT INTO broadcast_history (message, photo_url, kind, format, buttons_json, file_id, media_meta, media_items_json, recipient_count, sent_count, sent_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime("now"))').bind(message || '', (items[0] && items[0].media_url) || photoUrl || null, mediaType, format, buttonsJson || null, fileId || null, JSON.stringify(mediaMeta || {}), mediaItemsStr, totalRecipientCount).run();
                 broadcastId = histRes && histRes.meta ? histRes.meta.last_row_id : null;
             } catch (e) {}
         }
@@ -38128,13 +38133,13 @@ async function editBroadcastMessage(request, env) {
         const editBody = await request.json();
         const { broadcastId, message: rawMsg, text: rawText, buttons_json: buttonsJson, photo_url: photoUrl,
                 media_type: mediaTypeRaw, file_id: fileIdRaw, media_meta: mediaMetaRaw,
-                media_items_json: mediaItemsRaw } = editBody;
+                media_items_json: mediaItemsRaw, format: formatRaw } = editBody;
         const message = rawMsg !== undefined ? String(rawMsg) : String(rawText || '');
         if (!broadcastId) return apiJson({ error: 'Missing broadcast ID.' }, 400);
         await initializeDatabase(env.DB);
         const token = await getSetting(env.DB, 'bot_token');
         if (!token) return apiJson({ error: 'Bot token is not set.' }, 400);
-        const hist = await env.DB.prepare('SELECT kind, buttons_json, photo_url, file_id, media_meta, media_items_json FROM broadcast_history WHERE id = ?').bind(broadcastId).first();
+        const hist = await env.DB.prepare('SELECT kind, format, buttons_json, photo_url, file_id, media_meta, media_items_json FROM broadcast_history WHERE id = ?').bind(broadcastId).first();
         if (!hist) return apiJson({ error: 'Broadcast not found.' }, 404);
         const effectiveButtons = buttonsJson !== undefined ? buttonsJson : hist.buttons_json;
         const built = effectiveButtons ? await buildReplyMarkupSafe(env.DB, effectiveButtons) : null;
@@ -38147,6 +38152,11 @@ async function editBroadcastMessage(request, env) {
         const items = normalizeMediaItems(mediaItemsRaw, { media_type: mediaTypeRaw || (photoUrl ? 'photo' : 'text'), file_id: fileIdRaw, media_url: photoUrl, media_meta: mediaMetaRaw });
         const originalKind = hist.kind || 'text';
         const newKind = items.length ? items[0].media_type : normalizeMediaType(mediaTypeRaw || (photoUrl ? 'photo' : originalKind || 'text'));
+        const format = formatRaw !== undefined ? normalizeMessageFormat(formatRaw) : normalizeMessageFormat(hist.format);
+        if (format === MESSAGE_FORMAT_MARKDOWN) {
+            const fmtCheck = validateMarkdownMessage(message || '', { caption: newKind !== 'text' });
+            if (!fmtCheck.ok) return apiJson({ error: fmtCheck.error }, 400);
+        }
         const newPrimary = items[0] || null;
         const newFileId = newPrimary ? newPrimary.file_id : (fileIdRaw ? String(fileIdRaw).trim() : '');
         const newPhotoUrl = newPrimary ? newPrimary.media_url : (photoUrl || '');
@@ -38171,8 +38181,8 @@ async function editBroadcastMessage(request, env) {
                     try {
                         await tgCall(token, 'deleteMessage', { chat_id: row.chat_id, message_id: row.message_id }, { timeoutMs: settings.timeout_ms, retry: false });
                         const resp = items.length
-                            ? await sendMultiMediaMessage(token, row.chat_id, items, message || '', inlineMarkup)
-                            : await sendRichText(token, row.chat_id, message || ' ', inlineMarkup ? { reply_markup: inlineMarkup } : {});
+                            ? await sendMultiMediaMessage(token, row.chat_id, items, message || '', inlineMarkup, { format })
+                            : await sendFormattedMessage(token, row.chat_id, message || ' ', format, inlineMarkup ? { reply_markup: inlineMarkup } : {}, { db: env.DB });
                         if (!resp || !resp.ok) return null;
                         const nid = extractFirstMessageId(resp);
                         if (nid && effectiveButtons) await saveInlineAclFromButtonsJson(env.DB, row.chat_id, nid, effectiveButtons);
@@ -38192,8 +38202,8 @@ async function editBroadcastMessage(request, env) {
                         .bind(broadcastId, r.chat_id, r.message_id)
                 ), 100);
             }
-            await env.DB.prepare('UPDATE broadcast_history SET message = ?, buttons_json = ?, kind = ?, photo_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, sent_count = ? WHERE id = ?')
-                .bind(message || '', effectiveButtons || null, newKind, newPhotoUrl || null, newFileId || null, JSON.stringify(newMediaMeta || {}), newItemsStr, updated, broadcastId).run();
+            await env.DB.prepare('UPDATE broadcast_history SET message = ?, format = ?, buttons_json = ?, kind = ?, photo_url = ?, file_id = ?, media_meta = ?, media_items_json = ?, sent_count = ? WHERE id = ?')
+                .bind(message || '', format, effectiveButtons || null, newKind, newPhotoUrl || null, newFileId || null, JSON.stringify(newMediaMeta || {}), newItemsStr, updated, broadcastId).run();
             await logAction(env.DB, null, `Broadcast #${broadcastId} replaced ${originalKind}→${newKind} (${updated}/${recipients.length})`);
             return apiJson({ success: true, updated, failed, total: recipients.length, converted: true });
         }
@@ -38202,14 +38212,19 @@ async function editBroadcastMessage(request, env) {
         const method = isMedia ? 'editMessageCaption' : 'editMessageText';
         for (let ci = 0; ci < chunks.length; ci++) {
             const results = await Promise.allSettled(chunks[ci].map(async (row) => {
-                const payload = { chat_id: row.chat_id, message_id: row.message_id, parse_mode: 'HTML' };
-                if (isMedia) payload.caption = message || ''; else payload.text = message || ' ';
-                payload.reply_markup = inlineMarkup || { inline_keyboard: [] };
-                let resp = await tgCall(token, method, payload, { timeoutMs: settings.timeout_ms });
-                if ((!resp || !resp.ok) && isHtmlParseError(resp)) {
-                    const plain = Object.assign({}, payload); delete plain.parse_mode;
-                    if (isMedia) plain.caption = htmlToPlain(message || ''); else plain.text = htmlToPlain(message || ' ');
-                    resp = await tgCall(token, method, plain, { timeoutMs: settings.timeout_ms });
+                const base = { chat_id: row.chat_id, message_id: row.message_id, reply_markup: inlineMarkup || { inline_keyboard: [] } };
+                let resp;
+                if (isMedia) {
+                    const payload = Object.assign({}, base, { parse_mode: 'HTML' });
+                    payload.caption = format === MESSAGE_FORMAT_MARKDOWN ? markdownToTelegramHtml(message || '') : (message || '');
+                    resp = await tgCall(token, method, payload, { timeoutMs: settings.timeout_ms });
+                    if ((!resp || !resp.ok) && isHtmlParseError(resp)) {
+                        const plain = Object.assign({}, payload); delete plain.parse_mode;
+                        plain.caption = format === MESSAGE_FORMAT_MARKDOWN ? markdownToPlainText(message || '') : htmlToPlain(message || '');
+                        resp = await tgCall(token, method, plain, { timeoutMs: settings.timeout_ms });
+                    }
+                } else {
+                    resp = await editTextMessageByFormat(token, base, message || ' ', format, { db: env.DB });
                 }
                 if (resp && resp.ok && effectiveButtons) await saveInlineAclFromButtonsJson(env.DB, row.chat_id, row.message_id, effectiveButtons);
                 return !!(resp && (resp.ok || /message is not modified/i.test(String(resp.description || ''))));
@@ -38217,7 +38232,7 @@ async function editBroadcastMessage(request, env) {
             for (const r of results) { if (r.status === 'fulfilled' && r.value) updated++; else failed++; }
             if (settings.delay_ms > 0 && ci < chunks.length - 1) await sleepMs(settings.delay_ms);
         }
-        try { await env.DB.prepare('UPDATE broadcast_history SET message = ?, buttons_json = ? WHERE id = ?').bind(message || '', effectiveButtons || null, broadcastId).run(); } catch (e) {}
+        try { await env.DB.prepare('UPDATE broadcast_history SET message = ?, format = ?, buttons_json = ? WHERE id = ?').bind(message || '', format, effectiveButtons || null, broadcastId).run(); } catch (e) {}
         await logAction(env.DB, null, `Broadcast #${broadcastId} edited`);
         return apiJson({ success: true, updated, failed, total: recipients.length });
     } catch (err) { return internalError(err); }
@@ -49654,7 +49669,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                     return;
                                 }
                                 if (!argsTrimmed) {
-                                    if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
+                                    if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, {}, { db: env.DB });
                                     else await sendRichText(BOT_TOKEN, chatId, sysStr('featured').mcp_usage.replace('{cmd}', escapeTelegramHTML(feat.command)));
                                     traceStep(env, 'featured', 'featured_command', 'pass', 'MCP featured command usage sent');
                                     return;
@@ -49704,7 +49719,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
                                 });
                                 const savedHasButtons = !hasArgs && ((savedModel && savedModel.rows && savedModel.rows.length) || parsed.buttons.length);
                                 if (!hasArgs && !savedHasButtons) {
-                                    if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
+                                    if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, {}, { db: env.DB });
                                     traceStep(env, 'featured', 'featured_command', 'pass', 'Featured buttons command content sent');
                                     return;
                                 }
@@ -49796,7 +49811,7 @@ async function processTelegramUpdate(update, env, ctx, origin) {
 
                             // --- DM kind — delegated to contact handler ---
                             if (!argsTrimmed && !replyMedia) {
-                                if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content);
+                                if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, {}, { db: env.DB });
                                 traceStep(env, 'featured', 'featured_command', 'pass', `Featured command ${feat.command} content sent`);
                                 return;
                             }
@@ -51546,11 +51561,13 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
             const title = c.command;
             const desc = stripTagsForPreview(c.content || (primary ? primary.media_type : '') || 'Command').slice(0, 100) || 'Run command';
             const htmlBody = c.content ? escapeTelegramHTML(c.content) : '';
+            const cFormat = normalizeMessageFormat(c.format);
             const idBase = 'cmd_' + simpleHashStr(c.command);
             let item = null;
 
             if (primary) {
-                const cap = htmlBody ? htmlBody.slice(0, 1024) : undefined;
+                const capSrc = cFormat === MESSAGE_FORMAT_MARKDOWN ? markdownToTelegramHtml(c.content || '') : htmlBody;
+                const cap = capSrc ? capSrc.slice(0, 1024) : undefined;
                 const meta = primary.media_meta || {};
                 const mt = primary.media_type;
                 if (mt === 'photo') {
@@ -51587,10 +51604,9 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                     id: idBase,
                     title,
                     description: desc,
-                    input_message_content: {
-                        message_text: (htmlBody || escapeTelegramHTML(c.command)).slice(0, 4096),
-                        parse_mode: 'HTML'
-                    }
+                    input_message_content: cFormat === MESSAGE_FORMAT_MARKDOWN
+                        ? { rich_message: { markdown: String(c.content || c.command).slice(0, 32768) } }
+                        : { message_text: (htmlBody || escapeTelegramHTML(c.command)).slice(0, 4096), parse_mode: 'HTML' }
                 };
             }
             if (replyMarkup) item.reply_markup = replyMarkup;
@@ -51606,6 +51622,7 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
             if (results.length >= 25) break;
             if (!featPermOk) break;
             const fCfg = inlineModeOptionsFromExtra(f.extra_config);
+            const fFormat = normalizeMessageFormat(f.format);
             if (!(await inlineModeVisibleTo(env, fCfg, userId, isAdmin, iqChatType, BOT_TOKEN))) continue;
             const INLINE_ANY = ['id', 'suggest', 'text', 'buttons', 'media', 'proxy_check', 'whois', 'ai_prompt'];
             if (INLINE_ANY.indexOf(f.kind) < 0 && q && !inlineModeMatchesQuery(fCfg, q, String(f.command + ' ' + (f.content || '')))) continue;
@@ -51889,10 +51906,9 @@ async function handleInlineQueryUpdate(env, BOT_TOKEN, iq, origin) {
                 id: 'feat_' + f.id,
                 title: f.command + ' (' + (f.kind || 'featured') + ')',
                 description: stripTagsForPreview(f.content || 'Featured command').slice(0, 100) || 'Featured command',
-                input_message_content: {
-                    message_text: escapeTelegramHTML(f.content || f.command).slice(0, 4096),
-                    parse_mode: 'HTML'
-                }
+                input_message_content: fFormat === MESSAGE_FORMAT_MARKDOWN
+                    ? { rich_message: { markdown: String(f.content || f.command).slice(0, 32768) } }
+                    : { message_text: escapeTelegramHTML(f.content || f.command).slice(0, 4096), parse_mode: 'HTML' }
             }, fCfg));
         }
     } catch (e) {}
@@ -53771,7 +53787,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             if (defOpts.length >= 2) parts = [String(extra.poll_default_question)].concat(defOpts);
         }
         if (parts.length < 3) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_poll.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -53832,7 +53848,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     // 2. PROXY CHECKER
     if (kind === 'proxy_check') {
         if (!args) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_proxy.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -53872,7 +53888,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             const faActions = { 'اخطار': 'warn', 'سکوت': 'mute', 'رفعسکوت': 'unmute', 'اخراج': 'kick', 'بن': 'ban', 'آنبن': 'unban' };
             const mappedAction = faActions[first] || first;
             if (!VALID_MOD.includes(mappedAction)) {
-                if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+                if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
                 else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_mod.replace('{cmd}', fCmd()), tExtra);
                 return;
             }
@@ -53975,7 +53991,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
             }
         }
         if (!targetId) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_whois.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -53998,7 +54014,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     // 5. MEDIA LIBRARY SEARCH & DELIVERY (with pagination callbacks)
     if (kind === 'media') {
         if (!args && !extra.allow_empty_list) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_media.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -54042,7 +54058,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     if (kind === 'anonymous') {
         const anonMedia = (opts && opts.media && extra.allow_media !== false) ? opts.media : null;
         if (!args && !anonMedia) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_anon.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -54081,7 +54097,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     // 7. CHAT-SIDE BROADCAST (cursor pagination in batches)
     if (kind === 'broadcast') {
         if (!args) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_broadcast.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -54111,7 +54127,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     // 8. CHANNEL POST FORMATTER
     if (kind === 'post') {
         if (!args) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_post.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -54172,7 +54188,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         const replyText = msg.reply_to_message && (msg.reply_to_message.text || msg.reply_to_message.caption);
         const input = args ? (replyText ? (args + '\n\n---\n' + replyText) : args) : (replyText || '');
         if (!input) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_ai.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -54236,7 +54252,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     // 10. TEMP / SELF-DESTRUCTING MESSAGE
     if (kind === 'temp') {
         if (!args) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, F.feat.usage_temp.replace('{cmd}', fCmd()), tExtra);
             return;
         }
@@ -54376,7 +54392,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
     if (kind === 'pick') {
         const parsed = await resolvePickSpec(env, chatId, isGroup, args, extra);
         if (!parsed || !parsed.ok) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, (parsed && parsed.error) || ('Usage: <code>' + escapeTelegramHTML(feat.command) + ' Option 1 | Option 2 | Option 3</code> or <code>1-100</code>'), tExtra);
             return;
         }
@@ -54398,7 +54414,7 @@ async function handleExtendedFeaturedCommand(env, ctx, BOT_TOKEN, msg, chatId, u
         const parsed = parseSuggestArgs(args, extra);
         const sugText = parsed.text;
         if (!sugText) {
-            if (feat.content) await sendRichText(BOT_TOKEN, chatId, feat.content, tExtra);
+            if (feat.content) await sendFormattedMessage(BOT_TOKEN, chatId, feat.content, feat.format, tExtra, { db: env.DB });
             else await sendRichText(BOT_TOKEN, chatId, S.usage.replace('{cmd}', '<code>' + escapeTelegramHTML(feat.command) + '</code>'), tExtra);
             return;
         }
@@ -57677,12 +57693,14 @@ async function forwardMessagesHandler(request, env) {
             media_meta: src.media_meta || {}
         });
         let buttonsJson = src.buttons_json || '';
+        let format = normalizeMessageFormat(src.format);
 
         if (src.sourceType === 'broadcast' && src.broadcastId) {
-            const bRow = await env.DB.prepare('SELECT message, photo_url, kind, buttons_json, file_id, media_meta, media_items_json FROM broadcast_history WHERE id = ?')
+            const bRow = await env.DB.prepare('SELECT message, photo_url, kind, format, buttons_json, file_id, media_meta, media_items_json FROM broadcast_history WHERE id = ?')
                 .bind(parseInt(src.broadcastId, 10)).first();
             if (bRow) {
                 if (!text && bRow.message) text = bRow.message;
+                if (src.format === undefined && bRow.format) format = normalizeMessageFormat(bRow.format);
                 if (!buttonsJson && bRow.buttons_json) buttonsJson = bRow.buttons_json;
                 if (!items.length) {
                     items = normalizeMediaItems(bRow.media_items_json, {
@@ -57812,8 +57830,8 @@ async function forwardMessagesHandler(request, env) {
                 const targetBlockedOrDenied = /blocked|not started|chat not found|user not found|bot can't initiate|kicked|not enough rights|have no rights to send|need administrator rights/i.test(errDesc);
                 if (!ok && !targetBlockedOrDenied && (items.length > 0 || text)) {
                     const sendRes = items.length
-                        ? await sendMultiMediaMessage(token, tId, items, text, inlineMarkup)
-                        : await sendRichText(token, tId, escapeTelegramHTML(text), inlineMarkup ? { reply_markup: inlineMarkup } : {});
+                        ? await sendMultiMediaMessage(token, tId, items, text, inlineMarkup, { format })
+                        : await sendFormattedMessage(token, tId, format === MESSAGE_FORMAT_MARKDOWN ? text : escapeTelegramHTML(text), format, inlineMarkup ? { reply_markup: inlineMarkup } : {}, { db: env.DB });
                     if (sendRes && sendRes.ok) {
                         ok = true;
                         methodUsed = triedNative ? 'Re-sent (fallback)' : 'Copied';
