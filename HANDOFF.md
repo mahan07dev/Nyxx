@@ -5,10 +5,8 @@ Repo: `C:\Users\HP\Desktop\Nyxx\Nyxx` (branch `main`, Git Bash on Windows)
 
 ## Current state
 
-- `VERSION = '6.9.0'`, `SCHEMA_VERSION = 47` in `worker.js`. No release bump yet.
-- `HEAD` is `6969669` (Patch 5). Working tree changes:
-  - `worker.js`: 7 uncommitted lines that change the mobile breakpoint from `980` to `1020` (4 `@media` rules and 3 JS checks). This is the user's own edit. Do not commit it unless the user asks.
-  - `AGENTS.md`: untracked project instructions. Do not commit it unless the user asks.
+- `VERSION = '6.9.0'`, `SCHEMA_VERSION = 47` in `worker.js`. No release bump yet. Checked 2026-12-30.
+- `HEAD` is `9921bbc` (MCP category gate test). Working tree is clean. `AGENTS.md` and the `980`→`1020` breakpoint edit are already committed earlier (`af54f41`).
 - Nothing has been pushed or tagged. Push and tag only after the user confirms.
 - Reviews done during development were DOM and computed-style checks in the mock browser. No screenshot or visual look review was done.
 
@@ -18,7 +16,10 @@ Recent commits (newest first), all on `main`, none pushed:
 
 | Commit | Summary |
 |---|---|
-| (this commit) | **Update HANDOFF.md** after the Patch 7 fixes and the UI scale change. |
+| (this commit) | **Patch 8 report only.** Updated `HANDOFF.md` with the Markdown call sites; no code or text changed. Waiting for approval and the official docs check. |
+| `9921bbc` | **MCP category gate test and empty-list fix.** `executeMcpTool` keeps an empty category array; added `testMcpCategoryGate`. |
+| `c72a67d` | **MCP category gate.** Disabled categories are rejected before per-tool `require*` checks. |
+| `ce6cd08` | **Update HANDOFF.md** after the Patch 7 fixes and the UI scale change. |
 | `606734f` | **UI scale 0-10.** Levels are now 0-10: 10 = original size, 2 = compact default (old level 4), 0 = smallest. Levels 0-1 shrink the compact look and stack wide grids with 2-column stats; levels 3-9 grow smoothly toward the original. Updated constants, KB, README and tests. |
 | `8be8c4b` | **Patch 7: `get_command` description.** MCP catalog now lists all returned fields (media, flow, ACL, password, expiry). |
 | `2b8eeb3` | **Patch 7: MCP special users.** Added read-only `list_group_special_users` tool so read-only tokens can list special users; `manage_group_special_users` stays in `write`. MCP tool count is 116. |
@@ -65,7 +66,23 @@ Test coverage added in the recent work:
   - Works: 7 featured kinds count (17), 7 mini-games, 21 EN + 21 FA aliases, 15 group template options, anti-raid defaults (on, 10/min), temp message ≤25s, Business 7-day retention defaults, Inbox 3 tabs and Business 4 tabs, Flow limits (25 steps / 30 jumps / 5 visits, rating 2-10), 5 fallbacks cap, MCP 4 categories / 9 scopes, inline off for mod/broadcast/post/report/mcp, 116 MCP tools all have a matching execute case and matching category gate.
   - Fixed partials: main fallback picker now offers `custom` with a Base URL field; provider setup help lists OpenRouter and Custom; read-only `list_group_special_users` MCP tool added (read scope, groups); `get_command` description lists all returned fields.
   - Missing: none found in the checked claims.
-- **Patch 8 (Markdown) is not started.** All messages and captions are HTML only. There is no per-message Markdown option.
+- **Patch 8 (Markdown): report only, waiting for approval. No code or text changed.**
+  - **Official docs check: NOT DONE.** Web search, page fetch and direct `curl` to `core.telegram.org` all failed in this session (network/tool unavailable). Before any coding, recheck: current `parse_mode` values (`HTML`, `MarkdownV2`, legacy `Markdown`), Rich Markdown support and which methods accept it, 4096 text / 1024 caption limits, escaping rules, inline result fields (`input_message_content.parse_mode` and caption `parse_mode`), edit methods, and `copyMessage`/`forwardMessage` (these do not take `parse_mode`).
+  - **Current state:** all bot content is Telegram HTML (`parse_mode: 'HTML'` at 108 code spots). No message has a format selector. Helpers: `escapeTelegramHTML`, `sanitizeOwnerHtml`, `balanceTelegramHtml`, `htmlToPlain`, `htmlToLiteral`, `splitEscapedHtml`, `isHtmlParseError`. On HTML parse errors, most paths delete `parse_mode` and resend plain text.
+  - **Data model:** no format/`parse_mode` column in `commands` (`31237`, migrations additive), `featured_replies`, `broadcast_history`, `dm_messages`, or auto-answer JSON. Adding a per-message format needs an additive migration and schema bump, plus UI, API, export/import and MCP `get_command` updates.
+  - **Send call sites:**
+    - `executeCommand()` (`55671`): command reply. Text via `sendRichText` (`55992`, `56087`, `56127`), media via `sendMultiMediaMessage` (`55991`, `56078`, `56110`). Flow steps and AI replies also call `sendRichText`.
+    - `sendRichText()` (`46190`): shared text sender; splits at 4000 chars; HTML fallback. `sendMediaMessage()` (`46235`) and `sendMultiMediaMessage()` (`46350`): single media/caption, albums (`sendMediaGroup` caption `parse_mode` at `46390`), overflow captions via `sendRichText`. `sendGroupHtmlWithFallback()` (`38461`). `sendMessage()` (`46478`): generic HTML/plain helper.
+    - `runAutoAnswers()` (`48046`) and `processTelegramUpdate` auto-replies/DM flows (`48100`, `49291`, `50356`). `handleExtendedFeaturedCommand()` (`53572`). Moderation built-ins (`50838`+). Games hub (`51952`+). `processAiReply()` (`56201`, streaming edit `56447`).
+  - **Edit call sites:**
+    - `performSingleChatEdit()` (`36394`): `editMessageText`/`editMessageMedia`/`editMessageCaption` with HTML (`36422`, `36461`).
+    - `editChannelPost()` (`37622`): `37639`. `editBroadcastMessage()` (`38105`): `38182`-`38190`.
+    - Callback edits: `handleExtendedFeaturedCallback()` (`54454`) at `54580`, `54760` (also `inline_message_id`); game callbacks (`51982`, `52021`, `52056`); group/channel/user approval callbacks (`49968`-`50032`, `50266`); pick result (`54531`).
+  - **Inline call sites:** `handleInlineQueryUpdate()` (`51294`): command results (`51477`, `51493`), media captions (`51360`), featured/echo/AI/ID/pick results (`51477`-`51733`), and `applyInlineModeToInlineResult()` (`51280`) override caption/message_text with HTML. Inline callback edits use `parse_mode: 'HTML'`. Rich Markdown support in inline results is unverified.
+  - **Broadcast call sites:** `handleBroadcast()` (`38009`) -> `broadcastToUser()` (`37979`) -> `sendRichText`/`sendMediaMessage`/`sendMultiMediaMessage`; text stored in `broadcast_history.message`. `editBroadcastMessage()` (`38105`) edits each recipient text/caption with HTML (`38182`-`38190`); album/type changes delete and resend.
+  - **Forward call sites:** `forwardMessagesHandler()` (`57476`): forward mode uses `forwardMessage` (raw copy, no `parse_mode`); copy mode tries native `copyMessage`, then falls back to `sendRichText(...escapeTelegramHTML(text))` or `sendMultiMediaMessage` (`~57645`). Flow forwards at `55208`, `55310`; probe at `40686`. No formatting change reaches native forward/copy.
+  - **Preview call sites:** client `renderTelegramHtmlPreview()` (`15317`) is used by `renderSingleChatBubbleHtml()` (`15584`) for Inbox, Broadcast history, chat previews and the Forward modal. It parses HTML only; Markdown preview needs a new renderer or converter. Command editor content field is at `7040` and hints Telegram HTML only.
+  - **Docs/claims:** `KB.txt`, embedded KB, README, Command editor hint and AI system prompt currently say HTML only. Update them with any approved change.
 - **Patch 9 (release) is not started.**
   - `version.json` still has `version: 6.9.0` and `worker_sha256: 6d197c3c0014063ef41d5b43a91492a80baf99de4f32528f940107d585c57bf5`. `worker.js` has changed since that hash, so `worker_sha256` and `released` are stale until the release step.
   - `release_notes.txt` has not been updated for these patches.
@@ -86,13 +103,14 @@ All commands run from the repo root in Git Bash on Windows. `bun` may not be on 
 "$FREEBUFF_BUN" nyxx_worker_test.mjs
 ```
 
-This runs `worker.js` with an in-memory D1 (`bun:sqlite`) and a fake Telegram API. All 7 suites must print `PASS`. The last lines should be:
+This runs `worker.js` with an in-memory D1 (`bun:sqlite`) and a fake Telegram API. All 9 suites must print `PASS`. The last lines should be:
 
 ```
 PASS featured builder model: ...
 PASS patch 4 shared UI: ...
 PASS patch 5 navigation: ...
 PASS UI scale: 0-10 phone/PC levels, default level 2 compact, level 10 original, clamping
+PASS MCP category gate: empty and partial category lists enforced
 ```
 
 Exit code is 0 when all pass, 1 on failure.
